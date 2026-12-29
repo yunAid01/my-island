@@ -6,7 +6,7 @@ import {yardView} from './yard-view.ts'
 import type {isleRoom} from './build/room.ts'
 import type {Wire} from './build/share.ts'
 
-type Options={home:T.Scene,book:YardBook,active:()=>number,stock:()=>Settlement,people:()=>readonly {x:number,z:number}[],
+type Options={home:T.Scene,book:YardBook,active:()=>number,stock:()=>Settlement,people:()=>readonly {x:number,z:number}[],player:()=>{x:number,y:number,z:number},onHome:()=>boolean,
  locked:()=>boolean,reset:()=>void,save:()=>boolean,notice:(text:string)=>void}
 // The home island at the start of the game: old yard squares only. The building
 // table and everything set down freely follow once the island is on screen.
@@ -18,6 +18,7 @@ export function yardStudio(ctx:Options){
   link(world:{obstacles:(x:number,z:number)=>boolean,live:Wire|null}){room=laterRoom(()=>import('./build/room.ts').then(m=>m.isleRoom({...ctx,...world})),ctx.notice)},
   show:()=>room?.use(r=>r.show()),
   open:()=>!!room?.ready()?.open(),
+  nearby:(x:number,z:number)=>room?.ready()?.nearby(x,z),
   blocked:(x:number,z:number)=>!!room?.ready()?.blocked(x,z),
   refresh:()=>room?.ready()?.refresh(),
   draw(t:number){

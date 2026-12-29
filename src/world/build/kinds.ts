@@ -1,17 +1,21 @@
 import {recipes} from '../yard.ts'
 import {decorShop,isBarrel,type DecorKind} from '../village-decor.ts'
 import {isFlower,flowerRadius} from '../flower-decor.ts'
+import {workCode,works,type WorkSeat} from './works.ts'
 
 // A block of a piece in its own frame, metres. Rounds use r instead of w and d.
-export type Block={x?:number,w:number,d:number,r?:number,from?:number,to:number}
-export type Group='fence'|'castle'|'path'|'garden'|'prop'
+export type Block={x?:number,z?:number,w:number,d:number,r?:number,from?:number,to:number}
+export type Group='fence'|'castle'|'path'|'garden'|'works'|'prop'
 export type Kind={name:string,group:Group,solids:readonly Block[],
  // What must rest on something, and what others may rest on.
  base:Block,top?:Block,
  // Length from joint to joint, for pieces that link into a line.
  run?:number,round?:boolean,flat?:boolean,gate?:boolean,
  // The steepest ground, end to end, its footing can hide.
- slope:number,prop?:DecorKind,slot?:number}
+ slope:number,prop?:DecorKind,slot?:number,
+ // Built by 꾸익 건설: room it takes besides its solids, what can be walked on,
+ // where to sit. A wet one reaches out over the sea from its base on the beach.
+ work?:number,bulk?:readonly Block[],floors?:readonly Block[],seats?:readonly WorkSeat[],wet?:boolean,tall?:boolean}
 const box=(w:number,d:number,to:number,from=0,x=0):Block=>({x,w,d,from,to})
 const disc=(r:number,to:number,from=0):Block=>({w:r*2,d:r*2,r,from,to})
 const fence=(name:string,d=.16,h=.9):Kind=>({name,group:'fence',run:1.6,solids:[box(1.6,d,h)],base:box(1.6,d,0),slope:.55})
@@ -51,7 +55,8 @@ const table=new Map<number,Kind>([
  ...pieces.map((k,i)=>[i,k] as const),
  // One entry for each of the twenty yard pieces, which are never duplicated.
  ...recipes.map((r,i)=>[slotCode+i,ornament(r.name,r.kind,i)] as const),
- ...decorKinds.map((d,i)=>[propCode+i,ornament(d.name,d.kind)] as const)
+ ...decorKinds.map((d,i)=>[propCode+i,ornament(d.name,d.kind)] as const),
+ ...works.map((w,i):[number,Kind]=>[workCode+i,{...w.shape,name:w.name,group:'works',work:i}])
 ])
 export const pieceCodes=pieces.map((_,i)=>i)
 export const propCodeOf=(kind:DecorKind)=>{const i=decorKinds.findIndex(d=>d.kind===kind);return i<0?-1:propCode+i}

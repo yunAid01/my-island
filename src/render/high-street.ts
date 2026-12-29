@@ -183,7 +183,7 @@ export function highStreet(home:T.Scene,ctx:Service){
  }
  #highStreet output{display:block;text-align:center;line-height:1.6;color:#8e4428;font-weight:bold;font-size:14px}
  #highStreet.coffee{margin:auto auto max(5vh,16px)}
- </style><header><strong></strong><button type="button">닫기</button></header><p class="keeper" style="color:#267767;font-weight:700"></p><div class="shelves"></div><output aria-live="polite"></output>`
+ </style><header><strong></strong><span class="balance"></span><button type="button">닫기</button></header><p class="keeper" style="color:#267767;font-weight:700"></p><div class="shelves"></div><output aria-live="polite"></output>`
  document.body.append(panel)
  const heading=panel.querySelector('strong')!,body=panel.querySelector<HTMLDivElement>('.shelves')!,status=panel.querySelector('output')!
  panel.querySelector('button')!.onclick=()=>panel.close()
@@ -211,9 +211,9 @@ export function highStreet(home:T.Scene,ctx:Service){
    body.rotation.z=.026*Math.cos(t*2.87)
   })
  }
+ const balance=()=>{panel.querySelector('.balance')!.textContent=ctx.stock().miles.toLocaleString('ko-KR')+'마일'}
  function row(){
-  const div=document.createElement('div')
-  div.className='row';body.append(div);return div
+  const div=document.createElement('div');div.className='row';body.append(div);return div
  }
  function button(parent:HTMLElement,text:string,run:()=>void){
   const b=document.createElement('button')
@@ -295,8 +295,8 @@ export function highStreet(home:T.Scene,ctx:Service){
    body.append(tip)
   }
   const help=document.createElement('p')
-  help.textContent=(inside?'구매한 수량만큼 배치하고 회수하면 다시 보관할 수 있어.':'구매한 소품은 마을 꾸미기 가방에 넣어 둘게.')+'  보유 '+s.miles+'마일'
-  body.append(help)
+  help.textContent=(inside?'구매한 수량만큼 배치하고 회수하면 다시 보관할 수 있어.':'구매한 소품은 마을 꾸미기 가방에 넣어 둘게.')
+  body.append(help);balance()
   const actions=row()
   const owned=inside&&i===20&&s.furniture?.includes(i)
   if(inside)help.textContent+=' · 소유 '+(s.furniture?.filter(n=>n===i).length??0)+'개'
@@ -335,7 +335,7 @@ export function highStreet(home:T.Scene,ctx:Service){
    body.append(line)
    const buttons=row()
    for(const kind of ['tea','cookie'] as const)button(buttons,(kind==='tea'?'별콩 라테':'별 쿠키')+' · '+price[kind]+'마일',()=>{status.textContent=serve(kind)??''})
-   status.textContent='보유 '+ctx.stock().miles+'마일'
+   balance()
   }
   panel.showModal()
  }

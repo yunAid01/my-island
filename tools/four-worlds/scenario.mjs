@@ -5,6 +5,7 @@ import {fourWorlds,memberNames} from '../../src/world/four-worlds.js'
 import {initialAccountProfile} from '../../server/account-profile-fields.js'
 import {pack} from '../../server/village-rows.js'
 import {islandStory} from './island-life.mjs'
+import {presentStory} from './present-life.mjs'
 export const saveKeyHex='a'.repeat(64)
 export const passwords=Object.fromEntries(Object.keys(memberNames).map(a=>[a,'test-only-'+a+'-0123456789']))
 // Old island: 윤꾸익 and 효선 share row 0, 박꾸익 and 혜린 row 1.
@@ -118,6 +119,7 @@ export async function run(gameText){
  assert.equal((await call('profile',{op:'villageRead'},{token:five[4].token})).json().letters.length,2)
  assert.equal((await call('profile',{op:'villageRead'},{token:five[2].token})).json().letters.length,0)
  assert.equal((await call('profile',{op:'giftRead',seen:0,spots:{fishtub:[3,4,0]}},{token:five[4].token})).code,200)
+ await presentStory(call,five[4].token,five[0].token)
  assert.equal((await call('profile',{op:'villageSend',to:4,id,text:'없는 자리'},{token:other.token})).code,400)
 
  // Monsters: five strikes land together, everyone is paid once.

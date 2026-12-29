@@ -120,7 +120,7 @@ export function workshop(ctx:Host){
  const markets=marketMenus({stock:()=>s,locked:()=>!!ctx.profile?.locked(),save:saveDesign,reset:ctx.reset})
  const decor=villageDecor({home:ctx.home,taken:(x,z)=>yard.blocked(x,z),stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
- const yard=yardStudio({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
+ const yard=yardStudio({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,player:()=>ctx.player().position,onHome:ctx.onHome,reset:ctx.reset,
   locked:()=>ctx.profile?.locked()??false,save:saveDesign,notice:ctx.notice})
  function yardButton(host:HTMLElement){
   if(!ctx.onHome())return

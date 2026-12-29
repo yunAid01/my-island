@@ -35,7 +35,7 @@ import {farIslands} from './app/far-islands.ts'
 import {skylineSite,clearLandmark} from './world/skyline.ts'
 import {avatarPicker} from './render/avatar-picker.ts'
 import {applyAvatar,avatarChoices} from './render/player-avatar.ts';import {haircuts} from './render/hair-cut.ts';import {lookOf} from './world/hair.ts'
-import {giftHunt,giftNews} from './app/frame/gift-hunt.ts'
+import {presentHunt} from './app/present-hunt.ts';import {askPresents} from './app/present-post.ts'
 import {garageBlocked} from './world/village-garage.ts';import {townBlocked} from './world/new-town.ts'
 import {petSkills} from './render/pet-skills.ts'
 import {advanceSnack,type Snack} from './world/snack.ts'
@@ -57,7 +57,7 @@ import {dressPlayer} from './render/player-clothes.ts'
 import {tailorBlocked} from './world/tailor-shop.ts'
 import {nurseryBlocked} from './world/boksul-yard.ts'
 import {handTools} from './render/hand-tools.ts'
-import {islandHud} from './render/island-hud.ts'
+import {islandHud} from './render/island-hud.ts';import {milesPurse} from './render/miles-purse.ts'
 import {workJournal} from './render/work-journal.ts'
 import {barbecueMenu} from './render/barbecue-menu.ts'
 import {barbecueSpot,barbecueBlocked,nearBarbecue} from './world/barbecue.ts'
@@ -123,7 +123,6 @@ import {harbor} from './world/harbor.ts'
 import {walkingGround,span,rise} from './world/journey.ts'
 import {atlas} from './render/atlas.ts'
 import * as T from 'three'
-import {places} from './world/walk.ts'
 import {resumeCapture} from './app/session/resume-capture.ts'
 import type {MainPort} from './app/session/account-main-port.ts'
 if(location.hostname!=='127.0.0.1'||document.body.dataset.localMain!=='1')await startIsland()
@@ -228,16 +227,6 @@ el('zoom').onclick=()=>{
  resize()
 }
 resize()
-const bag=new Set<number>(profile?.state.gifts)
-for(const i of bag)if(gifts[i])gifts[i]!.visible=false
-function saveGifts(){
- if(profile){profile.state.gifts=[...bag];profile.change()}
-}
-function score(){
- el('score').textContent='선물  '+bag.size+' / '+gifts.length
- el('again').hidden=bag.size!==gifts.length
-}
-el('again').onclick=()=>{bag.clear();saveGifts();gifts.forEach(g=>g.visible=true);score();notice('선물을 다시 숨겼어!')}
 const target=new T.Vector3(0,0,.18)
 const weather=outdoorWeather(scene)
 const neighbors=community(home,'home',0)
@@ -354,6 +343,8 @@ let deposited:number|undefined
 const mailRole=()=>live?role:active
 const village=live?villagePost(token):null,post=postOffice(guest||worldPilot?null:postStore(profile,()=>active,token),mailRole,reset,owner=>{deposited=owner},village)
 const newTown=laterRoom(()=>import('./render/new-town.ts').then(m=>m.newTown({home,scene,warm:o=>renderer.compile(o,camera,scene),family:{pets:()=>companions.friends(active),wear:(id,n)=>companions.wear(active,id,n),current:id=>companions.current(active,id),refresh:companions.refresh},state:studio.state,save:studio.save,locked:()=>!!profile?.locked(),now:islandNow,notice,say:text=>gearShop.say(text),tank:angler.tank,place:()=>players[active].root.position,mail:{me:mailRole,names:worldNames,friends:()=>live?.others()??[],open:live?box=>post?.show(box):undefined}})),notice)
+const presents=presentHunt({gifts,profile,home:studio.state,save:studio.save,ask:command=>askPresents(live&&profile?token:'',command),score:el('score'),greet,notice})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)presents.wake()})
 const barrels=giftBarrels({scene:home,token,live:!!live,profile,seat:mailRole,names:worldNames,studio,angler,reset,notice});companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
 gearShop=walkInShops(scene,reset,{
  exchange:item=>newTown.ready()?.desk.exchange(item),pets:item=>newTown.ready()?.desk.pets(item),
@@ -662,7 +653,7 @@ function drawFrame(){
  extraFollowers.walk(p,live?.others()??[],id,tour.trip.seed(),dt,t,floor,riding(),tubes.afloat(active),sharedSeconds);school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
  tricks.tick(t,dt,p,floor,!vehicle&&!riding()&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)
  orders.ready()?.tick(t,dt,floor,!vehicle&&!riding()&&!shot&&!onStage&&!tubes.afloat(active)&&!fun.dance(active,sharedSeconds),!!tricks.view(t))
- if(id==='home')giftHunt(gifts,t,p.position,i=>{bag.add(i);saveGifts();score();greet();notice(giftNews(bag.size,places.length))})
+ presents.tick();if(id==='home')presents.walk(t,p.position)
  weather(p.position.x,p.position.z,!sailing&&!tour.visible()&&id!=='moon'&&id!=='deep',p.position.y)
  const trick=tricks.view(t)
  if(trick?.peak)gameEl.dataset.trick=trick.kind
@@ -684,11 +675,10 @@ function drawFrame(){
   chat.draw(lens)
  })
 }
-islandHud()
+islandHud();milesPurse(studio.state)
 void import('./app/island-audio.ts').then(m=>m.islandAudio({now:islandNow,seconds:()=>worldTime,purse:studio.state,position:()=>players[active].root.position,seed:tour.trip.seed,away:()=>tour.visible()||tour.trip.busy()||boats.inside(),place:()=>fair.open()?'park':city.open()?'city':tour.trip.where(),indoors:()=>gearShop.inside()||room.inside()||residents.cottage.inside()})).catch(()=>{})
 workJournal()
-score()
-notice(guest?worldNames[role]+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
+notice(guest?worldNames[role]+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&presents.found()?'다시 왔구나! 선물 '+presents.found()+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
 await firstDraw(account,{renderer,scene,camera,frame:drawFrame,join:a=>a.join(room,players[active].root,()=>tour.localCrossing(active),tour.trip.busy,()=>{tools[active]='sword'})})
 el('game').hidden=false;el('login').hidden=true
 const frame=officeDesk({farm:studio.desk,busy:()=>walks.busy()||studio.working(),names:worldNames,me:mailRole,chat,mail:village,still,reset,outdoors:()=>studio.desk.ready()&&!abroad.open()&&!boats.inside()&&!gearShop.inside()&&!residents.cottage.inside()&&!angler.busy()&&!convoy.riding()&&!riding()&&!flume.busy()},notice)(drawFrame);renderer.setAnimationLoop(frame)

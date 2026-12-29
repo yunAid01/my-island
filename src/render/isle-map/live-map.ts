@@ -35,13 +35,13 @@ export function pocketMap(ctx:Options,show:()=>void){
  const box=document.createElement('div')
  box.id='pocketMap'
  box.innerHTML=`<style>
- #game #pocketMap{position:absolute;top:calc(var(--top) + var(--shelf,70px) + 13px);right:var(--edge);--size:clamp(110px,18vh,156px);width:var(--size)}
+ #game #pocketMap{position:absolute;top:calc(var(--top) + var(--shelf,70px) + var(--purse,0px) + 2px);right:var(--edge);--size:clamp(110px,18vh,156px);width:var(--size)}
  #game #pocketMap button{display:block;padding:0;background:#fff7de;border:3px solid #fffbed;box-shadow:var(--shade);color:#295f4c}
  #game #pocketMap canvas{width:100%;height:auto;aspect-ratio:1;border-radius:21px}
  #game #pocketMap [data-open]{width:100%;border-radius:24px;overflow:hidden}
  #game:is(.indoors,.tour,.working,.fishing,.firPortrait) #pocketMap{display:none}
  @media(max-width:675px){#game #pocketMap{--size:clamp(84px,26vw,112px)}}
- @media(max-height:740px){#game.trayOpen:not(.walking,.scenicHud) #pocketMap{display:none}}
+ @media(max-height:900px){#game.trayOpen:not(.walking,.scenicHud) #pocketMap{display:none}}
  @media(max-height:530px){#game #pocketMap{--size:clamp(72px,22vh,94px)}}
  </style><button type="button" data-open aria-haspopup="dialog" aria-label="실시간 지도 크게 보기"><canvas width="288" height="288" aria-hidden="true"></canvas></button>`
  game.append(box)

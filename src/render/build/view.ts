@@ -32,8 +32,8 @@ export function buildView(ground:(x:number,z:number)=>number|null,home:{x:number
  function pick(px:number,py:number,site:Site,skip?:Standing):Hit{
   const land=floor(px,py),{origin:o,direction:d}=aim(px,py)
   let best:Standing|undefined,near=(land.y-o.y)/d.y+.25
-  const cast=(s:Standing,from:number,to:number,x:number,w:number,dd:number)=>{
-   const [ox,oz]=local(s,o.x,o.z),[ex,ez]=local(s,o.x+d.x,o.z+d.z),dir=[ex-ox,d.y,ez-oz],org=[ox-x,o.y-s.y,oz],lo=[-w/2,from,-dd/2],hi=[w/2,to,dd/2]
+  const cast=(s:Standing,from:number,to:number,x:number,w:number,dd:number,z=0)=>{
+   const [ox,oz]=local(s,o.x,o.z),[ex,ez]=local(s,o.x+d.x,o.z+d.z),dir=[ex-ox,d.y,ez-oz],org=[ox-x,o.y-s.y,oz-z],lo=[-w/2,from,-dd/2],hi=[w/2,to,dd/2]
    let a=0,b=Infinity
    for(let i=0;i<3;i++){
     if(Math.abs(dir[i]!)<1e-9){if(org[i]!<lo[i]!||org[i]!>hi[i]!)return;continue}
@@ -45,7 +45,7 @@ export function buildView(ground:(x:number,z:number)=>number|null,home:{x:number
   for(const s of site.standing){
    if(s===skip)continue
    // Thin rails and flat slabs get a little extra to hold on to.
-   for(const q of s.kind.solids.length?s.kind.solids:[{...s.kind.base,to:s.kind.flat?.06:.6}])cast(s,q.from??0,q.to,q.x??0,Math.max(.3,q.w),Math.max(.3,q.d))
+   for(const q of s.kind.bulk?[...s.kind.solids,...s.kind.bulk]:s.kind.solids.length?s.kind.solids:[{...s.kind.base,to:s.kind.flat?.06:.6}])cast(s,q.from??0,q.to,q.x??0,Math.max(.3,q.w),Math.max(.3,q.d),q.z)
   }
   return best?{x:o.x+d.x*near,y:o.y+d.y*near,z:o.z+d.z*near,on:best}:land
  }
@@ -54,7 +54,7 @@ export function buildView(ground:(x:number,z:number)=>number|null,home:{x:number
   const s=hit.on,b=s?.kind.top
   if(!s||!b)return hit
   const y=s.y+b.to,at=level(px,py,y),[u,v]=local(s,at.x,at.z),w=(s.kind.run??b.w)/2-.05,dd=b.d/2-.05
-  const [x,z]=place(s,T.MathUtils.clamp(u,-w,w),s.kind.run?0:T.MathUtils.clamp(v,-dd,dd))
+  const [x,z]=place(s,T.MathUtils.clamp(u,-w,w),s.kind.run?0:T.MathUtils.clamp(v,(b.z??0)-dd,(b.z??0)+dd))
   return {x,z,y,on:s}
  }
  return {

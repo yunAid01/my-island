@@ -2,6 +2,8 @@
 import {validProfile} from '../profile-state.js'
 import {villageMail} from '../village-mail.js'
 import {giftOps,villageGifts} from '../village-gifts.js'
+import {villagePresents} from '../village-presents.js'
+import {presentOps} from '../../src/world/presents/present-round.js'
 import {validFreePlots} from '../../src/world/farming/free-farm-save.js'
 import {fourWorlds} from '../../src/world/four-worlds.js'
 import {transact,sessionAlive,fourRpc} from './store.js'
@@ -24,6 +26,7 @@ export async function fourProfile(key,member,body,rpc=fourRpc){
    {write:{save:body.state},result:reply(200,{revision:body.revision+1})},rpc)
  }
  if(giftOps.includes(body.op))return villageGifts(key,member.role,body,member,(k,_slot,apply)=>worldPart(k,member,'gifts',{},apply,rpc))
+ if(presentOps.includes(body.op))return villagePresents(key,member.role,body,member,(k,_slot,apply)=>worldPart(k,member,'presents',{},apply,rpc))
  if(typeof body.op==='string'&&body.op.startsWith('village'))
   return villageMail(key,member.role,body,member,(k,slot,apply)=>worldPart(k,member,'mail-'+slot,{letters:[]},apply,rpc))
  return reply(400)
