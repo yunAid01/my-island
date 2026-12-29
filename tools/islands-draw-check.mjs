@@ -23,7 +23,7 @@ await new Promise(ok=>server.once('listening',ok))
 const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 // Both pictures in one breath, so that nothing moves in between.
 const compare=()=>{
- const {renderer,scene,camera,picture,walk}=window.campus||window.park||window.city,gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
+ const {renderer,scene,picture}=window.campus||window.park||window.city,gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
  const read=()=>{const a=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);return a}
  const calls=draw=>{const was=renderer.info.autoReset;renderer.info.autoReset=false;renderer.info.reset();draw();renderer.info.autoReset=was;return renderer.info.render.calls}
  const after=calls(()=>picture.draw()),a=read(),shotA=renderer.domElement.toDataURL()
