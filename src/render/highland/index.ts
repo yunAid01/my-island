@@ -4,6 +4,8 @@ import * as T from 'three'
 import {activeCliffGuards,highlandLanes,highlandLevel,highlandOutside,highlandReserved} from '../../world/homestead/highland.ts'
 import {hillHamletReserved} from '../../world/residents/club/hill-hamlet.ts'
 import {parkLanes} from '../../world/homestead/hill-park.ts'
+import {hillBusLane} from '../../world/homestead/hill-bus-lane.ts'
+import {hillBays} from '../../world/island-bus/station-bay.ts'
 import {dkrcFlags} from './dkrc-flags.ts'
 import {terrainMesh} from '../garden-terrain-sample.ts'
 import {browGuards,northCliffConnectors,guardFoot} from './cliff-connectors.ts'
@@ -27,7 +29,9 @@ export type HillPreview={lanes:readonly Lane[],reserved:(x:number,z:number)=>boo
 // Inside the hill park the walks are laid by the park itself, up to these two gates.
 const eastGate=[-6.5,-111] as const,southGate=[-24,-102.2] as const
 function trail(k:Joiner,extra:readonly Lane[]=[]){
- const lanes=[...highlandLanes.slice(1),parkLanes[0],[...parkLanes[1].slice(0,-1),eastGate],...extra.map(lane=>[southGate,...lane.slice(1)])]
+ const lanes=[...highlandLanes.slice(1),parkLanes[0],[...parkLanes[1].slice(0,-1),eastGate],...extra.map(lane=>[southGate,...lane.slice(1)]),...(extra.length?[hillBusLane]:[])]
+ // The lay-bys of the minibus lie beside the way, a hair lower.
+ if(extra.length)hillBays.forEach((lane,i)=>laneSlabs(k,highlandLevel-.012+i*.002,lane))
  lanes.forEach((lane,i)=>laneSlabs(k,highlandLevel+i*.005,lane))
 }
 // One timber rail on stone footings runs round the whole hill, to match the

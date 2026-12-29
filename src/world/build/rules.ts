@@ -1,5 +1,5 @@
 import {nearWay,onPlot} from './plots.ts'
-import {doorPaths,homeRoads} from '../homestead/roads.ts'
+import {doorPaths,homeRoads,roadDeck} from '../homestead/roads.ts'
 import {hillLot} from '../homestead/sites.ts'
 import {kindOf} from './kinds.ts'
 import {buildLimit} from './save.js'
@@ -16,7 +16,7 @@ export const ownIsland=onPlot
 // stand across it as long as its posts leave the way clear.
 function onRoad(role:number,p:Piece,y:number,floor:number){
  const kind=kindOf(p.code)!
- return (kind.flat?[kind.base]:kind.wet?[kind.base,...kind.bulk!]:kind.work!==undefined?[kind.base]:kind.solids.length?kind.solids:[kind.base]).some(b=>y+(b.from??0)<floor+2.2&&spread(p,b,.6,0).some(([x,z])=>nearWay(role,x,z,kind.flat?.9:clearWay)))
+ return (kind.flat?[kind.base]:kind.wet?[kind.base,...kind.bulk!]:kind.work!==undefined?[kind.base]:kind.solids.length?kind.solids:[kind.base]).some(b=>y+(b.from??0)<floor+2.2&&spread(p,b,.6,0).some(([x,z])=>nearWay(role,x,z,kind.flat?.9:clearWay)||!kind.flat&&!kind.wet&&roadDeck(x,z)!==undefined))
 }
 // Nothing is built over a planted bed, nor low above one.
 const onBeds=(w:World,p:Piece)=>{const k=kindOf(p.code)!;return !!w.beds&&[k.base,...k.solids,...k.bulk??[]].some(b=>(b.from??0)<2&&spread(p,b,.45,0).some(([x,z])=>w.beds!(x,z)))}

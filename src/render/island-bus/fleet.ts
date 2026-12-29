@@ -1,0 +1,41 @@
+import type * as T from 'three'
+import {driverSeat,inBus} from '../../world/island-bus/seats.ts'
+import type {Place} from '../../world/island-bus/lane.ts'
+import {busRoads} from '../../world/island-bus/road.ts'
+import {busName,ends,signPlace,stationNames} from '../../world/island-bus/stand.ts'
+import {busDriver,type BusDriver} from './driver.ts'
+import {islandBus,type IslandBus} from './model.ts'
+import {busStop} from './sign.ts'
+
+type Spot={x:number,z:number}
+export type Look={at:Place,metres:number,speed:number,push:number,post:Place,aboard:number,wave:number}
+const busSight=170,driverSight=60
+// What is drawn: a bus for each bridge and one to spare for a friend who is
+// driven the other way. Models are made when somebody first comes near.
+export function busFleet(root:T.Object3D){
+ const buses:IslandBus[]=[],drivers:BusDriver[]=[],jobs=busRoads().flatMap((_,i)=>ends.map(way=>()=>{
+  const p=signPlace(i,way),sign=busStop(way>0?busName(i)+' 방면':stationNames[i]!+' 방면',i*2+(way>0?0:1))
+  sign.position.set(p.x,p.y,p.z);sign.rotation.y=p.yaw+Math.PI/2;root.add(sign)
+ }))
+ jobs.push(()=>{for(let i=0;i<busRoads().length;i++){const b=buses[i]=islandBus();b.root.visible=false;root.add(b.root)}})
+ return {
+  build(){const next=jobs.shift();next?.();return !!next},
+  draw(i:number,look:Look|undefined,t:number,dt:number,eye:Spot){
+   const far=look?Math.hypot(look.at.x-eye.x,look.at.z-eye.z):Infinity,seen=far<busSight
+   if(seen&&!buses[i]&&!jobs.length){buses[i]=islandBus();root.add(buses[i]!.root)}
+   const bus=buses[i],close=far<driverSight
+   if(bus)bus.root.visible=seen
+   if(close&&!drivers[i]&&bus){drivers[i]=busDriver();root.add(drivers[i]!.root)}
+   const driver=drivers[i];if(driver)driver.root.visible=close
+   if(!seen||!look||!bus)return
+   const {at,post,aboard}=look
+   bus.root.position.set(at.x,at.y,at.z);bus.root.rotation.set(at.pitch,at.yaw,0,'YXZ');bus.roll(look.metres,t,look.speed,look.push)
+   if(!close||!driver)return
+   // He hops from his place beside the bus into the seat and back again.
+   const q=inBus(at,driverSeat,.6),u=aboard*aboard*(3-2*aboard),hop=Math.sin(Math.PI*u)*1.1
+   driver.root.position.set(post.x+(q.x-post.x)*u,post.y+(q.y-post.y)*u+hop,post.z+(q.z-post.z)*u)
+   driver.root.rotation.y=aboard>.5?at.yaw:post.yaw
+   driver.tick(t,dt,look.wave,aboard>.9?1:0)
+  }
+ }
+}

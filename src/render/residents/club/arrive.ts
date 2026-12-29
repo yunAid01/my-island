@@ -16,6 +16,7 @@ export function newcomersHere(scene:T.Object3D,reset:()=>void,lives:boolean,ente
   tick(p:T.Vector3,visible:boolean,t:number,away?:Understudies){if(!lives)return;if(!here){here=make?.(scene,reset,enter);if(roster)here?.setWorldRoster(roster)}return here?.tick(p,visible,t,away)},
   samples:()=>here?.samples()??[],
   open:()=>!!here?.open(),
+  roots:()=>here?.roots()??[],
   shot:()=>here?.shot(),
   finder:(leave:()=>void,walkTo:Walk)=>here?.finder(leave,walkTo)??[]
  }

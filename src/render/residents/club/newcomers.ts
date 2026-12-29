@@ -61,6 +61,7 @@ export function newcomers(scene:T.Object3D,reset:()=>void,enter:Enter){
    return home&&here(home.id)&&{label:club[home.id].name+'의 집 들어가기',run:()=>{reset();enter(all[home.id].model(),club[home.id])}}
   },
   open:()=>ear.open()||each.some(one=>one.open()),
+  roots:()=>ids.filter(here).map(id=>all[id].model().root),
   shot:()=>each.map(one=>one.shot()).find(Boolean),
   finder:(leave:()=>void,walkTo:Walk)=>ids.filter(here).map(id=>all[id].finder(leave,walkTo))
  }
