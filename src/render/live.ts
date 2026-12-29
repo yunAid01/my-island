@@ -31,7 +31,7 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
 }
 
 function room(role:number,channel:string,revision:Revision,privateRoom:boolean,world?:WorldConnection,budget=false,secondary=false,farm?:()=>number|undefined){
- let receive:((msg:Chat)=>void)|undefined,caller:((from:number,mail:unknown)=>void)|undefined
+ const callers:((from:number,mail:unknown)=>void)[]=[];let receive:((msg:Chat)=>void)|undefined
  let receipt:(id:string)=>void=()=>{}
  const retries=new Map<string,Pending>()
  const accepted=new Set<string>()
@@ -104,7 +104,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
     }
     if(privateRoom||packet.to!==undefined&&packet.to!==session||id&&previous&&id!==previous.session)return
     if(m.payload.event==='farm-visible'){fieldHints.receive(packet,previous?.session);return}
-    if(m.payload.event==='visit'){if(id&&previous&&packet.to===session)caller?.(packet.role,packet.mail)}
+    if(m.payload.event==='visit'){if(id&&previous&&packet.to===session)for(const hear of callers)hear(packet.role,packet.mail)}
     else if(m.payload.event==='chat'){
      const msg=readChat(packet,role)
      if(!msg||!receive)return
@@ -152,7 +152,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  },60)
  return {
   listen:(onMessage:(msg:Chat)=>void,onReceipt:typeof receipt)=>{receive=onMessage;receipt=onReceipt},
-  visits:(hear:NonNullable<typeof caller>)=>{caller=hear},
+  visits:(hear:(typeof callers)[number])=>{callers.push(hear)},
   // One phone to one phone; pages that do not know the event ignore it.
   visit:(to:number,mail:object)=>{
    const slot=current(to);if(!ready||!slot?.session||revision()===null)return false
