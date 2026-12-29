@@ -7,8 +7,9 @@ export type Owner=Point&{yaw:number}
 export type Order={command:PetCommand,start:number,x:number,z:number}
 /** Where one pet should be and what it does there. `roll` tips the whole animal
  * around its tummy, `hop` lifts it mid-run; everything else is an ordinary
- * step the rigs already know. Runners make room for each other, except for the one in the `lead`. */
-export type Act=Point&{yaw:number,run:boolean,roll:number,hop:number,speed?:number,lead?:boolean,pose?:DanceStep}
+ * step the rigs already know. Runners make room for each other, except for the one in the `lead`.
+ * `lie` lays the pet on its back, from 0 to 1. */
+export type Act=Point&{yaw:number,run:boolean,roll:number,hop:number,speed?:number,lead?:boolean,lie?:number,asleep?:boolean,pose?:DanceStep}
 const {sin,cos,PI}=Math,tau=2*PI
 const ramp=(v:number)=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u)}
 export const still=(open:number,reach:number,rest:Partial<DanceStep>={}):DanceStep=>{

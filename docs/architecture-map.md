@@ -68,7 +68,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 
 | 기능 | 규칙 | 렌더·UI | 검수 |
 |---|---|---|---|
-| 펫 명령 (F 버튼 위 모음, 늦게 받음; 친구에게는 `visit` 메시지로 명령 이름만 보냄) | src/world/pet-commands/{data,acts}.ts, 공·원반 던지기 {fetch,fetch-acts}.ts | src/render/pet-commands/{bar,stage,index,fetching,toy-form}.ts, src/render/toy-toss.ts | tests/pet-commands/, tools/pet-commands-{check,sync-check,studio}.mjs, tools/pet-fetch-studio.mjs |
+| 펫 명령 (F 버튼 위 모음, 늦게 받음; 친구에게는 `visit` 메시지로 명령 이름만 보냄) | src/world/pet-commands/{data,acts}.ts, 공·원반 던지기 {fetch,fetch-acts}.ts, 가만히 있을 때 놀기 {idle-plan,idle-acts,idle-gags}.ts (섬 시계로 정해 메시지 없음) | src/render/pet-commands/{bar,stage,index,fetching,toy-form,idling,idle-props}.ts, src/render/toy-toss.ts | tests/pet-commands/, tools/pet-commands-{check,sync-check,studio}.mjs, tools/pet-{fetch,idle}-studio.mjs |
 | 여행 동행 | src/world/{travel-companion,travel-pet-follow}.ts | src/render/{crew,travel-pet-follow,city,theme-park}.ts | tests/travel-companion.test.mjs, tests/travel-pet-follow.test.mjs, tools/travel-pet-check.mjs |
 | 첫 접속·프레임 | src/app/later-room.ts | src/render/{shadow-beat,warm-shaders,bake-paint,graphics-quality}.ts, web/index.html, tools/{island-pack,build}.mjs, api/game.js | tests/island-pack.test.mjs, tests/render/{frame-pacing,graphics-quality}.test.mjs |
 | 옷가게·계절 옷 | src/world/{player-clothes,season-clothes}.ts | src/render/{season-motifs,season-cuts,player-clothes,tailor-menu,shop-goods}.ts | tests/{season-clothes,player-clothes}.test.mjs, tests/render/{player-clothes,tailor-menu}.test.mjs, tools/shop-crew-check.mjs |

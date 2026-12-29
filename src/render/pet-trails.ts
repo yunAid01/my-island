@@ -23,7 +23,7 @@ export function movePetTeams(teams:readonly Team[],players:readonly {root:Group}
   if(!players[i]!.root.visible){clock.reset();return}
   if(i===active&&casting){
    clock.reset()
-   team.pets.forEach((pet,j)=>{if(!frame.staying?.(pet.root))pet.move(t+i*1.2+j*.68,0,dt)})
+   team.pets.forEach((pet,j)=>{if(!frame.staying?.(pet.root)&&!pet.root.userData.commanded)pet.move(t+i*1.2+j*.68,0,dt)})
    return
   }
   const visit=i===active||shot?.groupShot?shot:undefined

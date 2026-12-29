@@ -60,8 +60,11 @@ try{
  // Role 0 and 2 are in different pairs; 0's pets arrive on 2's page as visitors.
  const [a,b]=await Promise.all([open(0),open(2)])
  for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('#crew')?.textContent.includes('2/4'),{},{timeout:90000})
- await b.waitForTimeout(2500)
- await b.screenshot({path:'.local-only/pet-orders-friend-before.png'})
+ // Nobody moves: the pets of 0 play the same game on both pages, without a message.
+ await b.waitForFunction(()=>Date.now()/1000%14>6&&Date.now()/1000%14<7,{},{timeout:60000,polling:50})
+ await b.waitForTimeout(13000)
+ await Promise.all([a.screenshot({path:'.local-only/pet-idle-own.png'}),b.screenshot({path:'.local-only/pet-idle-friend.png'})])
+ assert.equal(mails.length,0)
  await a.locator('[data-order=attention]').click()
  await b.waitForTimeout(5000)
  assert.equal(await a.locator('[data-order=attention][aria-pressed=true]').count(),1,'still standing at attention')
