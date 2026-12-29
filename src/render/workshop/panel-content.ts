@@ -1,3 +1,4 @@
+import {fruitTrees} from '../../world/provisions.ts'
 import {memberWorld} from '../../world/house-lots.ts'
 import {localLavaDraft} from '../../world/fishing/lava-fishing.ts'
 import {ownsRod,rodSpec} from '../../world/fishing/gear/fishing-rods.ts'
@@ -11,7 +12,7 @@ import {fixedFieldScope} from '../../world/farming/field-access.ts'
 import {guestStorage,selectedWorld} from '../island-storage.ts'
 import {meadowPanel,seedShop} from '../farming/meadow.ts'
 import {eastOpen} from '../../world/farming/meadow.ts'
-import {orchardPage,remaining,treeSale} from '../farming/orchard-page.ts'
+import {orchardPage,treeSale} from '../farming/orchard-page.ts'
 import {houseSizes} from '../../world/house-plan.ts'
 import {stores} from '../../world/port-shops.ts'
 import {ids,names} from '../../world/terrain.ts'
@@ -31,10 +32,10 @@ type PanelInput={
   page:number,patch:number,seed:number,cell:number,treeKind:number,temporary:boolean,
   freeCell:Point|undefined,plots:WorkshopState['plots'],farmTime:()=>number,
   freeObstacle:(x:number,z:number)=>boolean,riceBlocked:(slot:number)=>boolean,
-  nearest:()=>{i:number}|undefined,awayTree:(range:number)=>CloseUp|undefined
+  awayTree:(range:number)=>CloseUp|undefined
 }
 export function renderWorkshopPanel(input:PanelInput){
- const {ctx,panel,s,owners,page,patch,seed,cell,treeKind,temporary,freeCell,plots,farmTime,freeObstacle,riceBlocked,nearest,awayTree}=input
+ const {ctx,panel,s,owners,page,patch,seed,cell,treeKind,temporary,freeCell,plots,farmTime,freeObstacle,riceBlocked,awayTree}=input
  const online=!!ctx.profile||guestStorage()
  const sharedTeam=selectedWorld()!=='kkuik'?'world':guestStorage()?'guests':'owners'
  const sharedLink=ctx.onHome()&&ctx.garden?button('patch0','공동 풍차밭 보기'):''
@@ -101,11 +102,9 @@ export function renderWorkshopPanel(input:PanelInput){
      (!s.axe?button('away-axe',prices.axe+'마일로 도끼 구입',s.miles<prices.axe):
       tree?button('away-chop','가까운 나무로 걸어가서 베기'):'숲의 나무들이 다시 자라고 있어.')
    }
-   const target=nearest()
-   const left=remaining(Math.min(...s.cut)-islandNow())
-   return '<div><span>서쪽 들판<br><small>사과 · 귤 · 복숭아</small></span>'+button('orchard-open',s.orchard?'내 과수원':'과수원 만들기')+'</div>'+
-    '<p>가까운 사과나무로 이동해서 벨 거야. 한 그루에서 목재 3개와 30마일을 얻고, 1시간 뒤 새 나무가 자라. 다른 섬에서도 도끼를 누르면 그 섬의 원목을 얻을 수 있어!</p>'+
-    (!s.axe?button('tab3','도끼 사러 가기'):target?button('chop'+target.i,'도끼로 나무 베기'):left+' 뒤에 다시 벨 수 있어.')
+   return '<div><span>서쪽 들판<br><small>'+fruitTrees.map(f=>f.name).join(' · ')+'</small></span>'+button('orchard-open',s.orchard?'내 과수원':'과수원 만들기')+'</div>'+
+    '<p>섬에 서 있는 나무는 모두 벨 수 있어. 한 그루에서 목재 3개와 30마일을 얻고, 그루터기는 1시간 뒤 다시 나무로 자라. 과일나무는 베지 않고 열매만 딸 수도 있어!</p>'+
+    (!s.axe?button('tab3','도끼 사러 가기'):awayTree(Infinity)?button('away-chop','가까운 나무로 걸어가서 베기'):'나무들이 다시 자라고 있어.')
   }
   if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','내 섬 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
    owners.map((owner,j)=>{

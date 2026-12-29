@@ -19,14 +19,15 @@ const plate=new T.Object3D()
  * keeps walking underneath, so a pet always has a safe place to return to. */
 export function commandStage(){
  const borrowed=new Map<number,Borrowed>()
- function giveBack(slot:number,matrix=true){
+ /** A pet in the middle of its own trick stays on the trick's stage; anyone else is free again. */
+ function giveBack(slot:number){
   const b=borrowed.get(slot)
   if(!b)return
   borrowed.delete(slot)
   const {root}=b.actor
   delete root.userData.commanded
   if(b.lift){b.lift.rotation.z=0;b.lift.position.x=0}
-  if(matrix){root.matrixAutoUpdate=true;root.updateMatrix()}
+  if(!root.userData.performing){root.matrixAutoUpdate=true;root.updateMatrix()}
  }
  function draw(b:Borrowed,act:Act|undefined,t:number,dt:number,floor:Floor,people:readonly Owner[]){
   const {actor:{root,move},lift,pos}=b

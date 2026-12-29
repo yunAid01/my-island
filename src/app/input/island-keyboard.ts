@@ -26,7 +26,8 @@ import type {handTools} from '../../render/hand-tools.ts'
 import type {walkCamera} from '../../render/walk-camera.ts'
 import type {movementInput} from '../movement-input.ts'
 
-export type InteractionAction={label:string,run:()=>void}
+/** `swing` marks what the weapon in hand does. While it is offered, Space is for swinging and F for the rest. */
+export type InteractionAction={label:string,run:()=>void,swing?:boolean}
 type KeyboardContext={
  quality:Pick<ReturnType<typeof graphicsQuality>,'open'>,
  firPortrait:boolean,setFir:(show:boolean)=>void,
@@ -97,6 +98,14 @@ export function islandKeyboard(read:()=>KeyboardContext){
   }
   if(studio.open()||studio.working())return
   if(hammer.key(e))return
+  const swing=[action,shortcut].find(a=>a?.swing)
+  if(swing&&!angler.busy()&&(e.code==='Space'||e.code==='KeyF')){
+   e.preventDefault()
+   // Tapped as fast as you like or simply held down, one swing follows the other.
+   if(e.code==='Space')swing.run()
+   else if(!e.repeat){if(swing!==action&&action)action.run();else if(tour.trip.where()==='moon')leap();else greet()}
+   return
+  }
   if(!angler.busy()&&e.code==='KeyF'&&shortcut){
    e.preventDefault()
    if(!e.repeat)shortcut.run()

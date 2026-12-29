@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {homeWoodlandSites,woodlandCuts,nearestWoodland,fellWoodland} from '../src/world/home-woodland.ts'
 import {treeHour} from '../src/world/orchard.ts'
-import {woodland,woodlandFor} from '../src/render/woodland.ts'
+import {homeStand} from '../src/render/timber/stand.ts'
 import {ground} from '../src/world/journey.ts'
 import {axeReach} from '../src/world/island-trees.ts'
 import {townBlocked} from '../src/world/new-town.ts'
@@ -40,15 +40,16 @@ test('axe, single reward, one-hour regrowth, malformed ledger and local save iso
  assert.equal(settlement(JSON.stringify({localWoodlandCuts:cuts})).localWoodlandCuts,undefined)
 })
 test('actual instanced woodland swaps only cut tree for a stump and regrows',()=>{
- const home=new T.Scene(),root=woodland(home),draw=woodlandFor(home)
- const count=()=>root.children.reduce((n,m)=>n+m.count,0)
- const now=Date.now(),cuts=woodlandCuts(null,now)
- assert.equal(count(),88)
- cuts[0]=now+treeHour
- draw(cuts,-1,Infinity,now)
- assert.equal(count(),87)
- draw(cuts,-1,Infinity,now+treeHour)
- assert.equal(count(),88)
+ const {root,spots,draw}=homeStand(new T.Scene())
+ const count=()=>root.children.filter(m=>m.isInstancedMesh).reduce((n,m)=>n+m.count,0)
+ const stumps=root.getObjectByName('woodland-stumps')
+ const now=Date.now(),grove={cut:i=>i===0?now+treeHour:0,picked:()=>0}
+ assert.ok(spots.length>=88)
+ assert.equal(count(),spots.length)
+ draw(grove,now,1)
+ assert.deepEqual([count(),stumps.count],[spots.length-1,1])
+ draw(grove,now+treeHour,2)
+ assert.deepEqual([count(),stumps.count],[spots.length,0])
 })
 
 test('each new woodland tree has a dry chopping stance',()=>{

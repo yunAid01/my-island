@@ -6,8 +6,15 @@ const ease=T.MathUtils.smoothstep
 const colours={
  apple:[0xc41029,0xff5730,0xffecac],
  orange:[0xef6309,0xffb81a,0xffda69],
- peach:[0xff536f,0xffd299,0xffedbc]
+ peach:[0xff536f,0xffd299,0xffedbc],
+ pear:[0xd3a036,0xf6e07c,0xfff6d2],
+ cherry:[0xa50d2a,0xf0384a,0xff9a86],
+ persimmon:[0xe2550c,0xff9a38,0xffc05e],
+ lemon:[0xeab90e,0xfff06a,0xfff6b8],
+ plum:[0x45206c,0x9a58bc,0xf2b968]
 } as const
+// Half width and height, how far the shoulders draw in, and pointed ends.
+const builds={pear:[.196,.215,.42,0],cherry:[.165,.158,0,0],persimmon:[.206,.142,.05,0],lemon:[.166,.176,0,.05],plum:[.172,.192,.06,0]} as const
 const biteAxis=new T.Vector3(-.77,.53,.35).normalize()
 const side=new T.Vector3(0,1,0).cross(biteAxis).normalize()
 const up=biteAxis.clone().cross(side)
@@ -32,10 +39,15 @@ function profile(kind:FruitKind,bitten:boolean){
    const r=.192*(1+.092*y+.033*lobe)
    v.set(x*r,y*.19-.046*Math.max(0,y)**15+.024*Math.max(0,-y)**12,z*r)
    shade.copy(red).lerp(light,.36+.26*y+.14*lobe+.17*x)
-  }else if(kind==='orange'){
+  }else if(kind==='orange'||kind==='persimmon'){
    const r=.184+.003*Math.cos(10*lon)*(1-y*y)
    v.set(x*r,y*.16-.017*y**13,z*r)
    shade.copy(red).lerp(light,.52+.35*y+.11*Math.cos(10*lon))
+  }else if(kind in builds){
+   const [wide,tall,neck,tip]=builds[kind as keyof typeof builds]
+   const r=wide*(1-neck*ease(y,-.25,.75))
+   v.set(x*r,y*tall+tip*Math.sign(y)*Math.abs(y)**9,z*r)
+   shade.copy(red).lerp(light,.45+.3*y+.2*x)
   }else{
    const seam=Math.exp(-x*x*63)
    const r=.188*(1+.125*y)
@@ -78,7 +90,7 @@ export function fruitModel(root:T.Group,kind:FruitKind){
  fruit.name='orchard-fruit'
  fruit.castShadow=fruit.receiveShadow=true;root.add(fruit)
  if(kind==='orange'){
-  for(let i=0;i<5;i++)shape(root,blade,0x538331,0,.148,0,.35,.43,1).rotation.set(-1.72,0,i*1.257)
+  for(let i=0;i<5;i++)shape(root,blade,0x538331,0,kind==='orange'?.148:.138,0,.35,.43,1).rotation.set(-1.72,0,i*1.257)
  }else{
   shape(root,stalk,0x733720,0,.132,0)
   shape(root,blade,0x509d38,-.004,.199,.005,1,1,1).rotation.x=-.43

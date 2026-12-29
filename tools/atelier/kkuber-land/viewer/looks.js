@@ -1,6 +1,7 @@
 // One set of switches for every campus material: snow on top faces, rain wetness, lit windows, trees in the wind.
 import * as THREE from 'three';
 import { see } from '../../explore/cut.js';
+import { shareShader } from '../../../../src/render/crowd-batch/shared-shader.ts';
 import { grainOf, ground, kindOf, LAWN, roughOf, STRATA } from './grain.js';
 
 export const looks = { snow: { value: 0 }, wet: { value: 0 }, night: { value: 0 }, time: { value: 0 }, wind: { value: 0.2 }, zenith: { value: new THREE.Color('#4aaee6') }, horizon: { value: new THREE.Color('#b8ecf0') } };
@@ -39,6 +40,9 @@ export function dress(material) {
       #ifdef USE_INSTANCING
         mw = modelMatrix * instanceMatrix;
       #endif
+      #ifdef USE_BATCHING
+        mw = modelMatrix * batchingMatrix;
+      #endif
       ${leaf ? 'float ph = mw[3].x * .13 + mw[3].z * .17; transformed.x += sin(time * 1.5 + ph + position.y * .5) * position.y * .018 * wind; transformed.z += cos(time * 1.2 + ph) * position.y * .014 * wind;' : ''}
       wp = (mw * vec4(position, 1.)).xyz; wn = normalize(mat3(mw) * normal); ${feel ? feel.vertex : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 wp, wn; varying vec2 grainUV; ${feel ? 'uniform sampler2D islandGrain;' : whole ? ground.noise : ''} uniform float snow, wet, night, time; uniform vec3 zenith, horizon;\nfloat cell(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }\nfloat soft(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0, 1); return mix(mix(mix(cell(i), cell(i + e.yxx), f.x), mix(cell(i + e.xyx), cell(i + e.yyx), f.x), f.y), mix(mix(cell(i + e.xxy), cell(i + e.yxy), f.x), mix(cell(i + e.xyy), cell(i + 1.), f.x), f.y), f.z); }`)
@@ -55,6 +59,7 @@ export function dress(material) {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glass ? 'totalEmissiveRadiance += mirror * (1. - night * .9); float room = cell(floor(wp / vec3(6., 3.9, 6.)) + 7.); totalEmissiveRadiance += mix(vec3(1., .72, .38), vec3(.8, .9, 1.), step(.75, fract(room * 7.))) * night * step(.48, room) * (.8 + 1.1 * fract(room * 13.));' : ''}${lamp ? 'totalEmissiveRadiance += vec3(1., .78, .45) * (.05 + night * 3.);' : ''}`);
     if (!whole) see(s);
   };
+  shareShader(material);
 }
 
 /** Soft pools of light round every street lamp, drawn as additive points. */

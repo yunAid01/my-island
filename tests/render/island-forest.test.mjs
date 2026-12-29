@@ -70,7 +70,7 @@ test('batches share the orchard fall, scatter wood, persist one stump per seat, 
   const count=grove.count
   const stump=()=>root.getObjectByName('orchard-stumps').count
   assert.equal(forest.nearest(p.x,p.z,3),p)
-  assert.ok(forest.chop(p,home))
+  assert.ok(forest.chop(p,home,p))
   forest.tick(0)
   assert.equal(stump(),0)
   assert.equal(grove.count,count)
@@ -80,7 +80,7 @@ test('batches share the orchard fall, scatter wood, persist one stump per seat, 
   forest.tick(Infinity)
   assert.equal(grove.count,count-1)
   assert.equal(forest.nearest(p.x,p.z,3),undefined)
-  assert.equal(forest.chop(p,home),undefined)
+  assert.equal(forest.chop(p,home,p),undefined)
   seat=1;forest.tick(Infinity);assert.equal(stump(),0)
   seat=0;forest.tick(Infinity);assert.equal(stump(),1)
   show('amazon',1);assert.equal(stump(),0)

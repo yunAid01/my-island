@@ -92,7 +92,7 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
  const panel=document.createElement('dialog')
  panel.id='toolBelt'
  panel.setAttribute('aria-labelledby','toolHeading')
- panel.innerHTML=`<div class="beltHead"><div><h2 id="toolHeading">도구 바꾸기</h2><span>도구를 고른 뒤 화면의 F 또는 Space 버튼을 눌러요.</span></div><button type="button">닫기</button></div>
+ panel.innerHTML=`<div class="beltHead"><div><h2 id="toolHeading">도구 바꾸기</h2><span>도구를 고른 뒤 화면의 F 또는 Space 버튼을 눌러요. 칼과 창은 어디서든 Space로 휘둘러요.</span></div><button type="button">닫기</button></div>
  <div class="gear"></div><div class="purchase"><span>도끼와 물뿌리개는 마일 상점이나 제작대에서 구해요.</span><button type="button">상점 가기</button></div>`
  document.body.append(panel)
  const gear=panel.querySelector<HTMLElement>('.gear')!

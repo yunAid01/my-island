@@ -8,6 +8,7 @@ export const petGemKinds:6
 export const petTrailKinds:4
 export const petCharmKinds:3
 export const petIsleKinds:9
+export const petTeamKinds:3
 export function isPetSet(n:unknown):n is number
 export const dressedPets:readonly string[]
 export type Shares={held:number[],spent:number[]}

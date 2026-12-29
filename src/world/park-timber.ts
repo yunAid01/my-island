@@ -26,7 +26,7 @@ export const parkTrees=[-1,1].flatMap(s=>[
 // Measured from the existing authored model's lowest .5 local units: roots
 // of pine/maple/willow, birch's slender trunk and fir's low skirt. Scale the
 // disk with the actual rendered tree, not one fixed square for every species.
-export const parkTreeBaseRadius={pine:1.82,maple:1.82,willow:1.82,birch:.48,fir:.81} as const
+export const parkTreeBaseRadius={pine:.82,maple:.91,willow:.91,birch:.49,fir:1.08} as const
 export function parkTreeBlocked(x:number,z:number){return parkTrees.some(t=>solidCircle(x,z,t.x,t.z,parkTreeBaseRadius[t.kind]*t.size))}
 export function treeGoal(i:number){
  const tree=parkTrees[i]!

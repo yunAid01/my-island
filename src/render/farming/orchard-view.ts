@@ -5,7 +5,8 @@ import {farmContact} from '../../world/farming/farm-motion.ts'
 import {group,shape,oval,box,batch} from '../toys.ts'
 import {treeFall} from '../settlement-view.ts'
 
-import {sapling} from './fruit-tree.ts'
+import {fruitTree} from '../trees/fruits.ts'
+import {treePaint} from './tree-finish.ts'
 
 export const orchardDuration=3.3
 const bed=new T.CylinderGeometry(.91,1,1,14)
@@ -71,11 +72,10 @@ export function orchardView(home:T.Scene){
  root.visible=false
  const create=()=>{
   const open=soil(root)
-  const templates=new Map<number,ReturnType<typeof sapling>>()
   const slots=orchardSites.map(([x,z])=>group(root,x,0,z))
   const fall=treeFall(root,slots,true)
   const cut=slots.map(()=>0)
-  const trees=new Map<number,{kind:number,trunk:T.Group,fruit:T.Group}>()
+  const trees=new Map<number,{kind:number,tree:T.Mesh}>()
   return (record:Orchard,now:number,active:number,job:string,dt:number)=>{
    open(record.trees.length>orchardStart,job==='orchard'?dt:undefined)
    for(const [i,slot] of slots.entries()){
@@ -87,19 +87,18 @@ export function orchardView(home:T.Scene){
      continue
     }
     if(!model||model.kind!==tree.kind){
-     if(!templates.has(tree.kind))templates.set(tree.kind,sapling(tree.kind))
-     const src=templates.get(tree.kind)!
-     model={kind:tree.kind,trunk:src.trunk.clone(),fruit:src.fruit.clone()}
-     model.fruit.name='fruit-'+i
-     slot.clear().add(model.trunk,model.fruit)
+     model={kind:tree.kind,tree:new T.Mesh(fruitTree(tree.kind).bare,treePaint)}
+     model.tree.name='orchard-tree-'+i;model.tree.castShadow=model.tree.receiveShadow=true
+     slot.clear().add(model.tree)
      trees.set(i,model)
     }
     const state=treeStage(tree,now)
     const waiting=active===i&&dt<farmContact
     const growth=1-(tree.grown-now)/(fruitTrees[tree.kind]!.minutes*60000)
     slot.scale.setScalar(state==='sprout'?.18+.82*T.MathUtils.smoothstep(growth,0,1):1)
-    model.trunk.visible=!(waiting&&job==='plant')
-    model.fruit.visible=state==='ripe'||(waiting&&job==='harvest')
+    model.tree.visible=!(waiting&&job==='plant')
+    const {full,bare}=fruitTree(tree.kind)
+    model.tree.geometry=state==='ripe'||(waiting&&job==='harvest')?full:bare
    }
    fall(cut,job,active,dt,now)
   }

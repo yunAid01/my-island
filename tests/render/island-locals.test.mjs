@@ -32,3 +32,14 @@ test('they stand on open ground, stroll near home, make room and turn to whoever
  assert.ok(Math.sin(a.yaw)*away>.99,'faces the player');assert.ok(a.body.last.speaking)
  const at={x:a.at.x+.2,y:.5,z:a.at.z};people.beside(at);assert.ok(Math.hypot(at.x-a.at.x,at.z-a.at.z)>.9)
 })
+
+test('stepping away from a second island resident cannot push you back into the first',t=>{
+ globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})}
+ t.after(()=>{delete globalThis.document})
+ const floor=near([new T.Mesh(new T.BoxGeometry(80,1,80))])
+ const people=company({scene:new T.Scene(),list:[{at:[0,0]},{at:[1.5,0]}],floor,solid:floor,sea:-5})
+ for(const p of people.all){p.at={x:p.x,y:.5,z:0};p.body={root:{visible:true}}}
+ const at={x:.2,y:.5,z:0}
+ people.beside(at)
+ for(const p of people.all)assert.ok(Math.hypot(at.x-p.at.x,at.z-p.at.z)>=1.049)
+})

@@ -1,4 +1,6 @@
 import type {islandForest} from '../island-forest.ts'
+import type {homeStand} from '../timber/stand.ts'
+import type {Wire} from '../build/share.ts'
 import {type Region} from '../../world/terrain.ts'
 import type * as T from 'three'
 import {type sharedGarden} from '../farming/garden-sync.ts'
@@ -9,7 +11,7 @@ export type Host={
  garden:ReturnType<typeof sharedGarden>|null,resources?:import('../resource-sync.ts').SharedResources|null,
  profile:import('../profile.ts').Profile|null,localTransport?:boolean,
  region:()=>Region,variant:()=>number,
- people:()=>readonly {x:number,z:number}[],home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,
+ people:()=>readonly {x:number,z:number}[],home:T.Scene,woods:ReturnType<typeof homeStand>,wire?:Wire|null,active:()=>number,player:()=>T.Group,
  timedUpgrade?:(i:number)=>boolean|undefined,upgradeRemaining?:(i:number)=>number|undefined,onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
  now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean,tilled:(plots:readonly {x:number,z:number}[])=>void
 }

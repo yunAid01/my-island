@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {highlandCliffGuards,northGuardConnectorPaths,northGuardBlocked,highlandBlocked} from '../src/world/homestead/highland.ts'
+import {highlandCliffGuards,activeCliffGuards,highlandLevel,highlandOutside,northGuardConnectorPaths,northGuardBlocked,highlandBlocked} from '../src/world/homestead/highland.ts'
 import {descentRailGap,coastDescent,hillFishingGoal,parkReserved} from '../src/world/homestead/hill-park.ts'
 import {clearTownGround} from '../src/world/new-town.ts'
 import {freeGround,decorShop} from '../src/world/village-decor.ts'
 import {canTill} from '../src/world/farming/free-farm.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
+import {walkingGround} from '../src/world/journey.ts'
 test('north rail guard follows original contour and blocks each physical segment without blocking staircase access',()=>{
  const guards=highlandCliffGuards.filter(g=>g.north)
  assert.ok(guards.length>10&&guards.length<highlandCliffGuards.length)
@@ -40,4 +41,15 @@ test('curved north connectors join both exact stair and rim posts while retainin
   }}
  }
  assertHomeRoute({x:16,z:-130},hillFishingGoal,'safe curved stair guard route')
+})
+test('the rim follows the edge round the north-east headland, with a way along it and none over it',()=>{
+ for(const guards of [highlandCliffGuards,activeCliffGuards()])for(const {from:[a,b],to:[u,v]} of guards){
+  assert.ok(Math.hypot(u-a,v-b)<3.5,[a,b,u,v].join())
+  for(let t=0;t<=1;t+=.25){const out=highlandOutside(a+(u-a)*t,b+(v-b)*t);assert.ok(out>-1.2&&out<0,[a,b,u,v,out].join())}
+ }
+ // The lawn that lay outside the old straight rail is open; the drop is not.
+ for(const [x,z] of [[42.7,-169.2],[38,-160.4],[35.6,-156]]){
+  assert.ok(northGuardBlocked(x,z));assert.equal(northGuardBlocked(x+2,z+1.3),false)
+  assert.equal(walkingGround('home',0,x+2,z+1.3),highlandLevel)
+ }
 })

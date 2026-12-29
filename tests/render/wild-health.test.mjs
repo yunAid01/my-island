@@ -71,6 +71,7 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
   assert.equal(local.model,m)
   const action=play.tick('ice',0,t,actor,'sword')
   action.run()
+  play.tick('ice',0,t+.13,actor,'sword')
   return action.label
  }
  const full=bar.material
@@ -78,8 +79,7 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
  const amber=bar.material
  assert.notEqual(full,amber)
  assert.equal(meter(other).material,full)
- assert.match(hit(.3),/♥ 2/)
- assert.equal(bar.material,amber)
+ const third=play.tick('ice',0,.3,actor,'sword');assert.match(third.label,/♥ 2/);assert.equal(bar.material,amber)
  near(m,.8,8);assert.equal(bar.visible,true)
  near(m,5,8);assert.equal(bar.visible,false)
  assert.match(hit(6),/♥ 2/)
@@ -91,11 +91,11 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
  assert.equal(tick(7.1),undefined)
  tick(7.6);assert.equal(m.visible,false)
  near(m,56.9);tick(56.9);assert.equal(m.visible,false)
- tick(57.1)
- near(m,57.2)
+ tick(57.2)
+ near(m,57.3)
  assert.ok(m.visible&&bar.visible)
  assert.equal(bar.material,full)
- assert.match(tick(57.2).label,/♥ 3/)
+ assert.match(tick(57.3).label,/♥ 3/)
 })
 
 test('matching forged weapons and pet hammers take off an extra segment each',()=>{
@@ -125,7 +125,7 @@ test('large expedition enemies have distinct sizes and a max-health meter that r
  near(heavy,0,2.8)
  const hit=play.tick('lava',0,0,actor,'sword')
  assert.ok(hit.label.includes("♥ 10/10"))
- hit.run()
+ hit.run();play.tick('lava',0,.13,actor,'sword')
  assert.equal(health.hp,9)
  assert.notEqual(bar.material,full)
  health.hit(20)
@@ -149,14 +149,13 @@ test('defeat creates a single loot pickup with a fixed random roll, even when re
  for(const t of [0,1,2]){
   near(m,t)
   const action=play.tick('ice',0,t,actor,'sword')
-  action.run()
+  action.run();play.tick('ice',0,t+.13,actor,'sword')
   assert.deepEqual(play.home.defeated,t===2?[[16],[]]:undefined)
   if(t===2)action.run()
  }
  assert.equal(healthOf(m).hp,0)
- assert.equal(awards.length,0)
- play.tick('ice',0,3,actor,'sword')
- play.tick('ice',0,3.1,actor,'sword')
+ // In the bag at the blow itself: leaving loses nothing, picking up adds nothing.
+ assert.equal(awards.length,1);play.tick('ice',0,3.1,actor,'sword');play.tick('sky',0,3.2,actor,'sword')
  assert.equal(awards.length,1)
  assert.equal(awards[0][0],'loot')
  assert.ok(awards[0][2]>=12&&awards[0][2]<=26)

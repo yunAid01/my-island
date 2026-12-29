@@ -53,7 +53,7 @@ test('reading an unchanged island writes nothing; stowing a barrel keeps its gif
 test('each barrel takes only its own sort of gift',()=>{
  const goods={fishtub:'fish:귤빛돔',fruitcrate:'fruit:2',cropbarrel:'crop:3',fieldbasket:'field:1'}
  for(const kind of Object.keys(goods))for(const [other,good] of Object.entries(goods))assert.equal(fits(kind,good),kind===other)
- assert.equal(fits('fruitcrate','fruit:3'),false);assert.equal(fits('__proto__','fish:귤'),false)
+ assert.equal(fits('fruitcrate','fruit:8'),false);assert.equal(fits('__proto__','fish:귤'),false)
 })
 test('malformed commands, stores and logs are rejected',()=>{
  for(const bad of [null,[],{},{op:'giftPut'},put(0),put(1,{n:0}),put(1,{n:100}),put(1,{n:1.5}),put(1,{good:'crop:1'}),put(1,{barrel:'5-fishtub'}),put(1,{barrel:'0-bench'}),put(1,{extra:1}),

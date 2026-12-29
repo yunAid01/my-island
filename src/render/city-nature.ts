@@ -6,6 +6,7 @@ import {cutaway,type Kit} from './city-kit.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import {tuft} from './wild-grass.ts'
 import {woodlandGeometry} from './woodland.ts'
+import {repaint} from './trees/repaint.ts'
 
 // The city's green: the very trees and grass that grow on 꾸익섬, planted in
 // grates, gardens and round the lake. Only the seaside palms are its own.
@@ -13,13 +14,7 @@ const {sin,cos,PI}=Math
 const roll=(i:number)=>{const v=sin(i*127.1+31.7)*43758.5453;return v-Math.floor(v)}
 
 // A maple dressed for spring: the bark stays, every leaf turns to blossom.
-function blossom(){
- const g=woodlandGeometry('maple'),c=g.getAttribute('color'),leaf=g.getAttribute('mapleFoliage'),low=new T.Color(0xd9789a),high=new T.Color(0xffd3df),at=new T.Color()
- let least=9,most=0
- for(let i=0;i<c.count;i++)if(leaf.getX(i)>.5){const v=c.getY(i);least=Math.min(least,v);most=Math.max(most,v)}
- for(let i=0;i<c.count;i++)if(leaf.getX(i)>.5){at.copy(low).lerp(high,(c.getY(i)-least)/(most-least||1));c.setXYZ(i,at.r,at.g,at.b)}
- return g
-}
+const blossom=()=>repaint(woodlandGeometry('maple'),0xd9789a,0xffd3df)
 // One frond: a creased blade that arches over, its edges cut into leaflets.
 function frond(){
  const at:number[]=[],n=14

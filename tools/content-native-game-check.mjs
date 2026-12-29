@@ -96,7 +96,7 @@ try{
  })
  await page.fill('#pass','synthetic-content-review');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  console.log('Synthetic login submitted');await page.waitForSelector('#game:visible',{timeout:60000}).catch(async e=>{console.error('Login screen status',await page.locator('#login').innerText().catch(()=>'(unavailable)'));throw e});console.log('Native game visible');await page.waitForSelector('#localContentButton:visible',{timeout:30000})
- if(!await checkactivities(page,out,errors)&&!await checkoutdoors(page,out,errors)){
+ if(!await checkactivities(page,out,errors)&&!await checkoutdoors(page,out,errors,initial)){
  const open=()=>page.locator('#localContentButton').click(),dialog=page.locator('#localContentDialog'),click=name=>dialog.getByRole('button',{name,exact:true}).click()
  if(!process.argv.includes('--historical-funding-fixture')){
   await open()

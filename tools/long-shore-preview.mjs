@@ -18,17 +18,24 @@ import {clubHouses} from './src/render/residents/club/houses.ts'
 import {longShoreWalks} from './src/render/highland/long-shore.ts'
 import {friend} from './src/render/friends.ts'
 import {pier} from './src/render/pier.ts'
+import {setWestStationLayout,station,stationTreeMap} from './src/world/city.ts'
+import {westStationApproach,westStationReserved} from './src/world/homestead/west-station.ts'
+import {grandStation} from './src/render/grand-station/index.ts'
+import {hillPark} from './src/render/highland/park/index.ts'
+import {lighthouse} from './src/render/highland/lighthouse.ts'
 import {span,rise} from './src/world/harbor.ts'
 import {walkingGround} from './src/world/journey.ts'
 import {paper} from './src/render/isle-map/background.ts'
 selectGuestStorage(-1)
+// The four-world island, as it is played: WEST=0 shows the older layout.
+const west=${process.env.WEST!=='0'};setWestStationLayout(west)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight)
 renderer.shadowMap.enabled=true;document.body.append(renderer.domElement)
 const scene=new T.Scene();scene.background=new T.Color(0xbfe6f2)
 const lights=daylight(scene,1024),{home,water}=homeScene(scene)
 pier(home,'home',0)
 home.scale.set(span,rise,span)
-const harbor=harborTown(home),wide=wideIsland(home,()=>{});openHill(home,undefined,wide.tide);seaBridge(home);friendsGreen(home);clubHouses(home);longShoreWalks(home)
+const harbor=harborTown(home),wide=wideIsland(home,()=>{});openHill(home,west?{lanes:[westStationApproach],reserved:westStationReserved,treeMap:stationTreeMap}:undefined,wide.tide);hillPark(home);lighthouse(home);grandStation(home,station);seaBridge(home);friendsGreen(home);clubHouses(home);longShoreWalks(home)
 while(wide.build()||harbor.build());
 water(3)
 const me=friend(scene,false).root
@@ -40,10 +47,23 @@ Object.assign(window,{map:()=>paper('home',0).sheet.toDataURL(),shot(eye:number[
 }})
 `}})
 const views={
- air:[[6,690,210],[6,0,6]],south:[[0,95,265],[0,0,125]],rail:[[-70,24,-196],[-40,2,-150]],north:[[5,75,-290],[2,0,-165]],
+ air:[[6,690,210],[6,0,6]],south:[[0,95,265],[0,0,125]],rim:[[37,12.2,-134.5],[40,6.2,-155],[37.5,-143]],rim2:[[24,14,-172],[44,6,-160]],north:[[5,75,-290],[2,0,-165]],
  west:[[-104,30,214],[-52,0,160],[-72,176]],east:[[104,17,184],[85,0,138],[84,150]],
  boards:[[6,9,-184],[-6,0,-164],[-9,-162]],cove:[[60,16,-214],[22,0,-172],[40,-184]],fork:[[-88,13,70],[-101,0,44],[-97,57]],friends:[[96,13,116],[82,0,97],[88,97]],lane:[[-66,9,128],[-79,0,100],[-79,112]],quay:[[7,6,-173],[-3,-1,-162],[-4,-162.2]],join:[[84,7,108],[81.5,0,99.5]],east2:[[108,8,60],[111,0,44]],sand:[[52,9,-180],[36,-1,-167],[36.4,-169]],
+ coveW:[[-66,9,92],[-56,0,70]],coveW2:[[-44,10,92],[-58,0,72]],coveE:[[64,9,122],[74,0,100]],coveE2:[[92,12,112],[70,0,96]],
+ meet:[[49,13.5,-116],[61.5,6,-137],[53,-125]],cliff:[[74,10,-150],[60,2,-134]],foot:[[78,5,-148],[67,0,-160]],meetW:[[-46,12,-122],[-60,6,-134]],endW:[[-46,12,-84],[-37,6,-70]],endE:[[43,12,-82],[53,6,-72]],pierTop:[[16,12,-138],[16,6,-152]],islet:[[84,14,-146],[92,6,-160]],stairs:[[62,6,-62],[52,4,-70]],hillS:[[0,22,-40],[0,7,-72]],
+ express:[[-38,16,-128],[-53,7,-146]],express2:[[-70,8,-160],[-52,5,-142]],stationW:[[-36,18,-80],[-55,7,-100]],bridgeN:[[50,12,-168],[60,7,-164]],bridgeS:[[50,12,-154],[61,7,-159]],hillW:[[-30,14,-50],[-42,6,-72]],hillW2:[[-52,18,-52],[-40,6,-72]],hamlet:[[-50,10,96],[-38,0,77]],quayE:[[24,12,98],[34,0,84]],waterpark:[[-48,14,112],[-52,0,86]],harbor:[[0,30,135],[0,0,92]],pierN:[[34,8,-176],[24,2,-164]],pierS:[[16,10,-176],[16,0,-160]],home0:[[-198,9,132],[-211,0,122]],park:[[-22,20,-88],[-22,7,-112]],crossW:[[-92,8,34],[-101,0,43]],crossE:[[100,8,30],[110,0,42]],tunnelW:[[-50,10,-44],[-38,2,-56]],tunnelE:[[62,10,-48],[50,2,-60]],pond:[[-56,14,20],[-66,0,0]],
+ browJ5:[[24,12,-58],[18,7,-64]], browJ1:[[17,11,-52],[19,7,-63.5]],browJ2:[[47,11,-62],[50,7,-71]],browJ3:[[-46,11,-62],[-37,7,-70]],browJ4:[[-24,10,-56],[-18,6.5,-67]], wallsW:[[-38,9,92],[-38,1,72]],wallsN:[[-38,9,56],[-38,1,74]],quayWall:[[40,8,98],[40,1,80]],quayWall2:[[58,10,92],[46,1,78]],brow:[[30,18,-44],[31,6,-64]],browE:[[44,16,-84],[42,6,-68]], falls:[[0,16,-36],[0,6,-66]],fallsW:[[-22,13,-48],[-24,6,-66]],fallsE:[[18,12,-48],[16,6,-64]],fallsTop:[[0,20,-90],[0,5,-64]],fallsN:[[-30,16,-84],[-28,6,-64]],
  bench:[[22,6,196],[6,0,182],[9.2,184]],home:[[-190,60,232],[-226,0,128],[-214,140]],isles:[[250,95,215],[245,0,110]],creek:[[262,70,40],[240,0,-60]],heart:[[-215,85,18],[-222,0,-85]],wash:[[-79,4.5,203],[-62,-1,190],[-66,189]],span:[[-128,9,96],[-160,-1,92],[-140,84]]
+}
+// Laps of the shore: one look inland from the water every few steps.
+if(process.env.LAP){
+ const {longCoasts}=await import('../src/world/homestead/long-shore.ts'),{capeCoasts}=await import('../src/world/homestead/capes.ts')
+ const lines=[...longCoasts.map(c=>c.line),...capeCoasts],every=Number(process.env.LAP)
+ lines.forEach((line,n)=>{const turn=Math.sign(line.reduce((sum,[a,b],i)=>{const [u,v]=line[(i+1)%line.length];return sum+a*v-u*b},0));for(let i=0,k=0;i<line.length;i+=every,k++){
+  const [x,z]=line[i],[a,b]=line[(i+3)%line.length],l=Math.hypot(a-x,b-z)||1,u=turn*(b-z)/l,v=-turn*(a-x)/l
+  views['lap'+n+'-'+String(k).padStart(2,'0')]=[[x+u*15,9,z+v*15],[x-u*8,1,z-v*8]]
+ }})
 }
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
 try{
@@ -51,7 +71,7 @@ try{
  await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:'<body style="margin:0"><script>'+js.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script></body>'}):r.abort())
  await p.goto('http://preview.local/',{timeout:120000})
  for(const [name,view] of Object.entries(views)){
-  if(only&&!only.includes(name))continue
+  if(only&&!only.includes(name)&&!(process.env.LAP&&name.startsWith('lap')))continue
   console.log(name,JSON.stringify(await p.evaluate(v=>window.shot(...v),view)))
   await p.screenshot({path:out+'/'+name+'.jpg',type:'jpeg',quality:88,timeout:90000})
  }

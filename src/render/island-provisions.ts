@@ -1,4 +1,5 @@
 import {menuPhoto} from './menu-photo.ts'
+import {fruitPhoto} from './trees/fruit-photo.ts'
 import {gearPhoto} from './tool-photo.ts'
 import {rods,buyRod,equipRod,ownsRod,rodLandmarkTier} from '../world/fishing-rods.ts'
 import {catchRarity} from '../world/fishing.ts'
@@ -12,7 +13,6 @@ type Shop={
  localLava?:()=>boolean,home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
  canEat:()=>boolean,eat:(fruit:FruitKind|'tea')=>void
 }
-const art=(['apple','tangerine','peach','coffee'] as const).map(menuPhoto)
 export function provisions(ctx:Shop){
  const panel=document.createElement('dialog')
  panel.id='baitShop'
@@ -130,7 +130,7 @@ export function provisions(ctx:Shop){
   heading('과일과 차')
   for(const [i,f] of fruitTrees.entries()){
    const stock=home.fruit?.[i]??0
-   const item=row(art[i]!,f.name+' × '+stock,'한 개 '+f.sale+'마일')
+   const item=row(fruitPhoto(i),f.name+' × '+stock,'한 개 '+f.sale+'마일')
    button(item,'한 개 사기','buy',fruits[i]!,()=>{
     if(ctx.locked()||!changeFruit(home,i,'buy'))return paint('잔액과 저장 상태를 확인해 줘.')
     ctx.save();paint(f.name+' 한 개를 담았어.')
@@ -140,7 +140,7 @@ export function provisions(ctx:Shop){
     ctx.save();panel.close();ctx.eat(fruits[i]!)
    },!eat||stock===0)
   }
-  button(row(art[3]!,'따뜻한 차','오늘도 무료'),'한 잔 마시기','eat','tea',()=>{
+  button(row(menuPhoto('coffee'),'따뜻한 차','오늘도 무료'),'한 잔 마시기','eat','tea',()=>{
    if(!ctx.canEat())return paint()
    panel.close();ctx.eat('tea')
   },!eat)

@@ -7,7 +7,7 @@ import {productGroups,productModel} from '../../src/render/market-square/product
 
 test('one model card per product retains every original offer and prices',()=>{
  const stock=settlement(null)
- for(const [kind,count] of [['produce',8],['fruit',3],['flowers',12]]){
+ for(const [kind,count] of [['produce',8],['fruit',8],['flowers',12]]){
   const offers=marketOffers(kind,stock),groups=productGroups(offers)
   assert.equal(groups.length,count)
   assert.deepEqual(groups.flatMap(g=>g.offers).map(o=>o.id).sort(),offers.map(o=>o.id).sort())

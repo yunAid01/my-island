@@ -1,3 +1,4 @@
+import {fruitKinds,fruitRow,validWoods} from '../src/world/timber/woods-save.js'
 import {placeReach,worldReach} from '../src/world/home-bounds.js'
 import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
@@ -10,8 +11,7 @@ import {validPost} from '../src/world/post.js'
 import {validForage,validInsects} from '../src/world/forage-save.js'
 import {validFreePlots} from '../src/world/free-farm-save.js'
 import {validTankJournal} from '../src/world/home-tank-save.js'
-import {lavaNames} from '../src/world/fishing/catalog/lava-names.js'
-import {extraFish} from '../src/world/fish-expansion.js'
+import {extraFish} from '../src/world/fish-expansion.js';import {lavaNames} from '../src/world/fishing/catalog/lava-names.js'
 import {validTownFields} from '../src/world/new-town-save.js'
 import {validWatercraft} from '../src/world/watercraft.js'
 import {validFishingKit} from '../src/world/fishing-kit.js';import {flowerKinds} from '../src/world/flower-kinds.js';import {barrelKinds} from '../src/world/gifts/gift-store.js'
@@ -103,21 +103,21 @@ function settlement(s,role){
   keys.push('meadow')
  }
  if(Object.hasOwn(s,'seeds')){
-  if(!fixed(s.seeds,3)&&!fixed(s.seeds,4))return false
+  if(![3,4].some(n=>fixed(s.seeds,n)))return false
   keys.push('seeds')
- }
- if(Object.hasOwn(s,'fruit')){
-  if(!fixed(s.fruit,3))return false
-  keys.push('fruit')
  }
  if(Object.hasOwn(s,'picked')){
   if(!fixed(s.picked,10))return false
   keys.push('picked')
  }
+ for(const [key,check] of [['fruit',fruitRow],['woods',validWoods]])if(Object.hasOwn(s,key)){
+  if(!check(s[key]))return false
+  keys.push(key)
+ }
  if(Object.hasOwn(s,'orchard')){
   const o=s.orchard
-  if(!fields(o,['seeds','trees'])||!fixed(o.seeds,3)||!fixed(o.trees,o.trees?.length===12?12:6,p=>p===null||
-    fields(p,['kind','ready','grown','felled'])&&natural(p.kind)&&p.kind<3&&natural(p.ready)&&
+  if(!fields(o,['seeds','trees'])||!fruitRow(o.seeds)||!fixed(o.trees,o.trees?.length===12?12:6,p=>p===null||
+    fields(p,['kind','ready','grown','felled'])&&natural(p.kind)&&p.kind<fruitKinds&&natural(p.ready)&&
     natural(p.grown)&&p.ready>=p.grown&&typeof p.felled==='boolean'))return false
   keys.push('orchard')
  }

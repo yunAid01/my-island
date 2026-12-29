@@ -1,16 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {greenery} from '../../src/render/highland/index.ts'
 import {woodland} from '../../src/render/woodland.ts'
-import {village} from '../../src/render/village.ts'
-import {atelierGeometry} from '../../src/render/atelier.ts'
 import {terrainMesh} from '../../src/render/garden-terrain-sample.ts'
+import {homeTrees} from '../../src/world/timber/home-trees.ts'
+import {selectWestStation} from '../../src/world/homestead/station-layout.ts'
+import {fruitTree} from '../../src/render/trees/fruits.ts'
 import {rise,span} from '../../src/world/harbor.ts'
-import {highlandTrees} from '../../src/world/homestead/highland.ts'
-import {expressTree} from '../../src/world/homestead/west-express-geometry.js'
 import {orchardSites,fruitTrees} from '../../src/world/farming/orchard.ts'
-import {sapling} from '../../src/render/farming/fruit-tree.ts'
 
 const sample=terrainMesh(false)
 function grounded(geometry,world){
@@ -39,29 +36,17 @@ function checkInstances(root,filter=()=>true){
  })
  return count
 }
-test('all apple trunks meet the triangulated cliff in both station layouts',()=>{
- for(const map of [undefined,expressTree]){
-  const hill=new T.Group()
-  greenery(hill,undefined,map)
-  assert.equal(checkInstances(hill,m=>m.geometry===atelierGeometry('apple')),highlandTrees.length)
+test('every tree of the island meets its ground in both station layouts',()=>{
+ for(const west of [false,true]){
+  selectWestStation(west)
+  const home=new T.Scene();home.scale.set(span,rise,span)
+  const potted=homeTrees().filter(t=>t.lift).length
+  // Counted near and far. Palms in planters stand on their earth instead.
+  assert.equal(checkInstances(woodland(home),m=>{const batch=m.name==='distant-tree'?m.parent:m;return batch.visible&&!batch.name.startsWith('palm')}),(homeTrees().length-potted)*2)
  }
-})
-test('groves, meadows, four home islands and village apples stay planted',()=>{
- const home=new T.Scene(),apples=[]
- home.scale.set(span,rise,span)
- assert.equal(checkInstances(woodland(home)),88*2) // nearby and distant silhouettes
- village(home,apples)
- home.updateMatrixWorld(true)
- assert.equal(apples.length,10)
- for(const g of apples)grounded(g.children[0].geometry,g.children[0].matrixWorld)
+ selectWestStation(false)
 })
 test('every orchard plot supports each fruit species',()=>{
- for(const kind of fruitTrees.keys()){
-  const {trunk}=sapling(kind)
-  for(const [x,z] of orchardSites){
-   trunk.position.set(x,0,z)
-   trunk.updateMatrixWorld(true)
-   trunk.traverse(m=>{if(m.isMesh)grounded(m.geometry,m.matrixWorld)})
-  }
- }
+ const at=new T.Matrix4()
+ for(const kind of fruitTrees.keys())for(const [x,z] of orchardSites)grounded(fruitTree(kind).bare,at.makeTranslation(x,0,z))
 })

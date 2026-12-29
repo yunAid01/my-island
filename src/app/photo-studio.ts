@@ -2,7 +2,7 @@ import * as T from 'three'
 import {photoTripod,photoFrame} from '../render/photo-props.ts'
 import {addPhoto,editPhoto,emptyAlbum,loadAlbum,PHOTO_LIMIT,PHOTO_MAX_BYTES,removePhoto,scopeKey,setHomeFrame,countdown,photoSite,photoWallSite,type Album} from '../world/photo-album.ts'
 type Scope={world:string,seat:number,zone:string}
-type Options={scene:T.Scene,room:T.Scene,renderer:T.WebGLRenderer,drawWorld:(view:T.Camera)=>void,player:()=>T.Object3D,scope:()=>Scope,ground:(x:number,z:number)=>number|null,canShoot:()=>boolean,ownRoom:()=>boolean,frameWall:()=>{width:number,depth:number}|undefined,hud:HTMLElement}
+type Options={privateAlbum?:import('./private-content.ts').PrivateAlbum,scene:T.Scene,room:T.Scene,renderer:T.WebGLRenderer,drawWorld:(view:T.Camera)=>void,player:()=>T.Object3D,scope:()=>Scope,ground:(x:number,z:number)=>number|null,canShoot:()=>boolean,ownRoom:()=>boolean,frameWall:()=>{width:number,depth:number}|undefined,hud:HTMLElement}
 const button=(label:string,run:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=run;return b}
 // Capture synchronously after a rendered frame. WebGL's drawing buffer may be cleared after the callback.
 function capture(canvas:HTMLCanvasElement){
@@ -15,7 +15,16 @@ function capture(canvas:HTMLCanvasElement){
  }
  throw Error('사진 용량이 너무 커요.')
 }
+export async function openStudio(request:import('./private-content.ts').PrivateRequest|undefined,o:Options){
+ if(!request)return photoStudio(o)
+ const {world,seat}=o.scope()
+ const {privateContent}=await import('./private-content.ts')
+ const privateAlbum=await privateContent(request,world,seat,o.hud,true)
+ return photoStudio({...o,privateAlbum})
+}
 export function photoStudio(o:Options){
+ const remote=o.privateAlbum
+ let busy=false,blocked=false
  const tripod=photoTripod(),framed=photoFrame('wall');o.scene.add(tripod);o.room.add(framed.root)
  let scope='',album:Album=emptyAlbum(),selected='',deadline=0,placed=false
  const target=new T.Vector3(),lens=new T.PerspectiveCamera(46,1,.1,90)
@@ -25,7 +34,7 @@ export function photoStudio(o:Options){
  hud.append(shot,gallery,label);o.hud.append(hud)
  const dialog=document.createElement('dialog');dialog.className='photoPilotDialog'
  const heading=document.createElement('h2');heading.textContent='꾸익 사진관'
- const info=document.createElement('p');info.textContent='이 기기·월드·계정의 로컬 사진만 보여요. 공동 서버에는 보내지 않아요.'
+ const info=document.createElement('p');info.textContent=remote?'이 계정의 이 월드에서만 보여요. 전시해도 다른 사람에게 공개되지 않아요.':'이 기기·월드·계정의 로컬 사진만 보여요. 공동 서버에는 보내지 않아요.'
  const message=document.createElement('output')
  const grid=document.createElement('div');grid.className='photoPilotGrid'
  const edit=document.createElement('div');edit.className='photoPilotEdit'
@@ -33,6 +42,7 @@ export function photoStudio(o:Options){
  dialog.append(heading,info,message,grid,edit,close);o.hud.append(dialog)
  const css=document.createElement('style');css.textContent=`
  #game .photoPilotHud{position:absolute;right:12px;top:118px;z-index:3;display:grid;gap:5px;justify-items:end;pointer-events:none}
+ body[data-local-main="1"] #game:not(.indoors) .photoPilotHud{right:124px}
  #game.indoors .photoPilotHud{top:auto;bottom:94px;right:12px}
  #game.indoors .photoPilotHud output{display:none}
  .photoPilotHud button{pointer-events:auto}
@@ -54,18 +64,34 @@ export function photoStudio(o:Options){
  document.head.append(css)
  function refresh(){
   const s=o.scope(),key=scopeKey(s.world,s.seat)
+  if(remote&&(s.world!==remote.world||s.seat!==remote.seat)){
+   blocked=true;dialog.close();album=emptyAlbum();grid.replaceChildren();edit.replaceChildren();return
+  }
   if(key===scope)return
   scope=key;selected='';placed=false;deadline=0;tripod.visible=false
-  try{album=loadAlbum(JSON.parse(localStorage.getItem(key)??'null'))}catch{album=emptyAlbum()}
+  if(remote)album=remote.initial
+  else try{album=loadAlbum(JSON.parse(localStorage.getItem(key)??'null'))}catch{album=emptyAlbum()}
   shot.textContent='카메라 설치';label.textContent=''
  }
- function save(next:Album){
+ async function save(next:Album){
+  if(busy||blocked)return false
+  if(remote){
+   busy=true
+   try{
+    if(!await remote.save(next)||blocked)throw Error()
+    album=next;return true
+   }catch{
+    blocked=true
+    message.textContent=label.textContent='저장 여부를 확인하려면 다시 접속하세요.'
+    return false
+   }finally{busy=false}
+  }
   try{localStorage.setItem(scope,JSON.stringify(next));album=next;return true}
   catch{label.textContent='저장 공간이 부족해요.';message.textContent=label.textContent;return false}
  }
  function shoot(){
   refresh()
-  if(!o.canShoot()||dialog.open)return
+  if(busy||blocked||!o.canShoot()||dialog.open)return
   if(album.photos.length>=PHOTO_LIMIT){label.textContent='앨범이 가득 찼어요.';return}
   if(deadline){deadline=0;shot.textContent='3초 촬영';label.textContent='촬영 취소';return}
   if(placed){deadline=performance.now()+3000;shot.textContent='취소';label.textContent='3';return}
@@ -78,7 +104,7 @@ export function photoStudio(o:Options){
   lens.position.copy(tripod.position).add(new T.Vector3(0,1.64,0));lens.lookAt(target)
   tripod.visible=true;placed=true;shot.textContent='3초 촬영';label.textContent='카메라 앞에서 포즈를 취해요!'
  }
- function open(){refresh();if(deadline||!o.canShoot()&&!o.ownRoom())return;gridDraw();dialog.showModal()}
+ function open(){refresh();if(busy||blocked||deadline||!o.canShoot()&&!o.ownRoom())return;gridDraw();dialog.showModal()}
  function gridDraw(){
   grid.replaceChildren();edit.replaceChildren();message.textContent=album.photos.length+' / '+PHOTO_LIMIT+' · 전시 '+album.photos.filter(p=>p.exhibited).length
   for(const p of album.photos){
@@ -91,13 +117,13 @@ export function photoStudio(o:Options){
   const when=document.createElement('span');when.textContent=new Date(p.takenAt).toLocaleString('ko-KR')
   const note=document.createElement('input');note.maxLength=160;note.placeholder='오늘의 추억 기록';note.value=p.note
   edit.append(image,when,note,
-   button('기록 저장',()=>{if(save(editPhoto(album,p.id,note.value,p.exhibited)))gridDraw()}),
-   button(p.exhibited?'전시 내리기':'사진관에 전시',()=>{if(save(editPhoto(album,p.id,note.value,!p.exhibited)))gridDraw()}),
-   button(album.homeFrame===p.id?'집 액자 내리기':'집 액자 선택',()=>{if(save(setHomeFrame(album,album.homeFrame===p.id?null:p.id)))gridDraw()}),
-   button('이 사진 삭제',()=>{if(window.confirm('이 사진을 삭제할까요?')){if(save(removePhoto(album,p.id))){selected='';gridDraw()}}}))
+   button('기록 저장',async()=>{if(await save(editPhoto(album,p.id,note.value,p.exhibited)))gridDraw()}),
+   button(p.exhibited?'전시 내리기':'사진관에 전시',async()=>{if(await save(editPhoto(album,p.id,note.value,!p.exhibited)))gridDraw()}),
+   button(album.homeFrame===p.id?'집 액자 내리기':'집 액자 선택',async()=>{if(await save(setHomeFrame(album,album.homeFrame===p.id?null:p.id)))gridDraw()}),
+   button('이 사진 삭제',async()=>{if(window.confirm('이 사진을 삭제할까요?')){if(await save(removePhoto(album,p.id))){selected='';gridDraw()}}}))
  }
  function afterFrame(){
-  refresh();const available=o.canShoot()&&!dialog.open
+  refresh();const available=!busy&&!blocked&&o.canShoot()&&!dialog.open
   shot.hidden=!available;gallery.hidden=!available&&!o.ownRoom()
   if(!available&&placed){placed=false;deadline=0;tripod.visible=false;shot.textContent='카메라 설치';label.textContent=''}
   const homeImage=album.photos.find(p=>p.id===album.homeFrame)?.image??''
@@ -113,7 +139,7 @@ export function photoStudio(o:Options){
    lens.aspect=o.renderer.domElement.width/o.renderer.domElement.height;lens.updateProjectionMatrix()
    o.drawWorld(lens)
    const s=o.scope(),next=addPhoto(album,{id:crypto.randomUUID(),zone:s.zone,takenAt:Date.now(),image:capture(o.renderer.domElement),note:'',exhibited:false})
-   if(next&&save(next))label.textContent='사진을 앨범에 저장했어요!'
+   if(next)void save(next).then(ok=>{if(ok)label.textContent='사진을 앨범에 저장했어요!'})
   }catch{label.textContent='촬영하지 못했어요. 다시 시도해요.'}
  }
  return {afterFrame}

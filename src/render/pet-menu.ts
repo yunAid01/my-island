@@ -21,7 +21,7 @@ type Pick={kind:'set'|'trail'|'charm',n:number}
 const goods=({kind,n}:Pick)=>kind==='set'?petClothes[n]!:kind==='trail'?petTrails[n]!:{...charms[n as CharmId],note:'목에 달랑달랑 달아 줘. 한 번에 한 친구가 걸 수 있어.'}
 export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
  const panel=document.createElement('dialog');panel.id='petMenu';panel.setAttribute('aria-labelledby','petMenuTitle')
- const tabs=[...seasons,'루비','발자취','목걸이','먼 섬']
+ const tabs=[...seasons,'루비','발자취','목걸이','먼 섬','티원']
  panel.innerHTML=`<style>${style}</style><div class="front"><h2 id="petMenuTitle">몽실 펫 숍</h2><span class="purse" data-gem></span><span class="purse" data-miles></span><button data-close>닫기</button></div>
  <div class="try"><div class="mirror"></div><div class="friends" role="group" aria-label="입혀 볼 친구"></div></div>
  <div class="goods"><nav>${tabs.map((t,i)=>`<button data-tab="${i}">${t}</button>`).join('')}</nav><div class="shelf"></div></div>
@@ -64,7 +64,7 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
  let held=false
  // ---- the shelves and the counter
  const chip=(text:string,kind:string,short:boolean)=>{const s=document.createElement('span');s.dataset.kind=kind;s.classList.toggle('short',short);s.textContent=text;return s}
- const list=():Pick[]=>tab===5?petTrails.map((_,n)=>({kind:'trail',n})):tab===6?Object.keys(charms).map(n=>({kind:'charm',n:Number(n)})):petClothes.flatMap((o,n)=>o.season===tab&&(tab<7||rackOf(ctx.state()).owned.includes(n))?[{kind:'set' as const,n}]:[])
+ const list=():Pick[]=>tab===5?petTrails.map((_,n)=>({kind:'trail',n})):tab===6?Object.keys(charms).map(n=>({kind:'charm',n:Number(n)})):petClothes.flatMap((o,n)=>o.season===tab&&(tab!==7||rackOf(ctx.state()).owned.includes(n))?[{kind:'set' as const,n}]:[])
  const priceOf=({kind,n}:Pick)=>{if(kind==='charm')return num(charms[n as CharmId].price)+'마일';const o=kind==='set'?petClothes[n]!:undefined,r=o?o.ruby:petTrails[n]!.ruby;return r?'루비 '+r+'개':[o!.miles?num(o!.miles)+'마일':'',o!.wood?'재료':''].filter(Boolean).join(' + ')}
  function paint(){
   const s=ctx.state(),rack=rackOf(s),locked=ctx.locked()
@@ -76,7 +76,7 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
   }
   for(const b of friends.querySelectorAll<HTMLElement>('button'))b.setAttribute('aria-pressed',String(b.dataset.pet===pet))
   for(const b of panel.querySelectorAll<HTMLElement>('[data-tab]'))b.setAttribute('aria-pressed',String(Number(b.dataset.tab)===tab))
-  get('[data-tab="7"]').hidden=!rack.owned.some(n=>n>48)
+  get('[data-tab="7"]').hidden=!rack.owned.some(n=>petClothes[n]?.season===7)
   if(drawn!==tab){
    drawn=tab;shelf.scrollTop=0
    shelf.replaceChildren(...list().map(p=>{

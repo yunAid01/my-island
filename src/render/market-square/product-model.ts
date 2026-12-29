@@ -3,6 +3,7 @@ import {pickedProduce} from '../farming/crops.ts'
 import {flowerModel} from '../flowers/flower-models.ts'
 import {joiner} from '../house-kit.ts'
 import {isFlower} from '../../world/flower-decor.ts'
+import {fruitTrees} from '../../world/provisions.ts'
 import {marketOffers} from '../../world/market-trade.ts'
 
 type Offer=ReturnType<typeof marketOffers>[number]
@@ -37,7 +38,7 @@ export function productModel(key:string){
    const emblem=new T.Group();pickedProduce(emblem,index)
    emblem.scale.setScalar(.78);emblem.position.set(0,-.02,.14);model.add(emblem)
   }else if(key.startsWith('crop-')&&index<4)pickedProduce(model,index)
-  else if(key.startsWith('fruit-')&&index<3)pickedProduce(model,index+4)
+  else if(key.startsWith('fruit-')&&fruitTrees[index])pickedProduce(model,index+4)
   else return
  }else return
  return {model,dispose(){for(const geometry of owned)geometry.dispose()}}
