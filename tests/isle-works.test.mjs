@@ -9,7 +9,8 @@ import {forageSites} from '../src/world/forage.ts'
 import {readSpot} from '../src/world/resume.ts'
 import {validProfile} from '../server/profile-state.js'
 import {openProfile} from '../src/render/profile.ts'
-import {builtFloor,builtSeatAt,builtSeats,layPlaces} from '../src/world/build/places.ts'
+import {petsWaitAt} from '../src/world/build/waiting.ts'
+import {builtFloor,builtSeatAt,builtSeats,layPlaces,seatNow} from '../src/world/build/places.ts'
 import {firmGround,laySites} from '../src/world/build/lay.ts'
 import {kindOf} from '../src/world/build/kinds.ts'
 import {nearOffice,officeBlocked,officeSite} from '../src/world/build/office.ts'
@@ -85,10 +86,33 @@ test('seats turn with their build and a friend is found by the spot alone',()=>{
  assert.equal(site.standing.length,3);laySites([site])
  assert.equal(builtSeats().length,8)
  for(const s of builtSeats()){
-  assert.equal(builtSeatAt(s.x,s.z),s);assert.ok(Math.abs(s.yaw)<=Math.PI)
+  assert.equal(builtSeatAt(s),s);assert.ok(Math.abs(s.yaw)<=Math.PI)
   const reach=s.swing===undefined?0:.95,sx=s.x+Math.sin(s.yaw)*reach,sz=s.z+Math.cos(s.yaw)*reach
-  assert.equal(builtSeatAt(sx,sz),s)
+  assert.equal(builtSeatAt({x:sx,z:sz}),s)
  }
+})
+test('everyone finds a friend on the same turning place, even from news a moment old',()=>{
+ for(const [code,n] of [[324,6],[325,4],[326,2],[327,2]]){
+  const site=buildSite(floor),p=lawn(code,site);assert.ok(p,works[code-320].name+' fits on a lawn');site.put(p);laySites([site])
+  const ride=builtSeats();assert.equal(ride.length,n)
+  for(let t=1e6;t<1e6+30;t+=.37)for(const s of ride){
+   const now=seatNow(s,t),old=seatNow(s,t-.25);assert.ok(now.y>s.floor-.05&&now.y<s.floor+11)
+   assert.equal(builtSeatAt(old,t)?.ride.i,s.ride.i,works[code-320].name)
+   for(const o of ride)if(o!==s){const q=seatNow(o,t);assert.ok(Math.hypot(q.x-now.x,q.y-now.y,q.z-now.z)>1.2,'riders keep apart')}
+  }
+  // Somebody walking past on the grass is not taken for a rider.
+  const [x,z]=place(site.standing[0],0,2.9);assert.equal(builtSeatAt({x,y:site.standing[0].y,z},1e6),undefined)
+ }
+})
+test('pets wait on the grass while their owner is on a ride',()=>{
+ for(const code of [321,324,325,326,327]){
+  const site=buildSite(floor),p=lawn(code,site);site.put(p);laySites([site])
+  const clear=(x,z)=>site.blocked(x,z)?null:floor(x,z)
+  for(const s of builtSeats()){
+   const q=petsWaitAt(seatNow(s,1e6),1e6,clear);assert.notEqual(clear(q.x,q.z),null,works[code-320].name);assert.equal(q.y,floor(q.x,q.z))
+  }
+ }
+ const me={x:0,y:0,z:0};assert.equal(petsWaitAt(me,0,floor),me)
 })
 test('the table only sets up what was ordered; clearing the island keeps what was paid for',()=>{
  const home={miles:0,wood:0,isles:{'build.swing':1,'build.deck':1}};let text='',people=[]

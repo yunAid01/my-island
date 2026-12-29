@@ -5,7 +5,7 @@ import type {Site} from './site.ts'
 const turned=(deg:number)=>{const a=deg*Math.PI/180;return Math.atan2(Math.sin(a),Math.cos(a))}
 export const siteSeats=(site:Site):BuiltSeat[]=>site.standing.flatMap(s=>(s.kind.seats??[]).map(q=>{
  const [x,z]=place(s,q.u,q.v)
- return {x,z,y:s.y+q.y,floor:s.y,yaw:turned(s.turn+q.turn),label:q.label,built:true as const,...q.swing===undefined?{}:{swing:q.swing},...q.view?{view:q.u<0?-1 as const:1 as const}:{}}
+ return {x,z,y:s.y+q.y,floor:s.y,yaw:turned(s.turn+q.turn),label:q.label,built:true as const,...q.swing===undefined?{}:{swing:q.swing},...q.ride?{ride:{id:q.ride,i:q.i!,x:s.x,z:s.z,yaw:turned(s.turn)}}:{},...q.view?{view:q.u<0?-1 as const:1 as const}:{}}
 }))
 // Everything standing on all the islands, handed to walking, fishing and sitting.
 export function laySites(sites:readonly Site[]){

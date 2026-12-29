@@ -12,4 +12,7 @@ export function push(s:Hung,riding:boolean,dt:number){
  const k=key(s),now=reach.get(k)??still
  reach.set(k,now+((riding?.42:still)-now)*Math.min(1,dt*.7))
 }
+export const timeNow=()=>clock
+// 0 while a ride is empty, 1 once somebody is well on their way.
+export const ridden=(s:Hung)=>Math.min(1,((reach.get(key(s))??still)-still)/.38)
 export const swayAngle=(s:Hung)=>(reach.get(key(s))??still)*Math.sin(pace*clock+(s.swing??0)*1.1)
