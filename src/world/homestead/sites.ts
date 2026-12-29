@@ -1,5 +1,6 @@
 import {capes} from './capes.ts'
 import {span} from '../scale.ts'
+import {hillHamletHomes} from '../residents/club/hill-footprint.js'
 
 // One big home for each of the four, by role: 윤꾸익, 박꾸익, 효선, 혜린.
 // Every plot faces south, with the yard in front and its own beach behind it.
@@ -9,7 +10,11 @@ export const homeAngle=(x:number)=>x<0?.16:-.16
 export const oldHomes=[-4*span,4*span] as const
 export const yardShift={x:.8,z:6.2} as const
 // Middle of the front row of the yard, a little nearer the plaza than the door.
-export const yardMiddle=(role:number)=>{const h=homeSites[role]!;return {x:h.x-Math.sign(h.x)*yardShift.x,z:h.z+yardShift.z}}
+// A fifth member lives up on the hill. That lot has no cape: its yard is the
+// lawn behind the house, clear of the little farm beside it.
+export const hillLot=4,hillLotSite=hillHamletHomes[0]
+const hillYardMiddle={x:44.9,z:-138.9}
+export const yardMiddle=(role:number)=>{if(role===hillLot)return hillYardMiddle;const h=homeSites[role]!;return {x:h.x-Math.sign(h.x)*yardShift.x,z:h.z+yardShift.z}}
 export function homeSolid(x:number,z:number,grow=0){
  return homeSites.some(h=>{
   const angle=homeAngle(h.x),c=Math.cos(angle),s=Math.sin(angle),u=x-h.x,v=z-h.z

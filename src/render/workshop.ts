@@ -4,7 +4,7 @@ import {atWorkReach,workStance} from '../world/work-stance.ts'
 import {logBook} from '../world/forage.ts'
 import {harvested as harvestEvent} from './harvest-events.ts'
 import {islandStorage,seatNames,legacyHouseRole,guestStorage} from './island-storage.ts'
-import {atHomeDoor,mainHomes} from '../world/main-homes.ts'
+import {atHomeDoor,mainHomes} from '../world/main-homes.ts';import {memberWorld} from '../world/house-lots.ts'
 import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
 import {questBook} from './quest-book.ts'
 import {craft,recipes} from '../world/workbench.ts'
@@ -47,7 +47,7 @@ const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
  const owners=seatNames()
- const houses=legacyHouseRole(0)<0?[]:owners.map((_,i)=>mainHomes[legacyHouseRole(i)]!)
+ const houses=legacyHouseRole(0)<0?[]:owners.map((_,i)=>mainHomes[legacyHouseRole(i)])
  function approachHouse(i:number,arrive?:()=>void){
   const lot=houses[i];if(!lot)return ctx.notice('집 위치를 확인하고 있어요.');const {x,z}=lot.door
   move(x,z,0,arrive)
@@ -567,7 +567,7 @@ export function workshop(ctx:Host){
   if(meadow)return meadow
   for(const [i,home] of houses.entries()){
    const {x,z}=ctx.player().position
-   if(atHomeDoor(home.role,x,z))
+   if(home&&(!memberWorld()||i===ctx.active())&&atHomeDoor(home.role,x,z))
     return {label:home.name+'의 집 들어가기',run:()=>ctx.enter(i,s.levels[i]??0)}
   }
   const bed=plotCenters.map(([x,z],i)=>({i,d:distance(x,z)})).sort((a,b)=>a.d-b.d)[0]!

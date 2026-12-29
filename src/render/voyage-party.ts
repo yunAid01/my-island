@@ -17,13 +17,13 @@ type Rider={role:number,root:T.Group,visitor?:ReturnType<typeof friend>}
 
 // The local pair keeps its walking and inventory rigs. The other two roles
 // borrow travel-only rigs so live interpolation cannot pull them off a seat.
-export function voyageParty(scene:T.Scene,actors:T.Group[],guestRow:boolean){
+export function voyageParty(scene:T.Scene,actors:T.Group[],guestRow:boolean|number){
  const visitors=new Map<number,{actor:ReturnType<typeof friend>,coats:Map<Region,T.Group>}>()
- const escorts=new Map<Region,Craft>()
+ const escorts=new Map<Region,Craft[]>()
  const seated=actors.map(()=>0),joints=actors.map(()=>new T.Quaternion())
- const posture=Array.from({length:4},()=>({pitch:0,roll:0}))
- const first=guestRow?2:0
- let crew:Rider[]=[],second:Craft|undefined
+ const posture=Array.from({length:5},()=>({pitch:0,roll:0}))
+ const first=2*Number(guestRow)
+ let crew:Rider[]=[],convoy:Craft[]=[]
  function visitor(id:Region,p:Passenger){
   const {role}=p
   let model=visitors.get(role)
@@ -41,8 +41,8 @@ export function voyageParty(scene:T.Scene,actors:T.Group[],guestRow:boolean){
   return actor
  }
  function clear(){
-  if(second)second.root.visible=false
-  second=undefined
+  for(const craft of convoy)craft.root.visible=false
+  convoy=[]
   for(const rider of crew)if(rider.visitor)rider.root.visible=false
   crew=[]
  }
@@ -52,7 +52,7 @@ export function voyageParty(scene:T.Scene,actors:T.Group[],guestRow:boolean){
    if(solo<0||i===solo)crew.push({role:first+i,root})
   })
   for(const p of peers){
-   if(!Number.isInteger(p.role)||p.role<0||p.role>3||Math.floor(p.role/2)===first/2||crew.some(c=>c.role===p.role))continue
+   if(!Number.isInteger(p.role)||p.role<0||p.role>4||Math.floor(p.role/2)===first/2||crew.some(c=>c.role===p.role))continue
    const actor=visitor(id,p)
    crew.push({role:p.role,root:actor.root,visitor:actor})
   }
@@ -68,30 +68,30 @@ export function voyageParty(scene:T.Scene,actors:T.Group[],guestRow:boolean){
   for(const {role} of crew)posture[role]={pitch:0,roll:0}
   const limit=capacity(id)
   main.fit(Math.min(limit,crew.length))
-  if(crew.length>limit){
-   second=escorts.get(id)??ride(scene,id)
-   escorts.set(id,second)
-   second.fit(crew.length-limit)
-   second.root.visible=true
+  const fleet=escorts.get(id)??[];escorts.set(id,fleet)
+  for(let left=crew.length-limit;left>0;left-=limit){
+   const craft=fleet[convoy.length]??=ride(scene,id)
+   craft.fit(Math.min(limit,left));craft.root.visible=true
+   convoy.push(craft)
   }
  }
  function draw(main:Craft,id:Region,dest:Region,seed:number,seconds:number,dt:number,t:number){
-  if(second){
-   second.root.quaternion.copy(main.root.quaternion)
-   second.root.position.copy(main.root.position)
-   second.root.position.add(formationOffset)
-   second.flap(t+.28)
-  }
+  convoy.forEach((craft,n)=>{
+   craft.root.quaternion.copy(main.root.quaternion)
+   craft.root.position.copy(main.root.position).add(new T.Vector3().copy(formationOffset).multiplyScalar(n+1))
+   craft.flap(t+.28*(n+1))
+  })
+  const limit=capacity(id)
   crew.forEach(({root,role,visitor},i)=>{
-   const extra=i>=2?second:undefined
+   const extra=convoy[Math.floor(i/limit)-1]
    const craft=extra?.root??main.root
    const e=craft.rotation
    const body=lean(posture[role]!,{yaw:e.y,pitch:e.z,bank:-e.x},dt)
    posture[role]=body
-   const inverse=mountPose(root,craft,id,extra?i-2:i,body)
+   const inverse=mountPose(root,craft,id,i%limit,body)
    const {sit,lift}=boarding(seconds,i,crew.length)
    if(sit<1){
-    const dock=landing(dest,seed,role>=2)[1-role%2]!
+    const dock=landing(dest,seed,role>>1)[1-role%2]!
     root.position.lerp(new T.Vector3(dock.x,dock.y,dock.z),1-sit)
     root.position.y+=lift
     root.quaternion.slerp(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),seconds<10?0:Math.PI),1-sit)
@@ -100,5 +100,5 @@ export function voyageParty(scene:T.Scene,actors:T.Group[],guestRow:boolean){
    else{joints[role%2]=inverse;seated[role%2]=sit}
   })
  }
- return {board,clear,draw,seated,joints,count:()=>crew.length,formation:()=>!!second}
+ return {board,clear,draw,seated,joints,count:()=>crew.length,formation:()=>convoy.length>0}
 }

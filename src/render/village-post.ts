@@ -1,4 +1,5 @@
 import {mailStyle,type MailStyle} from '../world/mail-style.js'
+import {memberFetch} from './session-over.ts'
 import {mailSession,promptMailProof} from './mail-unlock.ts'
 type Letter={id:string,role:number,to:number,text:string,time:number,style?:MailStyle}
 const offline='마을 우체국에 연결하지 못했어. 잠시 뒤에 다시 시도해 줘.'
@@ -7,7 +8,7 @@ export function villagePost(token:string){
  const request=mailSession(async(body,proof)=>{
   if(!token)throw Error('마을 우편함은 친구나 가족으로 입장한 후 이용할 수 있어.')
   try{
-   return await fetch('/api/profile',{method:'POST',cache:'no-store',redirect:'error',
+   return await memberFetch(token,'/api/profile',{method:'POST',cache:'no-store',redirect:'error',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(proof?{'X-Island-Mail-Proof':proof}:{})},
     body:JSON.stringify(body),signal:AbortSignal.timeout(11000)})
   }catch{throw Error(offline)}

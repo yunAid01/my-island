@@ -7,7 +7,7 @@ export type OnlineMode=typeof onlineModes[number]
 export const onlineNames:Record<OnlineMode,string>={one:'원카드',hula:'훌라',doubt:'다우트',poker:'포커',blackjack:'블랙잭',joker:'도둑잡기',matgo:'맞고',gostop:'고스톱'}
 export const onlineSeats=(mode:OnlineMode)=>mode==='gostop'?3:2
 const standard=(mode:OnlineMode):mode is CardMode=>mode!=='joker'&&mode!=='matgo'&&mode!=='gostop'
-const validRole=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<4
+const validRole=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<5
 const validMode=(v:unknown):v is OnlineMode=>onlineModes.includes(v as OnlineMode)
 const validId=(v:unknown):v is string=>typeof v==='string'&&/^[a-z0-9-]{16,64}$/.test(v)
 const nat=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0
@@ -29,7 +29,7 @@ export type CardRoom={id:string,mode:OnlineMode,host:number,members:number[],rev
 const lifetime=30*60_000
 export function cardRooms(v:unknown):v is CardRoom[]|undefined{
  if(v===undefined)return true
- if(!Array.isArray(v)||v.length>4)return false
+ if(!Array.isArray(v)||v.length>5)return false
  const members:number[]=[]
  for(const r of v){
   if(!r||!validId(r.id)||!validMode(r.mode)||!validRole(r.host)||!nat(r.rev)||!nat(r.touched)||!Array.isArray(r.members)||r.members.length<1||r.members.length>onlineSeats(r.mode)||r.members[0]!==r.host||!r.members.every(validRole)||new Set(r.members).size!==r.members.length)return false

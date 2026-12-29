@@ -83,8 +83,8 @@ function tower(p:Group,paint:number){
 function additions(home:Scene,i:number){
  const lot=mainHomes[legacyHouseRole(i)]
  if(!lot)return ()=>{}
- const {x,z,angle,roof:paint}=lot
- const cottage=group(home,x/span,0,z/span)
+ const {x,y,z,angle,roof:paint}=lot
+ const cottage=group(home,x/span,y/rise,z/span)
  cottage.name=x<0?'left-upgrades':'right-upgrades'
  cottage.rotation.y=angle
  cottage.scale.set(.38,.66,.38)

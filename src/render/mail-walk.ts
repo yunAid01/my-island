@@ -1,4 +1,5 @@
 import {worldNames as mailNames} from './island-storage.ts'
+import {memberWorld} from '../world/house-lots.ts'
 import type {Walk} from './autowalk.ts'
 import {allMailPosts,mailStop,mailboxAt} from '../world/mailbox.ts'
 import {envelope,privateSeal} from './stationery.ts'
@@ -8,7 +9,8 @@ type Context={
  walk:Walk,position:()=>{x:number,z:number},notice:(msg:string)=>void,
  reset:()=>void,canGo:()=>boolean
 }
-const owner=(n:number)=>n===0||n===1
+// Only the original couple has a private post office.
+const owner=(n:number)=>!memberWorld()&&(n===0||n===1)
 export function mailWalk(ctx:Context){
  const panel=document.createElement('dialog')
  panel.id='mailDirections'

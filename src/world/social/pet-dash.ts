@@ -1,4 +1,5 @@
 import type {Pose} from '../pair.ts'
+import {seatLimit} from '../house-lots.ts'
 import {withinReach} from '../play.ts'
 import {rosters,type DressId} from '../pet-looks.ts'
 export type Dash={kind:'dash',slot:number,until:number}
@@ -9,7 +10,7 @@ export const dashTime=12000
 const ids=rosters.map(list=>list.filter(p=>p!=='plaza'))
 export const ownerOf=(slot:number)=>Math.floor(slot/5)
 export function petAt(slot:number):DressId|undefined{
- if(!Number.isInteger(slot)||slot<0||slot>=20)return
+ if(!Number.isInteger(slot)||slot<0||slot>=5*seatLimit())return
  return slot%5===4?'siru':ids[ownerOf(slot)%2]![slot%5]
 }
 export function canWalk(p:Player){

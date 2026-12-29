@@ -78,7 +78,7 @@ import {peerMotion} from './world/social/peer-motion.ts'
 import {neighbors as newResidents} from './render/neighbors.ts'
 import {equipMenu} from './render/equip-menu.ts'
 import {isWeapon,availableTool,type Tool} from './world/equipment.ts'
-import {resumeOnMap} from './world/resume.ts'
+import {enrolMembers,memberLine,startSpot} from './app/session/member-island.ts'
 import {nearestSafe,type SafeGround} from './world/safe-spot.ts'
 import {sharedResources,sharedHunt} from './app/session/shared-features.ts'
 import {sharedGarden,farmAction} from './render/garden-sync.ts'
@@ -158,7 +158,7 @@ for(const pet of pets)contactShade(pet.root,1.3)()
 pets.forEach((pet,i)=>pet.root.position.set(i?1.75:-1.75,.025,3.22))
 for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1,until=0
-const farmVisibility=personalFarmVisibility(profile),live=account?.live??((role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot&&realtimeToken?{token,realtimeToken}:undefined,true,()=>profile?.ready()?profile.state.homeTank??[]:undefined,farmVisibility.publish):null)
+const farmVisibility=personalFarmVisibility(profile),live=account?.live??((role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot?realtimeToken?{token,realtimeToken}:{token,realtimeToken:'',open:true}:undefined,true,()=>profile?.ready()?profile.state.homeTank??[]:undefined,farmVisibility.publish):null)
 delete document.body.dataset.channel
 const badge=el('linkState')
 if(live){
@@ -244,7 +244,7 @@ const neighbors=community(home,'home',0)
 const residents=newResidents(scene,profile,(x,z,arrive)=>walk(x,z,()=>{
  players[active].root.rotation.y=Math.PI
  arrive()
-}), (i,name)=>jobs.letter(i,name),reset,i=>tailor.wearing(i),hairs.look,(id,event)=>jobs.meet(id,event),worldId,()=>live?role:seatRole(active))
+}), (i,name)=>jobs.letter(i,name),reset,i=>tailor.wearing(i),hairs.look,(id,event)=>jobs.meet(id,event),worldId,()=>live?role:seatRole(active));enrolMembers(residents)
 el('residents').onclick=()=>{reset();residents.show()}
 const animateHome=life(home,'home',0,()=>studio.visibleForage())
 const pool=fishingPool(home,'home')!
@@ -290,7 +290,7 @@ const tools:Tool[]=['','']
 const safeAt:SafeGround=(zone,seed,x,z)=>zone==='home'?!homeBlocked(x,z):!retreatBlocked(retreatSites(zone,seed),x,z)
 if(profile){
  tools[active]=availableTool(profile.state.tool,studio.state())
- const spot=clearForge(clearLandmark(resumeOnMap(profile.state.spot,active,guest)))
+ const spot=clearForge(clearLandmark(startSpot(profile.state.spot,active,guest,role)))
  const near=nearestSafe(spot,safeAt)
  if(near)tour.resume({...spot,...near})
 }else{
@@ -579,7 +579,7 @@ function frame(){
   }
   const status=!peer?(live.ready()?'오프라인':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?peer.city?'미래도시':peer.park?'놀이공원':'항해 중':
    shared?(isPlay(peerAction)?playNames[peerAction]+' 중':peerAction==='fish'?'낚시 중':workingLabels[peerAction]??(peer.wave?'손 흔드는 중 ♥':'함께 산책 중')):id==='home'?names[ids.indexOf(peer.zone)]+' 따라가기':'본섬으로 복귀'
-  const line=account?worldNames[role]+' · '+(1+live.others().length)+' / '+account.capacity+'명':(worldPilot?worldNames[role]:guest?(active?'효선':'혜린'):(active?'윤꾸익':'박꾸익'))+' · '+status+(peer?' · 온라인':'')
+  const line=account?worldNames[role]+' · '+(1+live.others().length)+' / '+account.capacity+'명':memberLine(role,live)??(worldPilot?worldNames[role]:guest?(active?'효선':'혜린'):(active?'윤꾸익':'박꾸익'))+' · '+status+(peer?' · 온라인':'')
   if(sampled||!badge.dataset.presence)badge.dataset.presence=peer?'online':'offline'
   if(badge.textContent!==line)badge.textContent=line
  }
@@ -684,7 +684,7 @@ islandHud()
 void import('./app/island-audio.ts').then(m=>m.islandAudio({now:islandNow,seconds:()=>worldTime,purse:studio.state,position:()=>players[active].root.position,seed:tour.trip.seed,away:()=>tour.visible()||tour.trip.busy()||boats.inside(),place:()=>fair.open()?'park':city.open()?'city':tour.trip.where(),indoors:()=>gearShop.inside()||room.inside()||residents.cottage.inside()})).catch(()=>{})
 workJournal()
 score()
-notice(guest?(role===2?'효선':'혜린')+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
+notice(guest?worldNames[role]+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&bag.size?'다시 왔구나! 선물 '+bag.size+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
 if(!account)await warmShaders(renderer,scene,camera)
 else try{
  await account.prepare('compile');await warmShaders(renderer,scene,camera);await account.prepare('draw')

@@ -30,7 +30,7 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   if(adding){
    siteView??=buildingSite(root)
    const lot=mainHomes[legacyHouseRole(index)]!
-   siteView(elapsed,lot.x,lot.z,lot.angle)
+   siteView(elapsed,lot.x,lot.z,lot.angle,lot.y)
   }else siteView?.(constructionDuration)
   const progress=T.MathUtils.clamp((elapsed-1.57)/3.68,0,1)
   const levels=adding?s.levels.map((n,i)=>index===i?n-1+progress:n):s.levels

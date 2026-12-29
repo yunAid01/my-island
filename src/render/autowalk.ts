@@ -13,7 +13,7 @@ import type {Region} from '../world/terrain.ts'
 
 export type Walk=(x:number,z:number,arrive:()=>void)=>void
 export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=>void,notice:(message:string)=>void,
- region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean,online=false,guestRow=false,sharedBlocked?:(x:number,z:number)=>boolean){
+ region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean,online=false,guestRow:boolean|number=false,sharedBlocked?:(x:number,z:number)=>boolean){
  const hud=document.getElementById('game')!,stop=document.getElementById('stopWalk')!
  let paths:ReturnType<typeof route>[]=[],done:(()=>void)|undefined
  const busy=()=>!!done

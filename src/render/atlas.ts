@@ -184,7 +184,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  const lightRegion=()=>home.visible?'home' as const:ids[index]!
  function pairSail(passengers:Passenger[]){
-  const me=active()+(guestRow?2:0)
+  const me=active()+2*Number(guestRow)
   const withPartner=passengers.some(p=>p.role===(me^1))
   trip.fly(ids[index]!,seed,withPartner?-1:active(),passengers)
  }

@@ -1,5 +1,6 @@
 import {atelierMesh} from '../../atelier.ts'
 import * as T from 'three'
+import {memberName,memberWorld} from '../../../world/house-lots.ts'
 import {homeAngle} from '../../../world/homestead/sites.ts'
 import {homeLots} from '../../../world/community.ts'
 import {mainRole,residents} from '../../../world/residents/roster/neighbors.ts'
@@ -103,7 +104,9 @@ export function neighborCottage(lot:T.Group,i:number){
  const roof=role?mainHomes[role]!.roof:roofById.get(id)
  const cabin=cottage(lot,0,0,roof,rose?roseFinish:lime?limeFinish:undefined,i)
  cabin.rotation.y=role?homeAngle(x):x<0?.15:-.15
- doorSign(cabin,name,role)
+ // A lot carries its owner's name, never that of somebody from another world.
+ const sign=role&&memberWorld()?memberName(role):name
+ if(sign)doorSign(cabin,sign,role)
  if(rose)rosePorch(cabin)
  if(lime)siruBalcony(cabin)
  // Walk from the rotated threshold to the lane in level world space.

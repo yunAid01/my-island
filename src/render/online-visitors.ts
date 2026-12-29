@@ -5,6 +5,7 @@ import {workDuration} from '../world/farm-motion.ts'
 import {advanceSnack} from '../world/snack.ts'
 import * as T from 'three'
 import {samePlace,peerLift,type Pose} from '../world/pair.ts'
+import {memberCount} from '../world/house-lots.ts'
 import type {Region} from '../world/terrain.ts'
 import {isPlay} from '../world/play.ts'
 import {isWeapon} from '../world/equipment.ts'
@@ -21,7 +22,7 @@ import {peerMotion} from '../world/social/peer-motion.ts'
 // The existing vehicle and pet rigs have two local seats. Chat and position packets
 // always use the global seat number, including when a visitor is the local player.
 type Actor=ReturnType<typeof friend>
-export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,capacity=4){
+export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,capacity=memberCount()){
  const base=role-role%2
  const ordered=Array.from({length:capacity},(_,slot)=>slot===base||slot===base+1?local[slot-base]!:friend(scene,slot%2===1))
  for(const i of [2,3] as const)if(ordered[i])guestStyle(ordered[i].root,i)
