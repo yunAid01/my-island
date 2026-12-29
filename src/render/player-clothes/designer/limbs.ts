@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
 import {tailored} from '../../tailoring.ts'
+import {bareArm,softArm} from '../../soft-body.ts'
 import {sewTrousers} from './trousers.ts'
 import {sewSleeve,hasSleeve} from './sleeves.ts'
 const skin=0xffe4bd
@@ -42,12 +43,13 @@ export function fitDesignerLimbs(root:T.Object3D,o:DesignerOutfit|undefined){
    // Bare upper arm uses the same animated colour/socket, without a knit
    // stripe painted on skin. Restore the exact original material on change.
    const bare=o?.designer==='flower'||o?.designer==='jersey'
+   bareArm(mesh,bare)
    const next=bare?null:map,colors=bare?false:vertexColors
    if(original.map!==next||original.vertexColors!==colors){original.map=next;original.vertexColors=colors;original.needsUpdate=true}
   }
   if(!o){mesh.material=original;mesh.scale.x=x;mesh.scale.z=z;if(kind==='cuff')mesh.visible=visible;continue}
-  // Slim the hidden thigh so that a bent knee stays under the knitted skirt.
-  const widen=o.designer==='lemon'&&kind==='thigh'?.7:o.designer==='sky'&&kind!=='cuff'&&kind!=='sleeve'?1.09:o.designer==='flower'&&(kind==='sleeve'||kind==='cuff')?.76:(o.designer==='sky'||o.designer==='peach')&&(kind==='sleeve'||kind==='cuff')?1.16:1
+  // Slim the hidden thigh so that a bent knee stays under the skirt.
+  const widen=['lemon','peach','flower'].includes(o.designer)&&(kind==='thigh'||kind==='calf'&&o.designer!=='lemon')?.7:o.designer==='sky'&&kind!=='cuff'&&kind!=='sleeve'?1.09:o.designer==='flower'&&(kind==='sleeve'||kind==='cuff')?.76:(o.designer==='sky'||o.designer==='peach')&&(kind==='sleeve'||kind==='cuff')?1.16:1
   mesh.scale.x=x*widen;mesh.scale.z=z*widen
   if(kind==='sleeve')continue
   if(kind==='cuff')mesh.visible=o.designer!=='flower'&&!hasSleeve(o)&&visible
@@ -60,15 +62,15 @@ export function fitDesignerLimbs(root:T.Object3D,o:DesignerOutfit|undefined){
  }
 }
 // Mannequin/catalog limbs built with identical palette and native sizes.
-const bareArm=new T.MeshStandardMaterial({color:skin,roughness:.84})
+const bareSkin=new T.MeshStandardMaterial({color:skin,roughness:.84})
 export function designerStand(o:DesignerOutfit){
  const p=new T.Group()
  for(const s of [-1,1]){
   const fit=o.designer==='flower'?.76:o.designer==='peach'||o.designer==='sky'?1.16:1
-  const sleeve=tailored(p,'shirt',o.sleeve,s*.377,.712,0,.269*fit,.32,.291*fit)
-  if(o.designer==='flower'||o.designer==='jersey')sleeve.material=bareArm
+  const sleeve=softArm(tailored(p,'shirt',o.sleeve,s*.377,.697,0,.269*fit,.32,.291*fit),s)
+  if(o.designer==='flower'||o.designer==='jersey'){sleeve.material=bareSkin;bareArm(sleeve,true)}
   sewSleeve(sleeve,o,s,'stand')
-  if(o.designer!=='flower'&&!hasSleeve(o))tailored(p,'brim',o.sleeve,s*.377,.599,0,.272*fit,.063,.29*fit)
+  if(o.designer!=='flower'&&!hasSleeve(o))tailored(p,'brim',o.sleeve,s*.377,.559,0,.236*fit,.058,.254*fit)
   sewTrousers(tailored(p,'sleeve',lower(o),s*.18,.333,0,.285,.22,.289),o,'thigh',s)
   sewTrousers(tailored(p,'sleeve',calf(o),s*.18,.218,0,.252,.152,.265),o,'calf',s)
   tailored(p,'shoe',o.designer==='runner'?0xf4f3e6:0x6d4e3e,s*.18,.131,.05,.316,.226,.445)
