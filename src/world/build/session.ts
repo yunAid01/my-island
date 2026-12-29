@@ -1,8 +1,9 @@
 import type {Yard} from '../yard.ts'
 import type {Decor} from '../village-decor.ts'
 import {kindOf,slotCode} from './kinds.ts'
-import {decode,encode,type Piece} from './pieces.ts'
-import {settle,trapped,tryPiece,type World} from './rules.ts'
+import {decode,encode,grid,type Piece} from './pieces.ts'
+import {local,place} from './shape.ts'
+import {settle,trapped,tryPiece,type Fit,type World} from './rules.ts'
 import {buildSite,type Site,type Standing} from './site.ts'
 import {buySlot,exchange,yardPieces} from './stock.ts'
 
@@ -12,7 +13,7 @@ export type Store={read:()=>string,write:(text:string)=>void,yard:()=>Yard,home:
 // be taken back. No screen, no scene.
 export function buildSession(store:Store){
  const role=store.world().role
- let pieces=decode(role,store.read()),site=buildSite(store.world().ground,pieces)
+ let pieces=decode(role,store.read()),site=buildSite(store.world().ground,pieces),last:Piece|undefined
  const past:Piece[][]=[],future:Piece[][]=[]
  function accept(next:readonly Piece[],record?:Piece[][]){
   const w=store.world(),old=pieces,r=settle(w,next,site)
@@ -23,6 +24,21 @@ export function buildSession(store:Store){
   pieces=r.kept;site=r.site
   store.write(encode(role,pieces))
   return {error:'',back:r.back.length}
+ }
+ // A piece and everything that would fall without it, lowest first.
+ function stack(p:Piece){
+  const rest=pieces.filter(q=>q!==p),bare=buildSite(store.world().ground,rest),up=(q:Piece)=>site.standing[pieces.filter(o=>!site.lost.includes(o)).indexOf(q)]
+  const left=rest.filter(q=>!bare.lost.includes(q))
+  return [p,...rest.filter(q=>{const s=up(q);return s&&(bare.standing[left.indexOf(q)]?.y??-9)<s.y-.02})]
+ }
+ // The same stack picked up as one and tried somewhere else.
+ function carry(from:Piece,to:Piece){
+  const group=stack(from),w=store.world(),trial=buildSite(w.ground,pieces.filter(p=>!group.includes(p)))
+  return group.map((p,i):Fit&{piece:Piece}=>{
+   const [u,v]=local(from,p.x,p.z),[x,z]=place(to,u,v),piece=i?grid(w.role,{...p,x,z,turn:p.turn+to.turn-from.turn}):to,at=tryPiece(trial,w,piece)
+   if(!at.error)trial.put(piece)
+   return {...at,piece}
+  })
  }
  // Pieces still on the old yard squares join the free ones where they stand.
  function adopt(owner:number){
@@ -48,9 +64,13 @@ export function buildSession(store:Store){
    if(!fits.length)return {error:refused||'놓을 것이 없어.',back:0,added:0}
    return {...accept([...pieces,...fits],past),added:fits.length}
   },
+  stack,carry,moved:()=>last,
   move(from:Piece,to:Piece){
-   const rest=pieces.filter(p=>p!==from),w=store.world(),at=tryPiece(settle(w,rest,site).site,w,to)
-   return at.error?{error:at.error,back:0}:accept([...rest,to],past)
+   const group=stack(from),tries=carry(from,to),error=tries.find(t=>t.error)?.error
+   if(error)return {error,back:0}
+   const r=accept([...pieces.filter(p=>!group.includes(p)),...tries.map(t=>t.piece)],past)
+   if(!r.error)last=tries[0]!.piece
+   return r
   },
   remove:(gone:Piece)=>accept(pieces.filter(p=>p!==gone),past),
   recolour:(from:Piece,tint:number)=>{const next={...from,tint};const r=accept(pieces.map(p=>p===from?next:p),past);return {...r,piece:next}},

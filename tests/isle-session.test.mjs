@@ -34,6 +34,15 @@ test('taking the wall away brings its battlement down to the ground',()=>{
  assert.equal(s.remove(s.pieces()[0]).error,'')
  assert.equal(s.site().standing.every(p=>p.y===0),true)
 })
+test('a wall is carried and turned with everything it holds up',()=>{
+ const {s}=table()
+ s.add([at(WALL,0,0),at(WALL,0,0),at(TOP,0,0),at(WALL,8,0)])
+ const up=s.site().standing[2].y
+ assert.equal(s.stack(s.pieces()[0]).length,3);assert.equal(s.stack(s.pieces()[2]).length,1)
+ assert.equal(s.move(s.pieces()[0],at(WALL,3,3,37)).error,'')
+ const top=s.site().standing.find(p=>p.kind.name===kindOf(TOP).name)
+ assert.equal(top.y,up);assert.equal(top.turn,37);assert.equal(s.moved().turn,37)
+})
 test('equal walls on each other are told apart by the hand',()=>{
  const {s}=table()
  s.add([at(WALL,0,0),at(WALL,0,0)])

@@ -2,7 +2,7 @@ import type * as T from 'three'
 import {homeSites} from '../../world/homestead/sites.ts'
 import {kindOf,slotCode} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
-import {line,snap,type World} from '../../world/build/rules.ts'
+import type {World} from '../../world/build/rules.ts'
 import {buildLimit} from '../../world/build/save.js'
 import {buildSession,type Home,type Session} from '../../world/build/session.ts'
 import type {Site} from '../../world/build/site.ts'
@@ -12,6 +12,7 @@ import {brazierSlot} from '../../world/hearth.ts'
 import {gestures,type Touch} from './gestures.ts'
 import {buildPanel,tabs,type Tab} from './panel.ts'
 import {buildGhost} from './ghost.ts'
+import {hint,row,target} from './aiming.ts'
 import {buildKeys} from './keys.ts'
 import {buildView} from './view.ts'
 
@@ -27,36 +28,26 @@ export function buildEditor(ctx:EditorOptions){
  let message='',warn=false,dragging:Piece|undefined,carried:Site|undefined,last:Touch|undefined,label=''
  const world=()=>ctx.world(owner)
  const say=(text:string,wrong=false)=>{message=text;warn=wrong}
- function hint(){return brush?kindOf(brush.code)!.run?'눌러서 놓고, 쭉 끌면 한 줄로 이어져.':'놓을 자리를 눌러 줘.':chosen?'끌어서 옮기거나 방향과 색을 바꿔 봐.':'조각을 고르거나, 놓인 것을 눌러 봐.'}
  function sync(){
   if(!session)return
   const held=brush??chosen,kind=held&&kindOf(held.code)
   label=held&&kind?.slot===brazierSlot&&chosen?ctx.fire.label(owner):''
   panel.update({title:ctx.name(owner)+'의 섬',count:session.pieces().length+' / '+buildLimit,tab,...brush?{brush:brush.code}:{},stock:stock(ctx.purse(),ctx.yard(owner),session.pieces()),
-   message:message||hint(),warn,...session.can(),magnet,...held&&kind?{hand:{name:kind.name,turn:held.turn,tint:held.tint,placed:!!chosen,paint:!kind.prop,...label?{fire:label}:{}}}:{}})
+   message:message||hint(brush,chosen),warn,...session.can(),magnet,...held&&kind?{hand:{name:kind.name,turn:held.turn,tint:held.tint,placed:!!chosen,paint:!kind.prop,...label?{fire:label}:{}}}:{}})
  }
  const clear=()=>{ghost.clear();dragging=undefined;carried=undefined;last=undefined}
- const draw=()=>{if(session)ctx.show(owner,session.site())}
+ const draw=()=>{if(!session)return;if(chosen&&!session.pieces().includes(chosen))chosen=undefined;ctx.show(owner,session.site())}
  function finish(r:{error:string,back:number},done=''){
   if(r.error)say(r.error,true)
   else{const kept=ctx.save();say(!kept?'저장할 수 없어 이번 접속 동안만 유지돼.':r.back?'받침이 없어진 '+r.back+'개는 치웠어.':done,!kept)}
   draw();sync()
   return !r.error
  }
- function target(p:Piece,at:Touch,site:Site){
-  const hit=view!.pick(at.x,at.y,site),q=grid(world().role,{...p,...pickXZ(kindOf(p.code)!.flat?hit:view!.rest(hit,at.x,at.y))})
-  return magnet?snap(world().role,site,q):q
- }
- const pickXZ=(h:{x:number,z:number})=>({x:h.x,z:h.z})
- function row(at:Touch,start:Touch){
-  const site=session!.site(),from=view!.rest(view!.pick(start.x,start.y,site),start.x,start.y)
-  return line(world().role,site,brush!,from,view!.level(at.x,at.y,from.y),magnet)
- }
  function aim(at:Touch,start?:Touch,moved=false){
-  if(!session||!brush)return []
-  const list=start&&moved&&kindOf(brush.code)!.run?row(at,start):[target(brush,at,session.site())]
+  if(!session||!view||!brush)return []
+  const site=session.site(),{role}=world(),list=start&&moved&&kindOf(brush.code)!.run?row(view,role,site,brush,at,start,magnet):[target(view,role,site,brush,at,magnet)]
   // One bad piece in a row is simply left out; a whole bad spot says why.
-  const error=ghost.aim(list,session.site(),world())
+  const error=ghost.aim(list,site,world())
   say(error,!!error);sync()
   return list
  }
@@ -72,8 +63,8 @@ export function buildEditor(ctx:EditorOptions){
    if(brush){aim(at,start,moved);return}
    if(!moved)return
    if(!dragging){if(last)view.pan(at.x-last.x,at.y-last.y);last=at;return}
-   if(!carried){chosen=dragging;carried=session.without(new Set([dragging]));ctx.show(owner,carried)}
-   const next=target(dragging,at,carried),error=ghost.aim([next],carried,world());last=at
+   if(!carried){chosen=dragging;carried=session.without(new Set(session.stack(dragging)));ctx.show(owner,carried)}
+   const error=ghost.show(session.carry(dragging,target(view,world().role,carried,dragging,at,magnet)));last=at
    say(error,!!error);sync()
   },
   up(at,start,moved){
@@ -86,7 +77,7 @@ export function buildEditor(ctx:EditorOptions){
     return
    }
    const p=dragging,site=carried
-   if(p&&site&&!ctx.locked()){const next=target(p,at,site);clear();if(finish(session.move(p,next)))chosen=session.pieces().at(-1)}
+   if(p&&site&&!ctx.locked()){const next=target(view,world().role,site,p,at,magnet);clear();if(finish(session.move(p,next)))chosen=session.moved()}
    else{if(!moved)chosen=p;clear();say('');draw()}
    mark();sync()
   },
@@ -95,22 +86,20 @@ export function buildEditor(ctx:EditorOptions){
   pan:(x,y)=>view?.pan(x,y),zoom:k=>view?.zoom(k)
  })
  // The chosen piece glows under the hand.
- function mark(){
-  ghost.mark(chosen&&!brush?session?.standing(chosen):undefined)
- }
+ const mark=()=>ghost.mark(chosen&&!brush?session?.standing(chosen):undefined)
  function pivot(turn:number,commit:boolean){
   turn=((turn%360)+360)%360
   if(brush){brush={...brush,turn};sync();return}
   if(!chosen||!session)return
-  const next={...chosen,turn},rest=session.without(new Set([chosen])),error=ghost.aim([next],rest,world())
-  if(!commit){ctx.show(owner,rest);say(error,!!error);panel.say(message,warn);return}
-  if(finish(session.move(chosen,next)))chosen=session.pieces().at(-1)
+  const next={...chosen,turn}
+  if(!commit){const error=ghost.show(session.carry(chosen,next));ctx.show(owner,session.without(new Set(session.stack(chosen))));say(error,!!error);panel.say(message,warn);return}
+  if(finish(session.move(chosen,next)))chosen=session.moved()
   mark();sync()
  }
  function nudge(dx:number,dz:number){
   if(!session||!view)return
   if(!chosen){view.pan(-dx*300,-dz*300);return}
-  if(finish(session.move(chosen,grid(world().role,{...chosen,x:chosen.x+dx,z:chosen.z+dz}))))chosen=session.pieces().at(-1)
+  if(finish(session.move(chosen,grid(world().role,{...chosen,x:chosen.x+dx,z:chosen.z+dz}))))chosen=session.moved()
   mark();sync()
  }
  function run(action:string,value=0){

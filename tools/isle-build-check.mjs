@@ -42,6 +42,10 @@ try{for(const [width,height] of process.env.VIEW?[process.env.VIEW.split('x').ma
  assert.ok(await count()>row,'battlements stand on the wall')
  await act('undo');assert.equal(await count(),row);await act('redo');assert.ok(await count()>row)
  const full=await count()
+ // Let go of the brush, then carry the first wall away with what stands on it.
+ await act('done');await drag([sx+14,sy-4],[sx+24,sy+height*.09]);console.log(width,'carried',await count(),await note())
+ assert.equal(await count(),full,'nothing falls off a carried wall');await shot('carried')
+ assert.ok(await act('right').then(()=>true));assert.equal(await count(),full)
  await act('close');await shot('game')
  await page.reload();await enter(page);assert.equal(await count(),full,'the save comes back')
  for(const b of await table.locator('button:visible').all()){const x=await b.boundingBox();assert.ok(x.height>=36&&x.width>=26,'small button '+await b.innerText())}
