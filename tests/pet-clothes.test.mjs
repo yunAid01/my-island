@@ -29,6 +29,14 @@ test('a set is paid once, in full, and every friend may borrow it',()=>{
  const poor={miles:0,wood:0,stock:[0,0,0,0]};for(let i=0;i<46;i++)assert.equal(buyPetClothes(poor,i),'short');assert.deepEqual(poor,{miles:0,wood:0,stock:[0,0,0,0]})
  for(const bad of [-1,46,1.5])assert.equal(buyPetClothes(s,bad),'bad')
 })
+test('the T1 kits hang on their own rail, cost what the grown-up ones do and are saved',()=>{
+ const kits=petClothes.flatMap((o,n)=>o?.season===8?[[n,o]]:[])
+ assert.deepEqual(kits.map(([n])=>n),[58,59,60]);assert.deepEqual(kits.map(([,o])=>o.miles),[180,180,280])
+ const s=purse();for(const [n] of kits)assert.equal(buyPetClothes(s,n),'')
+ assert.equal(s.miles,9000-640);assert.ok(wearPetClothes(s,'siru',60)&&wearPetClothes(s,'boksul',58));assert.ok(validPetRack(s.petRack))
+ assert.ok(validPetWear({boksul:60},0));assert.equal(validPetWear({boksul:61},0),false)
+ assert.equal(validPetRack({...s.petRack,owned:[61]}),false)
+})
 test('rubies buy the cabinet and the trails, and miles never can',()=>{
  const s=purse(petClothes[40].ruby+petTrails[0].ruby-1);assert.equal(petShort(s,40).ruby,false)
  assert.equal(buyPetClothes(s,40),'');assert.equal(s.miles,9000);assert.equal(buyPetTrail(s,0),petTrails[0].ruby>rubies(s)?'short':'')
