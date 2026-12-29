@@ -1,15 +1,26 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // A model joined from thousands of small parts, cut into neighbourhoods. Each one
 // lists its parts from large to small, so that one draw can stop where the rest
 // would be smaller than a dot on the screen. A second list has the round parts with
 // fewer triangles, for those that are only a few dots wide.
-export type Joined={geometry:T.BufferGeometry,corners?:ArrayLike<number>}
+export type Part=T.BufferGeometry&{corners?:ArrayLike<number>}
 type Piece={x:number,y:number,z:number,r:number,index:Uint32Array,rough:Uint32Array}
 export type Tile={ball:T.Sphere,steps:Step[],start:number,rough:number}
 type Step={radius:number,count:number,rough:number}
-const tiles=new WeakMap<T.BufferGeometry,Tile[]>()
-export const detailTiles=(g:T.BufferGeometry)=>tiles.get(g)
+type Cut={list:Tile[],order?:Uint32Array}
+const tiles=new WeakMap<T.BufferGeometry,Cut>()
+// Asked when a model is first drawn. Until then it keeps its plain list of
+// triangles, for anybody who counts, joins or measures it.
+export function detailTiles(g:T.BufferGeometry){
+ const cut=tiles.get(g)
+ if(cut?.order){
+  const whole=g.index!.count
+  g.setIndex(new T.BufferAttribute(cut.order,1));g.setDrawRange(0,whole);cut.order=undefined
+ }
+ return cut?.list
+}
 const enough=6000,share=8000
 
 function split(list:Piece[]):Piece[][]{
@@ -44,14 +55,15 @@ function simpler(index:Uint32Array,at:Float32Array,cell:number,from:number){
 }
 
 // Every part gives flat triangles; `corners` names the shared corner each came from.
-export function joinParts(parts:readonly Joined[]):T.BufferGeometry|undefined{
- const total=parts.reduce((n,p)=>n+p.geometry.attributes.position!.count,0)
- if(total<enough*3)return
+// `flat` keeps three corners of its own for every triangle.
+export function joinParts(parts:Part[],flat=false):T.BufferGeometry{
+ const total=parts.reduce((n,p)=>n+p.attributes.position!.count,0)
+ if(total<enough*3)return mergeGeometries(parts)
  const at=new Float32Array(total*3),normal=new Float32Array(total*3),color=new Float32Array(total*3),pieces:Piece[]=[]
- const flat=new Uint32Array(total)
+ const ends=new Uint32Array(total)
  let n=0,read=0,known=new Int32Array(1024)
- for(const {geometry,corners} of parts){
-  const {position,normal:facing,color:paint}=geometry.attributes as Record<string,T.BufferAttribute>,from=n,first=read
+ for(const part of parts){
+  const corners=flat?undefined:part.corners,{position,normal:facing,color:paint}=part.attributes as Record<string,T.BufferAttribute>,from=n,first=read
   const p=position!.array,q=facing!.array,c=paint!.array,count=position!.count
   const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity]
   if(corners){
@@ -62,7 +74,7 @@ export function joinParts(parts:readonly Joined[]):T.BufferGeometry|undefined{
   for(let i=0;i<count;i++){
    if(corners){
     const corner=corners[i]!,old=known[corner]!
-    if(old>=0){flat[read++]=old;continue}
+    if(old>=0){ends[read++]=old;continue}
     known[corner]=n
    }
    for(let k=0;k<3;k++){
@@ -71,9 +83,9 @@ export function joinParts(parts:readonly Joined[]):T.BufferGeometry|undefined{
     if(v<low[k]!)low[k]=v
     if(v>high[k]!)high[k]=v
    }
-   flat[read++]=n++
+   ends[read++]=n++
   }
-  const index=flat.subarray(first,read)
+  const index=ends.subarray(first,read)
   const [x,y,z]=low.map((v,k)=>(v+high[k]!)/2) as [number,number,number]
   const r=Math.hypot(high[0]!-x,high[1]!-y,high[2]!-z)
   pieces.push({x,y,z,r,index,rough:corners&&index.length>=72?simpler(index,at,r*.6,from):index})
@@ -96,8 +108,8 @@ export function joinParts(parts:readonly Joined[]):T.BufferGeometry|undefined{
  }
  const g=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(at.slice(0,n*3),3))
   .setAttribute('normal',new T.BufferAttribute(normal.slice(0,n*3),3)).setAttribute('color',new T.BufferAttribute(color.slice(0,n*3),3))
- g.setIndex(new T.BufferAttribute(order,1));g.setDrawRange(0,total)
- tiles.set(g,made)
+ g.setIndex(new T.BufferAttribute(order.subarray(0,total),1))
+ tiles.set(g,{list:made,order})
  return g
 }
 

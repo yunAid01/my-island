@@ -23,7 +23,7 @@ test('a wide model draws only the neighbourhoods in view, also as a batch of one
  const calls=[],sun=new T.DirectionalLight();sun.shadow.updateMatrices(sun)
  const renderer={info:{render:{frame:0}},getDrawingBufferSize:v=>v.set(800,800),renderBufferDirect:(_c,_s,g)=>calls.push(g.drawRange.count)}
  drawSavings(renderer,sun.shadow,sun)
- const mesh=wall(false),{geometry,material}=mesh,camera=new T.PerspectiveCamera(40,1,.1,200),full=geometry.drawRange.count
+ const mesh=wall(false),{geometry,material}=mesh,camera=new T.PerspectiveCamera(40,1,.1,200),full=geometry.index.count
  const one=new T.InstancedMesh(geometry,material,1);one.setMatrixAt(0,new T.Matrix4());one.updateMatrixWorld()
  camera.position.set(3,8,8);camera.lookAt(3,0,3);camera.updateMatrixWorld()
  for(const o of [mesh,one]){
