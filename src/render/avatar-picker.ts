@@ -1,4 +1,5 @@
 import {css} from './avatar-picker/style.ts'
+import {lineOpen} from '../world/station-lines.ts'
 import {mirror,type Seat} from './avatar-picker/mirror.ts'
 import {menuPhoto} from './menu-photo.ts'
 import {drawnReady} from './avatar/arrive.ts'
@@ -19,7 +20,7 @@ export function avatarPicker(get:()=>string,set:(key:string)=>void,reset:()=>voi
   </div>
   <div class="roster" role="group" aria-label="플레이할 캐릭터"></div>
  </div>
- <div class="bar"><p>이 기기에 선택을 저장해요.<br>머리 모양은 미래도시 이발소에서 바꿔요.</p><button data-choose-avatar>선택 적용</button></div>`
+ <div class="bar"><p>이 기기에 선택을 저장해요.${lineOpen('city')?'<br>머리 모양은 미래도시 이발소에서 바꿔요.':''}</p><button data-choose-avatar>선택 적용</button></div>`
  document.body.append(panel)
  const roster=panel.querySelector<HTMLElement>('.roster')!,stage=panel.querySelector<HTMLElement>('.mirror')!
  const title=stage.querySelector('strong')!,detail=stage.querySelector('span')!

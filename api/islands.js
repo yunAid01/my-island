@@ -15,7 +15,8 @@ export default async function islands(req,res){
  let cargo,data
  try{
   cargo=JSON.parse(await readFile(folder+'cargo.json','utf8'))[id]
-  if(part!=='page'&&Number(part)>=cargo.parts)return res.status(404).end()
+  // Not packed: the island is closed. Older open pages show their own message.
+  if(!cargo||part!=='page'&&Number(part)>=cargo.parts)return res.status(404).end()
   data=await readFile(folder+id+'.'+part+'.br')
  }catch{return res.status(503).end()}
  res.setHeader('X-Island-Cargo',JSON.stringify(cargo))

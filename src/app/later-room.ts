@@ -5,6 +5,7 @@ export function laterRoom<Room>(load:()=>Promise<Room>,notice:(text:string)=>voi
  const ready=load().then(r=>{room=r},()=>{lost=true})
  return {
   ready:()=>room,
+  lost:()=>lost,
   use(visit:(room:Room)=>void){
    if(room)return visit(room)
    if(!lost)notice('문을 여는 중이야. 잠깐만!')

@@ -2,8 +2,8 @@ import type {themePark} from '../render/theme-park.ts'
 import {laterRoom} from './later-room.ts'
 
 type Park=ReturnType<typeof themePark>
-// The pier opens only when the park, its controls and chat are ready.
-export function parkVisit(options:Parameters<typeof themePark>[0],toggle:HTMLElement,notice:(s:string)=>void):Park{
+// The platform opens only when the park, its controls and chat are ready.
+export function parkVisit(options:Parameters<typeof themePark>[0],toggle:HTMLElement,notice:(s:string)=>void):Park&{ready:()=>boolean,lost:()=>boolean}{
  const park=laterRoom(async()=>{
   const {themePark}=await import('../render/theme-park.ts')
   const visit=themePark(options)
@@ -11,6 +11,7 @@ export function parkVisit(options:Parameters<typeof themePark>[0],toggle:HTMLEle
   return visit
  },notice)
  return {
+  ready:()=>!!park.ready(),lost:park.lost,
   open:()=>park.ready()?.open()??false,
   enter:()=>park.use(p=>p.enter()),
   frame:(...args)=>park.ready()?.frame(...args),

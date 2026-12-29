@@ -1,6 +1,6 @@
 import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
-import {payFare,pickLine} from './travel-pass.mjs'
+import {leavePark,pickLine} from './travel-pass.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -18,8 +18,9 @@ let browser
 await mkdir('.local-only',{recursive:true})
 try{
  browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
- for(const [width,height] of [[1280,720],[390,844]]){
-  const page=await browser.newPage({viewport:{width,height}}),errors=[]
+ for(const [width,height] of [[1280,720],[390,844]].filter(([w])=>!process.argv[2]||w===Number(process.argv[2]))){
+  const page=await browser.newPage({viewport:{width,height}}),errors=[],asked=[]
+  page.on('request',r=>asked.push(r.url()))
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
   await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
@@ -27,25 +28,30 @@ try{
   await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
   await page.waitForSelector('#game:visible',{timeout:120000})
   await page.click('#openIsleMap');await page.click('#isleMap [data-walk=station]')
-  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")',{timeout:150000})
+  await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")',{timeout:150000})
   await page.screenshot({path:'.local-only/station-'+width+'.png'})
   await page.click('#use');await page.waitForSelector('#stationChoice[open]')
-  assert.deepEqual(await page.locator('#stationChoice [data-line] b').allTextContents(),['단국섬','꾸버랜드','미래도시'])
-  assert(await page.locator('#stationChoice [data-line=dankook]').isEnabled())
+  // Only the original 꾸버랜드; the closed islands are neither offered nor fetched.
+  assert.deepEqual(await page.locator('#stationChoice [data-line]').evaluateAll(l=>l.map(b=>b.dataset.line)),['park'])
   await page.waitForTimeout(500);await page.screenshot({path:'.local-only/choice-'+width+'.png'})
   await page.keyboard.press('Escape');await page.waitForSelector('#stationChoice',{state:'hidden'})
-  await page.click('#use');await pickLine(page,'city');await page.screenshot({path:'.local-only/fare-'+width+'.png'});await payFare(page)
-  await page.waitForSelector('#futureCity output:has-text("미래도시행 열차")')
-  await page.screenshot({path:'.local-only/train-'+width+'.png'})
-  await page.waitForSelector('#futureCity output:has-text("미래도시 · 중앙역")',{timeout:90000})
-  await page.screenshot({path:'.local-only/city-'+width+'.png'})
-  await page.keyboard.down('ArrowUp');await page.waitForTimeout(600);await page.keyboard.up('ArrowUp')
-  await page.click('[data-city-return]');await payFare(page)
-  await page.waitForSelector('#futureCity',{state:'hidden',timeout:90000})
-  await page.waitForSelector('#use:has-text("꾸익역 열차 타기")',{timeout:30000})
-  await page.click('#use');await pickLine(page,'park');await page.waitForSelector('#funfair:visible',{timeout:90000});await page.screenshot({path:'.local-only/park-'+width+'.png'})
+  const trip=async()=>{
+   await page.waitForSelector('#parkTrip[data-stage=out]',{timeout:90000});await page.waitForTimeout(1500);await page.screenshot({path:'.local-only/ride-'+width+'.png'})
+   await page.click('#parkTrip [data-trip-skip]');await page.waitForSelector('#funfair[data-mode=ferry]:visible',{timeout:90000})
+   await page.waitForSelector('#funfair[data-mode=walk]',{timeout:60000});await page.waitForSelector('#funfair #milesPurse:visible')
+   await page.screenshot({path:'.local-only/park-'+width+'.png'})
+   await leavePark(page);await page.waitForSelector('#parkTrip[data-stage=home]',{timeout:90000});await page.click('#parkTrip [data-trip-skip]')
+   await page.waitForSelector('#parkTrip',{state:'hidden'});await page.waitForSelector('#game>#milesPurse:visible')
+   await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")',{timeout:30000})
+  }
+  await page.click('#use');await pickLine(page,'park');await trip()
+  // The same trip from the map of the islands.
+  await page.evaluate(()=>document.getElementById('mapBtn').click());await page.click('#chart [data-id=park]')
+  assert.equal(await page.locator('#board').isVisible(),false);await page.screenshot({path:'.local-only/chart-'+width+'.png'})
+  await page.click('#parkTrain');await trip()
+  assert.deepEqual(asked.filter(u=>u.includes('/api/islands')),[])
   assert.deepEqual(errors,[])
-  console.log('PASS '+width+' map auto-walk, station, departure, city, movement, return, park')
+  console.log('PASS '+width+' map auto-walk, station, 꾸버랜드 and back, twice')
   await page.close()
  }
 }finally{await browser?.close();server.close()}
