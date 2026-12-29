@@ -35,7 +35,7 @@ export type Placed=[DecorKind,number,number,number]
 export type Decor=([DecorKind]|Placed)[]
 type Stock={miles:number,decor?:Decor,freePlots?:FreePlot[]}
 type People=readonly {x:number,z:number}[]
-const limit=60
+const limit=60,longest=120 // the shop's limit in one world; a home islet joins what stands there
 const props=new Set(recipes.map(r=>r.kind))
 props.delete('brazier')
 const kinds=new Set<DecorKind>([...props,...barrelKinds,...flowerKinds])
@@ -51,7 +51,7 @@ function legal(x:number,z:number,turn:number){
   Number.isInteger(turn)&&turn>=0&&turn<4
 }
 export function validDecor(value:unknown):value is Decor{
- if(!Array.isArray(value)||value.length>limit)return false
+ if(!Array.isArray(value)||value.length>longest)return false
  const used=new Set<number>()
  for(const item of value){
   if(!Array.isArray(item)||!kinds.has(item[0]))return false

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {characterSeat,memberWorld} from '../world/house-lots.ts'
 import {carve} from './carvings.ts'
 import {guestFace} from './expression.ts'
 import {finishMesh} from './finishes.ts'
@@ -115,6 +116,8 @@ function homeOutfit(shirt:T.Object3D,role:2|3){
 }
 
 export function guestStyle(root:T.Group,role:2|3):void{
+ // These two seats belong to someone else in most of the four worlds.
+ if(memberWorld()&&characterSeat(role)!==role)return
  const head=root.getObjectByName('portrait-head'),shirt=root.getObjectByName('home-outfit')
  const knot=head?.getObjectByName('portrait-knot')
  if(!head||!shirt||!knot||head.getObjectByName('guest-headwear'))return

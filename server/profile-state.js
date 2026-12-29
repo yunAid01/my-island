@@ -147,7 +147,7 @@ function settlement(s,role){
  if(Object.hasOwn(s,'decor')){
   const kinds=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath',...barrelKinds,...flowerKinds]
   const occupied=new Set(),barrels=new Set()
-  if(!Array.isArray(s.decor)||s.decor.length>60||!fixed(s.decor,s.decor.length,item=>{
+  if(!Array.isArray(s.decor)||s.decor.length>120||!fixed(s.decor,s.decor.length,item=>{
    if(!Array.isArray(item)||!kinds.includes(item[0]))return false
    if(barrelKinds.includes(item[0])){if(barrels.has(item[0]))return false;barrels.add(item[0])}
    if(item.length===1)return true
@@ -213,7 +213,7 @@ export function validProfile(value,role){
  if(Object.hasOwn(value,'wardrobe')){
   // Clothing indices match the append-only catalog in src/world/player-clothes.ts.
   const w=value.wardrobe
-  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,125,n=>natural(n)&&n<125)||
+  if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,130,n=>natural(n)&&n<130)||
    (Object.hasOwn(w,'hat')&&!w.owned.includes(w.hat))||
    !w.owned.includes(0)||!w.owned.includes(w.wearing))return false
   keys.push('wardrobe')

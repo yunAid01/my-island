@@ -24,6 +24,9 @@ export function accountRealtimeTransport({worldId,role,generation,origin,publish
  const reject=()=>{disconnect();receiver.install(null);return false}
  function install(g){
   if(closed)return false
+  // A stalled peer's ticket can lapse in transit. Leave only that peer out;
+  // the receiver still refuses an expired own ticket.
+  if(Array.isArray(g?.peers))g={...g,peers:g.peers.filter(p=>!(p?.seat!==role&&Number.isSafeInteger(p?.expires)&&p.expires>0&&p.expires*1000<=clock()))}
   if(!g||g.gameReady!==false||g.worldId!==worldId||g.role!==role||g.generation!==generation||
    !Number.isSafeInteger(g.expires)||g.expires<=clock()+1000||g.expires>clock()+ttl||
    typeof g.token!=='string'||g.token.length>2500||!/^ey[\w-]+\.[\w-]+\.[\w-]+$/.test(g.token)||
@@ -57,7 +60,12 @@ export function accountRealtimeTransport({worldId,role,generation,origin,publish
    if(m.event==='phx_reply'&&m.topic==='phoenix'&&m.payload?.status==='ok'){pong=clock();return}
    const ch=fresh.get(m.topic)
    if(!ch)return
-   if(m.event==='phx_error'||m.event==='phx_close'||m.event==='system'&&m.payload?.status==='error'||m.event==='phx_reply'&&m.payload?.status==='error'){disconnect();return}
+   if(m.event==='phx_error'||m.event==='phx_close'||m.event==='system'&&m.payload?.status==='error'||m.event==='phx_reply'&&m.payload?.status==='error'){
+    // A read-only peer channel ends when that peer leaves. Keep the others;
+    // the next grant restores it if the peer is still present.
+    if(readOnly&&m.topic!==writeTopic)fresh.delete(m.topic);else disconnect()
+    return
+   }
    if(m.event==='phx_reply'&&m.ref===ch.ref&&m.payload?.status==='ok'){ch.ready=true;pong=clock();return}
    if(!ready()||!ch.ready||m.event!=='broadcast')return
    if(hintVerifier){

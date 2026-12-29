@@ -19,7 +19,7 @@ export function accountPeerReader(ticket,{lease,send=fetch,clock=Date.now,farmEv
   if(!l||!cached||cached.until<=clock()||cached.until>l.until){cached=null;resetEvents();return null}
   return structuredClone(cached)
  }
- async function read(){
+ async function readOnce(){
   const l=live(),now=clock()
   if(!l){cached=null;resetEvents();return null}
   if(cached&&cached.until<=now){cached=null;resetEvents()}
@@ -29,12 +29,18 @@ export function accountPeerReader(ticket,{lease,send=fetch,clock=Date.now,farmEv
    const r=await send('/api/world',{method:'POST',headers:{Authorization:'Bearer '+ticket.token,'Content-Type':'application/json'},body:'{"op":"account-peers"}',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(3500)})
    if(!r.ok||!live())throw Error('Peer snapshot denied')
    const v=await r.json(),t=clock(),currentLease=live()
-   if(!currentLease||!exact(v,['worldId','role','generation','capacity','until','peers',...(farmEvents?['farmEvents','farmField']:[])])||!match(v)||v.capacity!==currentLease.capacity||!positive(v.until)||v.until<=t||v.until>Math.min(currentLease.until,t+2000)||!Array.isArray(v.peers)||v.peers.length>=v.capacity||new Set(v.peers.map(p=>p?.role)).size!==v.peers.length)throw Error('Invalid peer snapshot')
+   if(!currentLease||!exact(v,['worldId','role','generation','capacity','until','peers',...(farmEvents?['farmEvents','farmField']:[])])||!match(v)||v.capacity!==currentLease.capacity||!positive(v.until)||v.until>Math.min(currentLease.until,t+2000)||!Array.isArray(v.peers)||v.peers.length>=v.capacity||new Set(v.peers.map(p=>p?.role)).size!==v.peers.length)throw Error('Invalid peer snapshot')
    for(const p of v.peers){
     const b=p?.body,old=seen.get(p?.role)
     if(!exact(p,['role','generation','serial','body'])||!Number.isInteger(p.role)||p.role<0||p.role>=v.capacity||p.role===scope.role||!positive(p.generation)||!positive(p.serial)||
        !exact(b,['zone','seed','x','y','z','yaw','wave','action','age'])||!zones.has(b.zone)||b.seed!==0||![b.x,b.y,b.z,b.yaw].every(Number.isFinite)||b.wave!==false||b.action!==''||b.age!==0||
        old&&(p.generation<old.generation||p.generation===old.generation&&(p.serial<old.serial||p.serial===old.serial&&JSON.stringify(b)!==JSON.stringify(old.body))))throw Error('Invalid peer checkpoint')
+   }
+   if(v.until<=t){
+    cached=null;resetEvents()
+    // Valid when requested but expired during delivery. Never install it,
+    // advance the serial or replay events. The caller owns the read budget.
+    return !farmEvents&&v.until>now&&t-now>=1000?false:null
    }
    if(farmEvents){
     const events=v.farmEvents
@@ -61,6 +67,12 @@ export function accountPeerReader(ticket,{lease,send=fetch,clock=Date.now,farmEv
    for(const p of v.peers)seen.set(p.role,p)
    const positions={...v};delete positions.farmEvents;cached=structuredClone(positions);return current()
   }catch{cached=null;resetEvents();return null}finally{busy=false}
+ }
+ async function read(reserveFresh){
+  const v=await readOnce()
+  if(v!==false)return v
+  if(!live()||typeof reserveFresh!=='function'||reserveFresh()!==true)return null
+  return await readOnce()||null
  }
  return {read,current,drainFarmEvents:()=>current()?queued.splice(0):[],stop:()=>{closed=true;cached=null;seen.clear();resetEvents()}}
 }

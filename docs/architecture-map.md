@@ -16,6 +16,7 @@
 | 온라인·오프라인 카드 | `src/world/cards/`, `src/render/cards/` | rules/deck/rooms, art/table/rooms; 공용 미니게임 fair-table 유지 |
 | 주민·보따·집 | `src/world/residents/`, `src/render/residents/` | roster/life/dialogue/home/botta, visual/life/dialogue/home/botta |
 | 지도 | `src/render/isle-map/` | background/guides/live-map/menu + 공유 타입·스타일 |
+| 언덕 공원 | `src/world/homestead/hill-park.ts`, `park-seats.ts`, `src/render/highland/park/`, 광장 모닥불 `src/render/island-wide/campfire*.ts`, `src/world/homestead/rest-seats.ts` | 충돌·배치(첫 번들), 앉는 자리·그네 / 조형·분수·달리기 길·앉기(new-town과 함께 나중에 로드). 태영 집터와 기존 예약 잔디 밖으로 나가지 않는다 |
 | 꾸버랜드 | `src/render/theme-park/` | scene/boarding/ferry/party/visitors; 기존 controller는 단계적 분리 |
 | 항해·의상 | `src/render/voyage-vistas/`, `src/render/player-clothes/` | 섬별 조형·공용 geometry / 계절 의복·착용 |
 | 운영·데이터 | `api/`, `server/`, `web/`, `supabase/migrations/` | 공개 입장과 비공개 번들, API/인증·저장 경계는 변경 금지 |
@@ -67,6 +68,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 
 | 기능 | 규칙 | 렌더·UI | 검수 |
 |---|---|---|---|
+| 펫 명령 (F 버튼 위 모음, 늦게 받음; 친구에게는 `visit` 메시지로 명령 이름만 보냄) | src/world/pet-commands/{data,acts}.ts, 공·원반 던지기 {fetch,fetch-acts}.ts | src/render/pet-commands/{bar,stage,index,fetching,toy-form}.ts, src/render/toy-toss.ts | tests/pet-commands/, tools/pet-commands-{check,sync-check,studio}.mjs, tools/pet-fetch-studio.mjs |
 | 여행 동행 | src/world/{travel-companion,travel-pet-follow}.ts | src/render/{crew,travel-pet-follow,city,theme-park}.ts | tests/travel-companion.test.mjs, tests/travel-pet-follow.test.mjs, tools/travel-pet-check.mjs |
 | 첫 접속·프레임 | src/app/later-room.ts | src/render/{shadow-beat,warm-shaders,bake-paint,graphics-quality}.ts, web/index.html, tools/{island-pack,build}.mjs, api/game.js | tests/island-pack.test.mjs, tests/render/{frame-pacing,graphics-quality}.test.mjs |
 | 옷가게·계절 옷 | src/world/{player-clothes,season-clothes}.ts | src/render/{season-motifs,season-cuts,player-clothes,tailor-menu,shop-goods}.ts | tests/{season-clothes,player-clothes}.test.mjs, tests/render/{player-clothes,tailor-menu}.test.mjs, tools/shop-crew-check.mjs |

@@ -1,5 +1,6 @@
 import {islandNow} from '../island-time.ts'
 import {islandStorage} from '../render/island-storage.ts'
+import {memberFetch} from '../render/session-over.ts'
 import {emptyGifts,giftCommand,validGifts,type BarrelKind,type GiftCommand,type GiftReply,type Gifts,type Spot} from '../world/gifts/gift-store.js'
 import {giftLog,packGift,receiveGifts,settleGift} from '../world/gifts/gift-bag.ts'
 import type {Settlement} from '../world/settlement.ts'
@@ -26,7 +27,7 @@ export function giftPost(host:GiftHost){
  }
  async function ask(command:GiftCommand):Promise<GiftReply>{
   if(!host.token)return local(command)
-  const reply=await fetch('/api/profile',{method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(11000),
+  const reply=await memberFetch(host.token,'/api/profile',{method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(11000),
    headers:{'Content-Type':'application/json',Authorization:'Bearer '+host.token},body:JSON.stringify(command)})
   if(!reply.ok)throw Error(offline)
   const data=await reply.json() as GiftReply

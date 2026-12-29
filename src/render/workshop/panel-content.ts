@@ -1,3 +1,4 @@
+import {memberWorld} from '../../world/house-lots.ts'
 import {islandNow} from '../../island-time.ts'
 import {shopRow,cropPhotos} from './shop-row.ts'
 import {logBook} from '../../world/forage.ts'
@@ -23,7 +24,7 @@ export const meadowPage=6
 export const grovePage=7
 export const freePage=8
 type PanelInput={
-  ctx:Pick<Host,'onHome'|'region'|'variant'|'garden'|'profile'>,
+  ctx:Pick<Host,'onHome'|'active'|'region'|'variant'|'garden'|'profile'>,
   panel:HTMLDialogElement,s:WorkshopState,owners:readonly string[],
   page:number,patch:number,seed:number,cell:number,treeKind:number,temporary:boolean,
   freeCell:Point|undefined,plots:WorkshopState['plots'],farmTime:()=>number,
@@ -106,6 +107,7 @@ export function renderWorkshopPanel(input:PanelInput){
   }
   if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','마당 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
    owners.map((owner,j)=>{
+    if(memberWorld()&&j!==ctx.active())return ''
     const level=s.levels[j]!,cost=upgradeCost(level),done=level===3
     const current=houseSizes[level]!,next=houseSizes[level+1]
     const need=[s.wood<cost.wood?'목재 '+(cost.wood-s.wood)+'개':'',s.miles<cost.miles?(cost.miles-s.miles)+'마일':''].filter(Boolean)

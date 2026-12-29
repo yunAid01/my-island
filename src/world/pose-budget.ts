@@ -23,8 +23,11 @@ export const seesPeer=(p:Pose,peers:readonly Pose[])=>{
 // public room remains discoverable and carries actions/chat/visibility hints,
 // but a private-pair partner alone does not require frequent public positions.
 const onFastRoute=(p:Pose)=>p.zone==='room'||p.zone==='travel'||!!p.vehicle||!!p.rail||!!p.tubes||!!p.carpool
-export function motionInterest(p:Pose,peers:readonly Pose[],secondary:boolean,pilot:boolean){
- if(pilot)return {peers:peers.length>0,together:seesPeer(p,peers)}
+// 'four' is the public room of the four worlds, where up to five people share
+// one free monthly allowance: full rate near a friend, map pins otherwise.
+export type Budget=boolean|'four'
+export function motionInterest(p:Pose,peers:readonly Pose[],secondary:boolean,pilot:Budget){
+ if(pilot===true)return {peers:peers.length>0,together:seesPeer(p,peers)}
  const publicPeers=secondary?peers.filter(o=>o.role!==(p.role^1)):peers
  // Ordinary walkers far apart on a large outdoor island need up-to-date map
  // pins, not frame-like updates. 72m leaves margin for 3s of mutual approach.
@@ -34,7 +37,11 @@ export function motionInterest(p:Pose,peers:readonly Pose[],secondary:boolean,pi
  return {peers:publicPeers.length>0,together}
 }
 export const apartInterval=3000
-export function poseInterval(same:boolean,peers:boolean,secondary:boolean,pilot:boolean,together=true){
+// Peers forget a silent friend after 8.5 seconds, so 4 seconds may lose one packet.
+// Nobody hears a lone player: an arrival is answered at once in any case.
+export const farInterval=4000,aloneInterval=10000
+export function poseInterval(same:boolean,peers:boolean,secondary:boolean,pilot:Budget,together=true){
+ if(pilot==='four'){if(!peers)return aloneInterval;if(!same)return together?500:farInterval}
  if(same||!peers)return 4500
  if(!together)return apartInterval
  // Extra legacy public channel is for other guests; keep the housemate's
@@ -43,7 +50,7 @@ export function poseInterval(same:boolean,peers:boolean,secondary:boolean,pilot:
 }
 // Avoid the full pose serialization before the earliest possible deadline.
 export function budgetedPose(p:Pose,revision:number,last:string,lastAction:string,elapsed:number,
- starting:boolean,secondary:boolean,pilot:boolean,peers:()=>readonly Pose[]){
+ starting:boolean,secondary:boolean,pilot:Budget,peers:()=>readonly Pose[]){
  const action=poseActionKey(p)
  if(last&&!starting){
   if(action!==lastAction){if(elapsed<90)return}
@@ -59,7 +66,7 @@ export function budgetedPose(p:Pose,revision:number,last:string,lastAction:strin
  }
  return {value:poseFingerprint(p,revision),action}
 }
-export function legacyPose(p:Pose,revision:number,last:string,elapsed:number,starting:boolean,pilot:boolean,peers:()=>boolean){
+export function legacyPose(p:Pose,revision:number,last:string,elapsed:number,starting:boolean,pilot:Budget,peers:()=>boolean){
  const value=JSON.stringify(p)+':'+revision
  if(last&&elapsed<(last===value||!peers()?1800:pilot?500:120)&&(!starting||pilot))return
  return {value,action:''}

@@ -27,6 +27,8 @@ import {grandStation} from './grand-station/index.ts'
 import {flowerCottage} from './flowers/flower-shop.ts'
 import {familyClerks} from './residents/family/clerks.ts'
 import {openHill} from './highland/index.ts'
+import {hillPark} from './highland/park/index.ts'
+import {parkRest} from './highland/park/rest.ts'
 import {seaBridge} from './highland/bridge.ts'
 import {lighthouse} from './highland/lighthouse.ts'
 import {seaHaven,type Mail} from './highland/haven.ts'
@@ -58,11 +60,11 @@ export function newTown(ctx:Context){
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
  const harbor=harborTown(ctx.home),wide=wideIsland(ctx.home,ctx.notice)
- const clerks=familyClerks(ctx.home),later=[marketSquare,flowerCottage,clubHouses,friendsGreen,(home:T.Object3D)=>openHill(home,westStationLayout()?{lanes:[westStationApproach],reserved:westStationReserved,treeMap:stationTreeMap}:undefined,wide.tide),seaBridge,(home:T.Object3D)=>{beacon=lighthouse(home)}]
- let beacon:ReturnType<typeof lighthouse>|undefined
- const haven=seaHaven(ctx.home,ctx.mail),train=wide.ride
+ const clerks=familyClerks(ctx.home),later=[marketSquare,flowerCottage,clubHouses,friendsGreen,(home:T.Object3D)=>openHill(home,westStationLayout()?{lanes:[westStationApproach],reserved:westStationReserved,treeMap:stationTreeMap}:undefined,wide.tide),(home:T.Object3D)=>{park=hillPark(home)},seaBridge,(home:T.Object3D)=>{beacon=lighthouse(home)}]
+ let beacon:ReturnType<typeof lighthouse>|undefined,park:ReturnType<typeof hillPark>|undefined
+ const haven=seaHaven(ctx.home,ctx.mail),lawn=parkRest(ctx.mail.friends,()=>park?.swings??[]),train=wide.ride
  // The train and the seats over the sea both hold a traveller still.
- const ride:typeof train={...train,riding:()=>train.riding()||haven.sitting(),nearby:(x,z,before)=>train.nearby(x,z,before)??haven.nearby(x,z,before),carry(trip){train.carry(trip);haven.carry(trip)},frame(lens){train.frame(lens);haven.frame(lens)}}
+ const ride:typeof train={...train,riding:()=>train.riding()||haven.sitting()||lawn.sitting(),nearby:(x,z,before)=>train.nearby(x,z,before)??haven.nearby(x,z,before)??lawn.nearby(x,z,before),carry(trip){train.carry(trip);haven.carry(trip);lawn.carry(trip)},frame(lens){train.frame(lens);haven.frame(lens);lawn.frame(lens)}}
  let station:ReturnType<typeof grandStation>|undefined
  let digging:ReturnType<typeof mining>|undefined
  const indoor=prepareKeepers(keepers.map(({key,animal})=>({x:town[key].x,z:town[key].z,animal})))
@@ -97,7 +99,7 @@ export function newTown(ctx:Context){
    // Hand over the shaders of far pieces early, one a frame, not on first sight.
    unseen??=['wide-island','white-harbor'].flatMap(name=>[...ctx.home.getObjectByName(name)?.children??[]])
    const piece=unseen.pop();if(piece){ctx.warm(piece);return}
-   harbor.tick(t,p);station.tick(t,p);beacon?.(t,p);clerks.tick(t,p)
+   harbor.tick(t,p);station.tick(t,p);beacon?.(t,p);park?.tick(t,p);clerks.tick(t,p)
    indoor.tick(t,p)
   },
   // Ruby trails follow both players' pets wherever they walk on an island.

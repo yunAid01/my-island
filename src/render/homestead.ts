@@ -2,7 +2,7 @@ import {cover} from './walker-window.ts'
 import type {Group,Scene} from 'three'
 import {span,rise} from '../world/harbor.ts'
 import {mainHomes} from '../world/main-homes.ts'
-import {seatRole} from './island-storage.ts'
+import {legacyHouseRole} from './island-storage.ts'
 import {fields,plotCenters} from '../world/fields.ts'
 import {forms} from './forms.ts'
 import {carve} from './carvings.ts'
@@ -81,8 +81,10 @@ function tower(p:Group,paint:number){
  carve('spark',turret,gold,0,5.222,0,.114,.127,.057)
 }
 function additions(home:Scene,i:number){
- const {x,z,angle,roof:paint}=mainHomes[seatRole(i)]!
- const cottage=group(home,x/span,0,z/span)
+ const lot=mainHomes[legacyHouseRole(i)]
+ if(!lot)return ()=>{}
+ const {x,y,z,angle,roof:paint}=lot
+ const cottage=group(home,x/span,y/rise,z/span)
  cottage.name=x<0?'left-upgrades':'right-upgrades'
  cottage.rotation.y=angle
  cottage.scale.set(.38,.66,.38)

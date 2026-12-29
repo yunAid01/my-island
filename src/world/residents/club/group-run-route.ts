@@ -3,8 +3,8 @@ import {walkingGround} from '../../journey.ts'
 import {gap,wanderPass,type Point,type Path} from '../life/resident-ground.ts'
 import {residentCanRest,residentRailPass} from '../life/resident-rail.ts'
 import {hillYard} from './hill-hamlet.ts'
-// Rounded loop in the public west lawn, clear of the house, stream and station.
-const corners=[[-7,-124],[-12,-131],[-30,-131],[-36,-125],[-37,-116],[-32,-109],[-24,-114],[-16,-110],[-8,-115]] as const
+// Square loop with rounded corners round the hill park, clear of the house, stream and station.
+const corners=[[-6.6,-122.9],[-36.2,-122.9],[-36.2,-102.8],[-6.6,-102.8]] as const
 export function groupRunGround(x:number,z:number){
  if(x>hillYard.left-.6&&x<hillYard.right+.6&&z>hillYard.back-.6&&z<hillYard.front+.6)return false
  if(x>-56&&x<-43.5&&z>-110&&z<-90)return false

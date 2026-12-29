@@ -1,5 +1,7 @@
 import {gameIdentity} from '../server/world-access.js'
 import {withRow} from '../server/village-rows.js'
+import {worldPart,failed} from '../server/four-worlds/requests.js'
+import {seatsOf} from '../src/world/four-worlds.js'
 import {saveKey} from '../server/profile-token.js'
 import {legacyGardenAllowed} from '../server/legacy-garden-drain.js'
 
@@ -40,6 +42,10 @@ export default async function garden(req,res){
   command=typeof raw==='string'?JSON.parse(raw):raw
  }catch{return res.status(400).end()}
  if(!valid(command))return res.status(400).end()
+ if(member?.four){
+  try{return res.status(200).end(JSON.stringify(await worldPart(key,member,'farm',{},data=>visitorFarm(data,player,command,seatsOf(member.world)))))}
+  catch(error){return failed(res,error)}
+ }
  const drain=process.env.ISLAND_COMMON_FARM_PILOT==='1'&&process.env.ISLAND_FIXED_FARM_PILOT==='1'?process.env.ISLAND_FIXED_GARDEN_DRAIN:undefined
  if(!legacyGardenAllowed(process.env.VERCEL_ENV,drain,member,command.op))return res.status(409).end()
  try{

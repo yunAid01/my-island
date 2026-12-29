@@ -1,9 +1,10 @@
 // Original, nonmonetary games. Gem actions are public and replayable;
 // Joker deals are local only because the presence channel is public.
+import {perSeat} from '../../house-lots.ts'
 export const gemNames=['햇살','바다','숲','별빛'] as const
 export const gemGoal=10
 const zero=()=>[0,0,0,0]
-const seats=()=>Array.from({length:4},zero)
+const seats=()=>perSeat(0).map(zero)
 const card=(id:number)=>{
  const color=id%4,level=Math.floor(id/4)%3
  const cost=zero();cost[(color+1)%4]=2+level;cost[(color+2)%4]=1+level
@@ -12,7 +13,7 @@ const card=(id:number)=>{
 }
 export const gemCard=card
 export type GemState={bank:number[],wallets:number[][],workshops:number[][],owned:number[][],market:number[],next:number}
-export function gemStart():GemState{return {bank:[8,8,8,8],wallets:seats(),workshops:seats(),owned:Array.from({length:4},()=>[]),market:[0,1,2,3,4],next:5}}
+export function gemStart():GemState{return {bank:[8,8,8,8],wallets:seats(),workshops:seats(),owned:perSeat(0).map(()=>[]),market:[0,1,2,3,4],next:5}}
 export function gemCost(g:GemState,role:number,id:number){
  return card(id).cost.map((m,i)=>Math.max(0,m-g.workshops[role]![i]!))
 }

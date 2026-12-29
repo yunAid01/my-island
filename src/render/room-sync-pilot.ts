@@ -9,7 +9,7 @@ import type {Profile} from './profile.ts'
 
 // Explicit preview owner editor supplies the actual authenticated seat.
 type Store=Pick<Storage,'getItem'>
-const ownerSeat=(role:number)=>Number.isInteger(role)&&role>=0&&role<4?role%2:undefined
+const ownerSeat=(role:number)=>Number.isInteger(role)&&role>=0&&role<5?role%2:undefined
 function finish(d:RoomDesign):RoomFinish{
  return {...Object.fromEntries(roomParts.map(k=>[k,d[k]])),desk:d.desk??1} as RoomFinish
 }

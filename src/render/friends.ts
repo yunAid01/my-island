@@ -1,4 +1,4 @@
-import type {IslandId} from '../world/islands.ts'
+import {tossArm} from './toy-toss.ts';import type {IslandId} from '../world/islands.ts'
 import {poseAvatar} from './player-avatar.ts'
 import type {Harvest} from './harvest.ts'
 import {snackMotion} from './snack-motion.ts'
@@ -188,6 +188,7 @@ export function friend(scene:T.Scene,park:boolean){
   this.animate(t,0,false);fitArms(false)
   head.rotation.x+=nod;head.rotation.y+=turn
   holdCards(arms,reach)
+ },toss(age:number,flat:boolean){held.hide();fitArms(false);return tossArm(body,arms[1]!,age,flat)
  },cradle(){
   held.hide();fitArms(true);cradle(arms)
  },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId,gear?:string){

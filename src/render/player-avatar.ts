@@ -4,6 +4,7 @@ import {drawnHere,drawnLook,drawnReady} from './avatar/arrive.ts'
 import {mainLook,mainRole} from '../world/neighbors.ts'
 import {portraitParts} from './neighbor-model.ts'
 import {islandStorage,seatRole} from './island-storage.ts'
+import {characterSeat,ownPortrait} from '../world/house-lots.ts'
 import {batch,box} from './toys.ts'
 import {readLook} from '../world/hair.ts'
 import {hatOff,wearHair} from './hair-cut.ts'
@@ -15,13 +16,13 @@ import {portraitLimbs,portraitHands} from './avatar/portrait-limbs.ts'
 
 export function avatarChoices(){
  const keys:(Avatar|undefined)[]=[]
- const playable=(seat:number,key:unknown)=>validAvatar(key)&&mainRole(key)!==seatRole(seat)?key:undefined
+ const playable=(seat:number,key:unknown)=>validAvatar(key)&&(mainRole(key)??-2)!==characterSeat(seatRole(seat))?key:undefined
  for(const i of [0,1])try{
   const saved=islandStorage.getItem('kkuik.avatar.v1.'+i)
   keys[i]=playable(i,saved)
  }catch{}
  return {
-  get:(seat:number)=>keys[seat],
+  get:(seat:number)=>keys[seat]??ownPortrait(seatRole(seat)),
   choose(seat:number,key:string){
    keys[seat]=playable(seat,key)
    try{islandStorage.setItem('kkuik.avatar.v1.'+seat,keys[seat]??'default');return true}

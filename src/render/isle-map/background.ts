@@ -5,6 +5,8 @@ import {harbor,rise} from '../../world/harbor.ts'
 import {peaks} from '../../world/sky.ts'
 import {ground} from '../../world/journey.ts'
 import {settle} from '../../world/community.ts'
+import {mainHomes} from '../../world/main-homes.ts'
+import {memberWorld} from '../../world/house-lots.ts'
 import {depthAt} from '../../world/basins.ts'
 import {dot,projection} from './shared.ts'
 import {mapGuides,type Area} from './guides.ts'
@@ -81,6 +83,8 @@ export function paper(id:Region,seed:number,town=false,mini=false){
   path(bridge,'#a66b47',6);path(bridge,'#ffda8e',3)
  }
  for(const p of settle(id,seed).residents){
+  // The big lots are drawn below under the names of the members who own them.
+  if(memberWorld()&&id==='home'&&mainHomes.some(h=>Math.hypot(p.x-h.x,p.z-h.z)<4))continue
   const u=x(p.x),v=z(p.z-1.45)
   occupied.push({u,v,w:4,h:5})
   c.fillStyle='#fff3d4';c.fillRect(u-3,v-2,6,5)

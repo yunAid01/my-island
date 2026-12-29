@@ -97,9 +97,9 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  const h=height(id,x,z,seed)
  return h<(id==='moon'&&Math.hypot(x,z)<9?-1.13:-.39)?null:h*rise
 }
-export function landing(id:Region,seed:number,guestRow=false){
+export function landing(id:Region,seed:number,row:boolean|number=false){
  const {x,y,end}=harbor(id,seed)
- const z=end-1.34-(guestRow?2.42:0)
+ const z=end-1.34-Number(row)*2.42
  return [{x:x-.94,y,z},{x:x+.94,y,z}] as const
 }
 // Keep legacy ground sampling for seeded scenery and saved coordinate anchors.

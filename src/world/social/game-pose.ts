@@ -1,9 +1,9 @@
+import {isSeat} from '../house-lots.ts'
 import {validRound,type Invitation,type Search,type Hiding} from './hide-seek.ts'
 import type {Pose} from '../pair.ts'
 import {ownerOf,petAt,type Dash,type Recall} from './pet-dash.ts'
 export type Game=Dash|Recall|Invitation|Search|Hiding
 const validPower=(n:number)=>Number.isInteger(n)&&n>0&&n<=100
-const seat=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 function validGame(p:Pose){
  const g=p.game
  if(!g||typeof g!=='object'||p.zone!=='home')return false
@@ -15,7 +15,7 @@ function validGame(p:Pose){
  return validRound(g,p.role)
 }
 function targeted(p:Pose){
- return p.hammerTarget!==undefined&&seat(p.hammerTarget)&&p.hammerTarget!==p.role&&
+ return p.hammerTarget!==undefined&&isSeat(p.hammerTarget)&&p.hammerTarget!==p.role&&
   p.action==='hammer'&&p.zone!=='travel'&&p.zone!=='room'&&!p.hammerOff
 }
 export function publicGame(p:Pose){

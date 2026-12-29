@@ -1,8 +1,8 @@
 // Verified invalidations only schedule the existing authenticated read.
 // They cannot themselves create a peer, extend a lease, or become authority.
-export function accountHintSnapshot({reader,active,onSnapshot,clock=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+export function accountHintSnapshot({reader,active,onSnapshot,retries=0,clock=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
  if(typeof active!=='function'||typeof onSnapshot!=='function'||typeof reader?.read!=='function')throw Error('Missing snapshot dependencies')
- let stopped=false,busy=false,queued=false,last=-Infinity,timer
+ let stopped=false,busy=false,queued=false,last=-Infinity,misses=0,timer
  function clear(){if(timer!==undefined){clearTimer(timer);timer=undefined}}
  function stop(){stopped=true;queued=false;clear();reader.stop();onSnapshot(null)}
  function schedule(){
@@ -20,7 +20,9 @@ export function accountHintSnapshot({reader,active,onSnapshot,clock=Date.now,set
    const data=await reader.read()
    if(stopped)return
    if(!active()){stop();return}
-   if(!data){stop();return}
+   // A late or lost reply adopts nothing; ask again only a bounded number of times.
+   if(!data){if(misses++<retries)queued=true;else stop();return}
+   misses=0
    onSnapshot(data)
   }catch{if(!stopped)stop()}
   finally{busy=false;schedule()}

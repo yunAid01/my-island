@@ -6,6 +6,7 @@ import type {ResourcePort} from '../network/account-resource-preview.ts'
 import {validAvatar,type Avatar} from '../../world/avatar.ts'
 
 const capacities={dkrc:5,janghowon:4,healing:4,boksul:2} as const
+export const accountSceneCapacity=(world:string)=>Object.hasOwn(capacities,world)?capacities[world as keyof typeof capacities]:0
 export type AccountEntryTicket={token:string,worldId:string,role:number,generation:number,expires:number,gameReady:false}
 export type AccountPreviewConnection={
  mode:'read-only-account-preview'|'authoritative-account-preview'|'batched-account-preview',budgetVerified:true,lease:Lease,
@@ -20,7 +21,7 @@ export type AccountPreviewConnection={
 export type AccountPreviewAdapter={open(ticket:AccountEntryTicket):Promise<AccountPreviewConnection|null>}
 const isInteger=(n:number)=>Number.isSafeInteger(n)
 export function validAccountTicket(t:AccountEntryTicket,now:number){
- const capacity=capacities[t?.worldId as keyof typeof capacities]
+ const capacity=accountSceneCapacity(t?.worldId)
  return !!capacity&&t.gameReady===false&&typeof t.token==='string'&&t.token.length<=600&&/^aw1\.[\w-]+\.[\w-]{43}$/.test(t.token)&&
   isInteger(t.role)&&t.role>=0&&t.role<capacity&&isInteger(t.generation)&&t.generation>0&&isInteger(t.expires)&&t.expires>now&&t.expires<=now+900000
 }
@@ -39,7 +40,7 @@ export async function openAccountPreviewSession(ticket:AccountEntryTicket,adapte
  const homeValid=result.homeNavigation===undefined||result.homeNavigation===true&&result.mode==='batched-account-preview'&&typeof result.rosterSnapshot==='function'&&!result.farm&&!result.resource
  const valid=modeValid&&farmValid&&resourceValid&&homeValid&&result.budgetVerified===true&&lease&&profile&&
   lease.worldId===ticket.worldId&&lease.role===ticket.role&&lease.generation===ticket.generation&&
-  lease.capacity===capacities[ticket.worldId as keyof typeof capacities]&&isInteger(lease.until)&&lease.until>clock()&&lease.until<=ticket.expires&&
+  lease.capacity===accountSceneCapacity(ticket.worldId)&&isInteger(lease.until)&&lease.until>clock()&&lease.until<=ticket.expires&&
   profile.worldId===lease.worldId&&isInteger(profile.revision)&&profile.revision>=0&&profile.state&&typeof profile.state==='object'&&!Array.isArray(profile.state)&&
   (result.avatar===undefined||validAvatar(result.avatar))
  if(!valid){await result.transport?.release().catch(()=>{});throw Error('Invalid account preview connection')}

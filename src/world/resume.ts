@@ -15,7 +15,7 @@ export function readSpot(value:unknown):Spot|null{
 // Route 2 has one canonical landscape per island. Old seats keep their
 // inventory and arrive together at the new pier instead of in open water.
 export const routeVersion=2
-export function resumeOnMap(spot:Spot,seat:number,guest=false):Spot{
+export function resumeOnMap(spot:Spot,seat:number,guest:boolean|number=false):Spot{
  if(spot.zone==='home'||spot.seed===0&&spot.route===routeVersion)return spot
  const {x,z}=landing(spot.zone,0,guest)[seat%2]!
  return {zone:spot.zone,seed:0,x,z,yaw:spot.yaw}

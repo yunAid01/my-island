@@ -6,7 +6,7 @@ import {mkdir} from 'node:fs/promises'
 const local='.local-only/designer';await mkdir(local,{recursive:true})
 const bundle=async entry=>(await build({entryPoints:['tools/pilots/designer-fitting/'+entry+'.ts'],bundle:true,platform:'browser',format:'esm',write:false})).outputFiles[0].contents
 const [gallery,menu]=await Promise.all([bundle('gallery'),bundle('menu')])
-const htmlGallery='<!doctype html><meta charset="UTF-8"><style>body{margin:0;background:#eaf1e9;font:700 15px system-ui;color:#4a584c}.labels{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;padding:8px}</style><div class="labels"><span>DKRC 블루</span><span>복숭아빛 한복</span><span>하늘빛 한복</span><span>DKRC 블랙</span><span>꽃잎 드레스</span><span>별밤 정장</span></div><script type="module" src="/gallery.js"></script>'
+const htmlGallery='<!doctype html><meta charset="UTF-8"><style>body{margin:0;background:#eaf1e9;font:700 15px system-ui;color:#4a584c}.labels{display:grid;grid-template-columns:repeat(11,1fr);text-align:center;padding:8px}</style><div class="labels"><span>DKRC 블루</span><span>복숭아빛 한복</span><span>하늘빛 한복</span><span>DKRC 블랙</span><span>꽃잎 드레스</span><span>별밤 정장</span></div><script type="module" src="/gallery.js"></script>'
 const htmlMenu='<!doctype html><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#dce9d8;font:16px system-ui;color:#4f4335}button{font:inherit}</style><button id="shop">바늘꽃 옷집</button><button id="closet">옷장</button><button id="owner">캐릭터 바꾸기</button><script type="module" src="/menu.js"></script>'
 const server=createServer((req,res)=>{
  res.setHeader('content-type',req.url.endsWith('.js')?'text/javascript':'text/html; charset=utf-8')
@@ -31,7 +31,7 @@ try{
   await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click()
   await page.locator('#tailorMenu [data-look="119"]').click()
   await page.locator('#tailorMenu .glass canvas').waitFor()
-  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),6)
+  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),11)
   await page.screenshot({path:local+'/'+label+'-front.png'})
   await page.getByRole('button',{name:'캐릭터 90도 돌리기'}).click();await page.getByRole('button',{name:'캐릭터 90도 돌리기'}).click()
   await page.screenshot({path:local+'/'+label+'-back.png'})
@@ -50,8 +50,29 @@ try{
   await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click();assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),1)
   await page.locator('#closetSwitch').click();assert.equal(await page.locator('#tailorMenu [data-rack="6"]').isVisible(),false)
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  // Second drop: product art on the card, buy, reload, then change straight from the closet.
+  await page.evaluate(()=>localStorage.clear());await page.reload();await page.locator('[data-ready="1"]').waitFor()
+  await page.locator('#shop').click();await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click()
+  for(const look of [125,126,127,128,129]){
+   const card=page.locator(`#tailorMenu [data-look="${look}"]`);await card.locator('img').waitFor()
+   assert.ok(await card.locator('img').evaluate(async i=>{await i.decode();return i.naturalWidth===i.naturalHeight&&i.naturalWidth>0}))
+   await card.click();await page.locator('#tailorMenu .glass canvas').waitFor()
+   await page.screenshot({path:local+'/'+label+'-'+look+'.png'})
+  }
+  for(const look of [125,127]){
+   await page.locator(`#tailorMenu [data-look="${look}"]`).click();await page.locator('#tailorWear').click();await page.locator('#tailorWear').click()
+  }
+  assert.equal(await page.locator('body').getAttribute('data-miles'),String(1000-180-340))
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.wardrobe.v1.0')))
+  assert.deepEqual(await saved(),{owned:[0,125,127],wearing:127})
+  await page.reload();await page.locator('[data-ready="1"]').waitFor();await page.locator('#closet').click()
+  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),2)
+  assert.equal(await page.locator('#tailorMenu [data-look="127"] small').textContent(),'입는 중')
+  await page.locator('#tailorMenu [data-look="125"]').click();await page.locator('#tailorWear').click()
+  assert.deepEqual(await saved(),{owned:[0,125,127],wearing:125});assert.equal(await page.locator('body').getAttribute('data-miles'),'1000')
+  await page.screenshot({path:local+'/'+label+'-closet.png'})
   await page.close()
  }
  assert.deepEqual(errors,[])
- console.log('PASS actual designer shop tab, six cards, front/rear mirror, cancel and buy, independent closets and hat mode on PC/mobile')
+ console.log('PASS actual designer shop tab, eleven cards, front/rear mirror, cancel and buy, independent closets and hat mode on PC/mobile')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

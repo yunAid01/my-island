@@ -177,13 +177,18 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   environment(false);restore()
   toDock(ready,true)
  }
+ function localCrossing(seat:number){
+  if(location.hostname!=='127.0.0.1'||trip.busy()||trip.where()!=='home')throw Error('Closed')
+  seed=0;select(ids.indexOf('lava'));remote.visible=false;home.visible=true
+  trip.fly('lava',0,seat)
+ }
  const lightRegion=()=>home.visible?'home' as const:ids[index]!
  function pairSail(passengers:Passenger[]){
-  const me=active()+(guestRow?2:0)
+  const me=active()+2*Number(guestRow)
   const withPartner=passengers.some(p=>p.role===(me^1))
   trip.fly(ids[index]!,seed,withPartner?-1:active(),passengers)
  }
- return {forest,tilled:(plots:readonly {x:number,z:number}[])=>verge?.clear(plots),resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
+ return {forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>verge?.clear(plots),resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,extent=35+4*Math.abs(Math.sin(2*yaw))
   const h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(30,extent/a):Math.max(17.1,18.1/a))*scale*spanFor(ids[index]!)

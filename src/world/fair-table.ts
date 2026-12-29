@@ -1,5 +1,5 @@
 import {gemStart,gemPlay,gemLegal,gemBot,gemGoal,jokerStart,jokerLegal,jokerPlay,jokerWinner,type GemState,type JokerState} from './fair-cards.ts'
-import type {Pose} from './pair.ts'
+import type {Pose} from './pair.ts';import {isSeat as seat,perSeat} from './house-lots.ts'
 import {validGesture,type CardGesture} from './card-gesture.ts'
 
 export type TableGame='memory'|'race'|'four'|'gems'|'joker'
@@ -21,11 +21,10 @@ export type TableView=Offer&{
 }
 const limit=1024
 const between=(v:number,a:number,b:number)=>Number.isInteger(v)&&v>=a&&v<=b
-const seat=(n:number)=>between(n,0,3)
 const kind=(s:string)=>s==='memory'||s==='race'||s==='four'||s==='gems'||s==='joker'
 const blank=(n:number):number[]=>Array(n).fill(-1)
 function board(game:TableGame,players:number[]):TableBoard{
- return {game,turn:players[0]!,by:-1,last:-1,seq:0,wins:[],scores:[0,0,0,0],
+ return {game,turn:players[0]!,by:-1,last:-1,seq:0,wins:[],scores:perSeat(0),
   cards:blank(16),pair:[],cells:blank(42),line:[],die:0,effect:0,...(game==='gems'?{gem:gemStart()}:{})}
 }
 
@@ -283,7 +282,7 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
     return q&&'move'in q&&q.host===current.host&&q.id===current.id?q:undefined
    }
    if(!b){
-    current.players=[current.host,...[0,1,2,3].filter(i=>accepted(i)?.move===-2)]
+    current.players=[current.host,...[0,1,2,3,4].filter(i=>accepted(i)?.move===-2)].slice(0,4)
     if(current.players.length===1){
      const same=hosts.filter(o=>o.host<current.host&&o.game===current.game&&o.players.length<4)
      const first=same.sort((a,b)=>a.host-b.host)[0]

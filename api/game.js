@@ -1,5 +1,7 @@
 import {legacyLayoutEnabled,legacyLayoutReady} from '../server/legacy-layout.js'
-import {readFile} from 'node:fs/promises'
+import {gameFile} from '../server/game-file.js'
+import {enterFourWorld} from '../server/four-worlds/entry.js'
+import {isFourWorld} from '../src/world/four-worlds.js'
 import {enterWorld} from '../server/world-entry.js'
 import {personalFarmProjectionEnabled} from '../server/personal-farm-flags.js'
 import {commonFarmPreviewMode} from '../server/common-farm-flags.js'
@@ -17,6 +19,7 @@ export default async function game(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  if(req.method!=='POST')return res.status(405).end()
  const world=req.headers?.['x-island-world']
+ if(isFourWorld(world))return enterFourWorld(req,res,world)
  if(world!==undefined&&world!=='kkuik')return isPilotWorld(world)?enterWorld(req,res,world):res.status(400).end()
  const expected=process.env.ISLAND_PASS
  if(!expected||expected.length<16)return res.status(503).end()
@@ -54,14 +57,7 @@ export default async function game(req,res){
   if(!await legacyLayoutReady())return res.status(503).end()
   res.setHeader('X-Island-Legacy-Layout','legacy-4')
  }
- let code
- if(/\bbr\b/.test(req.headers?.['accept-encoding']??'')){
-  code=await readFile(process.cwd()+'/private/game.br').catch(()=>undefined)
-  if(code)res.setHeader('Content-Encoding','br')
- }
- code??=await readFile(process.cwd()+'/private/game.txt')
- res.setHeader('Content-Type','text/plain; charset=utf-8')
- res.setHeader('Vary','Accept-Encoding')
+ const code=await gameFile(req,res)
  const visit=issueVisit();if(visit)res.setHeader('X-Island-Visit',visit)
  const channel=namespace=>createHmac('sha256',expected).update(namespace+'/'+(process.env.VERCEL_ENV||'test')).digest('hex')
  res.setHeader('X-Island-Room',channel('outing-v2'))
