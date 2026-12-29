@@ -14,12 +14,24 @@ export const petCommands={
 export type PetCommand=keyof typeof petCommands
 export const commandIds=Object.keys(petCommands) as PetCommand[]
 
+export const toys={ball:{name:'공',say:'공 물어와!'},disc:{name:'원반',say:'원반이다! 잡아!'}} as const
+export type Toy=keyof typeof toys
+export const toyIds=Object.keys(toys) as Toy[]
+
+type Place={x:number,y:number,z:number}
+/** A throw says where it lands and which pet wins, so all pages agree. */
+export type Toss={toy:Toy,to:Place,first:number}
+export type Said={command:PetCommand}|{toss:Toss}
 // Travels in the existing one-phone-to-one-phone message, not in the pose, so
 // pages from before this feature keep accepting the player's position.
-export const commandMail=(command:PetCommand)=>({kind:'pet-command',command})
-export function readCommand(mail:unknown):PetCommand|undefined{
+export const commandMail=(said:Said)=>({kind:'pet-command',...said})
+export function readCommand(mail:unknown):Said|undefined{
  if(!mail||typeof mail!=='object')return
- const {kind,command}=mail as {kind?:unknown,command?:unknown}
- if(kind!=='pet-command'||typeof command!=='string')return
- return commandIds.find(id=>id===command)
+ const {kind,command,toss}=mail as {kind?:unknown,command?:unknown,toss?:Partial<Toss>|null}
+ if(kind!=='pet-command')return
+ if(typeof command==='string'){const id=commandIds.find(id=>id===command);return id&&{command:id}}
+ if(!toss||typeof toss!=='object')return
+ const {to,first}=toss,toy=toyIds.find(id=>id===toss.toy)
+ if(!toy||!to||typeof to!=='object'||![to.x,to.y,to.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isInteger(first)||first!<0||first!>4)return
+ return {toss:{toy,to:{x:to.x,y:to.y,z:to.z},first:first!}}
 }
