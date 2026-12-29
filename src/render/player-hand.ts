@@ -2,11 +2,12 @@ import * as T from 'three'
 import {tailored} from './tailoring.ts'
 
 // A single closed surface for both palm and thumb. The lower seam follows
-// the curl of the fingertips. Keep both mirrored forms at the tool origin.
+// the curl of the fingertips and the upper end is a wrist that runs on into the
+// sleeve. Keep both mirrored forms at the tool origin.
 const profiles=[
  [-.505,.37,.064,.035],[-.46,.412,.21,.038],[-.335,.465,.36,.033],
  [-.16,.482,.414,.015],[.058,.463,.409,0],[.275,.405,.359,-.008],
- [.372,.33,.305,0],[.45,.231,.213,0],[.49,.113,.105,0]
+ [.42,.31,.29,0],[.62,.27,.255,0],[.677,.15,.14,0]
 ] as const
 const cache=new Map<number,T.BufferGeometry>()
 export function playerHandForm(side:number){
@@ -31,7 +32,7 @@ export function playerHandForm(side:number){
  }
  for(let j=1;j<9;j++)patch(j,j+1,n-j-1,n-j)
  indices.push(0,1,19,9,10,11)
- const top=vertex(0,.5,0),last=profiles.length-1
+ const top=vertex(0,.6875,0),last=profiles.length-1
  for(let j=0;j<n;j++)indices.push(top,at(last,(j+1)%n),at(last,j))
  // Roll the thumb forward and round its tip. The web stays recessed below
  // the thumb so the silhouette reads even with a fishing rod in the palm.

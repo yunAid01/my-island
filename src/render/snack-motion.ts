@@ -2,6 +2,7 @@ import * as T from 'three'
 import {fruitReaction} from './snack-fruit.ts'
 import {isFruit,snackDuration,type Snack,type SnackKind} from '../world/snack.ts'
 import {tailored} from './tailoring.ts'
+import {softArm} from './soft-body.ts'
 import {snackSleeve} from './player-clothes/designer/sleeves.ts'
 import {playerHand} from './player-hand.ts'
 import {snackModel} from './snack-model.ts'
@@ -19,9 +20,9 @@ function arm(parent:T.Group,side:number,fabric:T.MeshStandardMaterial|undefined,
  sleeve.name='snack-sleeve-'+side;wrist.name='snack-forearm-'+side
  parent.add(sleeve,wrist)
  const size=dye===undefined?1:.85
- const cloth=tailored(sleeve,'shirt',dye??0xffffff,0,-.105,0,.269*size,.358,.272*size)
+ const cloth=softArm(tailored(sleeve,'shirt',dye??0xffffff,0,-.105,0,.269*size,.358,.272*size),side)
  if(fabric)cloth.material=fabric
- const cuff=tailored(sleeve,'brim',0xfff6d8,0,-.226,0,.27*size,.061,.26*size)
+ const cuff=tailored(sleeve,'brim',0xfff6d8,0,-.262,0,.236*size,.056,.236*size)
  tailored(wrist,'mitt',skin,0,-.112,0,.191*size,.386,.183*size)
  const hand=playerHand(parent,side,skin,0,0,0,.218*size,.213*size,.226*size)
  hand.name='snack-hand-'+side

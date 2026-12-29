@@ -3,7 +3,7 @@ import * as T from 'three'
 import {batch,box,group,shape} from './toys.ts'
 import {tailored,shell} from './tailoring.ts'
 import type {Region} from '../world/terrain.ts'
-import {fitHeadwear} from './player-clothes/fit.ts'
+import {fitHeadwear} from './player-clothes/fit.ts';import {softClothes} from './soft-body.ts'
 const brass=0xffc458,ivory=0xfff2cc,leather=0x673c32,night=0x263859
 const rim=new T.Shape()
 const cutout=new T.Path()
@@ -46,7 +46,7 @@ export function outfit(actor:T.Group,id:Region,i:number){
  garments.set(hat,coat)
  const fabric=jackets[id],trim=i?0xff8a80:0xffc654
  coat.userData.sleeve=fabric
- tailored(coat,'shirt',fabric,0,.626,0,.924,.657,.748)
+ softClothes(tailored(coat,'shirt',fabric,0,.626,0,.924,.657,.748))
  const details=group(coat)
  // A folded fly with parallel topstitching and three brass snaps.
  box(details,night,0,.612,.367,.102,.405,.041)
@@ -60,7 +60,7 @@ export function outfit(actor:T.Group,id:Region,i:number){
  tailored(coat,'pouch',id==='deep'?brass:0xbf7444,0,.746,-.465,.493,.142,.073)
  box(details,leather,0,.691,-.508,.074,.137,.019)
  box(details,brass,0,.652,-.519,.094,.053,.018)
- batch(details)
+ softClothes(...details.children);batch(details)
 
  const trimWork=group(hat)
  const band=(color:number,y:number,width:number,height:number,depth:number)=>

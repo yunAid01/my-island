@@ -5,12 +5,14 @@ import {applyAvatar} from '../../../src/render/player-avatar.ts'
 import {daylight} from '../../../src/render/daylight.ts'
 import {clothes} from '../../../src/world/player-clothes.ts'
 // One row for each look, one column for each view or motion. ?ids=a,b&poses=front,sit&zoom=1
+import {drawnReady} from '../../../src/render/avatar/arrive.ts'
+await drawnReady
 const query=new URLSearchParams(location.search)
 const ids=(query.get('ids')??'kd_t1_white,kd_t1_black,kd_lemon,kd_track,kd_wave').split(',')
 const poses=(query.get('poses')??'front,turn,side,back').split(','),avatar=query.get('avatar')??undefined
 const width=innerWidth,height=innerHeight,scene=new T.Scene();scene.background=new T.Color(0xeaf1e9)
 daylight(scene,1024)
-const row=2.5,col=2.2,rows=ids.length,half=Math.max(rows*row/2,poses.length*col/2*height/width)
+const row=2.5,col=Number(query.get("col")??2.2),rows=ids.length,half=Math.max(rows*row/2,poses.length*col/2*height/width)
 const cam=new T.OrthographicCamera(-half*width/height,half*width/height,half,-half,.1,60)
 const mid=(rows-1)*row/2+1.12;cam.position.set(0,mid+2,18);cam.lookAt(0,mid,0)
 if(query.has('close')){const y=Number(query.get('close'));cam.zoom=Number(query.get('zoom')??2);cam.position.y=mid+y+1;cam.lookAt(0,mid+y,0);cam.updateProjectionMatrix()}

@@ -16,7 +16,7 @@ import {satchel} from './satchel.ts'
 import {syncOutfit} from './outfit.ts'
 import {syncPlayerClothes} from './player-clothes.ts'
 import {face} from './expression.ts'; import {drawLocalReaction} from './reactions/local-reaction.ts'
-import {tailored} from './tailoring.ts'
+import {tailored} from './tailoring.ts'; import {softArm,softClothes} from './soft-body.ts'
 import {playerHand} from './player-hand.ts'; import {cradle,holdCards,relaxedArmFit,slimSleeves} from './player-arm-fit.ts'
 import {ridingLimbs} from './rider.ts'
 import {landRider} from './land-rider.ts'
@@ -31,6 +31,7 @@ function wardrobe(body:T.Group,park:boolean,cloth:number){
  tailored(shirt,'shirt',cloth,0,.61,0,.855,.612,.663)
  tailored(shirt,'brim',ivory,0,.865,0,.56,.122,.52)
  tailored(shirt,'brim',park?0x68ae55:0x259cad,0,.349,0,.85,.079,.645)
+ softClothes(...shirt.children)
  satchel(shirt,park)
  batch(shirt)
  return shirt
@@ -54,10 +55,10 @@ export function friend(scene:T.Scene,park:boolean){
  for(const s of [-1,1]){
   tailored(head,'ear',skin,s*.724,-.061,0,0.268,0.336,0.226)
   tailored(head,'ear',0xf6b78e,s*.775,-.059,.086,0.11,0.152,0.046)
-  const arm=group(body,s*.377,.81,0)
-  const sleeve=tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291)
+  const arm=group(body,s*.377,.795,0)
+  const sleeve=softArm(tailored(arm,'shirt',cloth,0,-.098,0,.269,.32,.291),s)
   sleeve.material=sleeve.material.clone();sleeve.material.userData.animatedSleeve=true;sleeves.push(sleeve.material)
-  const cuff=tailored(arm,'brim',ivory,0,-.211,0,.272,.063,.29)
+  const cuff=tailored(arm,'brim',ivory,0,-.236,0,.236,.056,.254)
   playerHand(arm,s,skin,0,-.291,0,.224,.256,.23)
   const limb=strideLeg(body,s,park)
   limbs.push(limb)
@@ -165,7 +166,7 @@ export function friend(scene:T.Scene,park:boolean){
   dress(t,false)
   arms.forEach((arm,i)=>{
    const phase=stroke+i*Math.PI,side=i?1:-1
-   arm.position.set(side*.377,.81,0)
+   arm.position.set(side*.377,.795,0)
    arm.rotation.set(-.88+.86*Math.sin(phase),.32*Math.cos(phase),side*(1.06+.44*Math.cos(phase)))
   })
   limbs.forEach((limb,i)=>{limb.neutral();legs[i]!.rotation.x=.32*Math.sin(stroke*1.7+i*Math.PI)})
@@ -213,10 +214,10 @@ export function friend(scene:T.Scene,park:boolean){
   limbs.forEach(l=>l.step(gait.phase,gait.run,gait.weight))
   const tapered=slimSleeves(head);arms.forEach((arm,i)=>{
    const s=i?1:-1
-   arm.position.set(s*.377,.81,0)
+   arm.position.set(s*.377,.795,0)
    arm.rotation.y=0
    arm.rotation.x=s*swing*(.52+.21*run)-lean
-   arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*((tapered?.196:.255)+.045*run+.012*breath)
+   arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*((tapered?.18:.225)+.045*run+.012*breath)
   })
   held.update(tool,t,swing,relic,gear,rank);fitArms(!tool,tapered);impact.pose?.(root,{body,head,arms,legs,limbs})
  }}
