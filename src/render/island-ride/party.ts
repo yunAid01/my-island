@@ -9,11 +9,11 @@ import {letGo} from './let-go.ts'
 import {travelPetFollowers} from '../travel-pet-follow.ts'
 import type {FishingPose} from '../../world/pair.ts'
 import type {Snack} from '../../world/snack.ts'
-import type {Tool} from '../../world/equipment.ts'
+import {isWeapon,type Tool} from '../../world/equipment.ts'
 
 export type Traveller={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,pets:()=>readonly TravelPetVisitor[]}
 /** What the traveller is busy with: fishing, swinging, eating, cheering or at the wheel. */
-export type Doing={cast?:FishingPose,strike?:number,tool?:Tool,snack?:Snack,cheer?:number,hidden?:boolean,ride?:{pose:'bike'|'motorbike'|'car',seat:number,phase:number,steer:number,tilt:number}}
+export type Doing={cast?:FishingPose,strike?:number,tool?:Tool,snack?:Snack,cheer?:number,woozy?:boolean,flinched?:number,cue?:'hurt'|'fall',hidden?:boolean,ride?:{pose:'bike'|'motorbike'|'car',seat:number,phase:number,steer:number,tilt:number}}
 /** One step on the island, told by the island's own page. */
 export type Step={t:number,dt:number,x:number,y:number,z:number,yaw:number,moved:number,wave:boolean,act?:Act,clear:(x:number,z:number)=>boolean,floor:(x:number,z:number)=>number|null,doing?:Doing|null}
 // As big as on 꾸익섬, where a door is about as tall as its owner. The train on
@@ -33,14 +33,16 @@ export function travelParty(who:Traveller){
   },
   walk({t,dt,x,y,z,yaw,moved,wave,act,clear,floor,doing:now}:Step){
    if(actor.root.parent!==root){root.add(actor.root);actor.root.scale.setScalar(islandSize)}
-   const doing=now??{},{ride,strike=-1,cheer=0}=doing
+   const doing=now??{},{ride,strike=-1,cheer=0}=doing,arm=doing.tool||(strike>=0?'sword':'')
    actor.root.position.set(x,y,z);actor.root.rotation.set(ride?-ride.tilt:0,yaw,0,'YXZ');actor.root.visible=!doing.hidden
+   // The fight stage draws the flinch and the dizzy spell from what is left on the figure.
+   Object.assign(actor.root.userData,{woozy:!!doing.woozy},doing.flinched&&{flinched:doing.flinched},doing.cue&&{cue:doing.cue})
    dress()
    if(ride)actor.play('',t,0,0)
    if(ride)actor.landPose(ride.pose,{seat:ride.seat,phase:()=>ride.phase},t,ride.steer)
    else{
-    actor.animate(t,moved>.0005?1:0,wave,moved/islandSize,strike>=0?'sword':doing.tool??'')
-    if(strike>=0)actor.strike('sword',strike)
+    actor.animate(t,moved>.0005?1:0,wave,moved/islandSize,arm)
+    if(strike>=0)actor.strike(isWeapon(arm)?arm:'sword',strike)
     if(doing.cast)actor.cast(doing.cast)
     if(doing.snack)actor.snack(doing.snack)
     if(cheer>0)actor.cheer(t,.16*Math.abs(Math.sin(t*6))*cheer,cheer)

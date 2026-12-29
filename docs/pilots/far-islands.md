@@ -77,7 +77,7 @@ npm run build && node tools/islands-check.mjs dankook 390
 | 퀘스트·수첩 | quest-list, more-quests, quests | guide, book |
 | 낚시 (흔한·희귀·전설, 연못마다 다른 물고기) | fish, pond-fish, purse | waters, ponds (연못 위치), angle |
 | 섬 낚시 장비 (낚싯대·찌·릴·미끼) | gear | tackle-box, 모형은 `src/render/island-ride/life/isle-tackle.ts` |
-| 몬스터·보스 (잡으면 종이별) | foes | hunt, foe-shapes, foe-shapes-more, foe-parts |
+| 몬스터·보스 (잡으면 종이별) | foes | hunt, duel, foe-shapes, foe-shapes-more, foe-parts |
 | 탈것·거리의 차·술래잡기·배달·태우기 | rides, drive | wheels, garage, street, patrol, jobs |
 | 지하철 | | subway, cabin |
 | DKRC 러닝, 학식, 추억, 지각 달리기 | track, meals, memories | crew-run, campus |
@@ -89,4 +89,6 @@ npm run build && node tools/islands-check.mjs dankook 390
 - 종이별(`star.all`)은 몬스터를 잡으면 늘고 특별한 낚시 장비 값으로 쓴다. 섬 장비를 벗으면 꾸익섬 장비로 돌아간다.
 - 과잠은 몸 `varsity`와 무늬 `dee`(D 글자)를 쓰고, 소매는 `trim` 색이다. 옷을 더하면 `server/profile-state.js`의 옷 수도 함께 올린다. 올리지 않으면 저장이 거절된다.
 - 물건은 다가갈 때 한 프레임에 하나씩 만들고 멀어지면 그리지 않는다. 새 물건은 `props.add`로 놓으면 이 규칙을 따른다.
-- 열쇠: E 가까운 일, R 휘두르기, V 탈것, B 수첩, 운전 중 H 경적·J 할 일·스페이스 브레이크.
+- 열쇠: E 가까운 일, R 휘두르기, Q 칼·창 바꾸기, V 탈것, B 수첩, 운전 중 H 경적·J 할 일·스페이스 브레이크.
+- 전투는 꾸익섬 원정과 같은 것을 쓴다(`src/world/combat/`, `src/render/combat/`). 칼·창 동작이 각 5가지이고 누를 때마다 다음 동작으로 넘어간다. 날 끝이 몸에 닿는 프레임에 인물이 몬스터의 `userData.blow`에 남기고, `hunt.js`가 그 프레임에 피해와 밀림을 넣는다. 0.14초가 지나도 남긴 것이 없으면 거리로 판정한다.
+- 하트 5개(`duel.js`, 숫자는 `world/combat/hearts.ts`). 사나운 몬스터와 먼저 맞은 몬스터는 바닥에 원을 그린 뒤 덮치고(`temper.ts`), 원이 붉어지면 더 따라오지 않으니 비켜서면 된다. 하트가 다하면 10초 어질어질, 친구가 곁에 오면 바로 일어난다. 싸움이 끝나고 6초 뒤나 무언가 먹으면 돌아온다. 저장하지 않으며 마일·물건·옷은 잃지 않는다.

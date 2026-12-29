@@ -9,13 +9,13 @@ export function lifeHud(box, camera) {
   const style = document.createElement('style'); style.textContent = css;
   const quests = el('div', 'quests'), bag = el('div', 'bag', '<span class="miles"></span><button data-book>섬 수첩</button>'), toasts = el('div', 'toasts'), gauge = el('div', 'gauge', '<b></b><small></small><div><i></i></div>'), marks = el('div', 'marks');
   toasts.setAttribute('role', 'status'); gauge.hidden = true; box.prepend(style, marks, quests, bag); box.append(toasts, gauge);
-  const act = el('button', ''), hit = el('button', ''); act.dataset.act = hit.dataset.hit = ''; act.hidden = hit.hidden = true; hit.textContent = '휘두르기'; box.querySelector('.do').prepend(act, hit);
+  const act = el('button', ''), hit = el('button', ''), swap = el('button', ''); act.dataset.act = hit.dataset.hit = swap.dataset.swap = ''; act.hidden = hit.hidden = swap.hidden = true; hit.textContent = '휘두르기'; swap.textContent = '창 들기'; box.querySelector('.do').prepend(act, hit, swap);
   let sheet = null, offer = null, purse = -1; const over = new THREE.Vector3(), pool = [];
   act.onclick = () => offer?.go();
   const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
   const close = () => { const gone = sheet; sheet = null; gone?.node.remove(); gone?.done?.(); };
   const api = {
-    box, bag, act, hit,
+    box, bag, act, hit, swap,
     get open() { return !!sheet; }, get offer() { return offer; }, close,
     miles(n) { if (n !== purse) { purse = n; set(bag.firstChild, `${number(n)} 마일`); } },
     busy(yes) { box.classList.toggle('busy', yes); },

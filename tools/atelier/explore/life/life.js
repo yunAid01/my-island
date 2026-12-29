@@ -23,7 +23,7 @@ export function liven({ scene, camera, box, ground, walls, sea, me, people, crew
     key(code) {
       if (hud.open) { if (code === 'Escape' || code === 'KeyB') hud.close(); return true; } if (chat.open) return false;
       for (const p of parts) if (p.key?.(code)) return true;
-      if (code === 'KeyR') { foes.hit(); return true; } if (code === 'KeyB') { open(); return true; }
+      if (code === 'KeyR') { foes.hit(); return true; } if (code === 'KeyQ' && !hud.swap.hidden) { foes.swap(); return true; } if (code === 'KeyB') { open(); return true; }
       if (code === 'KeyE' && hud.offer && (box.querySelector('[data-talk]').hidden || L.busy || me.wheel)) { hud.offer.go(); return true; } return false;
     },
     step(dt, t) {
