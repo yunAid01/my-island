@@ -21,8 +21,9 @@ import {shopRoom,priceCards,wallSign,type Kit} from './shop-room.ts'
 import {looks} from './shop-looks.ts'
 import {floristScene} from './market-square/florist-room.ts'
 import {joiner} from './house-kit.ts'
+import type {FloorVisitor} from './plaza-gardens/garden-interior-control.ts'
 
-export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number,visitor?:{x:number,z:number})=>void,aim?:(z:number)=>number,refresh?:()=>void}
+export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number,visitor?:{x:number,z:number})=>void,aim?:(z:number)=>number,reveal?:(x:number,z:number)=>number,refresh?:()=>void,openGarden?:()=>void,floorPrompt?:(p:FloorVisitor)=>string|undefined,floorAction?:(p:FloorVisitor)=>boolean,floorBlocked?:(x:number,z:number)=>boolean,clearFloor?:()=>void}
 export type ShopStock={fish:()=>ReturnType<typeof heldFish>}
 const cream=0xfff1d2,ink=0x5f4636,brass=0xe0b05a,steel=0xc3ccd0,oak=0xb77f4c,dark=0x7d5238,linen=0xf3e2c4
 export function counter(k:Kit,x:number,front:number,w:number,face:number,top:number){

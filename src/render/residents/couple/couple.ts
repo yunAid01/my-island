@@ -14,20 +14,25 @@ export function heroModel(parent:T.Object3D,id:CoupleId):Rig{
  const arms=body.children.filter(o=>Math.abs(o.position.x)===.377) as T.Group[],still=()=>{}
  // Shared props and tea hold on to a hand and hide the arm above it.
  const hand=(arm:T.Group)=>{const grip=new T.Group();grip.position.y=-relaxedReach;arm.add(grip);return grip}
- let far=0,x=NaN,z=NaN
+ let last=NaN,x=NaN,z=NaN
  root.name='couple-'+id
  return {root,body,head,rightHand:hand(arms[0]!),leftHand:hand(arms[1]!),sleeve:id==='yejin'?0xb3e579:0x55cede,sit:still,lounge:still,
   animate(t,speed,greet,speaking){
-   const step=Math.hypot(root.position.x-x,root.position.z-z);if(step<1.5)far+=step
-   x=root.position.x;z=root.position.z
-   me.animate(t,speed,greet,far)
+   // The player rig expects metres travelled THIS frame, not a cumulative
+   // odometer. Once the old total exceeded 2.6 m it rejected every stride.
+   const elapsed=t-last,step=Math.hypot(root.position.x-x,root.position.z-z)
+   const distance=elapsed>0&&elapsed<=.5&&step>.00001&&step<=Math.min(1.5,elapsed*5+.05)?step:0
+   last=t;x=root.position.x;z=root.position.z
+   // A reappearing understudy may be at a new schedule position; never play
+   // a stride for that discontinuity. Actual continuous motion drives gait.
+   me.animate(t,distance?Math.max(.01,speed):0,greet,distance)
    if(speaking){head.rotation.x+=.07*Math.sin(t*8.5);arms[1]!.rotation.x-=.45+.2*Math.sin(t*3.1)}
   }}
 }
 export function pair(scene:T.Object3D,reset:()=>void){
  const one=(id:CoupleId)=>{
   const told:string[]=[]
-  return clockResident(scene,reset,parent=>heroModel(parent,id),{name:club[id].name,at:t=>coupleAt(id,t),prepare:(t,ahead)=>prepareCouple(id,t,ahead),place:stop=>coupleStops[id][stop]!.place,
+  return clockResident(scene,reset,parent=>heroModel(parent,id),{id,name:club[id].name,at:t=>coupleAt(id,t),prepare:(t,ahead)=>prepareCouple(id,t,ahead),place:stop=>coupleStops[id][stop]!.place,
    lines:(now,hour)=>coupleLines(id,now.speed?'move':coupleStops[id][now.stop]!.scene,hour,told),act(){}})
  }
  return {jiwon:one('jiwon'),yejin:one('yejin')}

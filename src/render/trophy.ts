@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {lavaFishSpec} from '../world/fishing/catalog/lava-fish.ts'
 import {byteView,decodeBase64} from './binary-mesh.ts'
 import {fishForms} from './fish-forms.ts'
 import {group} from './toys.ts'
@@ -35,10 +36,11 @@ function bodyForm(p:Livery){
   const d=Math.cos(k*Math.PI/8),fore=Math.exp(-((row-3)**2)/5)
   const crown=hump&&d>0?.073*fore*d*d:0
   const back=wing?0:.023*(p.variation-.5)*fore
-  const nose=bill?.104*Math.max(0,1-row/2):0
+  const nose=bill?(p.form==='sailfish'?.175:.104)*Math.max(0,1-row/2):0
   const hammer=shark(p.name)&&/\ub9dd\uce58|\uadc0\uc0c1\uc5b4/.test(p.name)
+  const cheek=p.form==='whiskered'?1+.23*fore:1
   const head=hammer?1+1.75*Math.exp(-((row-1)**2)/2.2):shark(p.name)&&p.name.includes('\uace0\ub798')?1+.65*fore:1
-  points.push(x*p.length-nose,y*p.depth+crown+back,z*(.92+.16*p.variation)*head)
+  points.push(x*p.length-nose,y*p.depth+crown+back,z*(.92+.16*p.variation)*head*cheek)
   uv.push(row/(2*n),.5+.5*d)
   const a=row*rings+k,b=row*rings+(k+1)%rings
   if(row<2*n)triangles.push(a,b,a+rings,b,b+rings,a+rings)
@@ -59,6 +61,7 @@ function portrait(name:string,color:number){
  const p=livery(name,color)
  const skin=bodyForm(p)
  const material=new T.MeshStandardMaterial({map:scales(p),normalMap:relief(p),normalScale:new T.Vector2(.85,.85),roughness:.36})
+ const lava=lavaFishSpec(name);if(lava){material.emissive.setHex(lava.fin);material.emissiveMap=material.map;material.emissiveIntensity=.45}
  const points=skin.attributes.position!
  const at=(row:number,k:number)=>new T.Vector3().fromBufferAttribute(points,row*rings+k)
  const last=points.count/rings-1,origin=at(last,4).lerp(at(last,12),.5)
@@ -67,17 +70,28 @@ function portrait(name:string,color:number){
 }
 // One immutable set of markings and appendages per catalogue entry across
 // the rod, display tanks and preview. Only the active fish owns flex buffers.
-type Portrait=ReturnType<typeof portrait>
+type Portrait=ReturnType<typeof portrait>&{refs:number,key:string}
 const cache=new Map<string,Portrait>()
+const idleLimit=32
+function evictIdle(){
+ let idle=Array.from(cache.values()).filter(p=>!p.refs).length
+ for(const [key,p] of cache){
+  if(idle<=idleLimit)break
+  if(p.refs)continue
+  p.skin.dispose();p.material.map?.dispose();p.material.normalMap?.dispose();p.material.dispose()
+  p.parts.face.dispose();p.parts.tail?.dispose();p.parts.wrist?.dispose();p.parts.crest?.geo.dispose()
+  cache.delete(key);idle--
+ }
+}
 function artwork(name:string,color:number){
  const key=name+':'+color
  let entry=cache.get(key)
- if(!entry){
-  entry=portrait(name,color)
-  cache.set(key,entry)
- }
+ if(!entry)entry={...portrait(name,color),refs:0,key}
+ // LRU: an active fish in another cage or study keeps its shared artwork.
+ cache.delete(key);cache.set(key,entry);entry.refs++;evictIdle()
  return entry
 }
+function releaseArtwork(p:Portrait){p.refs=Math.max(0,p.refs-1);evictIdle()}
 
 function dynamic(original:T.BufferGeometry){
  const geo=original.clone()
@@ -184,6 +198,7 @@ function specimen(parent:T.Group,art:Portrait){
   mesh.removeFromParent()
   skin.dispose()
   crest?.dispose()
+  releaseArtwork(art)
  }
  return {mesh,swim,mouth,dispose}
 }

@@ -61,7 +61,10 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  controls.onkeydown=e=>e.stopPropagation()
  audio.textContent='소리 끄기'
  audio.onclick=()=>{audio.textContent=muteRoom()?'소리 켜기':'소리 끄기';roomSound()}
- controls.append(rooms,audio);if(aquariums)controls.append(aquariums.button)
+ let openCloset:(()=>void)|undefined
+ const closet=document.createElement('button');closet.textContent='내 옷장';closet.hidden=true
+ closet.onclick=()=>{if(actor&&!guest&&!editor.editing()&&!act.busy()&&!snack&&target()==='dresser')openCloset?.()}
+ controls.append(rooms,audio,closet);if(aquariums)controls.append(aquariums.button)
  hud.append(leave,hint,extra,controls)
  const unlit=new Set<number>()
  let home=0,opened=false,page=0
@@ -99,6 +102,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    fire:unlit.has(home)?'불 켜기':'불 끄기',tea:'차 마시기',books:'책 읽기'}
   const action=play.seated()?'일어나기':kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near==='door'?labels.door:piece?play.label(piece.index,desk,pieceKey(pieces,piece)):near?labels[near]:'밖으로 나가기'
   tray.button.hidden=!!snack||act.busy()||opened||play.seated()
+  closet.hidden=!!guest||!openCloset||near!=='dresser'||!!snack||act.busy()||play.seated()||editor.editing()
   if(snack){
    button.hidden=extra.hidden=true
    const message=snack.kind==='cookie'?'바삭바삭, 별 쿠키 한 입!':snack.kind==='tea'?'후후… 따뜻한 차 한 모금!':'냠냠, 한 입 더 먹고 싶어!'
@@ -110,7 +114,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    kind==='bed'?'포근한 침대에서 잠깐 쉬어 가자.':kind==='tea'?'따뜻한 차 한 모금…':
    opened?'서랍 안에서 소품을 골라 서랍장 위에 놓아 봐.':
    near==='fire'?(unlit.has(home)?'장작이 식었어.':'장작이 타닥타닥 타고 있어.'):
-   near==='bed'?'푹신한 침대가 비어 있어.':near==='dresser'?'서랍에 어떤 소품이 있을까?':
+   near==='bed'?'푹신한 침대가 비어 있어.':near==='dresser'?'서랍의 소품 또는 내 옷장을 골라 봐.':
    near==='books'?'오늘 읽을 책은 「찻잔 속 별」이야.':near==='tea'?'차가 식기 전에 한 잔 할까?':
    where+(guest?' · 천천히 구경해요.':' · 가구 가까이 걸어가 봐.')
   button.hidden=!action
@@ -282,7 +286,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   prompts()
   return Math.hypot(a-p.x,b-p.z)
  }
- return {enter,visit,refreshVisit,visitor:()=>guest?.owner,exit,use,update,room,camera,notice,taste,setExtras:play.setExtras,busy:()=>!!snack||act.busy()||play.seated(),snack:()=>snack??act.sip(),pose:()=>{act.pose();play.pose()},sleeping:act.sleeping,
+ return {enter,visit,refreshVisit,visitor:()=>guest?.owner,exit,use,update,room,camera,notice,taste,setExtras:play.setExtras,setCloset:(open:()=>void)=>{openCloset=open},busy:()=>!!snack||act.busy()||play.seated(),snack:()=>snack??act.sip(),pose:()=>{act.pose();play.pose()},sleeping:act.sleeping,
   viewFor:(role:number)=>({key:houseKey(home,guest?.owner??role,layout.plan.room),scene:room,camera,actor:actor!,clear,snack:snack??act.sip(),focus:!!snack||act.busy()||play.seated()||editor.editing()}),
-  inside:()=>!!actor,editing:editor.editing}
+  photoWall:()=>actor&&!guest&&home<2?{width:layout.plan.width,depth:layout.plan.depth}:undefined,inside:()=>!!actor,editing:editor.editing}
 }

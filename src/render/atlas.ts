@@ -1,5 +1,6 @@
 import {releaseRemote} from './atlas-resources.ts'
 import {expeditionScale,spanFor} from '../world/scale.ts'
+import {expeditionOverviewExtent} from '../world/expedition-expansion.ts'
 import {waymarks} from './island-roads.ts'
 import {islandForest} from './island-forest.ts'
 import {islandVerge3d} from './island-verge.ts'
@@ -191,7 +192,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  return {forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>verge?.clear(plots),resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
   if(index){update(t);visit(t)}
   const a=innerWidth/innerHeight,extent=35+4*Math.abs(Math.sin(2*yaw))
-  const h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(30,extent/a):Math.max(17.1,18.1/a))*scale*spanFor(ids[index]!)
+  const h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(30,extent/a):expeditionOverviewExtent(a))*scale*spanFor(ids[index]!)
   const distance=index?340:Math.max(340,h/Math.tan(pitch)+40)
   // Reserve the title strip above the northern horizon on the full view.
   const lift=index&&scale===1?Math.max(0,15*expeditionScale*Math.cos(yaw)):0

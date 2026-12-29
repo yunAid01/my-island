@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {lavaFish} from '../../../world/fishing/catalog/lava-fish.ts'
 import {extraFish} from '../../../world/fishing/catalog/fish-expansion.js'
 import type {fishForms} from '../../fish-forms.ts'
 
@@ -29,23 +30,26 @@ const motifs=[
  /황금|비늘|용어|붕어|아로와나|해마|빙어/,
  /연어|송사리|피라미|농어|숭어|대구|정어리|번개/
 ]
+const extras=new Map([...extraFish,...lavaFish].map(f=>[f.name,f]))
 export function livery(name:string,color:number){
- const extra=extraFish.find(f=>f.name===name)
+ const extra=extras.get(name)
  const kind=(extra?.kind as Kind|undefined)??families.find(([pattern])=>pattern.test(name))?.[1]??'trout'
- const palette=shark(name)?undefined:palettes.find(([pattern])=>pattern.test(name))
+ const palette=extra?.physicalHabitat||shark(name)?undefined:palettes.find(([pattern])=>pattern.test(name))
  let code=17
  for(const ch of name)code=(Math.imul(code,131)+ch.charCodeAt(0))>>>0
  const base=new T.Color(color)
  if(palette)base.lerp(new T.Color(palette[1]),.82)
- const fin=shark(name)?base.clone().multiplyScalar(.74):new T.Color(palette?.[2]??(code%2?0xff776c:0xffb138))
- const pearl=new T.Color(palette?.[3]??0xfff6c8)
- const motif=motifs.findIndex(pattern=>pattern.test(name))
+ const fin=extra?.fin!==undefined?new T.Color(extra.fin):shark(name)?base.clone().multiplyScalar(.74):new T.Color(palette?.[2]??(code%2?0xff776c:0xffb138))
+ const pearl=new T.Color(extra?.pearl??palette?.[3]??0xfff6c8)
+ const motif=extra?.motif??motifs.findIndex(pattern=>pattern.test(name))
  const variation=(code&65535)/65535
+ // Explicit shape accents are only for appended species. Legacy artwork remains exact.
+ const form=extra?.physicalHabitat?(/송사리/.test(name)?'medaka':kind==='catfish'?'whiskered':/돛새치/.test(name)?'sailfish':'family'):'legacy'
  const round=/디스커스|금붕어|잎|왕가오리|혹돔/.test(name)
  const slim=/송사리|빙어|정어리|칼|아로와나|미꾸리|가아|용어/.test(name)
- const depth=(shark(name)?.78:round?1.17:slim?.76:1)*(.91+.18*variation)
- const length=(shark(name)?1.10:slim?1.05:round?.95:1)*(.958+.084*(code>>>16)/65535)
- return {kind,base,fin,pearl,code,variation,depth,length,name,motif:motif<0?code%6:motif}
+ const depth=(shark(name)?.78:round?1.17:slim?.76:1)*(.91+.18*variation)*(extra?.variant===undefined?1:.89+extra.variant*.037)*(form==='medaka'?.74:form==='whiskered'?.91:form==='sailfish'?.82:1)
+ const length=(shark(name)?1.10:slim?1.05:round?.95:1)*(.958+.084*(code>>>16)/65535)*(extra?.variant===undefined?1:1.10-extra.variant*.029)*(form==='medaka'?1.10:form==='whiskered'?1.04:form==='sailfish'?1.13:1)
+ return {kind,base,fin,pearl,code,variation,depth,length,form,name,motif:motif<0?code%6:motif}
 }
 export type Livery=ReturnType<typeof livery>
 const {cos,sin,abs,floor,PI}=Math

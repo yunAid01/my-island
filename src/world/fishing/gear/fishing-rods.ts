@@ -5,7 +5,8 @@ export const rods=[
  {id:'star',name:'별빛 낚싯대',cost:1100,window:.54,rare:.08,precision:.010},
  {id:'willow',name:'버들 유연 낚싯대',cost:320,window:.27,rare:.03,precision:.004},
  {id:'coral',name:'산호 탄력 낚싯대',cost:780,window:.45,rare:.06,precision:.008},
- {id:'comet',name:'은하 명인 낚싯대',cost:2400,window:.72,rare:.12,precision:.014}
+ {id:'comet',name:'은하 명인 낚싯대',cost:2400,window:.72,rare:.12,precision:.014},
+ {id:'lava',name:'흑요석 내열 낚싯대',cost:650,window:.42,rare:.055,precision:.007}
 ] as const
 export type Rod=typeof rods[number]['id']
 export type RodRack={owned:Rod[],equipped:Rod}
@@ -18,7 +19,8 @@ export function validRods(value:unknown):value is RodRack{
   isRod(v.equipped)&&(v.equipped==='basic'||v.owned.includes(v.equipped))
 }
 export const ownsRod=(home:Wallet,id:Rod)=>id==='basic'||!!home.rodRack?.owned.includes(id)
-export function buyRod(home:Wallet,id:Rod){
+export function buyRod(home:Wallet,id:Rod,localLavaShop=false){
+ if(id==='lava'&&!localLavaShop)return false
  const rod=rods.find(r=>r.id===id)
  if(!rod||ownsRod(home,id)||!Number.isSafeInteger(home.miles)||home.miles<rod.cost)return false
  const rack=home.rodRack??{owned:[],equipped:'basic'} as RodRack
@@ -35,4 +37,4 @@ export const rodWindow=(home:Wallet)=>equippedRod(home).window
 export const rodSpec=(id:Rod)=>rods.find(r=>r.id===id)??rods[0]
 export const rodRareBonus=(id:Rod)=>rodSpec(id).rare
 // Tier text derives from the same price-rank capability used by fishRequirement.
-export const rodLandmarkTier=(id:Rod)=>rodSpec(id).cost>=rodSpec('comet').cost?'초대형 희귀어':rodSpec(id).cost>=rodSpec('star').cost?'대형 희귀어':'일반·기본 희귀어'
+export const rodLandmarkTier=(id:Rod)=>id==='lava'?'용암 물길 전용':rodSpec(id).cost>=rodSpec('comet').cost?'초대형 희귀어':rodSpec(id).cost>=rodSpec('star').cost?'대형 희귀어':'일반·기본 희귀어'

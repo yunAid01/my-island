@@ -17,13 +17,13 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
  const motion=villagerMotion(width,.31,seed)
  const down=new T.Vector3(0,-1,0),shin=new T.Vector3()
  const carries=['party','camera','phone','peach','keys','crown','heart'].includes(prop)
- function animate(t:number,speed:number,greet:boolean,speaking=false,cue?:LineCue){
+ function animate(t:number,speed:number,greet:boolean,speaking=false,cue?:LineCue,running=false){
   const act=porchGesture(prop,cue)
-  const pose=motion(t,root.position.x,root.position.z,root.rotation.y,speed,greet,speaking)
+  const pose=motion(t,root.position.x,root.position.z,root.rotation.y,speed,greet,speaking,running)
   const {idle,weight,stride,shift,drop,lag,wave,nod,glance,voice}=pose
   face.material=pose.blink>.43?blink:voice>.43?speech:open
   body.position.set(shift,-drop-act.dip,0)
-  body.rotation.set(.026*nod,-.102*stride,.042*weight-.025*nod)
+  body.rotation.set(.026*nod+(running?.095:0),-(running?.13:.102)*stride,.042*weight-.025*nod)
   head.position.y=homeHeadY+.008*idle
   const bow=prop==='crown'?.17:prop==='puppy'?.064:.11
   head.rotation.set(-.168+.023*idle+bow*nod+.034*voice+act.bow,
@@ -33,7 +33,7 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
   for(let i=0;i<pair.length;i++){
    const {arm,leg,hand,side,sole}=pair[i]!,foot=pose.feet[i]!
    sole.position.set(foot.x,foot.lift,foot.z)
-   sole.rotation.set(0,foot.turn,0)
+   sole.rotation.set(running?Math.min(.24,foot.lift*1.3)*Math.sign(-foot.z):0,foot.turn,0)
    // Fit the lower limb from the swaying hip to the ankle without pitching the sole.
    if(leg){
    leg.position.set(width*side+shift,.421-drop-act.dip,.012*side*stride)
@@ -43,7 +43,7 @@ export function neighborStance({root,body,head,pair,seed,prop,hair,face,open,bli
    }
    const steady=side>0&&carries
    // Lift the greeting arm a little before the wave, even with planted feet.
-   const swing=-.55*stride*side+.04*idle-(side<0?.16*pose.aware:0)
+   const swing=-(running?.92:.55)*stride*side+.04*idle-(running?.28:0)-(side<0?.16*pose.aware:0)
    arm.position.set(side*.377,.81,0)
    arm.rotation.x=steady?-1.02+.019*idle-.38*act.reach:side<0?swing*(1-wave):swing
    const offer=side>0?.73*act.reach:0

@@ -7,7 +7,7 @@ import {fishPrice} from '../../../../src/world/fish-sale.ts'
 
 test('a silhouette hints at actual hours, island and lengths without disclosing its name',()=>{
  const entries=catalog({},[{}],'guide')
- assert.equal(entries.length,162)
+ assert.equal(entries.length,302)
  for(const row of entries){
   const card=fishGuide(row,false)
   assert.equal(card.known,false)
@@ -15,7 +15,7 @@ test('a silhouette hints at actual hours, island and lengths without disclosing 
   assert.equal(card.sale,fishPrice(row.f))
   assert.ok(!JSON.stringify(card).includes(row.f.name))
   assert.equal(card.range,Math.round(row.f.size*.65)+'–'+Math.round(row.f.size*1.45)+' cm')
-  assert.equal(card.hours,{day:'06–18시',night:'18–06시',rare:'종일'}[row.f.period])
+  if(row.index<162)assert.equal(card.hours,{day:'06–18시',night:'18–06시',rare:'종일'}[row.f.period])
  }
 })
 test('donation preserves the personal record, and the aquarium shows a neighbour donation without credit for catching it',()=>{

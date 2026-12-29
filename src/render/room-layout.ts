@@ -1,3 +1,4 @@
+import {wardrobeCabinet} from './running-gear-pilot.ts'
 import {exitRunner} from './exit-runner.ts'
 import * as T from 'three'
 import type {HousePlan} from '../world/house-plan.ts'
@@ -180,6 +181,7 @@ export function roomLayout(plan:HousePlan){
   oval(wall,cream,dresser.x,.6+i*.36,dresser.z+.91,.09)
  }
  }
+ if(!plan.room){const closet=wardrobeCabinet();closet.position.set(dresser.x,1.21,dresser.z-.24);root.add(closet)}
  root.add(exitRunner(depth/2,0x225c54,0x398474))
  batch(wall)
  const drawer=group(root,dresser.x,.96,dresser.z+.8)

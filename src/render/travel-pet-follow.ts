@@ -72,5 +72,5 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
   }
   hide(active)
  }
- return {walk,aboard,pet:(slot:number)=>actors.get(slot)?.model.root,model:(slot:number)=>actors.get(slot)?.model,clear:()=>hide(new Set()),detach:()=>{hide(new Set());for(const a of actors.values())a.model.root.removeFromParent()}}
+ return {walk,aboard,animate:(slot:number,t:number,distance:number,dt:number)=>actors.get(slot)?.model.move(t,distance,dt),pet:(slot:number)=>actors.get(slot)?.model.root,model:(slot:number)=>actors.get(slot)?.model,clear:()=>hide(new Set()),detach:()=>{hide(new Set());for(const a of actors.values())a.model.root.removeFromParent()}}
 }

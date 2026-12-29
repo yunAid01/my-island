@@ -1,17 +1,21 @@
 import {clubAt} from './days.ts'
 import {runners} from './group-run.ts'
-import {groupRunGround} from './group-run-route.ts'
+import {walkingGround} from '../../journey.ts'
 import {hillHamletMode} from './hill-hamlet.ts'
-export type RunJoinFrame={seconds:number,x:number,z:number,home:boolean,solo:boolean,legacyOnline?:boolean,busy:boolean,emptyHand:boolean,movingAway?:boolean}
+export type RunJoinFrame={seconds:number,x:number,z:number,home:boolean,solo:boolean,legacyOnline?:boolean,busy:boolean,emptyHand:boolean,movingAway?:boolean,visibleRunners?:readonly string[]}
 // Four-role hamlet only (solo preview or legacy admission). Never moves the player, allocates a
 // seat, changes the equipped tool, grants rewards, or persists participation.
-function available({seconds,x,z,home,solo,legacyOnline,busy,emptyHand,movingAway}:RunJoinFrame,joined:boolean){
+function available({seconds,x,z,home,solo,legacyOnline,busy,emptyHand,movingAway,visibleRunners}:RunJoinFrame,joined:boolean){
  if(!home||!(solo||legacyOnline)||hillHamletMode()!==4||busy||!emptyHand||movingAway||!Number.isFinite(seconds)||!Number.isFinite(x)||!Number.isFinite(z))return false
+ if(visibleRunners&&!runners.every(id=>visibleRunners.includes(id)))return false
  const team=runners.map(id=>clubAt(id,seconds))
  if(!team.every(p=>'groupRun' in p&&p.groupRun==='run'))return false
- const last=team.at(-1)!,gap=Math.hypot(x-last.x,z-last.z)
- if(gap>(joined?8:5.5)||team.some(p=>Math.hypot(x-p.x,z-p.z)<3.6))return false
- return groupRunGround(x,z)
+ const gap=Math.min(...team.map(p=>Math.hypot(x-p.x,z-p.z)))
+ // Prompt near any runner, not only behind the last. A 1.15 m exclusion
+ // preserves body clearance; hysteresis prevents flicker after joining.
+ if(gap>(joined?10:7)||gap<1.15)return false
+ const ground=walkingGround('home',0,x,z)
+ return ground!==null&&Math.abs(ground-6.9)<.36
 }
 export function runJoinPilot(){
  let joined=false

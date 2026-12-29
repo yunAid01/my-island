@@ -84,3 +84,13 @@ test('mounted HUD button dismounts the active player on touch or click without a
  off.onclick();assert.ok(off.hidden)
  assert.equal(rides.current(),undefined);assert.equal(ctx.saves,0)
 })
+
+test('native garage filters owned vehicles without modifying player inventory',t=>{
+ const {panel,rides,home,click,ctx}=setup(t)
+ home.garage=['car'];rides.show();assert.match(panel.innerHTML,/3D 디자인 15종/)
+ click({mode:'owned'})
+ assert.match(panel.innerHTML,/data-vehicle="bike"/);assert.match(panel.innerHTML,/data-vehicle="car"/)
+ assert.doesNotMatch(panel.innerHTML,/data-vehicle="dragon"/)
+ click({mode:'shop'});assert.match(panel.innerHTML,/data-vehicle="dragon"/)
+ assert.deepEqual(home.garage,['car']);assert.equal(ctx.saves,0)
+})

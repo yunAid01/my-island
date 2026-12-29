@@ -1,9 +1,12 @@
+import type {Specialty,Weather} from '../../../world/gear-dungeon/specialty-craft.ts'
 import type * as T from 'three'
 import type {Walk} from '../../autowalk.ts'
 import type {Region} from '../../../world/terrain.ts'
 
 // What the island lends to fishing.
 export type Context={
+ localLava?:()=>boolean,localTank?:boolean,
+ specialty?:()=>{rod?:Specialty,float?:Specialty,weather:Weather}|undefined,
  saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,holdNet:()=>void,
  mirror:(host:HTMLElement)=>void,
  profile:import('../../profile.ts').Profile|null,equip:(host:HTMLElement)=>void,

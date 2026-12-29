@@ -39,11 +39,18 @@ function palm(nuts:boolean){
   const point=(t:number,w:number,h=0)=>new T.Vector3(dx*t*len-dz*w,t*(lift-3*t)+h,dz*t*len+dx*w).add(top)
   const hue=[0x177958,0x57a947,0x93c838][j%3]!
   for(let k=0;k<10;k++){
-   const t=k/10,w=.08+.59*Math.sin(Math.PI*(t+.08))
-   for(const s of [-1,1]){
-    const a=point(t,0),b=point(t+.1,0),c=point(t+.14,w*s,-.17),d=point(t+.205,w*s,-.24)
-    face(a,b,c,hue)
-    face(c,b,d,k%3?hue:0x78bc3c)
+   const t=k/10,w=.08+.56*Math.sin(Math.PI*(t+.08)),end=t+.1
+   // Continuous golden-green rib and tapered leaflets meet along actual folds.
+   // Small connected planes replace broad disconnected arrowhead triangles.
+   const rib=.023*(1-t)+.007
+   for(const side of [-1,1]){
+    const a=point(t,0),b=point(end,0),r0=point(t,rib*side,-.025),r1=point(end,rib*side,-.025)
+    face(a,b,r0,0x7fae49);face(r0,b,r1,0x7fae49)
+    const mid=Math.min(1,t+.115),tip=Math.min(1,t+.19)
+    const left=point(mid,w*side*.62,-.09),right=point(mid,w*side,-.16)
+    const peak=point(tip,w*side*.83,-.23)
+    face(r0,r1,left,hue);face(r0,left,right,hue)
+    face(left,r1,peak,k%3?hue:0x78bc3c);face(left,peak,right,hue)
    }
   }
   if(nuts&&j<5){

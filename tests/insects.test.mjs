@@ -10,8 +10,8 @@ import {forageSites,homeReserved} from '../src/world/forage.ts'
 test('walk-up spots lead to six distinct, reachable bugs at every wing phase',()=>{
  const s=settlement(null)
  const flowers=forageSites().filter(p=>p.kind==='flower')
- assert.equal(new Set(insects.map(p=>p.name)).size,6)
- for(const [i,spot] of insects.entries()){
+ assert.equal(new Set(insects.map(p=>p.name)).size,24)
+ for(const [i,spot] of insects.slice(0,6).entries()){
   assert.ok(flowers.some(p=>Math.hypot(p.x-spot.x,p.z-spot.z)<.1),spot.name)
   assert.ok(!homeReserved(spot.x,spot.z),spot.name)
   const p={x:spot.x,z:spot.z+1.6}
@@ -52,7 +52,7 @@ test('peer net catches publish only the insect id and require a real species, ho
  const view=publicPose(p)
  assert.equal(view.fishing.privateData,undefined)
  assert.equal(readPose(view,0).fishing.insect,0)
- for(const bad of [{insect:6},{net:false},{species:0},{phase:'miss'}])
+ for(const bad of [{insect:24},{net:false},{species:0},{phase:'miss'}])
   assert.equal(readPose({...p,fishing:{...fishing,...bad}},0),null)
  assert.equal(readPose({...p,zone:'ice'},0),null)
 })

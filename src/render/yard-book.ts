@@ -1,5 +1,8 @@
 import {blocksYard,changeYard,checkPosition,extendYard,starterYard,validYard,type Placement,type Yard} from '../world/yard.ts'
 import {validBuild} from '../world/build/save.js'
+import {readLoot,type LootBook} from '../world/local-monster-loot.ts'
+import {woodlandCuts} from '../world/home-woodland.ts'
+import {islandNow} from '../island-time.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Profile} from './profile.ts'
 
@@ -7,6 +10,8 @@ import type {Profile} from './profile.ts'
 export function yardBook(profile:Profile|null){
  const layouts=[starterYard(),starterYard()]
  const fires=[0,0],builds=['','']
+ let woods=woodlandCuts(null,islandNow())
+ const loot=[readLoot(null),readLoot(null)]
  if(profile){
   const {role,yard,home}=profile.state
   if(yard)layouts[role]=extendYard(yard)
@@ -24,6 +29,8 @@ export function yardBook(profile:Profile|null){
   if(profile)return
   let pair
   try{pair=JSON.parse(raw??'null')}catch{ /* use the starter kit */ }
+  woods=woodlandCuts(pair?.localWoodlandCuts,islandNow())
+  for(const owner of [0,1])loot[owner]=readLoot(pair?.localMonsterLoot?.[owner])
   for(const owner of [0,1]){
    const yard=pair?.localYards?.[owner],end=pair?.localFires?.[owner],build=pair?.localBuilds?.[owner]
    layouts[owner]=validYard(yard)?extendYard(yard):starterYard()
@@ -39,7 +46,7 @@ export function yardBook(profile:Profile|null){
   if(profile)profile.state.home.build=text
  }
  const get=(owner:number)=>layouts[owner]!
- const encode=(home:Settlement)=>JSON.stringify({...home,localYards:layouts,localFires:fires,localBuilds:builds})
+ const encode=(home:Settlement)=>JSON.stringify({...home,localYards:layouts,localFires:fires,localBuilds:builds,...(woods.some(Boolean)?{localWoodlandCuts:woods}:{}),...(loot.some(b=>b.claims.length||Object.keys(b.counts).length||Object.keys(b.ranks??{}).length)?{localMonsterLoot:loot}:{})})
  function observe(peer:{role:number,yard?:Yard,fireUntil?:number}){
   if(profile&&peer.role===1-profile.state.role&&validYard(peer.yard)){
    layouts[peer.role]=extendYard(peer.yard)
@@ -53,6 +60,6 @@ export function yardBook(profile:Profile|null){
   return error
  }
  const blocked=(x:number,z:number)=>blocksYard(get(0),0,x,z)||blocksYard(get(1),1,x,z)
- return {get,encode,restore,observe,edit,blocked,fire,canTend,setFire,build,setBuild}
+ return {loot:(owner:number)=>loot[owner]!,setLoot:(owner:number,next:LootBook)=>{if(!profile&&[0,1].includes(owner))loot[owner]=next},woods:()=>woods,get,encode,restore,observe,edit,blocked,fire,canTend,setFire,build,setBuild}
 }
 export type YardBook=ReturnType<typeof yardBook>

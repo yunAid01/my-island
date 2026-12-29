@@ -9,7 +9,7 @@ import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../world/provisions.ts'
 import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../world/bait.ts'
 import type {Settlement} from '../world/settlement.ts'
 type Shop={
- home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
+ localLava?:()=>boolean,home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
  canEat:()=>boolean,eat:(fruit:FruitKind|'tea')=>void
 }
 const art=(['apple','tangerine','peach','coffee'] as const).map(menuPhoto)
@@ -106,6 +106,7 @@ export function provisions(ctx:Shop){
   menu.append(explanation)
   heading('낚싯대 · 입질과 타이밍')
   for(const rod of [...rods].sort((a,b)=>a.cost-b.cost)){
+   if(rod.id==='lava'&&(!ctx.localLava?.()||!ownsRod(home,'lava')))continue
    const owned=ownsRod(home,rod.id),active=(home.rodRack?.equipped??'basic')===rod.id
    const item=row(gearPhoto('rod',rods.indexOf(rod)),rod.name,(rod.window?'입질 +'+rod.window.toFixed(2)+'초 · 희귀 +'+Math.round(rod.rare*1000)/10+'%p · 정밀 판정 최대 +'+Math.round(rod.precision*1000)/10+'%p':'기본 장비')+' · 현재 미끼 '+(Math.round(catchRarity(selectedBait(home),rod.id)*1000)/10)+'% · '+rodLandmarkTier(rod.id)+(owned?' · 보유':' · '+rod.cost+'마일'))
    button(item,active?'사용 중':owned?'장착':'구매 · 장착','rod',rod.id,()=>{

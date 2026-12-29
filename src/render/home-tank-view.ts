@@ -12,6 +12,12 @@ export function homeTankView(){
  box(root,0x6b5439,0,.095,0,1.82,.16,.64);box(root,0x8c7650,0,1.22,0,1.82,.15,.64)
  for(const side of [-1,1])box(root,0xc9b17c,side*.86,.67,0,.07,1.06,.58)
  box(root,0xdac297,0,.21,0,1.63,.08,.48)
+ // Two visible wall cleats support the aquarium below the existing tide clock.
+ // Back plates meet the wall; horizontal arms meet the underside of the base.
+ for(const side of [-1,1]){
+  box(root,0x8c7650,side*.65,-.15,-.34,.19,.38,.12)
+  box(root,0x8c7650,side*.65,-.03,-.1,.19,.09,.52)
+ }
  for(const [i,x] of [-.62,.46,.68].entries()){oval(root,0x7f9693,x,.28,-.02,.12,.1,.12);for(const side of [-1,1])oval(root,0x67ad84,x+side*.06,.43+i*.02,-.1,.038,.23,.046).rotation.z=side*.26}
  let key='!',swimmers:{root:T.Group,paint:ReturnType<typeof trophy>}[]=[]
  function set(names:readonly string[]|undefined){
@@ -22,5 +28,5 @@ export function homeTankView(){
    const mount=group(root);mount.name='personal-tank-fish';mount.userData.species=name;mount.scale.setScalar(.13);const paint=trophy(mount);paint(spec.name,spec.color,0);swimmers.push({root:mount,paint})}
  }
  function tick(t:number){swimmers.forEach(({root:g},i)=>{const a=t*(.56+(i%3)*.15)+i*2.39996;g.position.set(.55*Math.sin(a),.43+.19*(i%3),.05+.11*Math.cos(a));g.rotation.y=Math.cos(a)>0?0:Math.PI})}
- return {root,set,tick,attach(scene:T.Scene,depth:number){root.position.set(0,1.65,-depth/2+.34);scene.add(root)},detach(){root.removeFromParent()}}
+ return {root,set,tick,attach(scene:T.Scene,depth:number){root.position.set(0,.55,-depth/2+.43);scene.add(root)},detach(){root.removeFromParent()}}
 }

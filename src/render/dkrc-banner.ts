@@ -38,7 +38,7 @@ function runningMaterial(blue:boolean){
  material.onBeforeCompile=s=>{
   const sample='texture2D( map, vec2(gl_FrontFacing ? vMapUv.x : 1.0-vMapUv.x,vMapUv.y) )'
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',blue?`#ifdef USE_MAP
-    vec2 printUV=vec2(gl_FrontFacing ? vMapUv.x : 1.-vMapUv.x,(vMapUv.y-.5)*${1.07*dkrcBannerAspect/1.68}+.5);
+    vec2 printUV=vec2(gl_FrontFacing ? vMapUv.x : 1.-vMapUv.x,(vMapUv.y-.5)*${1.45*dkrcBannerAspect/2.28}+.5);
     vec4 logo=texture2D(map,clamp(printUV,0.,1.));
     float ink=clamp(dot(logo.rgb,vec3(.2126,.7152,.0722)),0.,1.)*step(0.,printUV.y)*step(printUV.y,1.);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),ink);

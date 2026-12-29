@@ -16,7 +16,7 @@ test('old profiles start with free gear; new gear purchases are independent, one
   assert.equal(changeTackle(home,slot,item.id,true),false);assert.equal(home.miles,before-item.cost)
   assert.equal(equippedTackle(home,slot).id,item.id)
  }
- for(const rod of rods.slice(1))assert.ok(buyRod(home,rod.id))
+ for(const rod of rods.filter(r=>r.id!=='basic'&&r.id!=='lava'))assert.ok(buyRod(home,rod.id))
  assert.ok(validProfile(profile(home),0));home=settlement(JSON.stringify(home))
  assert.equal(rodWindow(home),.72);assert.equal(equippedTackle(home,'float').id,'pearl');assert.equal(equippedTackle(home,'reel').id,'master')
  assert.ok(changeTackle(home,'float','basic',false));assert.ok(equipRod(home,'river'));assert.equal(rodWindow(home),.18)

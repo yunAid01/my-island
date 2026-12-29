@@ -6,9 +6,9 @@ import {sceneryBatch} from './scenery-pass.ts'
 import * as T from 'three'
 import {byteView,readUint16Array} from './binary-mesh.ts'
 import {decodeWoodland} from './woodland-binary.ts'
-import {grovePlanting,groveScale} from '../world/tree-footprint.ts'
-import {groves,homeHeight} from '../world/home.ts'
-import {capeTrees} from '../world/homestead/cape-trees.ts'
+import {woodlandHeightScale} from '../world/tree-footprint.ts'
+import {homeWoodlandSites} from '../world/home-woodland.ts'
+import {treeFall} from './settlement-view.ts'
 import {span,rise} from '../world/harbor.ts'
 import {woodlandData} from './woodland-data.ts'
 type Tree=keyof typeof woodlandData
@@ -50,6 +50,9 @@ export function woodlandGeometry(kind:Tree){
  return mesh.clone()
 }
 
+type WoodDraw=(cuts:number[],index:number,age:number,now:number)=>void
+const residents=new WeakMap<T.Scene,()=>WoodDraw>()
+export const woodlandFor=(home:T.Scene)=>residents.get(home)?.()
 export function woodland(home:T.Scene,time?:{value:number},gust?:string){
  const root=new T.Group()
  root.name='woodland'
@@ -95,21 +98,59 @@ export function woodland(home:T.Scene,time?:{value:number},gust?:string){
     diffuseColor.rgb*=1.+leafInk*calm*mark*(seed-.40)*.27;
    `)
  }
+ const batches:{mesh:T.InstancedMesh,indices:number[]}[]=[]
  for(const kind of Object.keys(woodlandData) as Tree[]){
-  const anchors=[...groves.filter((_,i)=>grovePlanting[i]===kind),...capeTrees.filter(p=>p.kind===kind).map(p=>[p.x/span,p.z/span] as const)]
+  const sites=homeWoodlandSites.filter(p=>p.kind===kind),anchors=sites.map(p=>[p.x/span,p.z/span] as const)
   const mesh=new T.InstancedMesh(woodlandGeometry(kind),kind==='maple'?mapleMaterial:material,anchors.length)
   mesh.name=kind
   mesh.castShadow=mesh.receiveShadow=true
-  anchors.forEach(([x,z],i)=>{
-   pose.position.set(x,homeHeight(x,z),z)
-   pose.rotation.y=x*2.4+z
-   pose.scale.set(1/span,1/rise,1/span).multiplyScalar(groveScale(x,z))
+  sites.forEach((p,i)=>{
+   pose.position.set(p.x/span,p.y/rise,p.z/span)
+   pose.rotation.y=p.x/span*2.4+p.z/span
+   pose.scale.set(1/span,woodlandHeightScale(kind)/rise,1/span).multiplyScalar(p.width)
    pose.updateMatrix()
    mesh.setMatrixAt(i,pose.matrix)
   })
   cover(mesh)
   sceneryBatch(mesh,distantTree(mesh))
   root.add(mesh)
+  batches.push({mesh,indices:sites.map(p=>p.index)})
  }
+ // Build the same falling trunk and stump mechanics used by the expedition forest
+ // only when the local content prototype is enabled. Existing render paths are unchanged.
+ let controller:WoodDraw|undefined
+ residents.set(home,()=>controller??(controller=(()=>{
+  const falls=new T.Group();falls.name='home-woodland-falls'
+  falls.scale.set(1/span,1/rise,1/span);home.add(falls)
+  const poses=homeWoodlandSites.map(p=>{
+   const g=new T.Group()
+   g.position.set(p.x,p.y,p.z)
+   g.scale.set(p.width,p.width*woodlandHeightScale(p.kind),p.width)
+   g.rotation.y=p.x/span*2.4+p.z/span
+   return g
+  })
+  const fall=treeFall(falls,poses,true),matrix=new T.Matrix4()
+  let previous='',animating=false
+  return (cuts,index,age,now)=>{
+   const key=cuts.map(t=>t>now?'1':'0').join(''),moving=index>=0&&Number.isFinite(age)
+   if(key===previous&&!moving&&!animating)return
+   previous=key;animating=moving
+   fall(cuts,moving?'chop':'',index,age,now)
+   for(const {mesh,indices} of batches){
+    mesh.count=0
+    for(const i of indices){
+     const g=poses[i]!
+     if(!g.visible)continue
+     matrix.identity()
+     for(let cursor:T.Object3D|null=g;cursor&&cursor!==falls;cursor=cursor.parent){
+      cursor.updateMatrix();matrix.premultiply(cursor.matrix)
+     }
+     falls.updateMatrix();matrix.premultiply(falls.matrix)
+     mesh.setMatrixAt(mesh.count++,matrix)
+    }
+    mesh.visible=mesh.count>0;mesh.boundingSphere=null;mesh.instanceMatrix.needsUpdate=true
+   }
+  }
+ })()))
  return root
 }

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {IslandId} from '../world/islands.ts'
 import {atelierGeometry,atelierMesh} from './atelier.ts'
+import {islandGear} from '../world/gear-dungeon/gear.ts'
 import {Forge,type Tones,brass,pearl} from './rare-forge.ts'
 
 const flame:Tones=[0xffd86a,0xff522b,0xad1838,0xffae19]
@@ -170,7 +171,34 @@ function acorn(p:Forge){
 const patterns={lava:fireDrake,ice:glacier,sky:thunder,deep:tide,amazon:thorn,
  desert:crescent,moon:constellation,squirrel:acorn} satisfies Record<IslandId,(p:Forge)=>void>
 
-export function rareModel(id:IslandId):T.Group{
+const rankedHeads=new Map<string,T.BufferGeometry>()
+function rankFinish(id:IslandId,rank:number){
+ const key=id+':'+rank,cached=rankedHeads.get(key)
+ if(cached)return cached
+ const {base,accent,glow}=islandGear[id],tones:Tones=[glow,accent,base,glow]
+ const p=new Forge(),spear=['ice','sky','deep','squirrel'].includes(id)
+ // Enamel collar encases the existing socket; extra rank rings are inset onto
+ // the existing haft rather than floating around the avatar.
+ const anchor=spear?1.322:.14
+ for(let i=0;i<rank-1;i++){
+  const z=anchor+(spear?.012:.011)*i,r=spear?.077:.083
+  p.band(tones,[[z-.006,r-.009],[z-.003,r],[z+.003,r],[z+.006,r-.009]],12)
+ }
+ if(rank>=4){
+  const z=spear?1.36:.18
+  p.stone(tones,0,z,.04+rank*.003,.037+rank*.004,.08,6)
+ }
+ if(rank>=7){
+  const z=spear?1.415:.205
+  for(const x of [-.045,.045])p.stone(tones,x,z,.031,.052,.048,5)
+ }
+ if(rank===10){
+  const z=spear?1.365:.15
+  p.band(brass,[[z-.025,.076],[z-.018,.096],[z+.012,.098],[z+.023,.071]],12)
+ }
+ const geo=p.finish();geo.name='relic-rank-'+key;rankedHeads.set(key,geo);return geo
+}
+export function rareModel(id:IslandId,rank=1):T.Group{
  const kind=id==='lava'||id==='amazon'||id==='desert'||id==='moon'?'sword':'spear'
  const root=new T.Group()
  root.name='rare-'+id
@@ -189,5 +217,6 @@ export function rareModel(id:IslandId):T.Group{
  head.name=geo.name
  head.castShadow=head.receiveShadow=true
  root.add(head)
+ if(Number.isInteger(rank)&&rank>1&&rank<=10){const rankMesh=new T.Mesh(rankFinish(id,rank),grip.material);rankMesh.castShadow=true;root.add(rankMesh)}
  return root
 }

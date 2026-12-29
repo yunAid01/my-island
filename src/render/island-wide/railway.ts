@@ -8,6 +8,7 @@ import {railPoint} from '../../world/island-rail/seats.ts'
 import {gateShut,trainAt} from '../../world/island-rail/timetable.ts'
 import {platformScale,railScale} from '../../world/island-rail/size.ts'
 import {railLevel} from '../../world/home.ts'
+import {villageRailFence} from '../island-rail/village-fence.ts'
 import {levelCrossing} from '../island-rail/crossing.ts'
 import {engineDriver,type Driver} from '../island-rail/driver.ts'
 import {tunnelMouth} from '../island-rail/portal.ts'
@@ -31,6 +32,7 @@ export function railway(parent:T.Object3D){
  }
  const jobs=[
   ...Array.from({length:Math.ceil(railLength/step)},(_,i)=>()=>stretch(i*step,Math.min(railLength,(i+1)*step),i+1)),
+  ()=>{parent.add(villageRailFence())},
   ...stops.map(s=>()=>{const m=stationModels[s.id]();m.root.scale.setScalar(platformScale);m.root.position.set(s.x,deckLevel(s),s.z);m.root.rotation.y=s.ry;see.open(m.root);parent.add(m.root);stations.push(m)}),
   ...railCrossings.map(c=>()=>{const d=along(c),p=railAt(d),m=levelCrossing();m.root.scale.setScalar(railScale);m.root.position.set(p.x,railLevel(d)+.02,p.z);m.root.rotation.y=p.yaw+Math.PI/2;parent.add(m.root);crossings.push(m)}),
   ...[tunnel.from,tunnel.to].map((d,i)=>()=>{const p=railAt(d),m=tunnelMouth(5+i);m.scale.setScalar(railScale);m.position.set(p.x,railLevel(d),p.z);m.rotation.y=p.yaw+(i?0:Math.PI);throats.push(m.getObjectByName('tunnel-dark')!);parent.add(m)}),

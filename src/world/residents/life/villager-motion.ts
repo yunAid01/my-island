@@ -12,7 +12,7 @@ export function villagerMotion(width:number,step:number,seed:number){
  let last=-1,previousX=0,previousZ=0,previousYaw=0,cycle=seed%1
  let greeting=-1,aware=0,pace=0,lag=0
  const period=3.13+seed%1.04
- return (t:number,x:number,z:number,yaw:number,speed:number,greet:boolean,speaking=false)=>{
+ return (t:number,x:number,z:number,yaw:number,speed:number,greet:boolean,speaking=false,running=false)=>{
   const dt=t-last,distance=Math.hypot(x-previousX,z-previousZ)
   // A late frame on a slow device is still part of the walk. A clock jump or
   // impossible displacement must release the old world-space foot anchors.
@@ -25,16 +25,18 @@ export function villagerMotion(width:number,step:number,seed:number){
   pace=reset?0:pace+(target-pace)*(1-Math.exp(-dt*17))
   if(pace<.001)pace=0
   // Never sample only heel strikes at an exact multiple of a half-cycle.
-  if(stepping)cycle=(cycle+Math.min(.34,distance/(2*step*Math.max(.15,pace))))%1
+  const length=running?step*1.85:step,duty=running?.39:.5
+  if(stepping)cycle=(cycle+Math.min(.34,distance/(2*length*Math.max(.15,pace))))%1
   const phase=cycle*2*Math.PI,stride=Math.cos(phase)*pace,weight=Math.sin(phase)*pace
   const c=Math.cos(yaw),s=Math.sin(yaw)
   for(const f of feet){
    const progress=(cycle+(f.side===1?.5:0))%1
-   const stance=progress<.5,arc=(progress-.5)*Math.PI*2
+   const stance=progress<duty,arc=(progress-duty)/(1-duty)*Math.PI
+   const strideLength=running?length*2*duty:length
    const planted=stepping&&stance
    f.x=width*f.side
-   f.z=step*pace*(stance?.5-2*progress:-.5*Math.cos(arc))
-   f.lift=stance?0:.26*step*pace*Math.sin(arc)**2
+   f.z=strideLength*pace*(stance?.5-progress/duty:-.5*Math.cos(arc))
+   f.lift=stance?0:(running?.28:.26)*length*pace*Math.sin(arc)**2
    f.turn=0
    if(planted&&f.planted){
     const dx=f.wx-x,dz=f.wz-z
@@ -63,7 +65,8 @@ export function villagerMotion(width:number,step:number,seed:number){
   const blink=1-ease((Math.abs((beat%period)-period*.5)-.039)/.064)
   const glance=Math.sin(beat*1.43)*(.5+.5*Math.cos(beat*.82))*(1-aware)
   const shift=-.035*weight+.009*idle*(1-pace)
-  const drop=.023*stride*stride+.018*nod
+  const airborne=running&&feet.every(f=>f.lift>.001)
+  const drop=.023*stride*stride+.018*nod-(airborne?.055*pace:0)
   return {feet,shift,drop,weight,stride,blink,glance,aware,lag,nod,wave,idle,voice}
  }
 }

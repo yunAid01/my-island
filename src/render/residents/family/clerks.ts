@@ -6,6 +6,7 @@ import {clerkLines} from '../../../world/residents/family/talk.ts'
 import {contactShade} from '../../daylight.ts'
 import {group} from '../../toys.ts'
 import {travelDialogue} from '../../travel-dialogue.ts'
+import {residentGreeting,mysteryActions} from '../dialogue/living-controls.ts'
 import {familyModel} from './people.ts'
 
 const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))
@@ -16,7 +17,7 @@ export function familyClerks(home:T.Object3D){
  const staff=clerks.map(c=>{const y=ground('home',0,c.x,c.z)??0,at=group(home,c.x/span,y/rise,c.z/span);at.scale.set(1/span,1/rise,1/span);return {...c,y,at,figure:undefined as ReturnType<typeof familyModel>|undefined}})
  function talk(c:Clerk,reset:()=>void,buy:()=>void){
   host=c
-  chat.start({names:[c.name],members:[0],lines:clerkLines(c.id,told[c.id]).map(text=>({who:0,text})),reset,leave:'그만 듣기',last:'또 올게!',actions:[{text:c.buy,run:buy}]})
+  chat.start({names:[c.name],members:[0],lines:[residentGreeting(c.id,'street','shop'),...clerkLines(c.id,told[c.id])].map(text=>({who:0,text})),reset,leave:'그만 듣기',last:'또 올게!',actions:[{text:c.buy,run:buy},...mysteryActions(c.id)]})
  }
  function greet(c:Clerk,reset:()=>void,buy:()=>void){
   host=c

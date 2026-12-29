@@ -26,13 +26,12 @@ test('seeded fake zones are separate from white/gold windows and cost one life o
   assert.equal(c.snapshot(t).hearts,before.hearts-1)
   assert.equal(c.snapshot(t).stamina,before.stamina)
   // A deliberate second hit is another mistake, never a damage/reward exploit.
-  assert.equal(c.hit(t),'fake');assert.equal(c.snapshot(t).hearts,1)
   assert.equal(c.hit(t),'lost');assert.equal(c.snapshot(t).hearts,0)
   assert.equal(c.hit(t),'idle')
   const dodge=make(tier,i/30)
   atFake(dodge)
   for(let t=0;t<dodge.duration;t+=.01)dodge.snapshot(t)
-  assert.equal(dodge.snapshot(dodge.duration).hearts,3)
+  assert.equal(dodge.snapshot(dodge.duration).hearts,2)
  }
 })
 test('ignoring red feints leaves enough genuine white/yellow strikes for every tier',()=>{
@@ -43,6 +42,27 @@ test('ignoring red feints leaves enough genuine white/yellow strikes for every t
    if(s.ready)c.hit(t)
   }
   assert.equal(c.snapshot(c.duration).status,'won',tier+' '+i)
-  assert.ok(c.snapshot(c.duration).hearts>=3)
+  assert.equal(c.snapshot(c.duration).hearts,2)
  }
+})
+
+test('maximum density still leaves multiple layouts across seeds for each rarity',()=>{
+ for(const tier of tiers){
+  const plans=new Set(),max=tier==='common'?8:tier==='rare'?8:7
+  for(let i=0;i<200;i++){
+   const c=make(tier,i/200),s=c.sweep(0),all=[...s.lit,...s.fakes].sort((a,b)=>a-b)
+   assert.ok(all.length<=8);assert.ok(s.golds.length<=1)
+   if(all.length===max)plans.add(String(all))
+  }
+  assert.ok(plans.size>=5,tier+' max-density patterns: '+plans.size)
+ }
+})
+
+test('rod window, float precision, reel duration and line speed retain real advantages',()=>{
+ const bare=new FishingChallenge(0,true,.37,0,0,1,0,0,true)
+ const tuned=new FishingChallenge(0,true,.37,.72,6,1,.12,.014,true)
+ assert.equal(bare.maxStamina,tuned.maxStamina)
+ assert.ok(tuned.tolerance>bare.tolerance&&tuned.perfectTolerance>bare.perfectTolerance)
+ assert.ok(tuned.duration>bare.duration&&tuned.speed<bare.speed)
+ assert.equal(tuned.snapshot(0).hearts,2)
 })

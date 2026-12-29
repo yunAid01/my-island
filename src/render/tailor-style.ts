@@ -18,6 +18,8 @@ export const style=`
 #tailorMenu .glass{height:100%;max-width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
 #tailorMenu .glass canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
 #tailorMenu .turn{position:absolute;right:9px;bottom:9px;min-height:36px;font-size:13px}
+#tailorMenu .runningGear{position:absolute;left:8px;bottom:9px;min-height:36px;padding:4px 8px;background:#dce8fa;border-radius:9px;font-size:11px}
+#tailorMenu .runningGear[aria-pressed=true]{background:#23568e;color:#fff}
 #tailorMenu .grade{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:10px;background:#fffdf4e8;color:#a06a1d;font-size:12px;font-weight:800}
 #tailorMenu .about{margin:0;min-height:38px;font-size:14px;line-height:1.38;text-align:center}
 #tailorMenu .about b{display:block;font-size:16px;letter-spacing:-.04em}

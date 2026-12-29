@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene} from 'three'
+import {Scene,Vector3} from 'three'
 import {heroModel} from '../../../../src/render/residents/couple/couple.ts'
 import {hostSip} from '../../../../src/render/residents/dialogue/host-sip.ts'
 import {understudies} from '../../../../src/world/residents/couple/presence.ts'
@@ -56,4 +56,37 @@ test('the lawn is walked to from the pier, ends in a jetty, and never leads unde
  for(const h of friendHomes)assert.ok(route({x:3.4,z:88},clubDoor(h),excursionPass).length,h.id)
  assert.equal(ground('home',0,jetty.x,jetty.front-.5),0)
  for(let x=16;x<=76;x+=.5)for(let z=74;z<=104;z+=.5){const y=ground('home',0,x,z);if(y!==null&&x>38)assert.ok(y>-1.5,'under water at '+x+','+z)}
+})
+
+test('the native couple avatar keeps walking after many metres and goes idle when stationary',()=>{
+ for(const id of ['jiwon','yejin']){
+  const rig=heroModel(new Scene(),id),arm=rig.rightHand.parent,rotations=[],steps=[],boot=rig.root.getObjectByName('stride-boot')
+  for(let i=0;i<360;i++){
+   rig.root.position.z=i*.025
+   rig.animate(100+i/60,1,false,false)
+   if(i>250){rotations.push(arm.rotation.x);steps.push(boot.getWorldPosition(new Vector3()).z-rig.root.position.z)}
+  }
+  assert.ok(Math.max(...rotations)-Math.min(...rotations)>.5,'arms still stride after six metres')
+  assert.ok(Math.max(...steps)-Math.min(...steps)>.35,'feet still stride after six metres')
+  const yaws=[]
+  for(let i=0;i<90;i++){rig.animate(106+i/60,0,false,false);if(i>=80)yaws.push(arm.rotation.x)}
+  assert.ok(yaws.every(x=>Math.abs(x)<.005),'arms stop when stationary')
+  rig.root.position.x=50
+  rig.animate(200,1,false,false)
+  assert.ok(Math.abs(arm.rotation.x)<.005,'reappearing offscreen resident does not stride across a teleport')
+  const resumed=[]
+  for(let i=1;i<90;i++){rig.root.position.x=50+i*.025;rig.animate(200+i/60,1,false,false);resumed.push(arm.rotation.x)}
+  assert.ok(Math.max(...resumed)-Math.min(...resumed)>.5,'walking resumes from the fresh position')
+ }
+})
+test('couple peer reconnect hides the offline lookalike immediately; grace delays reappearance',()=>{
+ const a=understudies();a.tick([0],0)
+ assert.equal(a.avatarSize(1),1)
+ a.tick([0,1],.01);assert.equal(a.avatarSize(1),0)
+ a.tick([0,1],.5);assert.equal(a.avatarSize(1),0)
+ a.tick([0],1);a.tick([0],10);assert.equal(a.avatarSize(1),0)
+ a.tick([0,1],11);a.tick([0],12);a.tick([0],31);assert.equal(a.avatarSize(1),0)
+ for(let i=0;i<20;i++)a.tick([0],32+i*.1)
+ assert.equal(a.avatarSize(1),1)
+ a.tick([0,1],34);assert.equal(a.avatarSize(1),0)
 })

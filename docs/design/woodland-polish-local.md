@@ -1,0 +1,7 @@
+# Local woodland polish
+
+The existing 12 grove anchors, plus 35 home/cape/headland trees, now have a separate stable local cut ledger. Ordinary expedition trees keep their existing indices, region rewards, and one-hour restoration. Fruit orchard trees retain their existing fruit-picking and chopping rules. Timber remains the existing resource (three logs and 30 mileage per cut); a cut cannot pay twice before its one-hour regrowth. Home woodland chopping is only enabled by the local content prototype at localhost with localContent=1 and no profile/shared-resource writer; no production or four-world state is touched. Collision footprints remain conservative after cutting to avoid spawning a regrown tree under a standing player. Stumps use the established treeFall model and animation.
+
+The central plaza fir monument, highland station/campfire ornamental trees, campus/city landscape and decorative fixtures are intentionally protected; they are not ordinary resource trees. No new wood resource kinds. Existing anchors remain stable: the scale range is narrower, tall pine silhouettes shortened, palm ribs and tapered leaflets joined with continuous folded geometry. Existing shared instanced meshes and distance LOD remain in use.
+
+Before any online release, a shared authoritative cut ledger and concurrency validation would be required. No database changes are included in this local draft.

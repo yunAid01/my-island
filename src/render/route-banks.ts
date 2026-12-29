@@ -1,3 +1,4 @@
+import {coatRouteMaterial} from './route-haze.ts'
 import * as T from 'three'
 import type {Region} from '../world/terrain.ts'
 import {edge,profile,phase} from '../world/route-land.ts'
@@ -154,21 +155,7 @@ export function banks(parent:T.Group,id:Region,haze:number,tint=new T.Color(0xff
   if(!mat){
    mat=base.clone()
    if(node.geometry===palm||node.geometry===kelp)mat.side=T.DoubleSide
-   mat.customProgramCacheKey=()=>id==='deep'?'reef-mist':'bank-mist'
-   mat.onBeforeCompile=shader=>{
-    shader.uniforms.routeMist={value:new T.Color(id==='deep'?0x0b6281:haze)}
-    shader.uniforms.skyTint={value:tint}
-    shader.uniforms.mistRange={value:new T.Vector2(id==='deep'?12:11,id==='deep'?67:72)}
-    shader.fragmentShader='uniform vec3 routeMist,skyTint;uniform vec2 mistRange;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-     float bankFog=smoothstep(mistRange.x,mistRange.y,length(vViewPosition));
-     outgoingLight=mix(outgoingLight,routeMist*skyTint,bankFog);
-     ${id==='deep'?`vec3 submerged=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
-     float shaft=.5+.5*sin(submerged.x*.69+submerged.y*.27+submerged.z*.23);
-     outgoingLight+=vec3(.002,.048,.052)*shaft*shaft;
-     outgoingLight*=.72+.37*smoothstep(-9.,7.,submerged.y);`:''}
-     #include <opaque_fragment>
-    `)
-   }
+   coatRouteMaterial(mat,id,haze,tint)
    coatings.set(base,mat)
   }
   node.material=mat

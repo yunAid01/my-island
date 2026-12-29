@@ -1,3 +1,18 @@
+import {restoreTransport,encodeTransport} from '../world/local-transport.ts'
+import {relicRank as readRelicRank,rankReason,upgradeRelic} from '../world/gear-dungeon/native-relic-ranks.ts'
+import {chosenRare} from '../world/rare-weapons.ts'
+import type {IslandId} from '../world/islands.ts'
+import type {Tier} from '../world/gear-dungeon/gear.ts'
+import {woodlandFor} from './woodland.ts'
+import {fellWoodland,nearestWoodland} from '../world/home-woodland.ts'
+import {lavaRodSale,localLavaDraft} from '../world/fishing/lava-fishing.ts'
+import {ownsRod,equipRod} from '../world/fishing/gear/fishing-rods.ts'
+import {nativeEquippedSpecialty} from '../app/local-specialty.ts'
+import {extraWood,nativeToolEffects} from '../world/gear-dungeon/native-tools.ts'
+import {islandSky} from '../island-time.ts'
+import {localAdventure,claimLocalReward} from '../world/local-monster-loot.ts'
+import {lootItems,type LootDrop} from '../world/monster-bonus-loot.ts'
+import type {Region} from '../world/terrain.ts'
 import {islandNow} from '../island-time.ts'
 import {axeReach} from '../world/island-trees.ts';import {marketMenus} from './market-square/market-menus.ts'
 import {atWorkReach,workStance} from '../world/work-stance.ts'
@@ -53,14 +68,17 @@ export function workshop(ctx:Host){
   move(x,z,0,arrive)
  }
  const book=yardBook(ctx.profile)
+ let savedRaw:string|null=null
  const load=()=>{
   let raw:string|null=null
   try{raw=islandStorage.getItem(key)}catch{ /* no local store */ }
-  book.restore(raw)
-  return settlement(raw)
+  savedRaw=raw;book.restore(raw)
+  const home=settlement(raw);restoreTransport(home,raw,ctx.localTransport===true);return home
  }
  const s=ctx.profile?.state.home??load();clearTownGround(s);retireAnnex(s)
  const resources=ctx.resources;if(resources)ctx.forest.shared(resources)
+ const localWoods=!ctx.profile&&!resources&&typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('localContent')==='1'?woodlandFor(ctx.home):undefined
+ let woodlandJob=-1
  const visibleForage=()=>resources?.forage(s.forage)??s.forage
  const resourceState=()=>resources?{...s,cut:resources.cuts('home',0,s.cut.length),forage:visibleForage()}:s
  let page=-1,seed=0,patch=0,lastSecond=-1
@@ -86,7 +104,8 @@ export function workshop(ctx:Host){
   motion.observe(p&&farmAction(p.action)?p:null,ctx.now(),s.plots,ctx.garden?.revision()??0)
   ctx.garden?.tick(p?.garden??0);common.personalTick(farmHint||!!p&&farmAction(p.action))
  }
- let job='',start:number|undefined,index=0,temporary=false
+ let job='',start:number|undefined,index=0,temporary=false,workTempo=1
+ const jobAge=(t:number)=>(t-(start??t))*workTempo
  let resourceJob:{region:ReturnType<Host['region']>,seed:number,kind:'tree'|'flower'|'mushroom',slot:number}|undefined
  let harvested:number|'coconut'|undefined,applePick=-1
  const choice=treeChoice(ctx.reset)
@@ -104,7 +123,7 @@ export function workshop(ctx:Host){
    el('game').classList.add('working')
   })
  }
- const visiblePlots=(t:number)=>motion.display(s.plots,t,requesting||(job&&t-(start??t)<farmContact)?pending:undefined)
+ const visiblePlots=(t:number)=>motion.display(s.plots,t,requesting||(job&&jobAge(t)<farmContact)?pending:undefined)
  let fieldKey=''
  const working=()=>requesting||job!==''
  const distance=(x:number,z:number)=>Math.hypot(ctx.player().position.x-x,ctx.player().position.z-z)
@@ -112,9 +131,14 @@ export function workshop(ctx:Host){
   .filter(({i})=>resources?resources.can('home',0,'tree',i):s.cut[i]!<=islandNow()).sort((a,b)=>a.d-b.d)[0]
  function save(){
   if(ctx.profile){temporary=!ctx.profile.change();return !temporary}
-  try{islandStorage.setItem(key,book.encode(s));temporary=false}
+  try{const raw=encodeTransport(s,book.encode(s));islandStorage.setItem(key,raw);savedRaw=raw;temporary=false}
   catch{temporary=true;ctx.notice('저장 공간이 부족해 이번 접속 동안만 유지돼.')}
   return !temporary
+ }
+ function saveTransport(){
+  if(ctx.profile||!ctx.localTransport)return false
+  try{if(islandStorage.getItem(key)!==savedRaw){ctx.notice('다른 창에서 저장했어요. 새로고침 후 다시 구매해 줘.');return false}}catch{return false}
+  return save()
  }
  const quest=questBook(ctx.profile,ctx.active,s,save,ctx.notice)
  const {gather,findPlant}=forageControls({ctx,s,panel,working,resourceState,save,temporary:()=>temporary,distance,blocked:(x,z)=>blocked(x,z),
@@ -125,7 +149,40 @@ export function workshop(ctx:Host){
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
  const yard=yardStudio({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
   locked:()=>ctx.profile?.locked()??false,save:saveDesign,notice:ctx.notice})
+ const adventureLoot=()=>!ctx.profile&&!resources&&localAdventure()
+ function specialtyWood(){
+  if(!adventureLoot())return false
+  const c=nativeEquippedSpecialty(ctx.active(),'axe',true),hour=(new Date(islandNow()).getUTCHours()+9)%24
+  return extraWood(s,c,{region:ctx.region(),weather:islandSky().rain>0?'rain':'clear',hour},Math.random())
+ }
+ const relicRank=(id:IslandId|undefined,owner=ctx.active())=>adventureLoot()&&[0,1].includes(owner)?readRelicRank(book.loot(owner),s.relics,id):1 as Tier
+ const equippedRelicRank=(tool:Tool,owner=ctx.active())=>relicRank(chosenRare(s,tool),owner)
+ const relicUpgradeReason=(id:IslandId,wins:number)=>!adventureLoot()?'로컬 모드에서만 강화할 수 있어요.':rankReason(s,book.loot(ctx.active()),id,wins)
+ function rankRelic(id:IslandId,wins:number,expected:Tier){
+  if(!adventureLoot()||ctx.region()!==id||![0,1].includes(ctx.active()))return '이 섬 제작소에서만 강화할 수 있어요.'
+  const owner=ctx.active(),old=book.loot(owner)
+  return upgradeRelic(s,old,id,wins,expected,next=>{
+   book.setLoot(owner,next);if(save())return true;book.setLoot(owner,old);return false
+  })
+ }
+ function claimLoot(region:Region,token:string,drop:LootDrop|null,item?:number,miles?:number){
+  if(!adventureLoot()||ctx.region()!==region||region==='home')return false
+  const owner=ctx.active(),old=book.loot(owner)
+  return claimLocalReward(s,old,region,token,drop,islandNow(),next=>{
+   book.setLoot(owner,next);if(save())return true;book.setLoot(owner,old);return false
+  },item,miles)
+ }
+ function lootJournal(host:HTMLElement){
+  if(!adventureLoot())return
+  const card=document.createElement('details');card.className='warehouse';card.id='monsterLootJournal'
+  const title=document.createElement('summary');title.textContent='섬 전리품 수첩';card.append(title)
+  const counts=book.loot(ctx.active()).counts,rows=Object.entries(counts)
+  if(!rows.length){const tip=document.createElement('p');tip.textContent='외부 섬 수호자와 몬스터가 드물게 여러 전리품을 남겨요.';card.append(tip)}
+  for(const [id,n] of rows){const item=lootItems[id];if(!item)continue;const row=document.createElement('p');row.dataset.loot=id;row.textContent=item.name+' × '+n+' · '+({material:'재료',decoration:'장식품 수집',blueprint:'설계도 수집',pet:'펫 장식 수집'}[item.kind]);card.append(row)}
+  host.append(card)
+ }
  function yardButton(host:HTMLElement){
+  lootJournal(host)
   if(!ctx.onHome())return
   const entry=document.createElement('button')
   entry.id='openYard'
@@ -181,6 +238,10 @@ export function workshop(ctx:Host){
   panel.close()
   async function begin(){
    const farm=farmAction(type)
+   if(type==='upgrade'){
+    const timed=ctx.timedUpgrade?.(i)
+    if(timed!==undefined){if(!timed)ctx.notice('내 집·공사 중 여부와 필요한 재료를 확인하세요.');return}
+   }
    if(type==='upgrade'&&ctx.profile?.locked()){
     ctx.notice('저장 상태를 확인한 뒤 공사를 시작해 줘.');return
    }
@@ -325,6 +386,11 @@ export function workshop(ctx:Host){
   }
   if(page===4){
    if(!atPort()){panel.close();return}
+   if(code==='lava-rod'&&!ctx.profile&&!resources&&localLavaDraft()&&ctx.region()==='lava'){
+    const old=s.rodRack,miles=s.miles,ok=ownsRod(s,'lava')?equipRod(s,'lava'):lavaRodSale(true,ctx.region(),ctx.variant(),ctx.player().position,s)
+    if(ok&&!save()){s.miles=miles;if(old)s.rodRack=old;else delete s.rodRack}
+    portPage();return
+   }
    if(!ctx.profile?.locked()&&(code==='gift'||code==='supply'||code==='sell'||code==='bait')&&trade(s,ctx.region(),code))save()
    portPage();return
   }
@@ -409,8 +475,14 @@ export function workshop(ctx:Host){
  if(!ctx.profile)window.addEventListener('storage',e=>{if(e.key===key){refreshSettlement(s,load());yard.refresh();decor.refresh();if(panel.open)show(page)}})
  function tick(t:number){
   if(typeof document==='undefined'||!document.hidden)resources?.tick()
-  if(job&&start===undefined)start=t
-  const dt=t-(start??t)
+  if(job&&start===undefined){
+   start=t;workTempo=1
+   if(job==='dig'&&adventureLoot()){
+    const c=nativeEquippedSpecialty(ctx.active(),'shovel',true),hour=(new Date(islandNow()).getUTCHours()+9)%24
+    workTempo=1/nativeToolEffects(c,{region:ctx.region(),weather:islandSky().rain>0?'rain':'clear',hour}).shovelTime
+   }
+  }
+  const dt=jobAge(t)
   const duration=job==='upgrade'?constructionDuration:
    job==='east'?expansionSeconds:job==='orchard'?orchardDuration:workDuration(job)
   if(resourceJob&&job&&dt>=duration){
@@ -425,11 +497,12 @@ export function workshop(ctx:Host){
    ctx.notice(villaNote??orchardJob?.message??(job==='east'?'동쪽 들판 12칸 개간 완료! 도구에서 들판을 가꿔 봐.':
     job==='upgrade'?'집 확장 완료! 새로 넓어진 방을 둘러보자.':
     job==='chop'?'목재 3개 · +30마일':job==='harvest'?'수확 완료 · +20마일':job==='water'?'물 주기 완료! 자라는 동안 산책할까?':'완료! T로 도구를 열어 봐.'))
-   job='';applePick=-1;orchardJob=undefined;villaNote=undefined;freeJob=false
+   job='';applePick=-1;orchardJob=undefined;villaNote=undefined;freeJob=false;woodlandJob=-1
   }
-  ctx.forest.tick(job==='chop'&&index===-1?dt:Infinity)
+  ctx.forest.tick(job==='chop'&&index===-1&&woodlandJob<0?dt:Infinity)
+  localWoods?.(book.woods(),woodlandJob,woodlandJob>=0&&job==='chop'?dt:Infinity,islandNow())
   const plots=visiblePlots(t)
-  if(panel.open&&(page===0||page===1||page===meadowPage||page===grovePage||page===freePage)&&(lastSecond!==Math.floor(islandNow()/1000)||page===0&&fieldKey!==JSON.stringify(plots))){
+  if(panel.open&&(page===0||page===1||page===2||page===meadowPage||page===grovePage||page===freePage)&&(lastSecond!==Math.floor(islandNow()/1000)||page===0&&fieldKey!==JSON.stringify(plots))){
    lastSecond=Math.floor(islandNow()/1000)
    const article=panel.querySelector('article')!
    const next=document.createElement('article')
@@ -509,8 +582,26 @@ export function workshop(ctx:Host){
     if(ctx.profile?.locked()){ctx.notice('저장 상태를 확인한 뒤 나무를 베어 줘.');return}
     const note=ctx.forest.chop(tree,s)
     if(!note){ctx.notice('나무 상태를 다시 확인해 줘.');return}
-    harvestEvent('wood',3)
-    save();return note
+    const bonus=specialtyWood();harvestEvent('wood',bonus?4:3)
+    save();return note+(bonus?' · 섬 특화 도끼 목재 +1':'')
+   })
+  }}
+ }
+ function woodlandAction(){
+  if(!localWoods||!ctx.onHome())return
+  const pos=ctx.player().position,tree=nearestWoodland(book.woods(),islandNow(),pos.x,pos.z)
+  if(!tree)return
+  return {label:s.axe?'나무 베기':'도끼 사러 가기',run:()=>{
+   if(working()||panel.open||!ctx.onHome())return
+   if(!s.axe){show(3);return}
+   approachWork(tree.x,tree.z,axeReach,()=>{
+    if(working()||!ctx.onHome()||!atWorkReach(ctx.player().position,tree,axeReach))return
+    const cuts=book.woods(),old=cuts[tree.index]!,wood=s.wood,miles=s.miles
+    if(!fellWoodland(s,cuts,tree.index,islandNow()))return
+    const bonus=specialtyWood()
+    if(!save()){cuts[tree.index]=old;s.wood=wood;s.miles=miles;return}
+    harvestEvent('wood',bonus?4:3);if(bonus)villaNote='섬 특화 도끼로 목재 4개 · +30마일';pending=undefined;start=undefined;index=-1;job='chop'
+    woodlandJob=tree.index;el('game').classList.add('working')
    })
   }}
  }
@@ -537,6 +628,7 @@ export function workshop(ctx:Host){
    const meadow=nearGrass()
    if(meadow)return meadow
   }
+  if(tool==='axe'){const chop=woodlandAction();if(chop)return chop}
   const suggestion=fieldShortcut(tool,resourceState(),ctx.player().position,plotCenters,seed,farmTime(),islandNow())
   if(!suggestion)return
   if('action' in suggestion&&suggestion.action.type==='chop'){
@@ -580,7 +672,8 @@ export function workshop(ctx:Host){
   if(Math.abs(ctx.player().position.x-x)<8.2&&Math.abs(ctx.player().position.z-z)<4.1)return {label:'내 섬 꾸미기',run:yard.show}
   const tree=nearest()
   if(tree&&tree.d<3.55)return {label:'사과나무 살펴보기',run:()=>appleTree(tree.i)}
+  return woodlandAction()
  }
  const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||mileageShopBlocked(x,z)||railBlocks(s.meadow,x,z)
- return {markets,decor,yard,book,yardButton,tendVilla,save,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()}
+ return {markets,decor,yard,book,yardButton,adventureLoot,claimLoot,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,tendVilla,save,saveTransport,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()}
 }

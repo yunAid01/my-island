@@ -1,9 +1,10 @@
 import {spanFor} from '../../world/scale.ts'
 import {islandPaths} from '../../world/island-paths.ts'
+import {expeditionHeight,deepExpandedRadius} from '../../world/expedition-expansion.ts'
 import {height,type Region} from '../../world/terrain.ts'
 import {harbor,rise} from '../../world/harbor.ts'
 import {peaks} from '../../world/sky.ts'
-import {ground} from '../../world/journey.ts'
+import {walkingGround} from '../../world/journey.ts'
 import {settle} from '../../world/community.ts'
 import {mainHomes} from '../../world/main-homes.ts'
 import {memberWorld} from '../../world/house-lots.ts'
@@ -42,9 +43,9 @@ export function paper(id:Region,seed:number,town=false,mini=false){
   const b=(j-z(0))/scale
   for(let i=0;i<360;i+=step){
    const a=(i-x(0))/scale
-   const high=id==='sky'?ground(id,seed,a,b):height(id,a/span,b/span,seed)
+   const high=id==='sky'?walkingGround(id,seed,a,b):id==='home'?height(id,a/span,b/span,seed):expeditionHeight(id,a/span,b/span,seed)
    if(high===null||high<(space?-1.13:-.7)&&id!=='deep')continue
-   if(id==='deep'&&Math.hypot(a,b)>11.6*span)continue
+   if(id==='deep'&&Math.hypot(a,b)>deepExpandedRadius*span)continue
    const ink=depthAt(id,a,b)?'#4aaace':id==='sky'?tints[high>3.5*rise?0:high>2*rise?1:2]:
     high<-.37&&id!=='deep'&&!space?'#ffe1a0':
     high>2?tints[2]:high>.57?tints[1]:tints[0]

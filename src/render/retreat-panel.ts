@@ -1,3 +1,5 @@
+import {nativeRoutePanel} from './gear-dungeon/native-route-panel.ts'
+import {lootToken} from '../world/local-monster-loot.ts'
 import {islandNow} from '../island-time.ts'
 import {forgeMenu} from './forge-menu.ts'
 import {chosenRare} from '../world/rare-weapons.ts'
@@ -215,7 +217,8 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  gift.hidden=true
  document.getElementById('use')!.before(gift)
  let id:Island,seed=0,sites:RetreatSites|undefined,view:ReturnType<typeof retreatScenery>|undefined
- let battle:ReturnType<typeof hollow>|undefined,finished=false
+ let battle:ReturnType<typeof hollow>|undefined,finished=false,clearToken=''
+ const route=nativeRoutePanel(panel,back,()=>({role:role(),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()}))
  let smith:ForgeSite|undefined
  let landmark:SkylineSite|undefined
  let prior:Retreat|undefined
@@ -252,7 +255,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   finished=true
   release()
   stick.hidden=radar.hidden=true
-  if(s.result==='win')act('win')
+  if(s.result==='win'){if(store.localAdventure()){text(hint,store.winDungeon(id,clearToken))}else act('win')}
   hit.set('다시 도전','난이도 선택')
   dash.set('나가기','포털 앞으로')
  }
@@ -270,14 +273,19 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  }
  function start(choice:Level,createBattle:typeof hollow){
   if(!sites)return
+  if(store.localAdventure()){menu.hide();level=choice;route.begin(id,choice,()=>startFight(choice,createBattle));return}
+  startFight(choice,createBattle)
+ }
+ function startFight(choice:Level,createBattle:typeof hollow){
+  if(!sites)return
   const weapon=tool()
   if(!isWeapon(weapon)){back();return}
   level=choice;menu.hide()
   ctx.reset()
   battle?.dispose()
   const {x,z}=sites.arena
-  battle=createBattle(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,level,relic:chosenRare(store.home(),weapon),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
-  finished=false
+  battle=createBattle(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,level,advanced:store.localAdventure(),relic:chosenRare(store.home(),weapon),rank:store.rank(chosenRare(store.home(),weapon)),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
+  finished=false;clearToken=lootToken('dungeon',id,role())
   release()
   stick.hidden=radar.hidden=false
   panel.setAttribute('aria-label',retreats[id].dungeon)
@@ -289,7 +297,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   status()
  }
  function back(){
-  smithy.hide()
+  route.hide();smithy.hide()
   menu.hide()
   release()
   battle?.dispose()
@@ -298,11 +306,12 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   ctx.reset()
  }
  panel.oncancel=e=>{e.preventDefault();back()}
- panel.onclose=()=>{if(!panel.open&&(battle||menu.active()||smithy.active()))back()}
+ panel.onclose=()=>{if(!panel.open&&(battle||menu.active()||smithy.active()||route.active()))back()}
  leave.onclick=back
  window.addEventListener('keydown',e=>{
   if(!panel.open)return
   e.stopImmediatePropagation()
+  if(route.active()){route.key(e);return}
   if(menu.active()||smithy.active()){
    if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()
    return
@@ -349,7 +358,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   update(region:Region,variant:number,t:number,farmAge:number){
    if(farmAge>=farmContact)prior=undefined
    if(view&&(region!==id||variant!==seed)){
-    if(battle||menu.active()||smithy.active())back()
+    if(battle||menu.active()||smithy.active()||route.active())back()
     view.dispose()
     view=sites=prior=landmark=smith=undefined
     gift.hidden=true
@@ -371,6 +380,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
     player.visible=false
     try{return smithy.draw(renderer,ctx.scene)}finally{player.visible=visible}
    }
+   if(route.active())return route.draw(renderer,t)
    if(menu.active())return menu.draw(renderer,ctx.scene)
    if(!battle)return false
    // Keep the walking actor parked at the gate and draw its combat rig inside the fence.

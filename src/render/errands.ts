@@ -1,6 +1,11 @@
 import {islandNow} from '../island-time.ts'
 import {canStrike,isWeapon,type Tool} from '../world/equipment.ts'
+import {fieldMonster} from '../world/field-monsters.ts'
+import {rollBonusLoot,lootItems,type LootDrop} from '../world/monster-bonus-loot.ts'
+import {lootToken} from '../world/local-monster-loot.ts'
+import {bonusLootView} from './monster-loot-view.ts'
 import {defeat} from '../world/monster-book.ts'
+import {relicBonus} from '../world/gear-dungeon/native-relic-ranks.ts'
 import {fieldPower} from '../world/workbench.ts'
 import {monsterMileage,monsterMileageRange,bonusMileage} from '../world/mileage.ts'
 import * as T from 'three'
@@ -40,7 +45,8 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   return true
  }
  const hidden=new Map<T.Group,number>()
- const drops:{model:T.Group,item:number,miles:number,bonus:boolean,expires:number}[]=[]
+ const drops:{model:T.Group,item:number,miles:number,bonus:boolean,expires:number,loot:LootDrop|null,token:string,owner:number}[]=[]
+ const removeDrop=(d:typeof drops[number])=>{scene.remove(d.model);d.model.traverse(o=>{if(o instanceof T.InstancedMesh){o.dispose();if(o.userData.ownGeometry)o.geometry.dispose()}})}
  const coin=new T.CylinderGeometry(.25,.25,.081,16)
  let key='',swing=-10
  function letter(who:number,name:string){
@@ -55,7 +61,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    if(id!=='home')tellNews({kind:'travel',island:names[ids.indexOf(id)]!},islandNow())
    for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}
    hidden.clear()
-   for(const d of drops)scene.remove(d.model)
+   for(const d of drops)removeDrop(d)
    drops.length=0
   }
   for(const [model,until] of hidden){
@@ -74,10 +80,12 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    q.y=d.model.userData.base+.44+Math.max(0,4*age*(1-age))+.08*Math.sin(t*5)
    if(age<.85||t<d.expires&&Math.hypot(p.x-q.x,p.z-q.z)>(s.gear[0]?4:1.75))continue
    if(t<d.expires){
+    if(shop.adventureLoot()&&d.owner!==active())continue
     const reward=d.miles+(s.gear[2]?5:0)
-    if(shop.spend('loot',d.item,d.miles))notice((d.bonus?'대박! ':'')+'+'+reward+'마일'+(d.item<3?' · 펫 '+gear[d.item]:''))
+    const stored=shop.adventureLoot()?shop.claimLoot(id,d.token,d.loot,d.item,d.miles):shop.spend('loot',d.item,d.miles)
+    if(stored)notice((d.bonus?'대박! ':'')+'+'+reward+'마일'+(d.item<3?' · 펫 '+gear[d.item]:'')+(d.loot?' · '+lootItems[d.loot.id]!.name+' × '+d.loot.quantity:''))
    }
-   scene.remove(d.model);drops.splice(drops.indexOf(d),1)
+   removeDrop(d);drops.splice(drops.indexOf(d),1)
   }
   const discovery=landmarkOffer(id,seed,()=>actor.position,()=>key===current&&where()===id,book)
   if(discovery)return discovery
@@ -119,7 +127,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
    swing=t;actor.rotation.y=Math.atan2(npc.x-p.x,npc.z-p.z)
    if(contact){contact.schedule(id,seed,actor,npc,tool,t);return}
    braceMonster(npc.model)
-   if(health.hit(fieldPower(s,tool))>0)return
+   if(health.hit(fieldPower(s,tool)+relicBonus(shop.equippedRelicRank(tool)))>0)return
    const added=record(id,npc.fieldSlot!)
    tellNews({kind:'monster'},islandNow())
    // Reserve the defeated target immediately, let it finish the same
@@ -134,9 +142,12 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
     box(model,[0xeb5343,0x379dad,0x9568d4][item]!,0,.84,0,.6,.5,.55)
     box(model,0xffdf84,0,.84,0,.13,.53,.58)
    }
+   const loot=shop.adventureLoot()?rollBonusLoot(id,fieldMonster(id,npc.fieldSlot!).tier,Math.random(),Math.random()):null
+   if(loot)bonusLootView(model,loot)
    batch(model)
    const miles=monsterMileage(health.maxHp,Math.random())
-   drops.push({model,item,miles,bonus:bonusMileage(monsterMileageRange(health.maxHp),miles),expires:t+45})
+   if(drops.length>=32){const old=drops.shift();if(old)removeDrop(old)}
+   drops.push({model,item,miles,bonus:bonusMileage(monsterMileageRange(health.maxHp),miles),expires:t+45,loot,token:lootToken('field',id,npc.fieldSlot!),owner:active()})
    notice((added?'도감 등록 · '+npc.name+'! ':'')+'가까이 다가가서 전리품을 주워 봐!')
   }}
  }

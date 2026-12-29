@@ -1,3 +1,4 @@
+import {type LandVariant,landVariants} from '../world/local-transport.ts'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {shape,group} from './toys.ts'
@@ -83,13 +84,13 @@ function lamp(p:T.Group,x:number,y:number,z:number,r:number){
 function profile(p:T.Group,c:number,points:Outline,width:number,x=0){
  cut(p,c,points,width,.018,x).rotation.y=-pi/2
 }
-function rolling(root:T.Group,kind:Kind,x:number,r:number,z:number,front:boolean,updates:Update[]){
+function rolling(root:T.Group,kind:Kind,x:number,r:number,z:number,front:boolean,updates:Update[],variant?:LandVariant){
  const fork=group(root,x,r,z),hub=group(fork)
  hub.name=front?'front-wheel':'back-wheel'
- solid(hub,kind+'-wheel',p=>{
+ solid(hub,(variant??kind)+'-wheel',p=>{
   if(kind==='bike'){
    for(const [g,c,k] of [[rubber,tyre,1/1.12],[rim,cream,.802]] as const)
-    shape(p,g,c,0,0,0,r*k,r*k,r*k).rotation.y=pi/2
+    shape(p,g,c,0,0,0,r*k,r*k,r*k*(variant==='mountain-bike'?1.5:variant==='road-bike'?.72:1)).rotation.y=pi/2
    for(let j=0;j<12;j++){
     const a=j*pi/6
     strut(p,steel,[.036*(j%2?1:-1),0,0],[0,r*.81*Math.cos(a),r*.81*Math.sin(a)],.009)
@@ -114,20 +115,21 @@ function rolling(root:T.Group,kind:Kind,x:number,r:number,z:number,front:boolean
  })
  return fork
 }
-function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[]){
- const kind=bike?'bike':'motorbike',r=bike?.428:.37,c=bike?mint:berry
+function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[],variant?:LandVariant){
+ const kind=bike?'bike':'motorbike',r=bike?.428:.37,key=variant??kind
+ const c=variant==='road-bike'?0xebb85d:variant==='mountain-bike'?0x658c63:variant==='delivery-scooter'?0xeeac66:variant==='classic-moto'?0x9b6cb3:variant==='sport-moto'?0xd95f60:bike?mint:berry
  const rear=bike?-.638:-.762,front=bike?.894:.948
- rolling(root,kind,0,r,rear,false,updates)
- const fork=rolling(root,kind,0,r,front,true,updates)
- solid(fork,kind+'-fork',p=>{
+ rolling(root,kind,0,r,rear,false,updates,variant)
+ const fork=rolling(root,kind,0,r,front,true,updates,variant)
+ solid(fork,key+'-fork',p=>{
   for(const s of [-1,1]){
    const x=(bike?.094:.135)*s
    strut(p,steel,[x,0,0],[x,.607,-.206],.029)
    strut(p,c,[x,.045,-.015],[x,.315,-.107],bike?.038:.055)
   }
-  if(!bike)shape(p,fenderForm,berry,0,0,0)
+  if(!bike)shape(p,fenderForm,c,0,0,0)
  })
- solid(root,kind+'-frame',p=>{
+ solid(root,key+'-frame',p=>{
   const neck:Point=[0,seat+.163,.578],crank:Point=[0,seat-.354,.215]
   strut(p,steel,[0,r+.599,front-.21],neck,.061)
   strut(p,steel,neck,[0,seat+.326,.472],.042)
@@ -139,20 +141,27 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[]){
   if(bike){
    strut(p,c,crank,[0,seat-.035,0],.049)
    strut(p,c,crank,neck,.053)
-   strut(p,mint,[0,.891,.049],[0,1.013,.673],.047)
+   strut(p,c,[0,.891,.049],[0,1.013,.673],.047)
    for(const v of [-1,1])strut(p,tyre,[.144,r+v*.05,rear],[.144,crank[1]+v*.107,.215],.011)
    disk(p,tyre,.144,r,rear,.055,.036)
    disk(p,steel,.144,crank[1],.215,.113,.045)
-   disk(p,mint,.144,crank[1],.215,.085,.049)
+   disk(p,c,.144,crank[1],.215,.085,.049)
+   // Road and trail variants retain exact native contact points. Different
+   // wheel width, frame details and cargo are baked into their own geometry.
+   if(variant==='road-bike'){strut(p,steel,[0,.85,.38],[0,1.12,.54],.021);box(p,c,0,1.01,-.22,.28,.08,.22)}
+   else if(variant==='mountain-bike'){strut(p,tyre,[0,.78,.38],[0,1.12,.60],.071);box(p,c,0,.93,-.38,.26,.05,.28)}
+   else{
    // Wicker basket with a raised rim and a support over the front wheel.
    strut(p,steel,[0,1.125,.623],[0,.932,.975],.024)
    for(let j=0;j<4;j++)box(p,j%2?0xd18a39:0xf4b85e,0,.96+j*.067,.98,.526+j*.025,.069,.334+j*.018)
    for(const x of [-.155,.055])oval(p,berry,x,1.212,.973,.111)
    oval(p,forest,-.063,1.324,.973,.099,.044,.038).rotation.z=.39
+   }
   }else{
-   profile(p,berry,[[-.86,.79],[-.42,.95],[.29,.84],[.545,1.075],[.693,.979],[.429,.379],[-.21,.351],[-.301,.688]],.399)
+   profile(p,c,variant==='delivery-scooter'?[[-.86,.79],[-.42,.92],[-.17,.57],[.36,.53],[.49,1.12],[.68,1.02],[.48,.40],[-.30,.35]]:[[-.86,.79],[-.42,.95],[.29,.84],[.545,1.075],[.693,.979],[.429,.379],[-.21,.351],[-.301,.688]],.399)
    // Knee-hugging tank: full behind the headstock, tapering into the seat.
-   shape(p,teardropForm,berry,0,.95,.35,.215,.17,.3)
+   if(variant!=='delivery-scooter')shape(p,teardropForm,c,0,.95,.35,.215,.17,.3)
+   else {box(p,c,0,.81,.53,.47,.55,.19);box(p,tyre,0,.50,.18,.44,.07,.50)}
    for(const s of [-1,1]){
     disk(p,steel,s*.238,.595,.035,.168,.085)
     disk(p,tyre,s*.27,.595,.035,.124,.065)
@@ -165,7 +174,15 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[]){
     box(p,tyre,.283*s,seat-.327,.327,.376,.076,.098)
    }
    lamp(p,0,1.089,.79,.176)
-   shape(p,fenderForm,berry,0,r,rear)
+   shape(p,fenderForm,c,0,r,rear)
+  }
+  if(variant==='delivery-scooter'){
+   // Cargo box behind the rider, supported by a rack within the stock bike footprint.
+   for(const a of [-1,1])strut(p,steel,[a*.18,.49,-.72],[a*.18,.82,-.8],.033)
+   box(p,leather,0,.82,-.79,.48,.06,.41);box(p,cream,0,1.01,-.79,.47,.35,.38);box(p,c,0,1.2,-.79,.49,.055,.4);box(p,brass,0,1.01,-.985,.09,.12,.024)
+  }else if(variant==='sport-moto'){
+   for(const a of [-1,1])shape(p,teardropForm,c,a*.26,.82,.47,.09,.17,.36)
+   box(p,sea,0,1.17,.72,.32,.2,.045).rotation.x=-.32
   }
   // The saddle is wide where the rider sits and narrows towards the tank.
   shape(p,saddleForm,leather,0,seat-.132,bike?0:-.219,bike?.22:.235,.08,bike?.21:.47)
@@ -173,7 +190,7 @@ function twoWheels(root:T.Group,bike:boolean,seat:number,updates:Update[]){
   if(bike)strut(p,steel,[0,.78,-.482],[0,.916,0],.02)
  })
  const bars=group(root,0,seat+.326,.472)
- solid(bars,kind+'-bars',p=>{
+ solid(bars,key+'-bars',p=>{
   strut(p,steel,[-.5,0,0],[.5,0,0],.036)
   for(const s of [-1,1]){
    disk(p,leather,.376*s,0,0,.056,.252)
@@ -206,41 +223,63 @@ function pedals(root:T.Group,seat:number,updates:Update[],phase:()=>number){
  }
 }
 
-function roadster(root:T.Group,seat:number,updates:Update[]){
+function roadster(root:T.Group,seat:number,updates:Update[],variant?:LandVariant){
+ const sport=variant==='sport-car',paint=sport?0xd97687:sea
  for(const s of [-1,1]){
   rolling(root,'car',s*.765,.319,-.753,false,updates)
   rolling(root,'car',s*.765,.319,1.017,true,updates)
  }
- solid(root,'roadster',p=>{
-  profile(p,sea,[[-1.147,.707],[-1.161,.438],[-.882,.262],[1.286,.262],[1.543,.441],[1.463,.71],[.825,.832],[.677,.55],[-.419,.55],[-.514,.796]],1.31)
+ solid(root,sport?'sport-roadster':'roadster',p=>{
+  profile(p,paint,sport?[[-1.147,.72],[-1.161,.31],[-.882,.24],[1.286,.24],[1.543,.32],[1.463,.48],[.825,.74],[.677,.55],[-.419,.55],[-.514,.77]]:[[-1.147,.707],[-1.161,.438],[-.882,.262],[1.286,.262],[1.543,.441],[1.463,.71],[.825,.832],[.677,.55],[-.419,.55],[-.514,.796]],1.31)
   box(p,leather,0,.551,.198,1.26,.048,.922)
   box(p,leather,0,seat-.122,-.014,.939,.107,.61)
   box(p,leather,0,seat+.046,-.338,1,.493,.13).rotation.x=-.129
   for(let j=-3;j<=3;j++)box(p,0xbf6043,j*.126,.877,-.29,.109,.406,.068).rotation.x=-.129
-  box(p,sea,0,.716,1.089,1.24,.193,.792).rotation.x=.128
-  box(p,cream,0,.816,1.089,.356,.021,.795).rotation.x=.128
-  box(p,sea,0,.829,1.089,.041,.013,.794).rotation.x=.128
-  box(p,tyre,0,.529,1.508,.79,.194,.119)
-  for(const y of [.479,.543,.607])box(p,steel,0,y,1.572,.755,.018,.028)
+  if(sport){
+   // Open wedge cockpit: low angular nose, integrated blade lights and side intakes.
+   // Stock seat, hand/steering contact, tire and arch centres stay untouched.
+   box(p,paint,0,.595,1.084,1.23,.13,.82).rotation.x=.27
+   box(p,tyre,0,.33,1.53,.92,.11,.09);box(p,tyre,0,.27,1.50,1.38,.045,.13)
+   box(p,steel,0,.415,1.35,.085,.015,.11).rotation.x=.27
+  }else{
+   box(p,paint,0,.716,1.089,1.24,.193,.792).rotation.x=.128
+   box(p,cream,0,.816,1.089,.356,.021,.795).rotation.x=.128
+   box(p,paint,0,.829,1.089,.041,.013,.794).rotation.x=.128
+   box(p,tyre,0,.529,1.508,.79,.194,.119)
+   for(const y of [.479,.543,.607])box(p,steel,0,y,1.572,.755,.018,.028)
+  }
   box(p,steel,0,.361,1.524,1.438,.087,.13)
   box(p,steel,0,.391,-1.178,1.433,.097,.102)
-  // Tail rack, strapped picnic trunk and handle.
-  box(p,steel,0,.834,-.805,1.193,.079,.46)
-  box(p,0xd08038,0,.985,-.805,.941,.287,.414)
-  box(p,leather,0,1.139,-.805,.272,.054,.119)
+  if(sport){
+   for(const s of [-1,1])box(p,tyre,s*.35,.83,-.92,.08,.19,.15)
+   box(p,paint,0,.95,-.93,1.26,.075,.22)
+   box(p,tyre,0,.43,-1.15,1.02,.15,.095)
+  }else{
+   // Tail rack, strapped picnic trunk and handle.
+   box(p,steel,0,.834,-.805,1.193,.079,.46)
+   box(p,0xd08038,0,.985,-.805,.941,.287,.414)
+   box(p,leather,0,1.139,-.805,.272,.054,.119)
+  }
   for(const s of [-1,1]){
-   box(p,leather,s*.303,.987,-.805,.063,.304,.43)
-   box(p,brass,s*.303,.998,-1.031,.099,.08,.022)
-   lamp(p,s*.54,.65,1.458,.135)
-   oval(p,berry,s*.54,.649,-1.161,.099,.074,.047)
-   box(p,sea,s*.69,.55,.128,.18,.351,1.087)
-   box(p,cream,s*.71,.742,.125,.18,.064,1.061)
+   if(sport){
+    const blade=box(p,cream,s*.49,.51,1.38,.35,.04,.20);blade.rotation.y=-s*.30;blade.rotation.x=.23
+    box(p,0xe1595b,s*.47,.60,-1.17,.36,.055,.055)
+    const vent=box(p,tyre,s*.78,.52,-.29,.035,.16,.37);vent.rotation.x=-.24
+    box(p,tyre,s*.72,.34,.12,.16,.055,1.06)
+   }else{
+    box(p,leather,s*.303,.987,-.805,.063,.304,.43)
+    box(p,brass,s*.303,.998,-1.031,.099,.08,.022)
+    lamp(p,s*.54,.65,1.458,.135)
+    oval(p,berry,s*.54,.649,-1.161,.099,.074,.047)
+    box(p,cream,s*.71,.742,.125,.18,.064,1.061)
+   }
+   box(p,paint,s*.69,.55,.128,.18,.351,1.087)
    box(p,steel,s*.794,.653,-.114,.04,.048,.227)
    for(const [z,size] of [[-.762,.386],[1.042,.444]] as const){
     const arc=group(p,s*.746,.324,z)
     for(let j=-4;j<=4;j++){
      const a=j*.329
-     box(arc,sea,0,size*Math.cos(a),size*Math.sin(a),.359,.108,.184).rotation.x=a
+     box(arc,paint,0,size*Math.cos(a),size*Math.sin(a),.359,.108,.184).rotation.x=a
     }
    }
    strut(p,cream,[s*.602,.774,.763],[s*.596,1.202,.662],.037)
@@ -339,16 +378,17 @@ function crawler(root:T.Group,seat:number,updates:Update[]){
  })
 }
 
-export function landVehicle(kind:Kind){
+export function landVehicle(kind:Kind,variant?:LandVariant){
+ if(variant&&landVariants[variant]!==kind)variant=undefined
  const root=new T.Group(),updates:Update[]=[]
- root.name='land-'+kind
+ root.name='land-'+(variant??kind)
  const seat={bike:1.06,motorbike:.98,car:.82,tank:1.34}[kind]
  let crank=0
  const phase=()=>crank
  if(kind==='tank')crawler(root,seat,updates)
- else if(kind==='car')roadster(root,seat,updates)
+ else if(kind==='car')roadster(root,seat,updates,variant)
  else{
-  twoWheels(root,kind==='bike',seat,updates)
+  twoWheels(root,kind==='bike',seat,updates,variant)
   if(kind==='bike')pedals(root,seat,updates,phase)
  }
  function move(seconds:number,distanceThisFrame:number,steering:number){

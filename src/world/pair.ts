@@ -26,7 +26,7 @@ import {validRoomKey,type RoomKey} from './indoor-presence.ts'
 import {validLooks,type Looks} from './wardrobe.ts'
 import {isWeapon,isTool,type Tool} from './equipment.ts'
 import {fish} from './fishing.ts'
-import {insects} from './insects.ts'
+import {insects,bugSpec} from './insects.ts'
 import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
@@ -108,7 +108,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.looks!==undefined&&!validLooks(p.looks))||
   (p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||
   (p.fall!==undefined&&typeof p.fall!=='boolean')||
-  (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)||p.fishing.insect!==undefined&&p.zone!=='home'))||
+  (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)||p.fishing.insect!==undefined&&p.zone!==(bugSpec(p.fishing.insect)?.region??'home')))||
   (p.garden!==undefined&&(!Number.isSafeInteger(p.garden)||p.garden<0))||
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||

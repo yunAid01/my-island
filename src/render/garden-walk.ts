@@ -16,6 +16,8 @@ import {lawnClumps,tuft} from './wild-grass.ts'
 import {kerbGeometry,kerbs,layPath,limestone,pathField,pathMaterial,sandstone,soften,type Spot,type Walk} from './stone-path.ts'
 import {plazaMaterial} from './plaza-material.ts'
 import {squareSeats} from './island-wide/court.ts'
+import {wallSign} from './shop-room.ts'
+import {farmWalks,farmSigns,marketVerge} from '../world/farming/district-layout.ts'
 
 const tau=Math.PI*2
 const {sin,cos}=Math
@@ -28,7 +30,7 @@ const fire=(x:number,z:number)=>Math.hypot(x-fireSite.x,z-fireSite.z)-fireSite.r
 const stop=(x:number,z:number)=>Math.hypot(x-laneStop.x,z-laneStop.z)-laneStop.radius
 // One spine from the fir to the pier. Every other lane leaves it at a rounded
 // fork, at the same width and in the same stone.
-function network(){
+export function homeGardenNetwork(){
  const taper=(lo:number,hi:number,a:number,b:number)=>(v:number)=>a+(b-a)*T.MathUtils.smoothstep(v,lo,hi)
  const spineWidth=taper(44,58,1.62,1.2),yardWidth=taper(9.8,12.3,1.08,.79)
  const [harbour,...rest]=districtLanes
@@ -50,7 +52,8 @@ function network(){
   {line:[[0,.3],[0,plazaTree.z]],half:1.49},
   ...[-1,1].map(side=>({line:soften(gardenLane(side),1.5),half:(_:number,z:number)=>yardWidth(-z),most:1.08})),
   ...branches.map(line=>({line:soften(line,1.3),half:1.15})),
-  {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2}
+  {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2},
+  ...farmWalks
  ]
  return {field:pathField(walks,[court,stop,fire]),spine}
 }
@@ -126,7 +129,7 @@ export function gardenWalk(scene:T.Scene){
  function strip(a:number,b:number){
   indices.push(a,a+1,b,b,a+1,b+1)
  }
- const {field}=network(),pavedHeight=terrainMesh()
+ const {field}=homeGardenNetwork(),pavedHeight=terrainMesh()
  // Flat ground keeps its flush paving. Graded plots lift the stones just clear
  // of the terrain triangles that they cross.
  const level=(x:number,z:number)=>{
@@ -201,23 +204,39 @@ export function gardenWalk(scene:T.Scene){
    blossom(point(center+.463*j,front-.46+.09*cos(j*3)),3*i+j+1,size,.093+soil)
   }
  }
- // A crescent bed closes the end of the shop street around its signpost.
+ // Leave both arms of the market lane open; the curved flowerbed is a verge,
+ // not a roadblock. Every strip is outside the actual paved field.
  {
-  const at=(r:number,a:number)=>point(laneStop.x+r*cos(a),laneStop.z+r*sin(a)),from=1.62,to=4.05
-  for(let i=0;i<=9;i++){const a=from+(to-from)*i/9;curb(at(2.95,a),a+Math.PI/2,.86,.16,.15)}
-  for(const a of [from-.1,to+.1])for(const r of [2.2,2.62])curb(at(r,a),a,.42,.15,.15)
+  const at=(r:number,a:number)=>point(laneStop.x+r*cos(a),laneStop.z+r*sin(a))
+  const sections=marketVerge(field)
   let last=-1
-  for(let i=0;i<=16;i++){
-   const a=from-.08+(to-from+.16)*i/16,next=vertex(at(2.9,a),.075,0x914f30)
-   vertex(at(1.98,a),.075,0x914f30)
+  for(const section of sections){
+   const {a,inner,outer}=section
+   const next=vertex(at(outer,a),.075,0x914f30)
+   vertex(at(inner,a),.075,0x914f30)
    if(last>=0)strip(last,next)
    last=next
   }
-  for(let i=0;i<11;i++){
-   const p=at(2.42+.17*cos(i*2.4),from+.06+(to-from-.12)*i/10)
-   if(p.distanceTo(point(laneSign.x,laneSign.z))>.5)blossom(p,i*3+1,.88+.14*sin(i*1.9),.07)
+  for(const [i,{a,inner,outer}] of sections.entries()){
+   if(i%3===0){
+    curb(at(outer,a),a+Math.PI/2,.51,.12,.12)
+    const p=at((inner+outer)/2,a)
+    if(p.distanceTo(point(laneSign.x,laneSign.z))>.55)blossom(p,i,.69,.07)
+   }
   }
   signpost(root)
+ }
+ // Clearly identify established cultivation districts, without moving any beds,
+ // orchard trees, save identifiers, or changing which player owns a crop.
+ for(const sign of farmSigns){
+  const g=group(root,sign.x,pavedHeight(sign.x,sign.z),sign.z)
+  g.name=sign.id
+  box(g,0x8f6248,-.65,.43,0,.12,.9,.12)
+  box(g,0x8f6248,.65,.43,0,.12,.9,.12)
+  box(g,0xb98049,0,.99,0,1.76,.64,.13)
+  wallSign(g,sign.text,1.65,.55,0,.99,.073)
+  const back=wallSign(g,sign.text,1.65,.55,0,.99,-.073)
+  back.rotation.y=Math.PI
  }
  // Field stones and wild posies sit in the taller clumps of the outer lawn.
  for(const c of lawnClumps()){

@@ -1,3 +1,4 @@
+import {expeditionHeight,deepExpandedRadius,addedSkyFloor} from './expedition-expansion.ts'
 import {spanFor} from './scale.ts'
 import {harborTerrace} from './harbor-terrace.ts'
 import {quayGround} from './harbor-town/quay.ts'
@@ -43,7 +44,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
  const span=spanFor(id)
  const plank=deck(id,seed,wx,wz,naturalHome)
  if(plank!==null)return plank
- const basin=depthAt(id,wx,wz)
+ const basin=depthAt(id,wx,wz,naturalHome)
  if(basin)return basin.shallow?basin.y-.24:null
  // The line runs across the head of the pier.
  const track=id==='home'&&!naturalHome?railFloor(wx,wz):undefined
@@ -107,11 +108,23 @@ export function landing(id:Region,seed:number,row:boolean|number=false){
 }
 // Keep legacy ground sampling for seeded scenery and saved coordinate anchors.
 // Actual walking alone uses the measured trunk footprint.
-export function walkingGround(id:Region,seed:number,x:number,z:number){return ground(id,seed,x,z,false,true)}
-export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number,blocked:(x:number,z:number)=>boolean=()=>false){
+export function walkingGround(id:Region,seed:number,x:number,z:number){
+ const previous=ground(id,seed,x,z,false,true)
+ if(previous!==null||id==='home')return previous
+ const span=spanFor(id),u=x/span,v=z/span,r=Math.hypot(u,v)
+ if(id==='sky'){const floor=addedSkyFloor(u,v,seed);return floor===null?null:floor*rise}
+ if(id==='deep')return r<deepExpandedRadius?expeditionHeight(id,u,v,seed)*rise:null
+ // Never turn an existing dry collision (resident/quest object/crater)
+ // into a valid walking space merely because the island got larger.
+ if(height(id,u,v,seed)>=(id==='moon'&&r<9?-1.13:-.39))return null
+ const surface=expeditionHeight(id,u,v,seed)
+ return surface>=-.39?surface*rise:null
+}
+export function advance(id:Region,seed:number,x:number,z:number,dx:number,dz:number,dt:number,blocked:(x:number,z:number)=>boolean=()=>false,overlay?:(x:number,z:number)=>number|null){
  const speed=(id==='home'&&waterparkSwimming(x,z)?2.6:5.6)*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))
+ const floor=(a:number,b:number)=>overlay?.(a,b)??walkingGround(id,seed,a,b)
  const nx=x+dx*speed,nz=z+dz*speed
- if(nx!==x&&walkingGround(id,seed,nx,z)!==null&&(!blocked(nx,z)||blocked(x,z)))x=nx
- if(nz!==z&&walkingGround(id,seed,x,nz)!==null&&(!blocked(x,nz)||blocked(x,z)))z=nz
- return {x,z,y:walkingGround(id,seed,x,z)??0}
+ if(nx!==x&&floor(nx,z)!==null&&(!blocked(nx,z)||blocked(x,z)))x=nx
+ if(nz!==z&&floor(x,nz)!==null&&(!blocked(x,nz)||blocked(x,z)))z=nz
+ return {x,z,y:floor(x,z)??0}
 }

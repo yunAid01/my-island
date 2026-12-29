@@ -1,4 +1,6 @@
 import {memberWorld} from '../../world/house-lots.ts'
+import {localLavaDraft} from '../../world/fishing/lava-fishing.ts'
+import {ownsRod,rodSpec} from '../../world/fishing/gear/fishing-rods.ts'
 import {islandNow} from '../../island-time.ts'
 import {shopRow,cropPhotos} from './shop-row.ts'
 import {logBook} from '../../world/forage.ts'
@@ -24,7 +26,7 @@ export const meadowPage=6
 export const grovePage=7
 export const freePage=8
 type PanelInput={
-  ctx:Pick<Host,'onHome'|'active'|'region'|'variant'|'garden'|'profile'>,
+  ctx:Pick<Host,'onHome'|'active'|'region'|'variant'|'garden'|'profile'|'upgradeRemaining'>,
   panel:HTMLDialogElement,s:WorkshopState,owners:readonly string[],
   page:number,patch:number,seed:number,cell:number,treeKind:number,temporary:boolean,
   freeCell:Point|undefined,plots:WorkshopState['plots'],farmTime:()=>number,
@@ -108,14 +110,14 @@ export function renderWorkshopPanel(input:PanelInput){
   if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','내 섬 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
    owners.map((owner,j)=>{
     if(memberWorld()&&j!==ctx.active())return ''
-    const level=s.levels[j]!,cost=upgradeCost(level),done=level===3
+    const level=s.levels[j]!,cost=upgradeCost(level),done=level===3,pending=ctx.upgradeRemaining?.(j)
     const current=houseSizes[level]!,next=houseSizes[level+1]
     const need=[s.wood<cost.wood?'목재 '+(cost.wood-s.wood)+'개':'',s.miles<cost.miles?(cost.miles-s.miles)+'마일':''].filter(Boolean)
     const size=current.width+' × '+current.depth+(next?' → '+next.width+' × '+next.depth+' · '+next.area+' 추가':' · 최대 확장')
-    const budget=done?'완공':'목재 '+cost.wood+'개 · '+cost.miles+'마일'+(need.length?'<br><em>'+need.join(' · ')+' 부족</em>':'')
+    const budget=pending!==undefined?'공사 중 · '+Math.ceil(pending/60000)+'분 남음':done?'완공':'목재 '+cost.wood+'개 · '+cost.miles+'마일'+(need.length?'<br><em>'+need.join(' · ')+' 부족</em>':'')
     return '<div class="buildCard"><span><b>'+owner+' · '+level+'단계'+'</b><br>'+size+'<br><small>'+budget+'</small></span><span>'+
      button('visit'+j,'집 보기')+
-     (done?'':button('upgrade'+j,'증축',!!need.length))+'</span></div>'
+     (done?'':button('upgrade'+j,pending!==undefined?'공사 중':'증축',!!need.length||pending!==undefined))+'</span></div>'
    }).join('')
   return '<p>잡은 물고기는 판매할 때 마일리지 지급<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
    shopRow('worm','지렁이 × '+s.worms,button('bait0','5마일 구매',s.miles<5))+
@@ -132,6 +134,7 @@ export function renderWorkshopPanel(input:PanelInput){
    '<div><span>지렁이 한 마리<br><small>가방에 '+s.worms+'마리</small></span>'+button('bait','5마일 구매',s.miles<5)+'</div>'+
    '<div><span>'+item.pack+'<br><small>'+supplies+'</small></span>'+button('supply',item.cost+'마일 구매',s.miles<item.cost)+'</div>'+
    '<div><span>'+crops[item.crop]+' 매입<br><small>보유 '+s.stock[item.crop]+'개 · 한 개씩 판매</small></span>'+button('sell','+'+item.offer+'마일 판매',!s.stock[item.crop])+'</div></article>'+
+   (id==='lava'&&!ctx.profile&&localLavaDraft()?'<article><div><span>흑요석 내열 낚싯대<br><small>용암 물길 전용 · 불씨 대장간 한정</small></span>'+button('lava-rod',ownsRod(s,'lava')?'장착':'650마일 구매 · 장착',s.rodRack?.equipped==='lava'||!ownsRod(s,'lava')&&s.miles<rodSpec('lava').cost)+'</div></article>':'')+
    '<small>항구 배지 '+s.badges.length+' / '+ids.length+' · 목재 '+s.wood+'개 · 지렁이 '+s.worms+'마리</small>'+
    (temporary?'<p>이번 접속 동안만 저장돼요</p>':'')
   panel.querySelector<HTMLElement>('.portTitle')!.style.background='#'+colors[id].toString(16).padStart(6,'0')

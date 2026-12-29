@@ -7,19 +7,22 @@ import {type ShopScene} from '../shop-goods.ts'
 import {wallSign,type Kit} from '../shop-room.ts'
 import {group} from '../toys.ts'
 import {aquariumFish,type Specimen} from './aquarium-fish.ts'
+import {tunnelReveal} from './aquarium-reveal.ts'
+import {aquariumAccessoryModels} from './aquarium-accessory-models.ts'
+import {aquariumSites,type AquariumPlacement} from '../../world/fishing/aquarium/aquarium-accessories.ts'
 import {bubbles,glassVault,glassWall,lightOn,surface,waterClock} from './aquarium-water.ts'
 import {hall} from './aquarium-hall.ts'
 import {helpers} from '../plaza-gardens/helpers.ts'
 import {aquariumHelpers} from '../../world/harbor-town/aquarium-hall.ts'
 import {archTrim,blue,brass,stone,turned} from './masonry.ts'
 
-export type AquariumLink={stock:()=>readonly Specimen[],level:()=>number,open:()=>void,tour:()=>void,bugs:()=>readonly number[],hall:()=>void}
+export type AquariumLink={stock:()=>readonly Specimen[],level:()=>number,accessories?:()=>readonly AquariumPlacement[],open:()=>void,tour:()=>void,bugs:()=>readonly number[],hall:()=>void}
 const wide=12,front=3.2,back=-3.8,deep=4.1,mainFront=-7.4,mainBack=-13,mainHigh=5.1,arch=[3.4,2.75] as const
 const sand=0xead2a0,corals=[0xf4826c,0xf7bd57,0xe8739a,0x9c7fd6,0x4fb99b]
 function reef(k:Kit,cx:number,cz:number,w:number,d:number,n:number,clear=0){
  for(let i=0;i<n;i++){
   const x=cx+(k.roll()-.5)*w,z=cz+(k.roll()-.5)*d,s=.7+.7*k.roll(),c=corals[i%5]!
-  if(Math.abs(x)<clear)continue
+  if(Math.abs(x)<clear||aquariumSites.some(([a,b])=>Math.hypot(x-a,z-b)<1.7))continue
   k.within(x,.12,z,{ry:k.roll()*6},()=>{
    k.box([0x7d7f94,0x8b8590,0x6f7f8d][i%3]!,0,.08*s,0,.7*s,.34*s,.55*s,{rx:.15,rz:.1},.1)
    if(i%4===0)for(let j=0;j<7;j++){const a=j*.9;k.tube(c,.045*s,[[0,.2*s,0],[.12*s*Math.cos(a),.5*s,.12*s*Math.sin(a)],[.3*s*Math.cos(a),(.72+.1*(j%3))*s,.3*s*Math.sin(a)]],6)}
@@ -79,7 +82,7 @@ export function aquariumRoom(link:AquariumLink,position:()=>number):ShopScene{
  lightOn(scene,0,.12,-.3,wide*2-.1,6.9,.34);lightOn(scene,0,.17,-10.2,wide*2-.1,5.5,.4);lightOn(scene,0,.02,-5.6,wide*2-.1,3.4,.2);lightOn(scene,0,.02,11.1,wide*2-.1,15.6,.1)
  const gates=[portal(root,front),portal(root,back)]
  const bubble=bubbles(scene,[[-9.6,1.6,deep],[8.9,-2.4,deep],[-3.4,-2.6,deep],[-10.2,-9,mainHigh],[9.8,-11.5,mainHigh],[1.2,-12,mainHigh]])
- const swim=aquariumFish(scene,link.stock,link.level)
+ const swim=aquariumFish(scene,link.stock,link.level),accessories=aquariumAccessoryModels(root,link.accessories??(()=>[]))
  const sun=new T.DirectionalLight(0xe6f8ff,1.75),fill=new T.HemisphereLight(0xc8f1ff,0x2b6f92,1.75),glow=new T.PointLight(0x58d8ff,30,15,1.4),warm=new T.PointLight(0xffd39a,12,9,1.6)
  sun.position.set(-6,20,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;sun.shadow.bias=-.0004
  Object.assign(sun.shadow.camera,{left:-14,right:14,top:20,bottom:-18,near:1,far:50});glow.position.set(0,3.4,-9.4);warm.position.set(-8,3,16.5);scene.add(sun,fill,glow,warm)
@@ -94,8 +97,8 @@ export function aquariumRoom(link:AquariumLink,position:()=>number):ShopScene{
  }
  refresh()
  const second=wallSign(gates[0]!,'바다 터널',1.9,.44,0,3.32,front+.24,['#23508a','#e9b44a','#fff8e6']);second.name='tunnel-sign'
- return {scene,refresh,light(){refresh()},aim:z=>1.15+1.05*T.MathUtils.smoothstep(-z,3.6,5.8),tick(t,visitor){
+ return {scene,refresh,light(){refresh()},aim:z=>1.15+1.05*T.MathUtils.smoothstep(-z,3.6,5.8),reveal:tunnelReveal,tick(t,visitor){
   const z=position();gates[0]!.visible=z>front+.9;gates[1]!.visible=z>back+.5
-  waterClock.value=t;roomStaff(keeper,'aquarium',t,visitor);crew(t,visitor);show(t,z);swim(t,z);bubble(t)
+  accessories();waterClock.value=t;roomStaff(keeper,'aquarium',t,visitor);crew(t,visitor);show(t,z);swim(t,z);bubble(t)
  }}
 }

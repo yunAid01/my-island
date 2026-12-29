@@ -7,6 +7,7 @@ import {skyFor} from './daylight.ts'
 import {homeCascade} from './home-cascade.ts'
 import {tileGeometry} from './draw-savings.ts'
 import * as T from 'three'
+import {expeditionHeight,expeditionGrid,expeditionGridPoint} from '../world/expedition-expansion.ts'
 import {height,ease,type Region} from '../world/terrain.ts'
 
 export const palettes:Record<Region,number[]> = {
@@ -25,16 +26,16 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
  if(id==='sky')return clouds(parent,seed)
  // Keep the original triangle spacing under the paths and extend the ocean rim.
- const segments=id==='home'?384:196,wide=id==='home'?546:segments
- const size=id==='home'?segments*(52/284):32
+ const segments=id==='home'?384:expeditionGrid.segments,wide=id==='home'?546:segments
+ const size=id==='home'?segments*(52/284):expeditionGrid.size
  const geo=new T.PlaneGeometry(size*wide/segments,size,wide,segments)
  geo.rotateX(-Math.PI/2)
  const pos=geo.attributes.position!,rgb=new Float32Array(pos.count*3)
  for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),z=pos.getZ(i)
-  if(id==='deep'&&Math.max(Math.abs(x),Math.abs(z))>15.9){
-   pos.setXYZ(i,Math.abs(x)>15.9?110*Math.sign(x):x,-3,Math.abs(z)>15.9?110*Math.sign(z):z)
-  }else pos.setY(i,height(id,x,z,seed))
+  const x=id==='home'?pos.getX(i):expeditionGridPoint(i%(segments+1)),z=id==='home'?pos.getZ(i):expeditionGridPoint(Math.floor(i/(segments+1)))
+  if(id==='deep'&&Math.max(Math.abs(x),Math.abs(z))>21.9){
+   pos.setXYZ(i,Math.abs(x)>21.9?110*Math.sign(x):x,-3,Math.abs(z)>21.9?110*Math.sign(z):z)
+  }else pos.setXYZ(i,x,id==='home'?height(id,x,z,seed):expeditionHeight(id,x,z,seed),z)
  }
  geo.computeVertexNormals()
  const wet=new T.Color(0xb58856)

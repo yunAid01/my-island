@@ -69,6 +69,8 @@ export function designerStand(o:DesignerOutfit){
   if(o.designer!=='flower'&&!hasSleeve(o))tailored(p,'brim',o.sleeve,s*.377,.599,0,.272*fit,.063,.29*fit)
   tailored(p,'sleeve',lower(o),s*.18,.333,0,.285,.22,.289)
   tailored(p,'sleeve',calf(o),s*.18,.218,0,.252,.152,.265)
+  tailored(p,'shoe',o.designer==='runner'?0xf4f3e6:0x6d4e3e,s*.18,.131,.05,.316,.226,.445)
+  tailored(p,'brim',0xfff6d8,s*.18,.033,.052,.323,.066,.451)
  }
  p.name='designer-display-limbs';return p
 }

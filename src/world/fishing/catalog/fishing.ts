@@ -1,6 +1,8 @@
 import {ids,type Region} from '../../terrain.ts'
 import {islands} from '../../islands.ts'
 import {rareChance} from '../gear/bait.ts'
+import {habitatFish,habitatFishAvailable,type FishContext} from './fish-diversity.js'
+import {lavaFish,lavaFishSpec} from './lava-fish.ts'
 import {extraFish} from './fish-expansion.js'
 import {rodSpec,rodRareBonus,type Rod} from '../gear/fishing-rods.ts'
 const stock={
@@ -20,17 +22,26 @@ const legacyFish=ids.flatMap((region,i)=>{
  return list.map((name,j)=>({region,name,period:j>=10?'rare':j%2?'night':'day',
   color:colors[(j+i*5)%12]!,size:14+(7*i+13*j)%47+(j>=10?32:0)}))
 })
-export const fish=[...legacyFish,...extraFish.map(f=>({region:f.region as Region,name:String(f.name),period:String(f.period),color:Number(f.color),size:Number(f.size)}))]
-export type FishingWater='sea'|'lake'|'pool'|'deep'|'net'|'any'
+export const fish=[...legacyFish,...extraFish.map(f=>({region:f.region as Region,name:String(f.name),period:String(f.period),color:Number(f.color),size:Number(f.size)})),...lavaFish.map(({region,name,period,color,size})=>({region,name,period,color,size}))]
+export type FishingWater='sea'|'lake'|'pool'|'deep'|'net'|'any'|'lava'
 const rodCost=(id:Rod)=>rodSpec(id).cost
+const extraByName=new Map(extraFish.map(f=>[f.name,f]))
+const habitatByName=new Map(habitatFish.map(f=>[f.name,f]))
+export const habitatSpec=(name:string)=>habitatByName.get(name)
+export const isLavaFish=(name:string)=>!!lavaFishSpec(name)
 export function fishRequirement(name:string){
- const entry=extraFish.find(f=>f.name===name)
+ if(isLavaFish(name))return {rod:'lava' as const,habitat:'lava' as const}
+ const entry=extraByName.get(name)
  if(entry?.rod)return {rod:entry.rod,habitat:entry.habitat}
  if(entry&&entry.size>=100&&entry.period==='rare')
   return {rod:'star' as const,habitat:entry.region==='amazon'?'fresh' as const:undefined}
  return undefined
 }
 export function canCatch(name:string,rod:Rod,water:FishingWater){
+ if(isLavaFish(name))return rod==='lava'&&water==='lava'
+ if(water==='lava'||rod==='lava')return false
+ const physical=habitatSpec(name)
+ if(physical&&water!=='any'&&water!==physical.water)return false
  const requirement=fishRequirement(name)
  if(!requirement)return true
  if(water==='net'||rodCost(rod)<rodCost(requirement.rod))return false
@@ -39,10 +50,14 @@ export function canCatch(name:string,rod:Rod,water:FishingWater){
 }
 // Bait and rod bonuses are independent additions to the ordinary worm rate.
 export const catchRarity=(bait=0,rod:Rod='basic',water:FishingWater='any')=>water==='net'?rareChance(0):Math.min(.45,rareChance(bait)+rodRareBonus(rod))
-export function choose(id:Region,hour:number,roll:number,bait=0,rod:Rod='basic',water:FishingWater='any'){
- const chance=catchRarity(bait,rod,water)
+export function choose(id:Region,hour:number,roll:number,bait=0,rod:Rod='basic',water:FishingWater='any',context?:FishContext,localRareBonus=0){
+ if(water==='lava'&&(id!=='lava'||rod!=='lava')||rod==='lava'&&water!=='lava')return undefined
+ const chance=Math.min(.45,catchRarity(bait,rod,water)+(water==='net'||!Number.isFinite(localRareBonus)?0:Math.max(0,Math.min(.12,localRareBonus))))
  const period=roll<chance?'rare':hour>=6&&hour<18?'day':'night'
- const pool=fish.filter(f=>f.region===id&&f.period===period&&canCatch(f.name,rod,water))
+ const pool=fish.filter(f=>{
+  const extra=habitatSpec(f.name)
+  return f.region===id&&f.period===period&&canCatch(f.name,rod,water)&&(!extra||habitatFishAvailable(extra,hour,context))
+ })
  const u=period==='rare'?roll/chance:(roll-chance)/(1-chance)
  return pool[Math.min(pool.length-1,Math.floor(u*pool.length))]!
 }

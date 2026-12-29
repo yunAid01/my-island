@@ -1,6 +1,6 @@
 import type * as T from 'three'
 import {interior} from '../render/room.ts'
-import {otherHouseAquarium,personalAquariums} from '../render/home-aquarium.ts'
+import {otherHouseAquarium,personalAquariums,type LocalTankLink} from '../render/home-aquarium.ts'
 import type {Profile} from '../render/profile.ts'
 import type {connect} from '../render/live.ts'
 import {islandStorage,worldNames} from '../render/island-storage.ts'
@@ -14,12 +14,12 @@ import {roomSyncCalls} from './network/room-sync-calls.ts'
 import {migrateOwnerFinishes} from '../render/room-sync-pilot.ts'
 import {mainHomes,atHomeDoor} from '../world/main-homes.ts'
 
-export type HouseHost={reset:()=>void,active:()=>number,inventory:()=>Settlement,save:()=>boolean,locked:()=>boolean,profile:Profile|null,role:()=>number,
+export type HouseHost={localTank?:()=>LocalTankLink|undefined,reset:()=>void,active:()=>number,inventory:()=>Settlement,save:()=>boolean,locked:()=>boolean,profile:Profile|null,role:()=>number,
  live:ReturnType<typeof connect>|null,actor:()=>T.Group,notice:(text:string)=>void,free:()=>boolean}
 
-export function houseAquariums(scene:T.Scene,{reset,active,inventory,save,locked,profile,role,live,actor,notice,free}:HouseHost){
+export function houseAquariums(scene:T.Scene,{localTank,reset,active,inventory,save,locked,profile,role,live,actor,notice,free}:HouseHost){
  const sync=live?profile?.roomSync:undefined
- const tanks=personalAquariums({profile,role,peer:live?.get,reset}),room=interior(scene,reset,active,inventory,save,sync?()=>locked()||!profile?.ready():locked,tanks,sync?role:undefined)
+ const tanks=personalAquariums({local:localTank,profile,role,peer:live?.get,reset}),room=interior(scene,reset,active,inventory,save,sync?()=>locked()||!profile?.ready():locked,tanks,sync?role:undefined)
  const name=(owner:number)=>worldNames[owner]??'친구',book=decorationBook()
  function mine(){
   const home=inventory(),seat=role()%2,level=Math.max(0,Math.min(3,home.levels[seat]??0)),owned=home.furniture??[]

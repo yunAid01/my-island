@@ -9,6 +9,7 @@ import {ball,block,carveOut,melt,sculpt,type Field} from './soft-form.ts'
 import {mix} from './animal-crew.ts'
 import {orePiece} from './mine-gear.ts'
 import {mineCavern} from './mine-cavern.ts'
+import {mineralPiece,clearCrystalCluster} from './mineral-form.ts'
 
 export {mineShopRoom} from './mine-shop-room.ts'
 const rockSkin=new T.MeshStandardMaterial({name:'cave-rock',vertexColors:true,roughness:.95})
@@ -18,24 +19,24 @@ function boulder(n:number){
   melt(.22,block(0,.42,-.05,.55,.42,.4,.24,.05),ball(-.26,.8,-.12,.34,.34,.3),ball(.3,.6,.05,.33,.4,.32)),
   melt(.22,block(0,.36,0,.58,.36,.42,.22,-.08),ball(.2,.78,-.1,.38,.32,.3),ball(-.36,.42,.1,.28,.36,.3)),
   melt(.22,block(0,.5,-.08,.48,.5,.38,.24),ball(.34,.34,.06,.3,.34,.32),ball(-.32,.3,.08,.3,.3,.32),ball(0,1.0,-.12,.28,.26,.24))][n]!
- const rough:Field=(a,b,c)=>lump(a,b,c)+.025*Math.sin(a*9+n)*Math.sin(b*8+1)*Math.sin(c*7)
+ const rough:Field=(a,b,c)=>lump(a,b,c)+.045*Math.sin(a*9+n)*Math.sin(b*8+1)*Math.sin(c*7)+.017*Math.sin(15*b+4*a)*Math.sin(c*12+n)
  const cut=carveOut(rough,ball(0,.68,.52,.4,.38,.24),.08)
- return sculpt([{form:cut,paint:(a,b)=>mix(mix(0x585467,0x958a8e,.5+.5*Math.sin(b*9+a*4+n+.4*Math.sin(a*8))),0x7a665a,Math.max(0,.3-b)*2),cell:.055}])
+ return sculpt([{form:cut,paint:(a,b)=>mix(mix(0x484451,0x9b9294,.44+.48*Math.sin(b*12+a*4+n+.4*Math.sin(a*8))),0x7a665a,Math.max(0,.3-b)*2),cell:.055}])
 }
 export type MineScene=ShopScene&{ready(i:number,on:boolean):void,hit(i:number):void,burst(i:number,found:readonly number[]):void,lampAt(at:T.Vector3|undefined,yaw?:number):void}
 export function mineRoom():MineScene{
- const {x,z,stands}=interior('mine'),scene=new T.Scene();scene.background=new T.Color(0x17141f);scene.fog=new T.Fog(0x17141f,17,31)
+ const {x,z,stands}=interior('mine'),scene=new T.Scene();scene.background=new T.Color(0x100f17);scene.fog=new T.Fog(0x100f17,17,42)
  const root=group(scene),k=joiner(177);root.add(...mineCavern(x,z,stands))
  const veins=stands.filter(s=>s.id.startsWith('vein')).slice(0,veinCount),rocks=[0,1,2].map(boulder)
  const sets=veins.map((s,i)=>{
   const base=group(root,s.x,0,s.z),rock=new T.Mesh(rocks[i%3]!,rockSkin),side=Math.abs(s.x)>7?-Math.sign(s.x)*.75:0
   rock.castShadow=rock.receiveShadow=true;rock.scale.set(1.12,1.18,1.02);base.rotation.y=side;base.add(rock)
   // Crystals grow out of the hollow; they are gone while the vein rests.
-  const c=joiner(400+i),mixed=[[1,2,4],[1,1,2],[4,3,1],[2,3,1],[4,4,2],[1,2,3]][i%6]!
-  for(let j=0;j<9;j++){
-   const a=j*2.4,r=.115*Math.sqrt(j),kind=mixed[j%3]!,px=Math.cos(a)*r,py=.7+Math.sin(a)*r
-   if(kind===4)gem(c,j%2?0xb98be6:0xa877dc,px,py,.34,.27-.014*j,{rx:.95+.2*Math.sin(a)},-Math.cos(a)*.6)
-   else c.box([0,0x34323c,0xc98b5a,0xf2c14a][kind]!,px,py,.39,.22-.009*j,.19,.17,{rx:a,ry:a*1.4,rz:a*.7},.16)
+  const c=joiner(400+i),mixed=[[1,2,4],[1,1,2],[4,3,1],[2,3,1],[4,4,2],[1,2,3],[2,3,5],[0,1,3],[2,4,5],[0,3,4],[1,2,3],[0,1,4]][i]!
+  for(let j=0;j<7;j++){
+   const a=j*2.4,r=.11*Math.sqrt(j),kind=mixed[j%3]!,px=Math.cos(a)*r,py=.64+Math.sin(a)*r
+   // Mineral growth is rooted in the exposed hollow; facets vary by kind.
+   c.within(px,py,.385,{rx:.35*Math.sin(a),ry:a*.6,rz:a*.2},()=>mineralPiece(c,kind,0,0,0,.92-.042*j))
   }
   const ore=c.bake('vein-ore');base.add(ore)
   return {base,ore,shake:0}
@@ -50,6 +51,7 @@ export function mineRoom():MineScene{
  for(const s of [-1,1])k.tube(0x8a929b,.035,[[cart.x+s*.36,.08,cart.z-2.7],[cart.x+s*.36,.08,cart.z],[cart.x+s*.36,.08,cart.z+2.6],[cart.x+s*.36-.35,.08,cart.z+4.3],[cart.x+s*.36-.95,.08,cart.z+5.8]],6)
  k.pole(0x3f3230,-8.4,.79,1.75,.13,.04);k.cone(0x3f3230,-8.4,1.09,1.75,.17,.14);k.barrel(0xa9744a,0x5a666a,-8.4,1.75,.75);k.crate(0xb57f4b,8.35,0,1.55,.62,.2);k.crate(0xc08a55,8.4,.62,1.5,.46,-.15)
  // Crystal gardens at the foot of the walls, glowing toadstools and loose stone.
+ clearCrystalCluster(k,-.4,0,-6.0,1.35)
  for(const [px,pz,c,d,size] of [[-6.6,-5.75,0x77c9d8,0xa6e4ee,1],[3.1,-5.85,0xa877dc,0xc9a6f2,1.05],[-9.0,-1.95,0xe0708a,0xf3a0b2,.85],[9.0,1.75,0x77c9d8,0xa6e4ee,.95],[-.4,-6.0,0x9adf9f,0xc3f0bf,.7],[6.7,-5.7,0xe0708a,0xf3a0b2,.65],[-9.0,4.6,0xa877dc,0xc9a6f2,.9]] as const)
   for(let j=0;j<6;j++){const a=j*2.4+px,q=.17*Math.sqrt(j)*size;gem(k,j%2?d:c,px+Math.cos(a)*q*1.5,.24*size*(1-j*.09),pz+Math.sin(a)*q*.7,(.62-.07*j)*size,{rx:.22*Math.sin(a)},-Math.cos(a)*.42*Math.min(1,j))}
  for(const [px,pz,size] of [[-5.5,-3.9,1],[5.9,-3.6,.9],[-8.8,.85,.8],[8.9,-2.1,1],[-7.1,4.7,1],[7.3,4.9,.9],[1.0,-4.3,.7]] as const)for(let j=0;j<4;j++){
@@ -63,7 +65,7 @@ export function mineRoom():MineScene{
  root.add(k.bake('mine-fittings'))
  const wagon=oreCart(191);wagon.position.set(cart.x,.08,cart.z);root.add(wagon)
  const flame=new T.MeshBasicMaterial({color:0xffd27a}),bulb=new T.CylinderGeometry(.085,.085,.2,12)
- const sky=new T.HemisphereLight(0x9faad0,0x635044,1.2),key=new T.DirectionalLight(0xc3c6e3,.9)
+ const sky=new T.HemisphereLight(0xadb5d4,0x443830,.84),key=new T.DirectionalLight(0xa3aac7,.69)
  key.position.set(-3.5,12,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.03;key.shadow.bias=-.0004;key.shadow.radius=3
  Object.assign(key.shadow.camera,{left:-x-2,right:x+2,top:z+3,bottom:-z-3,near:1,far:28});key.shadow.camera.updateProjectionMatrix();scene.add(sky,key)
  const lamps=[...stands.filter(s=>s.id==='prop').map(s=>({x:s.x,y:2.54,z:s.z})),{x:-8.7,y:.92,z:1.53}].map(s=>{

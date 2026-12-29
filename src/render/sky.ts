@@ -28,7 +28,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
  const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
  for(const [x,z,r,h] of peaks){
   const phase=seed*2.4+x+z
-  mesa(group(parent,x,h,z),r,phase,mask)
+  mesa(group(parent,x,h,z),r,phase,mask,{cx:x,cz:z,seed})
   const g=group(props,x,h,z)
   const reserved=(u:number,v:number)=>forgeReserved(forge,(x+u)*span,(z+v)*span,2.9)||roads.near((x+u)*span,(z+v)*span,3.4)||retreatReserved(retreat,(x+u)*span,(z+v)*span)||
    skylineReserved(landmark,(x+u)*span,(z+v)*span,3)

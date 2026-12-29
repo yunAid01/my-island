@@ -51,7 +51,7 @@ export function settlement(data:string|null):Settlement{
  if(!data)return s
  try{
   // The single-device save includes both gardens. They never enter an online home.
-  const {localYards,localFires,localBuilds,...home}=JSON.parse(data)
+  const {localYards,localFires,localBuilds,localWoodlandCuts,localMonsterLoot,localTransport,...home}=JSON.parse(data)
   const v={...fresh(),...home} as Settlement
   if(v.attendance!==undefined&&!validAttendance(v.attendance))delete v.attendance
   if(v.starlight!==undefined&&!validStarlight(v.starlight))delete v.starlight

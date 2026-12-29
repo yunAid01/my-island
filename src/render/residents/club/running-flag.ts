@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {dkrcHandheldBannerMaterial,dkrcBannerAspect} from '../../dkrc-banner.ts'
 import {highlandTrees} from '../../../world/homestead/highland.ts'
-import {runCloth} from './run-cloth.ts'
+import {relativeRunAir,runCloth} from './run-cloth.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
 type Rig=ReturnType<typeof neighborModel>
 const flags=new WeakMap<Rig,T.Group>()
@@ -28,23 +28,23 @@ function make(rig:Rig){
 // Gather the free cloth edge when passing a tree, like a runner drawing
 // the flag closer. The attached edge and logo height never move; the fabric
 // opens to its full area over the broad lawn. UVs remain continuous.
-function gather(flag:T.Group,x:number,z:number,t:number,speed:number){
+function gather(flag:T.Group,x:number,z:number,t:number,speed:number,yaw:number,motionYaw:number){
  const gap=Math.min(...highlandTrees.map(([a,b])=>Math.hypot(x-a,z-b)))
  const scale=.06+.94*T.MathUtils.smoothstep(gap,5.5,9),cloth=clothParts.get(flag)!
  cloth.userData.scale=scale;cloth.position.x=-width*scale/2
- runCloth(cloth.geometry,width,height,lean,t,speed,scale)
+ runCloth(cloth.geometry,width,height,lean,t,speed,scale,relativeRunAir(yaw,speed,t,undefined,{x:Math.sin(motionYaw)*3*speed,z:Math.cos(motionYaw)*3*speed}))
 }
-export function runningFlag(rig:Rig,t:number,show:boolean,speed=1){
+export function runningFlag(rig:Rig,t:number,show:boolean,speed=1,motionYaw=rig.root.rotation.y){
  const old=flags.get(rig)
  if(!show){if(old)old.visible=false;return}
  const flag=old??make(rig),arm=rig.rightHand.parent!
- flag.visible=true;gather(flag,rig.root.position.x,rig.root.position.z,t,speed)
+ flag.visible=true;gather(flag,rig.root.position.x,rig.root.position.z,t,speed,rig.root.rotation.y,motionYaw)
  // Hold at the actual sculpted hand. Other arm continues its run cycle.
  arm.rotation.set(-.67+.06*Math.sin(t*7),0,-.83)
  rig.rightHand.rotation.set(0,0,0)
  rig.root.updateWorldMatrix(true,true)
  rig.rightHand.getWorldQuaternion(q).invert()
  rig.root.getWorldQuaternion(desired)
- tilt.setFromEuler(euler.set(.04,-.20+.075*Math.sin(t*2),lean+.025*Math.sin(t*7)))
+ tilt.setFromEuler(euler.set(0,0,lean))
  flag.quaternion.copy(q.multiply(desired.multiply(tilt)))
 }

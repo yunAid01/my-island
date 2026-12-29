@@ -3,7 +3,7 @@ import type {ClubId} from './people.ts'
 import {along,type Path} from '../life/resident-ground.ts'
 import {stroll} from '../life/resident-outings.ts'
 import {finish} from '../../slow-work.ts'
-import {groupRunApproach,loopPlan} from './group-run-route.ts'
+import {groupRunApproach,loopPlan,groupRunGround} from './group-run-route.ts'
 export const runners=['beomjin','seoyeon','taeyoung'] as const
 export const groupRunSpacing=4.5
 export type GroupRunPhase='gather'|'run'|'pause'|'return'
@@ -72,3 +72,16 @@ export function clubGroupRun(id:ClubId,seconds:number,staying:number):GroupRunAt
  return still(anchor,'return')
 }
 export const groupRunTiming=(staying:number)=>{const p=getPlan(staying);return p?{run:staying+p.run,rest:staying+p.rest,back:staying+p.back,period:staying+exerciseSeconds,total:p.loop.total}:undefined}
+
+// Invitation slot for an opt-in mixed-group local preview. No ownership,
+// no teleport or replacement of an existing resident; use a checked approach
+// before a guest can be presented here in the full game.
+export function groupRunGuestAt(seconds:number,staying:number,index=0):GroupRunAt|undefined{
+ if(!Number.isFinite(seconds)||!Number.isInteger(index)||index<0||index>1)return
+ const p=getPlan(staying),t=phase(seconds,staying)-staying
+ if(!p||t<p.run||t>=p.rest-1e-8)return
+ const {at,pace}=stroll((t-p.run)/p.runTime,walkRamp)
+ const current=point(p.loop,at*p.loop.total*2-(runners.length+index)*groupRunSpacing)
+ if(!groupRunGround(current.x,current.z))return
+ return {...current,kind:'run',speed:pace,stop:1,groupRun:'run'}
+}

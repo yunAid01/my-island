@@ -1,8 +1,10 @@
+import {localTankJournal} from '../../../world/local-home-tank.ts'
 import {islandStorage,seatNames} from '../../island-storage.ts'
 import {fishStudyRoom} from './fish-study-room.ts'
 import {fishPrints,printStyle} from './fish-prints.ts'
 import {aquariumView} from '../aquarium/aquarium-view.ts'
 import {aquariumDesk} from '../aquarium/aquarium-desk.ts'
+import {aquariumAccessoryShop,placedAquariumAccessories} from '../aquarium/aquarium-accessory-shop.ts'
 import {aquariumName,expandAquarium} from '../../../world/fishing/aquarium/aquarium-project.ts'
 import {bagAtlas} from '../../bag-atlas.ts'
 import {satchelIcon,tile,storage} from '../../bag-view.ts'
@@ -20,18 +22,21 @@ import {donateBug,insects} from '../../../world/insects.ts'
 import {whaleIndex} from '../../whale-collection.ts'
 
 type Page=BookPage|'pets'|'bugs'|'bugHall'
-export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('../../profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void,saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,findBug:(i:number)=>void,atDesk:()=>boolean){
+export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('../../profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void,saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,findBug:(i:number)=>void,atDesk:()=>boolean,localTankEnabled=false){
  const key=(i:number)=>'kkuik.fishing.v1.'+(i?'park':'yun')
+ const pilots=localTankEnabled&&!profile?[0,1].map(i=>localTankJournal(islandStorage,i,key(i))):null
+ const tanks:string[][]=[[],[]]
+ const readPilot=(i:number)=>{const s=pilots![i]!.read();tanks[i]=s.homeTank;return s.fish}
  const books=[0,1].map(i=>{
   if(profile)return i===active()?profile.state.fish:restore(null)
-  try{return restore(islandStorage.getItem(key(i)))}
+  try{return pilots?readPilot(i):restore(islandStorage.getItem(key(i)))}
   catch{return restore(null)}
  })
  function refresh(i:number){
-  try{books[i]=restore(islandStorage.getItem(key(i)))}catch{ /* retain the current session */ }
+  try{books[i]=pilots?readPilot(i):restore(islandStorage.getItem(key(i)))}catch{ /* retain the current session */ }
  }
  if(!profile)window.addEventListener('storage',event=>{
-  for(const i of [0,1])if(event.key===key(i)){
+  for(const i of [0,1])if(event.key===key(i)||event.key?.endsWith(pilots?.[i]?.key??'never')){
    refresh(i)
    stock=displayed()
    if(modal.open)show(page)
@@ -53,10 +58,18 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  function save(){
   stock=displayed()
   if(profile){temporary=!profile.change();return !temporary}
-  try{islandStorage.setItem(key(active()),JSON.stringify(book()));temporary=false}
+  try{const i=active();if(pilots){temporary=!pilots[i]!.save({fish:book(),homeTank:tanks[i]!});return !temporary}islandStorage.setItem(key(i),JSON.stringify(book()));temporary=false}
   catch{temporary=true}
   return !temporary
  }
+ function tankTransfer(action:'deposit'|'retrieve',name:string){
+  if(!pilots||temporary)return false
+  const i=active();refresh(i)
+  const next=pilots[i]!.transfer({fish:book(),homeTank:tanks[i]!},action,name)
+  if(!next)return false
+  books[i]=next.fish;tanks[i]=next.homeTank;stock=displayed();temporary=false;return true
+ }
+ const personalTank=pilots?{tank:()=>tanks[active()]!,book,transfer:tankTransfer}:undefined
  let page:Page='bag',region='',period='',query='',travelling=false,marketOnly=false
  modal.setAttribute('aria-labelledby','bagOwner')
  modal.style.setProperty('--bag-sprites','url("'+bagAtlas+'")')
@@ -117,7 +130,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   const exhibits=displayed(),seen=Object.keys(book()).length
   const bugs=page==='bugs'||page==='bugHall'
   const current=page==='bugs'?'guide':page==='bugHall'?'tank':page
-  const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+(bugs?(stock.insects?.total.filter(Boolean).length??0)+'/'+insects.length:seen+'/'+fish.length),tank:'기증 · '+(exhibits.length+(stock.insects?.donated.length??0))}
+  const labels:Partial<Record<Page,string>>={bag:'소지품',pets:'펫 옷장',catch:'물고기 · '+owned,guide:'도감 · '+(bugs?(stock.insects?.total.filter(Boolean).length??0)+'/'+insects.length:seen+'/'+fish.length),tank:'공동 기증 · '+(exhibits.length+(stock.insects?.donated.length??0))}
   if(travelling){delete labels.pets;delete labels.tank}if(marketOnly){delete labels.bag;delete labels.pets;delete labels.guide;delete labels.tank}
   const legend=marketOnly?'오늘 잡은 물고기를 판매해요.':travelling?'착용과 제작, 기증은 본섬에서 할 수 있어요.':page==='pets'?'친구와 옷을 고른 뒤 옆으로 쓸어 돌려 보세요.':temporary?'저장할 수 없어 이번 접속 동안만 보관돼요.':
    bugs?'곤충관 · '+(stock.insects?.donated.length??0)+' / '+insects.length+'종 기증':
@@ -215,7 +228,8 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   const rows=catalog(book(),books,view)
   if(tank){
    const offer=catalog(book(),books,'catch').filter(row=>row.donor<0)
-   host.prepend(aquariumDesk(inventory(),offer,rows.length,atDesk(),addFish,expand))
+   host.prepend(aquariumDesk(inventory(),offer,rows.length,atDesk(),addFish,expand,stock.filter(f=>book()[f.name]?.donated).length))
+   if(atDesk()&&!profile)host.prepend(aquariumAccessoryShop(active(),inventory(),saveInventory,()=>show('tank')))
   }
   const counter=!travelling&&view==='catch'&&rows.length?fishCounter(host,cart=>{
    if(profile?.locked()){receipt('저장 상태를 확인해 주세요.');return}
@@ -334,5 +348,5 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
   prints.draw(args[0])
   return false
  }
- return {gallery,book,show,showMarket:()=>{marketOnly=true;show('catch')},travelBag,held:()=>heldFish(book()),consume:(name:string)=>{if(profile?.locked())return false;if(!profile)refresh(active());return consumeCaughtFish(book(),name,save)},stock:()=>stock,tour(){show('tank');prints.reset();ocean.display(active(),catalog(book(),books,'tank'))},save,open:()=>modal.open,close:()=>modal.close()}
+ return {gallery,book,personalTank,show,showMarket:()=>{marketOnly=true;show('catch')},travelBag,held:()=>heldFish(book()),consume:(name:string)=>{if(profile?.locked())return false;if(!profile)refresh(active());return consumeCaughtFish(book(),name,save)},stock:()=>stock,ownStock:()=>stock.filter(f=>book()[f.name]?.donated),accessories:()=>profile?[]:placedAquariumAccessories(active(),inventory()),tour(){show('tank');prints.reset();ocean.display(active(),catalog(book(),books,'tank'))},save,open:()=>modal.open,close:()=>modal.close()}
 }

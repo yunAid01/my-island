@@ -1,3 +1,4 @@
+import {habitatFish} from './fish-diversity.js'
 // Append-only catch catalogue: original species IDs remain 001–108.
 // Habitat-inspired game specimens; sizes/rarity are fictional balance values.
 export const extraFish=[
@@ -29,4 +30,4 @@ export const extraFish=[
  ['sky','천공왕돛새치','rare',0x6aabd3,300,'gar','comet','pool'],
  ['moon','달빛왕가오리','rare',0x9484d9,265,'ray','star','pool'],
  ['moon','은하대왕장어','rare',0x7771b9,340,'eel','comet','pool']
-].map(([region,name,period,color,size,kind,rod,habitat])=>({region,name,period,color,size,kind,...(rod?{rod,habitat}:{})}))
+].map(([region,name,period,color,size,kind,rod,habitat])=>({region,name,period,color,size,kind,...(rod?{rod,habitat}:{})})).concat(habitatFish)

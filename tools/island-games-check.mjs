@@ -29,7 +29,7 @@ const {outputFiles}=await build({stdin:{contents:`
   pet.root.position.set(1.65,0,.4)
   let peers=[]
   const games=islandGames({actors,active:()=>role,notice:s=>document.querySelector('output').textContent=s,
-   get:r=>peers[r],riding:()=>false,school:{staying:()=>false,packet:()=>({})},fun:{canSwing:()=>true,packet:()=>({action:''})},
+   get:r=>peers[r],riding:()=>false,tool:()=>'',busy:()=>false,school:{staying:()=>false,packet:()=>({})},fun:{canSwing:()=>true,packet:()=>({action:''})},
    companions:{model:(i,id)=>id==='boksul'?pet:{}},extraFollowers:{pet:i=>i===0?pet.root:undefined}})
   window.frame=({packets,now,positions,draw})=>{
    peers=packets.map(p=>readPose(p,role))
@@ -60,10 +60,10 @@ try{
   await page.addScriptTag({content:outputFiles[0].text})
   await page.evaluate(i=>window.setup(i),role)
  }
- let states=[],positions=[-2.7,-.9,.9,2.7]
+ let states=[],positions=[-2.7,-.9,.9,2.7],shift=0
  async function step(now,draw=false){
   const packets=states.map(s=>s.packet)
-  states=await Promise.all(pages.map(p=>p.evaluate(a=>window.frame(a),{packets,now,positions,draw})))
+  states=await Promise.all(pages.map(p=>p.evaluate(a=>window.frame(a),{packets,now:now+shift,positions,draw})))
  }
  const shot=(role,title)=>pages[role].screenshot({path:'.local-only/'+title+'.png'})
  await step(10000);await step(10200)
@@ -71,8 +71,12 @@ try{
  await step(10500);positions[3]=2.65;await step(10700,true)
  assert.ok(states.every(s=>s.held))
  await shot(0,'dash-PC');await shot(3,'dash-mobile')
- await pages[0].click('#petDash')
+ await step(24000);assert.ok(states.every(s=>s.held),'carry persists beyond 12 seconds')
+ shift=14000
+ assert.equal(await pages[0].locator('#petDash').isVisible(),false,'owner too far')
+ positions[0]=1;await step(10900);await pages[0].click('#petDash')
  await step(11000);await step(11200)
+ positions[0]=-2.7
  assert.ok(states.every(s=>!s.held))
  await step(17000);await step(17200)
  await pages[0].evaluate(()=>document.getElementById('playMenu').showModal())

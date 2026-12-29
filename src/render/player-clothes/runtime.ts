@@ -82,7 +82,9 @@ function decorateDesigner(mesh:T.Mesh,o:Outfit,stand=false){
 }
 export function outfitSample(index:number){
  const parts=tailorSet(clothes[index]!)
- return {pieces:parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;if(i){for(const charm of charmsFor(clothes[index]!))m.add(charm);decorateDesigner(m,clothes[index]!,true)}return m}),dispose:()=>{for(const g of parts)g.dispose()}}
+ const pieces=parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;if(i){for(const charm of charmsFor(clothes[index]!))m.add(charm);decorateDesigner(m,clothes[index]!,true)}return m})
+ for(const side of [-1,1]){const boot=new T.Mesh(parts[2],yarn);boot.position.x=.18*side;pieces.push(boot)}
+ return {pieces,dispose:()=>{for(const g of parts)g.dispose()}}
 }
 // The very hat and coat you would wear, for a stand in the shop.
 export function outfitOnStand(index:number){

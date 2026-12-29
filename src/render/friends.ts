@@ -190,7 +190,7 @@ export function friend(scene:T.Scene,park:boolean){
  },toss(age:number,flat:boolean){held.hide();fitArms(false);return tossArm(body,arms[1]!,age,flat)
  },cradle(){
   held.hide();fitArms(true);cradle(arms)
- },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId,gear?:string){
+ },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId,gear?:string,rank=1){
   tasting?.hide()
   casting=false
   seated.rig.visible=false;head.rotation.y=0
@@ -218,6 +218,6 @@ export function friend(scene:T.Scene,park:boolean){
    arm.rotation.x=s*swing*(.52+.21*run)-lean
    arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*((tapered?.196:.255)+.045*run+.012*breath)
   })
-  held.update(tool,t,swing,relic,gear);fitArms(!tool,tapered);impact.pose?.(root,{body,head,arms,legs,limbs})
+  held.update(tool,t,swing,relic,gear,rank);fitArms(!tool,tapered);impact.pose?.(root,{body,head,arms,legs,limbs})
  }}
 }

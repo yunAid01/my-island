@@ -7,10 +7,10 @@ import type {settlement} from '../../world/settlement.ts'
 export type Host={
  forest:ReturnType<typeof islandForest>,
  garden:ReturnType<typeof sharedGarden>|null,resources?:import('../resource-sync.ts').SharedResources|null,
- profile:import('../profile.ts').Profile|null,
+ profile:import('../profile.ts').Profile|null,localTransport?:boolean,
  region:()=>Region,variant:()=>number,
  people:()=>readonly {x:number,z:number}[],home:T.Scene,orchard:T.Group[],active:()=>number,player:()=>T.Group,
- onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
+ timedUpgrade?:(i:number)=>boolean|undefined,upgradeRemaining?:(i:number)=>number|undefined,onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
  now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean,tilled:(plots:readonly {x:number,z:number}[])=>void
 }
 export type WorkshopState=ReturnType<typeof settlement>
