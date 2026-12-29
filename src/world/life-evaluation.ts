@@ -1,4 +1,6 @@
 import type {Settlement} from './settlement.ts'
+import {decode} from './build/pieces.ts'
+import {kindOf} from './build/kinds.ts'
 import type {Journal} from './fishing.ts'
 import {recipes,type Yard} from './yard.ts'
 import type {RoomDecor} from './room-decor.ts'
@@ -9,10 +11,11 @@ const criterion=(label:string,value:number,target:number,tip:string):Criterion=>
 
 // Personal contribution, not an authoritative assessment of another player's island.
 // Ratings can describe current decorations without deducting resources or blocking progression.
-export function islandEvaluation(home:Settlement,yard:Yard,journal:Journal){
+export function islandEvaluation(home:Settlement,yard:Yard,journal:Journal,build=home.build){
  const placedKinds=new Set([
   ...yard.flatMap((p,i)=>Array.isArray(p)&&recipes[i]?[recipes[i]!.kind]:[]),
-  ...home.decor?.flatMap(p=>p.length===4?[p[0]]:[])??[]
+  ...home.decor?.flatMap(p=>p.length===4?[p[0]]:[])??[],
+  ...decode(0,build).flatMap(p=>kindOf(p.code)?.prop??[])
  ])
  const donated=Object.values(journal).filter(f=>f.donated===true).length+(home.insects?.donated.length??0)
  const islands=new Set(home.badges.filter(id=>id!=='home')).size

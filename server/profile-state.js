@@ -1,5 +1,6 @@
 import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
+import {validBuild} from '../src/world/build/save.js'
 import {validStarlight} from '../src/world/life-calendar.js'
 import {validQuests as quests} from '../src/world/quest-save.js'
 import {validRoomStorage} from './room-storage-validation.js'
@@ -160,6 +161,10 @@ function settlement(s,role){
    return true
   }))return false
   keys.push('decor')
+ }
+ if(Object.hasOwn(s,'build')){
+  if(!validBuild(s.build))return false
+  keys.push('build')
  }
  if(Object.hasOwn(s,'fireUntil')){
   if(!natural(s.fireUntil))return false

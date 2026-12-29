@@ -13,14 +13,14 @@ import {islandStorage,seatRole} from './island-storage.ts'
 
 export function readLifeEvaluation(profile:Profile|null,home:Settlement,owner:number){
  const device=(key:string)=>{try{return islandStorage.getItem(key)}catch{return null}}
- let localYard:unknown
- if(!profile)try{localYard=JSON.parse(device('kkuik.homestead.v1')??'null')?.localYards?.[owner]}catch{}
+ let localYard:unknown,localBuild:string|undefined
+ if(!profile)try{const saved=JSON.parse(device('kkuik.homestead.v1')??'null');localYard=saved?.localYards?.[owner];localBuild=saved?.localBuilds?.[owner]}catch{}
  const yard=profile?.state.yard??(validYard(localYard)?localYard:starterYard())
  const fish=profile?.state.fish??restore(device('kkuik.fishing.v1.'+(owner?'park':'yun')))
  const plan=housePlan(home.levels[owner]??0),owned=home.furniture??[]
  const decor=decorationBook().read(owner,owner,plan,owned)
  const pieces=home.furnitureRooms?roomPieces(home.furnitureRooms[owner+'.0'],plan,owned):decor.pieces??[]
- return {milestones:lifeMilestones(home,fish),island:islandEvaluation(home,yard,fish),room:homeEvaluation(decor,roomDefaults(owner,seatRole(owner)>=2),pieces),shared:!profile}
+ return {milestones:lifeMilestones(home,fish),island:islandEvaluation(home,yard,fish,profile?home.build:localBuild),room:homeEvaluation(decor,roomDefaults(owner,seatRole(owner)>=2),pieces),shared:!profile}
 }
 export type LifeEvaluation=ReturnType<typeof readLifeEvaluation>
 const star=menuPhoto('star')
