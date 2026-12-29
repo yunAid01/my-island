@@ -1,6 +1,7 @@
 // Local pilot contract, not enabled by the production garden API.
 // The storage adapter must authenticate the seat/world, obtain its verified
 // profile and compare-and-swap the returned revision before making it visible.
+import {placeReach} from '../home-bounds.js'
 import {settlement,type Settlement} from '../settlement.ts'
 import type {Region} from '../terrain.ts'
 import {validFreePlots,type FreePlot} from './free-farm-save.js'
@@ -30,7 +31,7 @@ export function proposeFreeField(row:SharedFreeField,seat:number,cmd:FreeFieldCo
  if(!validSharedFreeField(row)||!safe(seat)||seat>=row.ledgers.length||!safe(now)||!safe(row.revision+1)||
    !cmd||cmd.revision!==row.revision||!actions.has(cmd.op)||!['home','lava','sky','ice','amazon','desert','squirrel','moon'].includes(cmd.region)||
    !safe(cmd.seed)||cmd.seed>99||cmd.region==='home'&&cmd.seed!==0||!cmd.spot||
-   ![cmd.spot.x,cmd.spot.z].every(n=>Number.isInteger(n)&&Math.abs(n)<=150&&n%3===0)||
+   ![cmd.spot.x,cmd.spot.z].every(n=>Number.isInteger(n)&&Math.abs(n)<=placeReach&&n%3===0)||
    cmd.op==='plant'&&(!safe(cmd.crop!)||cmd.crop!>3))return
  const next=structuredClone(row),ledger=next.ledgers[seat]!
  const home=settlement(JSON.stringify(account.home))

@@ -38,7 +38,7 @@ test('reject untrusted decor and failed purchases without resetting other progre
  s.miles=0
  assert.ok(buyDecor(s,0))
  assert.equal(s.decor,undefined)
- for(const bad of [[['brazier']],[['chair']],[['bench',1,2,4]],[['cane',1,2.5,2]],[['fir',151,0,1]],[['gifts',1,2,1],['cane',1,2,2]],Array(61).fill(['wreath'])]){
+ for(const bad of [[['brazier']],[['chair']],[['bench',1,2,4]],[['cane',1,2.5,2]],[['fir',229,0,1]],[['gifts',1,2,1],['cane',1,2,2]],Array(61).fill(['wreath'])]){
   assert.equal(validDecor(bad),false)
   const loaded=settlement(JSON.stringify({...s,decor:bad}))
   assert.equal(loaded.decor,undefined)

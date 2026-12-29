@@ -12,6 +12,7 @@ import {wideBlocked,wideReserved} from './homestead/reserved.ts'
 import {inPlaza} from './plaza.ts'
 import {walkingGround} from './journey.ts'
 import {freeGround} from './village-decor.ts'
+import {toWorld} from './homestead/isle-frame.ts'
 import {storeBlocked} from './high-street.ts'
 import {tailorReserved} from './tailor-shop.ts'
 import {bottaReserved} from './residents/botta/botta-village.ts'
@@ -56,9 +57,11 @@ export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){
  if(westStationLayout()){const c=westStationConflicts(s);if(c.decor.length||c.plots.length)return 0}
  if(hillHamletMode()&&!hillHamletConflicts(s).ok)return 0
  let moved=0
- const gone=(p:{x:number,z:number})=>townReserved(p.x,p.z,1.2)||newLane(p.x,p.z)||sunk(p.x,p.z)
+ const gone=(saved:{x:number,z:number})=>{const p=toWorld(saved.x,saved.z);return townReserved(p.x,p.z,1.2)||newLane(p.x,p.z)||sunk(p.x,p.z)}
  s.decor?.forEach((item,i)=>{
-  if(item.length===4&&(townReserved(item[1],item[2],.9)||newLane(item[1],item[2])||!freeGround(item[1],item[2]))){s.decor![i]=[item[0]];moved++}
+  if(item.length!==4)return
+  const {x,z}=toWorld(item[1],item[2])
+  if(townReserved(x,z,.9)||newLane(x,z)||!freeGround(x,z)){s.decor![i]=[item[0]];moved++}
  })
  if(s.freePlots?.some(p=>p.region==='home'&&gone(p))){
   s.freePlots=s.freePlots.filter(p=>{

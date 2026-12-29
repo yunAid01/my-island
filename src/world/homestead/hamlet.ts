@@ -7,6 +7,7 @@ const path=[[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86]] as const
 // 1 on a terrace, fading out over its bank. Behind it the ground is filled up
 // towards the railway, so that no hollow is left between the two.
 export function hamletGrade(x:number,z:number){
+ if(x<-52||x>-8||z<54||z>104)return 0
  let most=0
  for(const [a,b] of hamletLots){
   const u=Math.max(0,Math.abs(x-a)-terrace.half)*.9,v=Math.max(0,(b-terrace.back-z)*.2,z-b-terrace.front)

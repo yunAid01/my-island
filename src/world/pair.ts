@@ -1,3 +1,4 @@
+import {worldReach} from './home-bounds.js'
 import {publicGame,validPlay,type Game} from './social/game-pose.ts'
 import {validTank} from './home-tank.ts'
 import {validMineMotion} from './mine-motion.ts'
@@ -110,7 +111,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.garden!==undefined&&(!Number.isSafeInteger(p.garden)||p.garden<0))||
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||
-  ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
+  ![p.x,p.y,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<worldReach)||!Number.isFinite(p.yaw)||typeof p.wave!=='boolean'||
   (isWeapon(p.action)?p.tool!==p.action:!isPlay(p.action)&&!['','dig','plant','water','harvest','chop','build','fish','mine'].includes(p.action))||!Number.isFinite(p.age)||p.age<0||p.age>Math.max(2,workDuration(p.action)))return null
  if(p.siru!==undefined&&!validSiruSet(p.siru))return null
  // A cut this client has never heard of shows as the character's own hair.

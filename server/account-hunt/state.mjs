@@ -1,3 +1,4 @@
+import {worldReach} from '../../src/world/home-bounds.js'
 import {createHmac} from 'node:crypto'
 import {canStrike,isWeapon} from '../../src/world/equipment.ts'
 import {fieldPower,validForged} from '../../src/world/workbench.ts'
@@ -62,7 +63,7 @@ function trustedPosition(p,a,m,now){
  // local profile spot or unchecked presence broadcast.
  return p&&p.worldId===a.worldId&&p.accountId===a.accountId&&p.role===a.role&&p.nonce===a.nonce&&p.generation===a.generation&&
   p.region===m.region&&p.seed===m.seed&&p.mode==='field'&&isWeapon(p.tool)&&safe(p.at)&&p.at<=now&&now-p.at<=fresh&&
-  [p.x,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<220)&&Number.isFinite(walkingGround(m.region,m.seed,p.x,p.z))&&
+  [p.x,p.z].every(n=>Number.isFinite(n)&&Math.abs(n)<worldReach)&&Number.isFinite(walkingGround(m.region,m.seed,p.x,p.z))&&
   canStrike(p.tool,Math.max(0,Math.hypot(m.x-p.x,m.z-p.z)-m.reach))
 }
 function award(s,world,m,e,secret){

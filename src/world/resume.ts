@@ -1,5 +1,7 @@
 import {ids,type Region} from './terrain.ts'
 import {walkingGround,landing} from './journey.ts'
+import {toWorld} from './homestead/isle-frame.ts'
+import {worldReach} from './home-bounds.js'
 
 export type Spot={route?:number,zone:Region,seed:number,x:number,z:number,yaw:number}
 
@@ -7,8 +9,12 @@ export function readSpot(value:unknown):Spot|null{
  if(!value||typeof value!=='object'||Array.isArray(value))return null
  const {zone,seed,x,z,yaw,route}=value as Spot
  if(!ids.includes(zone)||!Number.isInteger(seed)||seed<0||seed>99||(zone==='home'&&seed!==0))return null
- if(![x,z,yaw].every(Number.isFinite)||Math.abs(x)>=220||Math.abs(z)>=220||Math.abs(yaw)>2*Math.PI)return null
- if(!Number.isFinite(walkingGround(zone,seed,x,z)))return null
+ if(![x,z,yaw].every(Number.isFinite)||Math.abs(x)>=worldReach||Math.abs(z)>=worldReach||Math.abs(yaw)>2*Math.PI)return null
+ if(!Number.isFinite(walkingGround(zone,seed,x,z))){
+  // Somebody who last stood on a home island before it moved is still there.
+  const at=toWorld(x,z)
+  return zone==='home'&&at.x!==x&&Number.isFinite(walkingGround(zone,seed,at.x,at.z))?{zone,seed,...at,yaw}:null
+ }
  return route===routeVersion&&zone!=='home'&&seed===0?{zone,seed,x,z,yaw,route}:{zone,seed,x,z,yaw}
 }
 

@@ -3,6 +3,7 @@ import {pileWash} from '../island-wide/pile-wash.ts'
 import {BoxGeometry,type Object3D} from 'three'
 import {coastBed,coastRocks,coastPierPileBottom} from './shore-stairs-rocks.ts'
 import type {Joiner} from '../house-kit.ts'
+import {boardwalks} from '../../world/homestead/long-shore.ts'
 import {coastDescent,descentTreads,descentGradeY,hillPier,hillShelter} from '../../world/homestead/hill-park.ts'
 const granite=[0xb9b5aa,0xc8c2b5,0xaaa99f,0xd0c8b6],stone=0x9d9a90,wood=0xa46943,oak=0xc18b57,iron=0x5d645b
 function core(k:Joiner,c:number,x:number,y:number,z:number,w:number,h:number,d:number){
@@ -62,12 +63,15 @@ function fishingPier(k:Joiner,piles:[number,number,number][]){
    core(k,planks[(i+(a===d.left?0:2))%5]!, (a+b)/2,y-.065,v,b-a-.015,.13,l/26-.014)
  }
  const edge=(a:number,b:number,c:number,e:number)=>{
-  const len=Math.hypot(c-a,e-b),n=Math.ceil(len/1.4)
+  const len=Math.hypot(c-a,e-b),n=Math.max(1,Math.round(len/1.4))
   for(let i=0;i<=n;i++){const t=i/n;k.box(wood,a+(c-a)*t,y+.42,b+(e-b)*t,.16,.84,.16)}
   for(const h of [.42,.86])k.tube(wood,.065,[[a,y+h,b],[c,y+h,e]],6)
  }
- edge(d.left+.07,d.back,d.left+.07,d.front)
- edge(d.right-.07,d.back,d.right-.07,d.front)
+ // The side rails open where the boardwalks leave for the low beaches.
+ for(const b of boardwalks){
+  const u=b.from===d.left?d.left+.07:d.right-.07
+  edge(u,d.back,u,b.z+b.half);edge(u,b.z-b.half,u,d.front)
+ }
  edge(d.left+.07,d.back,coastDescent.x-coastDescent.half,d.back)
  edge(coastDescent.x+coastDescent.half,d.back,d.right-.07,d.back)
  // The seaward edge remains entirely open for casting, with low wheel stops.

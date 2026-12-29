@@ -3,6 +3,7 @@ import {ground,rise,span} from '../../world/journey.ts'
 import {readBarrel,type BarrelKind} from '../../world/gifts/gift-store.js'
 import {barrelNames,goodName} from '../../world/gifts/gift-bag.ts'
 import type {Decor} from '../../world/village-decor.ts'
+import {toWorld} from '../../world/homestead/isle-frame.ts'
 import {giftPost,type GiftHost} from '../../app/gift-post.ts'
 import {group} from '../toys.ts'
 import {giftHeap} from './gift-heaps.ts'
@@ -19,9 +20,9 @@ export function giftRoom(ctx:Options){
  let standing:Standing[]=[],drawn='',next=0,decor:Decor|undefined,stamp=''
  function arrange(){
   const own=ctx.seat(),reply=post.last()
-  const mine=ctx.mine().flatMap(v=>v.length===4&&readBarrel(own+'-'+v[0])?[{id:own+'-'+v[0],kind:v[0] as BarrelKind,x:v[1],z:v[2],turn:v[3]}]:[])
+  const mine=ctx.mine().flatMap(v=>v.length===4&&readBarrel(own+'-'+v[0])?[{id:own+'-'+v[0],kind:v[0] as BarrelKind,...toWorld(v[1],v[2]),turn:v[3]}]:[])
   const others=Object.entries(reply?.spots??{}).flatMap(([id,[x,z,turn]])=>{const b=readBarrel(id);return b&&b.owner!==own?[{id,kind:b.kind,x,z,turn}]:[]})
-  standing=[...mine,...others]
+  standing=[...mine,...others.map(o=>({...o,...toWorld(o.x,o.z)}))]
   const key=JSON.stringify(others)
   if(key!==stamp){stamp=key;ctx.share(others.map(o=>[o.kind,o.x,o.z,o.turn]))}
   const filled=new Set((reply?.waiting??[]).map(p=>p.barrel)),state=standing.map(s=>[s.id,s.x,s.z,s.turn,filled.has(s.id)].join()).join('/')

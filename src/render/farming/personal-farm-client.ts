@@ -1,5 +1,6 @@
 import {validPersonalFields,visiblePersonalPlots,type PersonalField} from '../../world/farming/personal-farm-view.ts'
 import type {FreePlot} from '../../world/farming/free-farm-save.js'
+import {coversBed} from '../../world/farming/common-farm-obstacle.ts'
 import type {Region} from '../../world/terrain.ts'
 export function personalFarmClient(token:string,world:string,clock=Date.now,endpoint:'/api/common-farm'|'/api/personal-farm'='/api/common-farm'){
  let fields:PersonalField[]=[],pending:Promise<boolean>|undefined,next=0,lastRead=-Infinity,confirmed=-Infinity,failed=true,wasHint=false,pendingHint=false
@@ -31,7 +32,7 @@ export function personalFarmClient(token:string,world:string,clock=Date.now,endp
  function occupied(seat:number,region:Region,seed:number,x:number,z:number){
   // Only new land placement calls this. On failed/stale data keep the last
   // visible crops, but do not create a conflicting new plot.
-  return !ready()||fields.some(f=>f.seat!==seat&&f.plots.some(p=>p.region===region&&p.seed===seed&&Math.abs(p.x-x)<1.2&&Math.abs(p.z-z)<1.2))
+  return !ready()||fields.some(f=>f.seat!==seat&&coversBed(f.plots,region,seed,x,z))
  }
  let cached:FreePlot[]=[],lastOwn:readonly FreePlot[]|undefined,lastFields:PersonalField[]|undefined,lastStamp='',lastSeat=-1
  function plots(own:readonly FreePlot[],seat:number){

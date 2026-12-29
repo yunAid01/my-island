@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {greenLanes,jetty,outside} from '../../../world/homestead/harbor-green.ts'
+import {longShoreGap} from '../../../world/homestead/long-shore.ts'
 import {homeHeight} from '../../../world/home.ts'
 import {rise,span} from '../../../world/harbor.ts'
 import {lamps} from '../../grand-station/kit.ts'
@@ -23,6 +24,8 @@ function seaWall(k:Joiner){
  for(const p of rim){
   const l=Math.hypot(p[0]-last[0],p[1]-last[1]);if(l<.62)continue
   const x=(p[0]+last[0])/2,z=(p[1]+last[1])/2,ry=Math.atan2(p[0]-last[0],p[1]-last[1]),out=[Math.cos(ry)*-1.6,Math.sin(ry)*1.6] as const;last=p;row++
+  // No sea on the side where the east arm now joins the lawn.
+  if(longShoreGap(x,z)>0)continue
   if(Math.abs(x-jetty.x)<jetty.half+.2&&z>90||greenLanes[0].some(([a,b])=>Math.hypot(x-a,z-b)<2.2))continue
   const low=Math.min(floor(x+out[0],z+out[1]),floor(x-out[0],z-out[1])),rows=Math.max(1,Math.min(5,Math.ceil((.05-low)/.34)))
   for(let r=0;r<rows;r++)k.within(x,-.08-r*.34,z,{ry},()=>k.box(stones[(row*3+r*5)%4]!,0,0,(r%2-.5)*.22,.5+.06*Math.sin(row*3+r),.33,l-.03,undefined,.05))

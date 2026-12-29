@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {sceneryBatch} from './scenery-pass.ts'
+import {nearLongLane} from '../world/homestead/long-shore.ts'
 import {concertSite,districtLanes} from '../world/harbor-district.ts'
 import {homeHeight} from '../world/home.ts'
 import {gardenLane,homeLots,nearGardenLane} from '../world/community.ts'
@@ -142,7 +143,8 @@ export function gardenWalk(scene:T.Scene){
  const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||
   [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||x<4&&z>pierHead-.2
  for(const k of kerbs(paved.loops,.59)){
-  if(doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
+  // The friends' lane runs into the road down the east arm.
+  if(k.x>80&&nearLongLane(k.x,k.z)||doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
   // A paving triangle can straddle a bank. Bed its kerb in the local soil.
   const bed=Math.min(level(k.x,k.z)-.013,homeHeight(k.x/span,k.z/span)*rise+.065)
   curb(point(k.x,k.z),k.yaw,k.length*.965,.2,.09,bed)

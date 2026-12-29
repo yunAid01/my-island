@@ -1,3 +1,4 @@
+import {placeReach,worldReach} from '../src/world/home-bounds.js'
 import {validWhaleSightings} from '../src/world/whale-sightings.js'
 import {validAttendance} from '../src/world/attendance.js'
 import {validBuild} from '../src/world/build/save.js'
@@ -154,7 +155,7 @@ function settlement(s,role){
    if(item.length===1)return true
    if(item.length!==4)return false
    const [,x,z,turn]=item
-   if(![x,z].every(n=>Number.isInteger(n)&&Math.abs(n)<=150)||!natural(turn)||turn>3)return false
+   if(![x,z].every(n=>Number.isInteger(n)&&Math.abs(n)<=placeReach)||!natural(turn)||turn>3)return false
    const key=x+','+z
    if(occupied.has(key))return false
    occupied.add(key)
@@ -256,5 +257,5 @@ export function validProfile(value,role){
   unique(gifts,5,n=>natural(n)&&n<5)&&tools.includes(tool)&&
   (fields(spot,['zone','seed','x','z','yaw'])||
    fields(spot,['zone','seed','x','z','yaw','route'])&&spot.route===2&&spot.seed===0&&spot.zone!=='home')&&regions.includes(spot.zone)&&natural(spot.seed)&&spot.seed<100&&
-  [spot.x,spot.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=220)&&Number.isFinite(spot.yaw)
+  [spot.x,spot.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=worldReach)&&Number.isFinite(spot.yaw)
 }
