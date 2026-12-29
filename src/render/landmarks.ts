@@ -77,7 +77,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  if(id==='desert'){
   for(const [x,z,w] of [[-5,-4,4],[4,-5,3.4],[7,-1,2]] as const){
    const g=at(x,z,true)
-   pyramid(g,w)
+   pyramid(g,w,(u,v)=>(height(id,x+u/span,z+v/span,seed)-g.position.y)*rise)
   }
  }
  if(id==='squirrel'){

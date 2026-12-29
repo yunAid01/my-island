@@ -31,6 +31,7 @@ test('plants and kerbs rest on the drawn ground, and a tilled bed clears only it
   assert.ok(triangles<90000,id+' aggregate verge triangles '+triangles)
   for(const mesh of node.children){
    assert.ok(mesh.userData.owned&&mesh.count>0)
+   if(mesh.name==='coast-rocks')continue // half sunk in the shallows, checked with the coast
    for(let i=0;i<mesh.count;i+=17){
     mesh.getMatrixAt(i,at)
     const {12:x,13:y,14:z}=at.elements

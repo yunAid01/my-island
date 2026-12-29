@@ -1,4 +1,5 @@
-import {height,type Region} from './terrain.ts'
+import type {Region} from './terrain.ts'
+import {expeditionHeight} from './expedition-expansion.ts'
 import {hillPierSolid} from './homestead/hill-park.ts'
 import {roadDeck} from './homestead/roads.ts'
 import {harbor,onPier} from './harbor.ts'
@@ -19,7 +20,7 @@ export function shoreLevel(id:Region,seed:number,x:number,z:number){
   const a=u/span,b=v/span
   if(id==='home'&&meadowPool(u,v)>-.5)return 0
   if(id==='amazon'&&Math.hypot(a,b)<9||id==='desert'&&Math.hypot(a*.78,b-1)<3)return 0
-  return smooth(-.68,-.88,height(id,a,b,seed))
+  return smooth(-.68,-.88,expeditionHeight(id,a,b,seed))
  }
  let level=sea(x,z)
  for(const radius of [3,6,9,12,15,18]){

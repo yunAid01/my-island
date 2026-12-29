@@ -3,6 +3,7 @@ import {trees} from '../../../src/world/walk.ts'
 import {span} from '../../../src/world/scale.ts'
 import {forageSites,logBook} from '../../../src/world/forage.ts'
 import {islandTrees} from '../../../src/world/island-trees.ts'
+import {ground} from '../../../src/world/journey.ts'
 import {catalog,regions} from './rules.mjs'
 
 // Server-trusted seeds, one immutable registered expedition per island in this
@@ -13,7 +14,8 @@ export function actualCatalog(seeds=fixedSeeds){
  const sites=[
   ...trees.map(([x,z],slot)=>({region:'home',seed:0,kind:'tree',slot,x:x*span,z:z*span})),
   ...forageSites().map(site=>({region:'home',seed:0,...site})),
-  ...regions.slice(1).flatMap(region=>islandTrees(region,seeds[region]).map(({x,z},slot)=>({region,seed:seeds[region],kind:'tree',slot,x,z})))
+  // The registered catalogue holds the first woods; trees of the later outer land are numbered after them.
+  ...regions.slice(1).flatMap(region=>islandTrees(region,seeds[region]).filter(({x,z})=>ground(region,seeds[region],x,z)!==null).map(({x,z},slot)=>({region,seed:seeds[region],kind:'tree',slot,x,z})))
  ]
  // Receipt order must equal the deployed personal timber pouch's append-only order.
  if(logBook.map(item=>item.id).join()!==regions.slice(1).join())throw Error('Timber receipt order mismatch')

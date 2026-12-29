@@ -1,20 +1,23 @@
 import * as T from 'three'
 import { insects } from '../world/insects.ts'
-const thorax=new T.SphereGeometry(1,10,7)
+const thorax=new T.SphereGeometry(1,12,8)
 const pin=new T.CylinderGeometry(1,1,1,5)
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:T.DoubleSide})
 const ink=0x35243f,pearl=0xfff1bf
 function pieces(){
- const xyz:number[]=[],colors:number[]=[],p=new T.Vector3(),tint=new T.Color()
- const put=(c:number,x:number,y:number,z:number)=>{
-  xyz.push(x,y,z)
+ const xyz:number[]=[],normals:number[]=[],colors:number[]=[],p=new T.Vector3(),n=new T.Vector3(),tint=new T.Color(),turn=new T.Matrix3()
+ const put=(c:number,x:number,y:number,z:number,nx=0,ny=1,nz=0)=>{
+  xyz.push(x,y,z);normals.push(nx,ny,nz)
   tint.setHex(c);colors.push(tint.r,tint.g,tint.b)
  }
  function append(geo:T.BufferGeometry,m:T.Matrix4,c:number){
-  const position=geo.getAttribute('position'),index=geo.index!
+  // Shells and limbs keep the round shading of the ball or pin they came from.
+  const position=geo.getAttribute('position'),normal=geo.getAttribute('normal'),index=geo.index!
+  turn.getNormalMatrix(m)
   for(let i=0;i<index.count;i++){
    p.fromBufferAttribute(position,index.getX(i)).applyMatrix4(m)
-   put(c,p.x,p.y,p.z)
+   n.fromBufferAttribute(normal,index.getX(i)).applyNormalMatrix(turn)
+   put(c,p.x,p.y,p.z,n.x,n.y,n.z)
   }
  }
  function bead(c:number,x:number,y:number,z:number,w:number,h=w,d=w){
@@ -29,14 +32,16 @@ function pieces(){
  function fan(c:number,x:number,z:number,points:[number,number][],lift=0){
   points.forEach(([u,v],i)=>{
    const [a,b]=points[(i+1)%points.length]!
-   put(c,x,.02+lift,z);put(c,u,lift,v);put(c,a,lift,b)
+   // Lit from the side its corners wind towards, or the underside shades the top.
+   const up=(v-z)*(a-x)-(u-x)*(b-z)<0?-1:1
+   put(c,x,.02+lift,z,0,up,0);put(c,u,lift,v,0,up,0);put(c,a,lift,b,0,up,0)
   })
  }
  function finish(){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  geo.computeVertexNormals()
+  geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
   return geo
  }
  return {bead,joint,fan,finish}
