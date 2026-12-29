@@ -27,7 +27,8 @@ function arches(k:Joiner){
    const h=-6.3+(c+.5)*7.4/12,color=h< -2.2?[0x8f9287,0xa2a092][c%2]!:h<-.9?deep:[warm,0xd2c1a6,0xe0d1b6][c%3]!
    k.pole(color,x,h,w,1.05,7.4/12-.024,undefined,.045)
   }
-  k.cone(cap,x,1.6,w,1.15,1.1);k.pole(deep,x,-1.5,w,1.25,.5)}}
+  // A low weathered cap of two courses sheds the spray.
+  k.pole(warm,x,1.2,w,1.13,.22,undefined,.06);k.ball(deep,x,1.28,w,1.02,.42,1.02);k.pole(deep,x,-1.5,w,1.25,.5)}}
 }
 function walk(k:Joiner){
  const n=66,run=long/n
