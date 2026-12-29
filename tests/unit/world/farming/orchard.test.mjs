@@ -25,6 +25,7 @@ test('choose a plot and tree species, grow, sell ripe fruit once, chop and regro
  assert.equal(orchardAction(s,'create',0,0,0),'')
  assert.ok(validOrchard(s.orchard))
  assert.equal(s.orchard.trees.length,6)
+ s.miles=500;assert.equal(orchardAction(s,'expand',0,0,0),'')
  for(const i of fruitTrees.keys()){
   const tree=fruitTrees[i]
   const before=s.miles
@@ -47,7 +48,7 @@ test('choose a plot and tree species, grow, sell ripe fruit once, chop and regro
   assert.ok(orchardAction(s,'chop',i,i,t+3600099))
   assert.equal(treeStage(cut,t+3600100),'ripe')
  }
- assert.equal(s.wood,9)
+ assert.equal(s.wood,3*fruitTrees.length)
  assert.deepEqual(settlement(JSON.stringify(s)).orchard,s.orchard)
 })
 

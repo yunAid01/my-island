@@ -7,7 +7,7 @@ import {validWatercraft,type WatercraftKit} from './watercraft.js'
 import {validFishingKit,type FishingKit} from './fishing-kit.js'
 import {validRack,type RareRack} from './rare-weapons.ts'
 import {buyWorms,validFruit} from './provisions.ts'
-import {validPicked} from './fruit-picking.ts'
+import {validPicked} from './fruit-picking.ts';import {validWoods,type Woods} from './timber/woods-save.js'
 import {validBait,consumeBait,type BaitStock} from './bait.ts'
 import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
@@ -35,7 +35,7 @@ const empty=():Plot=>({crop:-1,watered:-1,dug:false})
 const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],miles:130,wood:0,axe:false,can:false,built:false,levels:[0,0],
  stock:[0,0,0],plots:plotCenters.map(empty),cut:trees.map(()=>0),caught:0,harvested:0})
 export type Settlement=ReturnType<typeof fresh> & {
- isles?:Record<string,number>,furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,roomFinishes?:RoomFinishes,aquarium?:number,cupboard?:number[],dishes?:number[]
+ isles?:Record<string,number>,woods?:Woods,furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,roomFinishes?:RoomFinishes,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],picked?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
  defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,build?:string,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,attendance?:Attendance
 }
@@ -62,7 +62,7 @@ export function settlement(data:string|null):Settlement{
   if(!validRack(v.relics))delete v.relics
   if(!validForged(v.forged))delete v.forged
   if(!validFruit(v.fruit))delete v.fruit
-  if(!validPicked(v.picked,trees.length))delete v.picked
+  if(!validPicked(v.picked,trees.length))delete v.picked;if(!validWoods(v.woods))delete v.woods
   if(!validBait(v.bait))delete v.bait
   if(!validGarage(v.garage))delete v.garage
   if(v.fireUntil!==undefined&&!natural(v.fireUntil))delete v.fireUntil

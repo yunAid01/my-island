@@ -36,10 +36,6 @@ export const enamel={
   1,
   2
  ],
- "apple": [
-  1,
-  3
- ],
  "cherry": [
   1,
   4

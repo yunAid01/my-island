@@ -1,5 +1,6 @@
 import {fish,type Journal} from '../fishing/catalog/fishing.ts'
 import {fruitTrees} from '../provisions.ts'
+import {wholeRow} from '../timber/woods-save.js'
 import {crops,produceName,type Settlement} from '../settlement.ts'
 import {emptyForage} from '../forage.ts'
 import {fits,stackLimit,type BarrelKind,type GiftLog,type Outgoing,type Parcel} from './gift-store.js'
@@ -35,7 +36,7 @@ function add(bag:Bag,id:string,n:number){
   else book[key]={count:n,total:0,best:fish.find(f=>f.name===key)!.size}
   // A gift is new to its owner; a returned one was already counted.
   if(n>0)book[key]!.total=Math.max(book[key]!.total,book[key]!.count+Number(!!book[key]!.donated))
- }else if(shelf==='fruit'){const next=[...home.fruit??[0,0,0]];next[i]=next[i]!+n;home.fruit=next}
+ }else if(shelf==='fruit'){const next=wholeRow(home.fruit);next[i]=next[i]!+n;home.fruit=next}
  else if(shelf==='crop'){while(home.stock.length<=i)home.stock.push(0);home.stock[i]=home.stock[i]!+n}
  else{home.forage??=emptyForage();home.forage[field[i]!.key]+=n}
 }

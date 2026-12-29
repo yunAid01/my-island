@@ -1,19 +1,12 @@
 import * as T from 'three'
 
-// The source Blender palette separates spur, petiole, glint and fruit.
-// Tag all four for picking, so no stalk or floating leaf survives a harvest.
-const picked=new Set([0xf42c2a,0xff3f24,0xff4a24,0xe92d27,0x59382a,0xb2da41,0xffdca5])
+// The source Blender palette tells the bark and the blossom from the leaves.
 const timber=new Set([0x8a4c43,0x77413b,0x67352f,0xbf7652,0x7b3f39])
-export function plantPart(cherry:boolean,paint:number){
- if(cherry)return timber.has(paint)?0:paint===0xfff2df||paint===0xffb52a?2:1
- if(picked.has(paint))return 3
- const red=paint>>16,green=(paint>>8)&255
- return green>red?1:0
-}
+export const plantPart=(paint:number)=>timber.has(paint)?0:paint===0xfff2df||paint===0xffb52a?2:1
 
 // Folded blades rise from the real crown surface, including its back.
 // One indexed mesh. Smooth normals across the crease but keep the Blender normals.
-export function leafSprays(g:T.BufferGeometry,cherry=false){
+export function leafSprays(g:T.BufferGeometry){
  const {position:p,normal:n,color:c,plantPart:part}=g.attributes
  const xyz:number[]=[],rgb:number[]=[],indices=Array.from(g.index!.array),parts=Array.from(part!.array)
  const dirs:number[]=[]
@@ -33,19 +26,19 @@ export function leafSprays(g:T.BufferGeometry,cherry=false){
   sites.push(i)
  }
  const pairs=Math.min(213,sites.length)
- const sun=new T.Color(cherry?0xffc4d9:0xc4dd59)
+ const sun=new T.Color(0xffc4d9)
  for(let j=0;j<pairs;j++){
   const i=sites[Math.floor(j*sites.length/pairs)]!
   normal.fromBufferAttribute(n!,i).normalize()
   base.fromBufferAttribute(p!,i).addScaledVector(normal,-.035)
   const turn=j*2.4
   for(const s of [-1,1]){
-   const a=turn+s*.74,length=(cherry?.245:.315)*(.94+.24*Math.cos(4*j+s))
+   const a=turn+s*.74,length=.245*(.94+.24*Math.cos(4*j+s))
    axis.set(Math.cos(a),-.71,Math.sin(a))
    axis.addScaledVector(normal,-axis.dot(normal)).normalize()
    side.crossVectors(normal,axis)
    tint.fromBufferAttribute(c!,i).multiplyScalar(1.08+.23*Math.sin(j*1.6+s))
-   tint.lerp(sun,cherry?.19:.13)
+   tint.lerp(sun,.19)
    function point(u:number,v:number,h:number,f:number){
     pos.copy(base).addScaledVector(axis,length*u).addScaledVector(side,length*v).addScaledVector(normal,length*h)
     xyz.push(pos.x,pos.y,pos.z)

@@ -1,81 +1,29 @@
+import type * as T from 'three'
 import {islandNow} from '../island-time.ts'
-import * as T from 'three'
 import type {IslandId} from '../world/islands.ts'
 import {treeRadius,stumpRadius} from '../world/tree-footprint.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
-import {chopTree,islandTrees,restoreCuts,woodKinds,treeBlocked,type IslandTree} from '../world/island-trees.ts'
-import {rise,span} from '../world/harbor.ts'
+import {chopTree,islandTrees,restoreCuts,treeBlocked,type IslandTree} from '../world/island-trees.ts'
 import type {Settlement} from '../world/settlement.ts'
+import {plantIsland} from './timber/island-planting.ts'
 import {islandStorage} from './island-storage.ts'
-import {islandWood} from './island-wood.ts'
-import {sceneryBatch} from './scenery-pass.ts'
-import {treeFall} from './settlement-view.ts'
 import {coconut,pickCoconuts} from '../world/fruit-picking.ts'
 import type {SharedResources} from './resource-sync.ts'
 import {logBook} from '../world/forage.ts'
-function plant(parent:T.Group,id:IslandId,trees:readonly IslandTree[]){
- const root=new T.Group()
- root.name='island-forest'
- root.scale.set(1/span,1/rise,1/span)
- parent.add(root)
- const poses=trees.map(p=>{
-  const g=new T.Group()
-  g.position.set(p.x,p.y,p.z)
-  g.scale.set(p.width,p.height,p.width)
-  g.rotation.y=p.angle
-  return g
- })
- const fall=treeFall(root,poses,true)
- root.traverse(o=>{
-  if(o instanceof T.InstancedMesh){
-   o.userData.ownGeometry=o.name!=='orchard-leaves'
-   o.userData.ownMaterial=true
-  }
- })
- const batches=woodKinds[id].map(kind=>{
-  const models=poses.filter((_,i)=>trees[i]!.kind===kind)
-  const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:.89,side:T.DoubleSide,shadowSide:T.BackSide})
-  return (kind==='palm'?[false,true]:[false]).map(bare=>{
-  const mesh=new T.InstancedMesh(islandWood(id,kind,bare),material,models.length)
-  mesh.castShadow=mesh.receiveShadow=true
-  mesh.name='forest-'+kind+(bare?'-picked':'')
-  mesh.userData.owned=mesh.userData.awayTree=true
-  sceneryBatch(mesh)
-  root.add(mesh)
-  return {models,mesh,bare}
-  })
- }).flat()
- const matrix=new T.Matrix4()
- return (cuts:number[],index:number,age:number,now:number,picked:(i:number)=>boolean)=>{
-  fall(cuts,Number.isFinite(age)?'chop':'',index,age,now)
-  for(const {models,mesh,bare} of batches){
-   mesh.count=0
-   for(const pose of models){
-    if(!pose.visible||picked(poses.indexOf(pose))!==bare)continue
-    matrix.identity()
-    for(let p:T.Object3D|null=pose;p&&p!==root;p=p.parent){
-     p.updateMatrix()
-     matrix.premultiply(p.matrix)
-    }
-    mesh.setMatrixAt(mesh.count++,matrix)
-   }
-   mesh.visible=mesh.count>0
-   mesh.boundingSphere=null
-   mesh.instanceMatrix.needsUpdate=true
-  }
- }
-}
-
+import {treeName} from '../world/timber/home-trees.ts'
+import type {Woods} from './timber/friends.ts'
 export function islandForest(parent:T.Group,active:()=>number){
  let zone='',key='',index=-1,nextGrowth=Infinity,animating=false,rests:number[]=[],hold=0
  let island:IslandId|undefined,seed=0,shared:SharedResources|null|undefined,sharedRevision=-2
  let trees:readonly IslandTree[]=[],cuts:number[]=[],radii:number[]=[]
- let draw:ReturnType<typeof plant>|undefined
+ let draw:ReturnType<typeof plantIsland>|undefined
+ // A friend's tree on its way down, seen from here.
+ let remote:{slot:number,start:number}|undefined
  const temporary=new Map<string,string>()
  function clear(){
   island=undefined
   rests=[];hold=0
-  zone=key='';index=-1;trees=[];cuts=[];radii=[];draw=undefined;animating=false
+  zone=key='';index=-1;trees=[];cuts=[];radii=[];draw=undefined;animating=false;remote=undefined
  }
  const fruitKey=()=>key+'.fruit'
  function load(now:number){
@@ -89,6 +37,10 @@ export function islandForest(parent:T.Group,active:()=>number){
  function tick(age:number){
   if(!draw)return
   const now=islandNow(),current=zone+'.'+active()
+  if(remote&&!Number.isFinite(age)&&current===key){
+   const u=(now-remote.start)/1000
+   if(u<farmDuration){age=u;index=remote.slot}else remote=undefined
+  }
   if(current!==key){
    key=current;index=-1;load(now);nextGrowth=0
   }else if(shared&&shared.revision()!==sharedRevision)nextGrowth=0
@@ -110,7 +62,7 @@ export function islandForest(parent:T.Group,active:()=>number){
   island=id;seed=variant
   zone='kkuik.forest.v1.'+id+'.'+seed
   trees=islandTrees(id,seed)
-  draw=plant(parent,id,trees)
+  draw=plantIsland(parent,id,trees)
   tick(Infinity)
  }
  function nearest(x:number,z:number,range:number){
@@ -137,17 +89,31 @@ export function islandForest(parent:T.Group,active:()=>number){
   catch{temporary.set(fruitKey(),value)}
   return '코코넛 '+coconut.count+'개를 따서 팔았어 · +'+coconut.miles+'마일'
  }
- function chop(tree:IslandTree,home:Settlement){
+ function store(){
+  const value=JSON.stringify(cuts)
+  try{islandStorage.setItem(key,value);temporary.delete(key)}
+  catch{temporary.set(key,value);return false}
+  return true
+ }
+ function chop(tree:IslandTree,home:Settlement,from:{x:number,z:number}){
   const i=trees.indexOf(tree),now=islandNow()
   if(shared||!island||i<0||key!==zone+'.'+active())return
   load(now)
   if(!chopTree(home,cuts,i,now,island)){nextGrowth=0;return}
-  index=i
+  index=i;remote=undefined
   const reward=logBook.find(p=>p.id===island)!.name+' 1개 · 목재 3개 · +30마일'
-  const value=JSON.stringify(cuts)
-  try{islandStorage.setItem(key,value);temporary.delete(key)}
-  catch{temporary.set(key,value);return reward+' · 그루터기는 이번 접속 동안만 남아.'}
-  return reward+' · 1시간 뒤에 다시 자라.'
+  const kept=store()
+  return {note:reward+(kept?' · 1시간 뒤에 다시 자라.':' · 그루터기는 이번 접속 동안만 남아.'),until:cuts[i]!,yaw:Math.atan2(from.x-tree.x,from.z-tree.z)}
  }
- return {show,clear,tick,nearest,chop,fruit,pick,slot:(tree:IslandTree)=>trees.indexOf(tree),shared:(sync?:SharedResources|null)=>{shared=sync;nextGrowth=0},blocked:(x:number,z:number)=>treeBlocked(trees,x,z,radii)}
+ const woods:Woods={
+  zone:()=>island&&!shared?island+'.'+seed:undefined,
+  cuts:()=>cuts.map((until,slot)=>[slot,until] as const),
+  hear(slot,until,yaw){
+   const now=islandNow()
+   if(slot>=trees.length||!key||until<=(cuts[slot]??0))return
+   if(yaw!==undefined&&cuts[slot]!<=now)remote={slot,start:now}
+   cuts[slot]=until;store();nextGrowth=0
+  }
+ }
+ return {woods,name:treeName,crop:()=>'coconut' as const,show,clear,tick,nearest,chop,fruit,pick,slot:(tree:IslandTree)=>trees.indexOf(tree),shared:(sync?:SharedResources|null)=>{shared=sync;nextGrowth=0},blocked:(x:number,z:number)=>treeBlocked(trees,x,z,radii)}
 }

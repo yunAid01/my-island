@@ -28,13 +28,13 @@ export function homePlot(role:number){
  }
  root.add(k.bake('home-fence'))
  const garden=group(root)
- const put=(kind:'apple'|'posy',x:number,z:number,size:number)=>{
+ const put=(x:number,z:number,size:number)=>{
   const at=[h.x+x,h.z+z] as const
   if(nearHomeRoad(at[0],at[1],1.9))return
-  const m=atelierMesh(kind);m.position.set(at[0],floor(...at),at[1]);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)
+  const m=atelierMesh('posy');m.position.set(at[0],floor(...at),at[1]);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)
  }
- for(let i=0;i<13;i++)for(const s of [-1,1])put('posy',s*(11.2+.25*Math.sin(i*2)),2.4+i*.85,.8+.2*Math.sin(i*5))
- for(const [x,z] of [[-8.6,-4.6],[8.4,-5.2],[-12.6,-1.4],[12.8,-2]] as const)for(let i=0;i<3;i++)put('posy',x+Math.cos(i*2.1)*1.3,z+Math.sin(i*2.1)*1.1,.9)
+ for(let i=0;i<13;i++)for(const s of [-1,1])put(s*(11.2+.25*Math.sin(i*2)),2.4+i*.85,.8+.2*Math.sin(i*5))
+ for(const [x,z] of [[-8.6,-4.6],[8.4,-5.2],[-12.6,-1.4],[12.8,-2]] as const)for(let i=0;i<3;i++)put(x+Math.cos(i*2.1)*1.3,z+Math.sin(i*2.1)*1.1,.9)
  batch(garden)
  return root
 }

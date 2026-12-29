@@ -5,19 +5,16 @@ import {stage,type Settlement} from '../world/settlement.ts'
 import {homestead,plotCenters} from './homestead.ts'
 import {dugRows} from './joined-field.ts'
 import {group,batch} from './toys.ts'
-import {atelierGeometry,bareAppleTree} from './atelier.ts'
 import {forms} from './forms.ts'
 import {farmContact,farmDuration} from '../world/farm-motion.ts'
 import {buildingSite,constructionDuration} from './construction.ts'
 import {mainHomes} from '../world/main-homes.ts'
 import {legacyHouseRole} from './island-storage.ts'
 
-export function settlementView(home:T.Scene,trees:T.Group[]){
+export function settlementView(home:T.Scene){
  const garden=homestead(home)
  const root=group(home)
  root.scale.set(1/span,1/rise,1/span)
- const crowns=trees.map(t=>t.getObjectByName('atelier-apple') as T.Mesh|undefined)
- const orchard=treeFall(root,trees)
  let siteView:ReturnType<typeof buildingSite>|undefined
  const furrows=plotCenters.map(([x,z])=>{
   const bed=group(root,x,0,z)
@@ -25,7 +22,7 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   batch(bed)
   return bed
  })
- return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=islandNow(),treeNow=now,picking=-1)=>{
+ return (s:Settlement,t:number,action:string,index:number,elapsed:number,now=islandNow())=>{
   const adding=action==='upgrade'&&legacyHouseRole(index)>=0
   if(adding){
    siteView??=buildingSite(root)
@@ -36,18 +33,12 @@ export function settlementView(home:T.Scene,trees:T.Group[]){
   const levels=adding?s.levels.map((n,i)=>index===i?n-1+progress:n):s.levels
   garden(s.plots.map(p=>stage(p,now)),s.plots.map(p=>p.crop),levels,t)
   furrows.forEach((f,i)=>f.visible=s.plots[i]!.dug)
-  crowns.forEach((mesh,i)=>{
-   // The apple stays on the branch until the reaching hand gets to it.
-   const waiting=picking===i&&elapsed<farmContact
-   if(mesh)mesh.geometry=waiting||(s.picked?.[i]??0)<=treeNow?atelierGeometry('apple'):bareAppleTree()
-  })
-  orchard(s.cut,action,index,elapsed,treeNow)
  }
 }
 
 // Faceted bark, flared roots and eccentric growth rings share a single surface.
 // The cut faces are inlaid, not overlapping planes that flicker at a distance.
-function timber(stump:boolean){
+export function timber(stump:boolean){
  const positions:number[]=[],colors:number[]=[],tint=new T.Color()
  const n=20,half=stump?.31:.447,radius=stump?.61:.204
  const contour=(r:number,y:number,flare=0)=>Array.from({length:n},(_,i)=>{

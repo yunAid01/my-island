@@ -76,7 +76,7 @@ export async function startAccountPreview({parent,ticket,adapter,clock=Date.now,
   if(batch){
    const checkpoint=()=>{movement.reset();batch!.askWork()},settled=()=>batch!.settled()
    if(session.farm){const field=accountCommonField(render.scene),farm=await accountFarmRenderControls(session.farm,lease.worldId,panel,checkpoint,settled);work=farm;drawWork=t=>field(farm.view(),t)}
-   else if(session.resource){const tree=accountSharedTreeView(render.scene,world.base.orchard),resource=await accountResourceRenderControls(session.resource,lease.worldId,panel,checkpoint,settled);work=resource;drawWork=()=>tree(resource.view(),local)}
+   else if(session.resource){const tree=accountSharedTreeView(world.base.woods),resource=await accountResourceRenderControls(session.resource,lease.worldId,panel,checkpoint,settled);work=resource;drawWork=()=>tree(resource.view(),local)}
    work?.confirmed(local)
   }
   render.camera.position.set(0,11,20);render.camera.lookAt(0,1,0)

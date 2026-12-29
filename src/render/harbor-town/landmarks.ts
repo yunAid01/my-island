@@ -5,7 +5,6 @@ import type {Kit} from '../shop-room.ts'
 import {melt,limb,ball,both,sculpt} from '../soft-form.ts'
 import {quayProps} from '../../world/harbor-town/quay.ts'
 import {waterMaterial} from '../waterpark/parts.ts'
-import {islandWood} from '../island-wood.ts'
 import {archTrim,blue,brass,dome,rope,stone,timber,turned,type Lamps} from './masonry.ts'
 
 const at=(id:string)=>quayProps.find(p=>p.id===id)!
@@ -79,10 +78,8 @@ export function landmarks(parent:T.Object3D,glow:Lamps){
  const k=joiner(919)
  fountain(k);gantry(k);anchor(k);beacon(k,glow);tetrapods(k)
  const palms=quayProps.filter(p=>p.id==='palm')
+ // The palms themselves grow with every other tree, in `timber/home-trees.ts`.
  for(const {x,z} of palms){turned(k,stone.white,x,0,z,[[.62,0],[.66,.1],[.6,.44],[.7,.5],[.7,.58],[.5,.58],[.48,.46],[0,.46]],20);k.box(blue.roof,x,.27,z+.63,.5,.12,.04)}
  const sights=k.bake('harbor-landmarks');tileGeometry(sights.geometry,8);parent.add(sights)
  const {x,z}=at('whale-fountain'),pool=new T.Mesh(new T.CircleGeometry(1.42,36),waterMaterial());pool.rotation.x=-Math.PI/2;pool.scale.y=.77;pool.position.set(x,.47,z);pool.name='fountain-water';parent.add(pool)
- const g=islandWood('desert','palm').clone(),tree=new T.InstancedMesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),palms.length),q=new T.Object3D()
- palms.forEach((p,i)=>{q.position.set(p.x,.4,p.z);q.rotation.y=i*2.1+.4;q.scale.setScalar(.66+.07*(i%3));q.updateMatrix();tree.setMatrixAt(i,q.matrix)})
- tree.castShadow=tree.receiveShadow=true;tree.name='harbor-palms';tree.computeBoundingSphere();parent.add(tree)
 }

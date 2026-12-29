@@ -1,4 +1,5 @@
-import {shopRow,fruitPhotos} from '../workshop/shop-row.ts'
+import {shopRow} from '../workshop/shop-row.ts'
+import {fruitPhoto} from '../trees/fruit-photo.ts'
 import {fruitTrees,orchardStart,orchardCost,treeStage} from '../../world/farming/orchard.ts'
 import type {Settlement} from '../../world/settlement.ts'
 
@@ -12,13 +13,13 @@ export function remaining(ms:number){
 }
 export function treeSale(s:Settlement){
  return '<div id="orchard-seeds"><b>과수원 씨앗</b>'+button('open','내 과수원')+'</div>'+
-  fruitTrees.map((fruit,i)=>shopRow(fruitPhotos[i]!,fruit.name+' 씨앗 × '+(s.orchard?.seeds[i]??0)+
+  fruitTrees.map((fruit,i)=>shopRow({picture:fruitPhoto(i)},fruit.name+' 씨앗 × '+(s.orchard?.seeds[i]??0)+
    '<br><small>'+fruit.minutes+'분마다 판매 +'+fruit.sale+'마일</small>',
    button('buy'+i,fruit.price+'마일 구매',s.miles<fruit.price))).join('')
 }
 export function orchardPage(s:Settlement,kind:number,now:number){
  const orchard=s.orchard
- if(!orchard)return '<p>서쪽 들판 여섯 자리에 사과, 귤, 복숭아나무를 심어 봐. 한 번 심으면 열매가 계속 열려.</p>'+
+ if(!orchard)return '<p>서쪽 들판 여섯 자리에 사과, 귤, 복숭아, 배, 체리, 감, 레몬, 자두나무를 심어 봐. 한 번 심으면 열매가 계속 열려.</p>'+
   button('create','내 과수원 만들기 · 무료')+' '+button('shop','씨앗 사러 가기')
  const count=orchard.trees.length
  const upgrade=count===orchardStart?
