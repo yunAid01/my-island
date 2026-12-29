@@ -37,3 +37,4 @@
 - 상품 이미지(`designer/icons.ts`)는 시작 뒤에 따라오는 묶음에 들어가 첫 다운로드 상한에 영향을 주지 않는다.
 - 저장 검증 상한은 `server/profile-state.js`의 130이다. DB 변경은 없다. 다른 브랜치에서 옷을 추가했다면 이 다섯 벌 **뒤로** 번호를 옮겨야 한다.
 - 자세 확인: `tools/pilots/designer-fitting/poses.ts`, 매장·구매·재접속 확인: `browser-check.mjs`.
+- 펫 T1 옷 세 벌(`src/world/pet-team-kits.ts`, 조형 `src/render/pet-team-cuts.ts`)은 펫 숍 '티원' 탭에 있고 저장 번호는 58~60이다. 가격은 사람 옷과 같은 제안값이며, 새 펫 옷은 61부터 붙인다.

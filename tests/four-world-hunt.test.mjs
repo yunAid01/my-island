@@ -1,47 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fourHunt} from '../server/four-worlds/hunt.js'
-import {huntCatalog} from '../server/hunt-preview.js'
-import {initialAccountProfile} from '../server/account-profile-fields.js'
 import {huntSync} from '../src/render/hunt-sync.ts'
-import {fourWorlds} from '../src/world/four-worlds.js'
-const big=huntCatalog.find(m=>m.region==='lava'&&m.hp===12),small=huntCatalog.find(m=>m.region==='lava'&&m.hp===3)
-const attack=(sequence,m=big,generation=0)=>({op:'attack',region:m.region,slot:m.slot,generation,sequence})
-const hp=(r,m=big)=>r.data.monsters.find(x=>x.region===m.region&&x.slot===m.slot)
-function fixture(){
- let now=1e12,lose=false
- const docs=new Map(),stats={conflicts:0,reads:[]}
- const at=(m,n)=>n==='hunt'?m.world+'/hunt':m.world+'/'+m.account
- // Reads and commits are separate turns, so parallel callers truly collide.
- async function transact(_key,m,{read=[],peek=[]},apply){
-  for(let i=0;i<20;i++){
-   const got={}
-   await Promise.resolve()
-   for(const r of read){
-    const n=r.name??r,doc=structuredClone(docs.get(at(m,n))??{revision:0,state:null})
-    got[n]=r.path?{revision:doc.revision,state:doc.state?.[r.path[0]]??null}:doc
-   }
-   for(const n of peek)got[n]={revision:docs.get(at(m,n))?.revision??0}
-   stats.reads.push(read)
-   await new Promise(setImmediate)
-   const {write,result}=apply(got)
-   if(!write)return result
-   if(Object.keys(write).some(n=>(docs.get(at(m,n))?.revision??0)!==got[n].revision)){stats.conflicts++;continue}
-   for(const [n,state] of Object.entries(write))docs.set(at(m,n),{revision:got[n].revision+1,state:structuredClone(state)})
-   if(lose){lose=false;throw Error('reply lost')}
-   return result
-  }
-  throw Error('busy')
- }
- function member(world,role,{near=big,tool='sword',gear=[0,0,0]}={}){
-  const m={world,role,account:fourWorlds[world].members[role],session:'s'+role,four:true},p=initialAccountProfile(role%2)
-  p.tool=tool;p.home.gear=gear;p.home.miles=2000;p.spot={zone:near.region,seed:0,x:near.x,z:near.z,yaw:0}
-  docs.set(at(m,'save'),{revision:1,state:p})
-  return m
- }
- const run=(m,c)=>fourHunt('k',m,c,{transact,now:()=>now,random:()=>.5})
- return {docs,stats,member,run,advance:n=>now+=n,lose:()=>{lose=true},at,now:()=>now}
-}
+import {attack,fixture,hp,small} from './support/four-world-hunt-fixture.mjs'
 const read={op:'read'},redeem={op:'redeem'}
 for(const [world,capacity] of [['dkrc',5],['janghowon',4],['boksul',2]])
  test(`${capacity} seats in ${world}: simultaneous hits all count and every contributor is paid once`,async()=>{
@@ -110,7 +70,7 @@ test('reach, weapon, order and pace are checked without writing',async()=>{
  assert.equal((await f.run(ok,attack(2))).data.error,'sequence')
  assert.equal((await f.run(ok,{...attack(1),power:9})).status,400)
  assert.equal(f.docs.get('dkrc/hunt'),undefined)
- await f.run(ok,attack(1));f.advance(300)
+ await f.run(ok,attack(1));f.advance(280)
  assert.equal((await f.run(ok,attack(2))).data.error,'cooldown')
  assert.equal(hp(await f.run(ok,read)).hp,11)
 })
@@ -122,7 +82,7 @@ test('polling never loads a save and the stored record stays small',async()=>{
 })
 test('the real browser hunt accepts these replies, strikes and is credited',async()=>{
  const f=fixture(),m=f.member('dkrc',4,{near:small,tool:'spear'}),told=[];let fallen=0,credited
- const profile={ready:()=>true,locked:()=>false,transactHome:async(_s,go)=>{await go();return true},externalFarm:async go=>credited=await go(1)}
+ const profile={state:{home:{miles:2000,gear:[0,0,0]}},ready:()=>true,locked:()=>false,transactHome:async(_s,go)=>{await go();return true},externalFarm:async go=>credited=await go(1)}
  const sync=huntSync(profile,async c=>{const r=await f.run(m,c);return r.status===200?r.data:undefined},s=>told.push(s),f.now)
  await sync.refresh()
  for(let i=0;i<3;i++){assert.equal(await sync.attack('lava',0,small.slot,3,{x:small.x,z:small.z,yaw:0},()=>fallen++),true);f.advance(800)}

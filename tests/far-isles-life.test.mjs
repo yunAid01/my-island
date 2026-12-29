@@ -96,11 +96,11 @@ test('wheels stop at walls and never leave the ground',()=>{
 
 test('what the islands sell keeps its place in the wardrobe',()=>{
  assert.deepEqual(clothes.slice(130).map(c=>c.id),isleClothes.map(c=>c.id));unique(isleClothes.map(c=>c.id))
- assert.deepEqual(petClothes.slice(49),islePets);assert.equal(petClothes[46],undefined)
+ assert.deepEqual(petClothes.slice(49,58),islePets);assert.equal(petClothes[46],undefined)
  const rack=(n,worn=true)=>({owned:[n],trails:[],wearing:worn?{boksul:n}:{},trail:-1})
  for(const n of [0,45,49,57])assert.ok(validPetRack(rack(n)),'pet set '+n)
  for(const n of [46,48]){assert.ok(validPetRack(rack(n,false)));assert.equal(validPetRack(rack(n)),false,'a charm is not a dress')}
- assert.equal(validPetRack(rack(58,false)),false)
+ assert.equal(validPetRack(rack(61,false)),false)
 })
 
 test('island tackle is bought once, worn, and bait runs out',()=>{

@@ -89,7 +89,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   players[active].cast(angler.packet())
   partner.cast(nearbyPeer?.fishing,sampleAge)
   if(strike)players[active].strike(strike,attack)
-  if(id!=='home'&&nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,remoteAge+sampleAge)
+  if(nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,remoteAge+sampleAge)
   if(id==='moon')players.forEach((actor,i)=>{
    const lift=i!==active&&nearbyPeer?peerLift(nearbyPeer,sampleAge):jumpHeight(t-jumps[i]!)
    const body=portraitBodies[i]!

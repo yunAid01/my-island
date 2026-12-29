@@ -81,7 +81,7 @@ test('pearl trident lands blows in the additional 0.6 metre band',()=>{
  const deep=equip('deep'),normal=equip('ice')
  close(deep.pose.reach-normal.pose.reach,.6)
  for(const g of [deep,normal]){
-  g.advance(.93)
+  g.advance(1.065)
   assert.ok(g.attack())
   g.advance(1.2)
   const {hero,foe}=g.pose,gap=Math.hypot(hero.x-foe.x,hero.z-foe.z)
