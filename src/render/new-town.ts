@@ -1,4 +1,4 @@
-import {westStationLayout,stationTreeMap} from '../world/city.ts'
+import {westStationLayout} from '../world/city.ts'
 import {westStationApproach,westStationReserved} from '../world/homestead/west-station.ts'
 import {prepareKeepers} from './shop-crew.ts'
 import type * as T from 'three'

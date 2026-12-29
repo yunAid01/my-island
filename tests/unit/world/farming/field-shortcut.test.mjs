@@ -2,8 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fieldShortcut} from '../../../../src/world/field-shortcut.ts'
 import {duration,perform,settlement} from '../../../../src/world/settlement.ts'
-import {trees} from '../../../../src/world/walk.ts'
-import {span} from '../../../../src/world/harbor.ts'
 
 const beds=[[-17.5,11.6],[-14.5,11.6],[-17.5,14.4],[-14.5,14.4]]
 const front=i=>({x:beds[i][0],z:beds[i][1]+1.34})

@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 const pi=Math.PI,sides=[-1,1]
 const plum=0x613249,oak=0x8c4e36,berry=0xdb4053,teal=0x167974,honey=0xffbc42
-const peach=0xff9662,cream=0xfff0cc,foam=0xcdffef,mint=0x69d5b8,navy=0x234563
+const cream=0xfff0cc,foam=0xcdffef,navy=0x234563
 const flagColors=[berry,honey,0x29a2aa,0xff824c]
 const cube=new T.BoxGeometry(),gem=new T.IcosahedronGeometry(1,1)
 const wheel=new T.TorusGeometry(1,.117,6,20)
