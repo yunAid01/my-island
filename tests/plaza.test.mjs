@@ -7,6 +7,8 @@ import {freeGround} from '../src/world/village-decor.ts'
 import {readSpot} from '../src/world/resume.ts'
 import {clearance} from '../src/world/driving.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
+import {plaza,compass} from '../src/world/plaza.ts'
+import {plazaTree} from '../src/world/walk.ts'
 import {vehicles} from '../src/world/garage.ts'
 test('the entire courtyard and side lanes stay clear of cottage footprints',()=>{
  const people=settle('home',0).residents
@@ -43,7 +45,7 @@ test('all four homes have accessible porches and solid interiors, and the first 
  for(const x of [-4,4])assert.equal(ground('home',0,x*span,-4*span),0)
 })
 
-const tree={x:0,z:-1.6*span}
+const tree={x:0,z:-6}
 test('the central fir stops feet at the trunk instead of the canopy on all sides',()=>{
  for(let i=0;i<32;i++){
   const a=i*Math.PI/16
@@ -54,14 +56,14 @@ test('the central fir stops feet at the trunk instead of the canopy on all sides
    assert.deepEqual(readSpot(spot),inside?null:spot)
   }
  }
- let p={x:0,z:2}
+ let p={x:0,z:3}
  for(let i=0;i<60;i++)p=advance('home',0,p.x,p.z,0,-1,.05)
  assert.ok(p.z-tree.z>=1.15&&p.z-tree.z<=1.15+.28)
 })
 test('walking directions route around the trunk at close range and leave a clear front lane',()=>{
  const clear=(x,z)=>ground('home',0,x,z)!==null
  const end={x:0,z:tree.z+2.1}
- assert.deepEqual(route({x:0,z:2},end,clear),[end])
+ assert.deepEqual(route({x:0,z:4},end,clear),[end])
  let p={x:tree.x,z:tree.z-2}
  const path=route(p,end,clear)
  assert.ok(path.length>1)
@@ -71,7 +73,7 @@ test('walking directions route around the trunk at close range and leave a clear
   assert.ok(Math.hypot(p.x-tree.x,p.z-tree.z)<3)
  }
  assert.deepEqual(p,end)
- for(const [x,z] of [[0,-5],[0,-8],[-2,-10],[2,-10],[0,-12]]){
+ for(const [x,z] of [[0,-1],[0,-4],[-2,-6],[2,-6],[0,-8]]){
   assert.ok(clear(x,z))
   assert.equal(freeGround(x,z),false,'keep the lane free of placed furniture')
  }
@@ -114,4 +116,9 @@ test('an expanded orchard leaves a clear lane on both sides of the west path',as
    for(const [tx,tz] of orchardSites)assert.ok(Math.hypot(a-tx,b-tz)>=1.8,'tree on the promenade')
   }
  }
+})
+test('the fir and the star in the paving share the middle of the rings',()=>{
+ for(const p of [plazaTree,compass])assert.deepEqual([p.x,p.z],[plaza.x,plaza.z])
+ // The star's points reach past the trunk's grate and its rim stays on the court.
+ assert.ok(compass.rim*1.96/2.5>4&&compass.rim<plaza.rz-3.1)
 })

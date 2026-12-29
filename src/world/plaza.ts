@@ -1,7 +1,9 @@
 // The big square in the middle of the island: an oval court that takes in the
 // fir. Everyone's day turns round it.
 export const plaza={x:0,z:-6,rx:13,rz:11} as const
-export const compass={x:0,z:.4} as const
+// The star in the paving shares the middle of the rings with the fir, wide
+// enough for its points to reach out round the trunk. `rim` is its outer edge.
+export const compass={x:plaza.x,z:plaza.z,rim:7.1} as const
 export const inPlaza=(x:number,z:number,margin=0)=>Math.hypot((x-plaza.x)/(plaza.rx+margin),(z-plaza.z)/(plaza.rz+margin))<1
 // A point `out` metres beyond the rim, at an angle from the middle.
 export const plazaRim=(a:number,out=0)=>({x:plaza.x+(plaza.rx+out)*Math.cos(a),z:plaza.z+(plaza.rz+out)*Math.sin(a)})

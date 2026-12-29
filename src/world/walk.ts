@@ -1,6 +1,7 @@
 import {grovePlanting,groveScale,treeRadius} from './tree-footprint.ts'
 import {coast,river,bridge,groves,seededGroves} from './home.ts'
 import {span} from './harbor.ts'
+import {plaza} from './plaza.ts'
 export {coast}
 export const places=[[3,2],[-6,4],[6,-2],[0,-7],[-2,8]] as const
 export const trees=[[-7,-3],[-6,-6],[6,-6],[7,-4],[-3,-7],[3,-7],[-7,1],[7,1],[-5,5],[5,5]] as const
@@ -8,7 +9,9 @@ export const trees=[[-7,-3],[-6,-6],[6,-6],[7,-4],[-3,-7],[3,-7],[-7,1],[7,1],[-
 const oldHouses=[-4,4]
 // World units. Only the trunk and the walker's clearance are solid, even
 // though valid() receives the smaller terrain coordinates.
-export const plazaTree={x:0,z:-1.6*span,radius:1.15} as const
+export const plazaTree={x:plaza.x,z:plaza.z,radius:1.15} as const
+// Seeded scenery and saved slots still count round where the fir first stood.
+const firstFir={x:0,z:-1.6*span}
 export function groveBlocked(x:number,z:number,exactWalking:boolean){
  return exactWalking?groves.some(([a,b],i)=>Math.hypot(a-x,b-z)<treeRadius(grovePlanting[i]!,groveScale(a,b))/span):
   seededGroves.some(([a,b])=>Math.hypot(a-x,b-z)<.51)
@@ -24,7 +27,7 @@ export function valid(x:number,z:number,exactWalking=false,seeded=false){
   return Math.abs((x-h)*c-(z+4)*s)<.71 && Math.abs((x-h)*s+(z+4)*c-.047)<.58
  })) &&
  !trees.some(([a,b])=>Math.hypot(a-x,b-z)<.235) &&
- Math.hypot(x*span-plazaTree.x,z*span-plazaTree.z)>=plazaTree.radius
+ Math.hypot(x*span-(seeded?firstFir:plazaTree).x,z*span-(seeded?firstFir:plazaTree).z)>=plazaTree.radius
 }
 export function step(x:number,z:number,dx:number,dz:number,dt:number){
  const speed=4*Math.min(.05,Math.max(0,dt))/Math.max(1,Math.hypot(dx,dz))

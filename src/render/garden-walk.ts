@@ -7,7 +7,6 @@ import {gardenLane,homeLots,nearGardenLane} from '../world/community.ts'
 import {laneSign,laneStop,marketLane,shops} from '../world/high-street.ts'
 import {tailorCenter} from '../world/tailor-shop.ts'
 import {fireSite} from '../world/homestead/campfire.ts'
-import {plazaTree} from '../world/walk.ts'
 import {compass,plaza,plazaRim} from '../world/plaza.ts'
 import {harbor,rise,span} from '../world/harbor.ts'
 import {atelierGeometry} from './atelier.ts'
@@ -47,7 +46,6 @@ function network(){
  const spine=[...south.slice(0,77),...soften([south[77]!,...harbour.slice(1,-1),[pier.x,pier.start+.2]],1.6)]
  const walks:Walk[]=[
   {line:spine,half:(_,z)=>spineWidth(z),most:1.62},
-  {line:[[0,.3],[0,plazaTree.z]],half:1.49},
   ...[-1,1].map(side=>({line:soften(gardenLane(side),1.5),half:(_:number,z:number)=>yardWidth(-z),most:1.08})),
   ...branches.map(line=>({line:soften(line,1.3),half:1.15})),
   {line:[[marketLane.left+1.15,marketLane.z],[marketLane.right+1.4,marketLane.z]],half:1.2}
@@ -164,17 +162,15 @@ export function gardenWalk(scene:T.Scene){
  }
  ring(plaza.z,plaza.rx,plaza.rz,0,.016,0xe6c9a1,1)
  for(const [d,w,c] of [[.5,.985,0xe2a56c],[2.6,.972,cream],[3.1,.985,0xe2a56c]] as const)ring(plaza.z,plaza.rx-d,plaza.rz-d,w,.019,c)
- ring(plazaTree.z,2.94,2.94,0,.02,0xe6c9a1,2)
- ring(plazaTree.z,2.71,2.71,.96,.023,terra)
- ring(plazaTree.z,2.53,2.53,.967,.023,cream)
  // Paired compass points pick up the star mounted on the fir.
  const mid=compass.z
- ring(mid,2.5,2.5,0,.02,clay)
- ring(mid,2.37,2.37,0,.021,cream)
- ring(mid,2.16,2.16,0,.022,0xe9a767)
+ const big=compass.rim/2.5
+ ring(mid,compass.rim,compass.rim,0,.02,clay)
+ ring(mid,2.37*big,2.37*big,0,.021,cream)
+ ring(mid,2.16*big,2.16*big,0,.022,0xe9a767)
  for(let i=0;i<8;i++){
   const a=i*tau/8
-  const polar=(r:number,q:number)=>point(1.42*r*cos(q),mid+1.42*r*sin(q))
+  const polar=(r:number,q:number)=>point(1.42*big*r*cos(q),mid+1.42*big*r*sin(q))
   for(const s of [-1,1]){
    const c=s>0?0xffe6a9:0xfff5dc
    indices.push(vertex(point(0,mid),.024,c),vertex(polar(i%2?.99:1.38,a),.024,c),
