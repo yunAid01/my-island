@@ -9,7 +9,7 @@ export const whirlDelay=.18,whirlFull=1.8,contact=.33,crushTime=1.5
 export const chargeOf=(held:number)=>Math.round(Math.min(1,Math.max(0,(held-whirlDelay)/(whirlFull-whirlDelay)))*100)
 export const whirlAge=(held:number)=>1+Math.min(1,Math.max(.01,held/2))
 /** What one seat's hammer play looks like this frame, besides the action itself. */
-export type HammerAct={power?:number,reach?:number,crush?:{power:number,age:number}}
+export type HammerAct={far?:number,power?:number,reach?:number,crush?:{power:number,age:number}}
 /** Drawn age of a friend's hammer: above 1 it whirls, undefined once it is over. */
 export function peerSwing(){
  let last:Pick<Pose,'action'|'age'>|undefined,start=0,whirl=false

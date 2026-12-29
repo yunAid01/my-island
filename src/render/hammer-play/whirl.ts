@@ -7,6 +7,7 @@ const {smoothstep,lerp,clamp}=T.MathUtils
 type Parts={body:T.Group,arms:T.Group[],legs:T.Group[],tool:ReturnType<typeof malletModel>,fx:ReturnType<typeof pangEffects>}
 const span=whirlFull-whirlDelay,stages=3,stageSize=.4
 const down=new T.Vector3(0,-1,0),grip=new T.Vector3(),aim=new T.Vector3(),turn=new T.Euler(0,0,0,'YXZ')
+export const whirlLevel=(held:number)=>clamp((held-whirlDelay)/span,0,1)
 /** The head swells in three clear pops, each settling before the next. */
 export function whirlSize(held:number){
  let size=1
@@ -45,7 +46,7 @@ function place({tool}:Parts,at:T.Vector3,yaw:number,pitch:number,length:number,s
 }
 
 export function whirlPose(parts:Parts,held:number){
- const {body,legs,fx}=parts,level=clamp((held-whirlDelay)/span,0,1),size=whirlSize(held)
+ const {body,legs,fx}=parts,level=whirlLevel(held),size=whirlSize(held)
  const yaw=whirlTurn(held),ease=smoothstep(held,0,.25),beat=yaw*2
  // The heavier the hammer, the further the body leans out against it.
  body.position.set(0,.03*Math.abs(Math.sin(beat)),0)

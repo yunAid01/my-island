@@ -2,12 +2,13 @@ import * as T from 'three'
 import type {HammerAct} from '../../world/toy-hammer.ts'
 import {crushPose} from './crush.ts'
 import {dizzyStars,malletModel,pangEffects} from './models.ts'
-import {slamPose,whirlPose} from './whirl.ts'
+import {hammerSound} from './sound.ts'
+import {slamPose,whirlLevel,whirlPose,whirlTurn} from './whirl.ts'
 
 const {smoothstep}=T.MathUtils
 /** All toy hammer looks of one character. Ages come from the sync, so every screen agrees. */
 export function hammerRig(props:T.Group,body:T.Group,arms:T.Group[],legs:T.Group[]){
- const tool=malletModel(props),stars=dizzyStars(props),fx=pangEffects(props)
+ const tool=malletModel(props),stars=dizzyStars(props),fx=pangEffects(props),sound=hammerSound()
  const parts={body,arms,legs,tool,fx},{mallet,handle,head}=tool
  function tumble(t:number,hit:number,direction:number){
   stars.visible=true
@@ -38,11 +39,20 @@ export function hammerRig(props:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
  }
  return (swinging:boolean,t:number,age:number,hit:number,seat:number,away?:number,act?:HammerAct)=>{
   mallet.visible=stars.visible=false;fx.hide()
-  if(act?.crush)crushPose(body,arms,legs,stars,act.crush.power,act.crush.age,t)
-  else if(hit>0)tumble(t,hit,away===undefined?(seat?Math.PI/2:-Math.PI/2):away-props.parent!.rotation.y)
+  const far=act?.far??0
+  if(act?.crush){
+   crushPose(body,arms,legs,stars,act.crush.power,act.crush.age,t)
+   sound.crush(act.crush.age,act.crush.power,far)
+  }else if(hit>0){
+   sound.tap(t,far)
+   tumble(t,hit,away===undefined?(seat?Math.PI/2:-Math.PI/2):away-props.parent!.rotation.y)
+  }
   // Nobody lifts a hammer while lying flat.
   if(!swinging||act?.crush)return
-  if(age>1)whirlPose(parts,age-1)
+  if(age>1){
+   whirlPose(parts,age-1)
+   if(age>1.18)sound.whirl(whirlTurn(age-1),whirlLevel(age-1),far)
+  }
   else if(act?.power)slamPose(parts,age,act.power,act.reach??1.5)
   else tap(age)
  }

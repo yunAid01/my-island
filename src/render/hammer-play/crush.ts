@@ -4,10 +4,12 @@ const {smoothstep}=T.MathUtils
 export const standing=2.12
 /** Even a short charge presses visibly; a full one leaves a pancake. */
 export const flatness=(power:number)=>.5+.37*power
+/** Seconds after contact when the friend springs back. */
+export const popAt=.87
 /** How far the friend is pressed down: 1 is flat on the ground, below 0 springs taller. */
 export function crushCurve(age:number){
- if(age<.87)return smoothstep(age,0,.055)*(1-.05*Math.sin(age*26)*Math.exp(-5*age))
- const u=age-.87
+ if(age<popAt)return smoothstep(age,0,.055)*(1-.05*Math.sin(age*26)*Math.exp(-5*age))
+ const u=age-popAt
  return Math.exp(-6.5*u)*Math.cos(17*u)*(1-smoothstep(u,.4,.63))
 }
 export const topOf=(power:number,age:number)=>standing*(1-flatness(power)*crushCurve(age))

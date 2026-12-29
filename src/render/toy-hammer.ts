@@ -133,12 +133,13 @@ export function hammerControls(ctx:Controls){
     if(button.textContent!==label)button.textContent=label
    }
    const reaction=hammerReactions(people);away=reaction.away
+   const me=people.find(p=>p.role===owner())
    acts=away.map((_,role)=>{
     // The flattened friend keeps an own clock, so a late packet still shows all of it.
     if(reaction.pressure[role]&&!crushed[role])crushed[role]={power:reaction.pressure[role]!,start:t-reaction.since[role]!}
     const flat=crushed[role],from=people.find(p=>p.role===role),to=from?.hammerPower&&people.find(p=>p.role===from.hammerTarget)
     if(flat&&t-flat.start>=crushTime)crushed[role]=undefined
-    return {crush:crushed[role]&&{power:flat!.power,age:t-flat!.start},
+    return {far:me&&from?Math.hypot(from.x-me.x,from.z-me.z):0,crush:crushed[role]&&{power:flat!.power,age:t-flat!.start},
      ...(from&&to?{power:from.hammerPower!/100,reach:Math.hypot(to.x-from.x,to.z-from.z)}:{})}
    })
    if(hold&&acts[owner()]?.crush)cancel()

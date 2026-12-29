@@ -52,6 +52,13 @@ const open=async role=>{
   // Captures take longer than a slam lasts, so the game's own clock can be slowed.
   const real=performance.now.bind(performance);let from=real(),base=from,rate=1
   performance.now=()=>base+(real()-from)*rate
+  // Remember each tone's first pitch, to know what a page let its player hear.
+  const heard=window.heard=[],make=AudioContext.prototype.createOscillator
+  AudioContext.prototype.createOscillator=function(){
+   const tone=make.call(this),set=tone.frequency.setValueAtTime.bind(tone.frequency)
+   tone.frequency.setValueAtTime=(hz,at)=>{heard.push(Math.round(hz));return set(hz,at)}
+   return tone
+  }
   window.gameSpeed=n=>{base=performance.now();from=real();rate=n}
   localStorage.setItem('kkuik.graphics-quality.v1','low')})
  await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
@@ -93,6 +100,11 @@ try{
  assert.ok(sent.some(p=>p.age>1&&p.hammerTarget===2),'the charge was shared')
  assert.ok(sent.some(p=>p.age<=1&&p.hammerPower===100),'the full slam was shared')
  assert.ok(sent.length<seconds*2.2+3,'a held hammer adds no extra traffic: '+sent.length+' in '+seconds)
+ for(const [i,p] of pages.entries()){
+  const heard=await p.evaluate(()=>window.heard),count=hz=>heard.filter(h=>h===hz).length
+  // Three stages, one squeak with its thump, one spring back.
+  assert.deepEqual([390,480,570,292,170,250].map(count),[1,1,1,1,1,1],(i?'target':'own')+' page sounds: '+heard)
+ }
  assert.equal(place(0).action,'')
  assert.deepEqual(errors,[])
  console.log('PASS charge and slam seen on both pages; look at .local-only/hold-*.png')
