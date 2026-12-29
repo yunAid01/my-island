@@ -1,9 +1,11 @@
 // Monsters: a few at a time, near their own haunts. You strike, they reel and pop into paper stars; they strike back, and it costs a heart.
 import * as THREE from 'three';
 import { foes, restSeconds, think } from '../../../../src/world/far-isles/life/foes.ts';
-import { contact, hitStop, moveLength } from '../../../../src/world/combat/beat.ts';
+import { hitStop, quick } from '../../../../src/world/combat/beat.ts';
 import { fallLength, reelAt, reelLength } from '../../../../src/world/combat/reel.ts';
+import { weaponArm } from '../../../../src/world/combat/swing.ts';
 import { caught, newTemper, prowl, prowlPose, startle, temperRules } from '../../../../src/world/combat/temper.ts';
+import { coinsFor, spoils } from '../../../../src/render/combat/spoils.ts';
 import { reelPose } from '../../../../src/render/combat/reel-pose.ts';
 import { stride } from '../follow.js';
 import { landing } from '../landing.js';
@@ -23,11 +25,13 @@ export function hunt(L) {
     if (!m.body) { m.body = new THREE.Group(); m.torso = body.clone(); m.feet = wheels ? [] : [-1, 1].map((s) => { const f = foot.clone(); f.position.x = s * hip; return f; }); m.body.add(m.torso, ...m.feet); m.soft = soft.clone(); m.soft.scale.setScalar(m.foe.boss ? 2 : 0.62); scene.add(m.body, m.soft); }
     m.body.userData.out = false; delete m.body.userData.blow;
   }
-  let swing = -1, landed = false, again = false, idle = 0, arm = 'sword', rival = null;
+  let landed = true, began = 0, idle = 0, kind = L.tool === 'spear' ? 'spear' : 'sword', held = L.tool === kind ? kind : '', rival = null, was = false; const heap = spoils(scene, (x, z, y) => ground.height(x, z, y + 1.2) ?? null);
   const alive = (m) => m.at && !m.away && !m.blow?.fatal, close = (m, reach) => alive(m) && Math.abs(m.at.y - me.at.y) < 2.4 && gap(m.at, me.at) < reach + (m.foe.boss ? 1.3 : 0);
   function pop(m) {
     const { foe } = m, won = L.keep.popped(foe.id); m.body.userData.out = true; fight.say('fall');
-    hud.toast(`${foe.name}${foe.boss ? ' 통과!' : ' 잡았다!'} +${won.miles}마일 · 종이별 ${won.stars}개${won.first ? ' · 첫 만남 보너스' : ''}`, foe.boss || foe.rare ? 'gold' : ''); L.moved(won.moved);
+    const say = () => hud.toast(`${foe.name}${foe.boss ? ' 통과!' : ' 잡았다!'} +${won.miles}마일 · 종이별 ${won.stars}개${won.first ? ' · 첫 만남 보너스' : ''}`, foe.boss || foe.rare ? 'gold' : ''); L.moved(won.moved);
+    // Counted already; the coins on the ground only show it.
+    heap.drop({ x: m.at.x, y: m.at.y, z: m.at.z }, { coins: coinsFor(won.miles) }, L.clock, say);
   }
   function gone(m) { const { foe } = m; L.stars.burst(m.body.position.x, m.body.position.y + foe.size * 0.5, m.body.position.z, shapes[foe.id].colors, foe.boss ? 60 : 18, foe.boss ? 6 : 3.4); m.away = restSeconds(foe); m.body.visible = m.soft.visible = false; m.blow = null; }
   /** The blow lands on the frame the figure's edge arrives: the figure itself leaves word on the body it reached. */
@@ -35,11 +39,14 @@ export function hunt(L) {
     landed = true; m.hp--; m.mad = true; m.stun = Math.max(m.stun, m.foe.boss ? 0.2 : 0.5); m.windup = 0; startle(m.temper, L.clock); fight.gave();
     m.blow = { at: L.clock, yaw, shove, lift, push, weight: m.foe.boss ? 2.6 : 1, fatal: m.hp <= 0 }; if (m.hp <= 0) pop(m);
   }
-  function hit() {
-    if (swing > moveLength * 0.55) again = true; if (swing >= 0 || fight.dizzy || me.wheel || L.busy) return;
-    const aim = all.filter((m) => close(m, 4.2)).sort((a, b) => gap(a, me.at) - gap(b, me.at))[0]; if (aim) me.face(Math.atan2(aim.x - me.at.x, aim.z - me.at.z)); swing = 0; landed = again = false; me.still = true; for (const m of all) if (m.body) delete m.body.userData.blow;
-  }
-  function swap() { if (swing >= 0) return; arm = arm === 'sword' ? 'spear' : 'sword'; hud.swap.textContent = arm === 'sword' ? '창 들기' : '칼 들기'; idle = Math.max(idle, 2.5); }
+  const arm = weaponArm((t) => {
+    const aim = all.filter((m) => close(m, 4.2)).sort((a, b) => gap(a, me.at) - gap(b, me.at))[0]; if (aim) me.face(Math.atan2(aim.x - me.at.x, aim.z - me.at.z)); landed = false; began = t; for (const m of all) if (m.body) delete m.body.userData.blow;
+  }, () => {}), busy = () => fight.dizzy || !!me.wheel || L.busy;
+  /** A press during a swing is kept, so tapping fast strikes blow after blow. */
+  function hit() { if (!busy()) arm.press(L.clock); }
+  /** Sword, spear, empty hands: whatever was chosen stays in hand, monsters or not. */
+  function swap() { if (arm.age(L.clock) >= 0) return; if (!held && idle <= 0) held = kind; else if (kind === 'sword') { kind = 'spear'; held = held && kind; } else { kind = 'sword'; held = held && idle <= 0 ? '' : held && kind; } label(); }
+  const label = () => { hud.swap.textContent = !held && idle <= 0 ? '칼 들기' : kind === 'sword' ? '창 들기' : held && idle <= 0 ? '넣기' : '칼 들기'; };
   function mind(m, dt, t, host) {
     const { foe } = m, free = L.busy || me.wheel || host || fight.dizzy, you = free ? { x: 1e6, z: 1e6 } : me.at, wide = foe.boss ? 1.1 : 0, angry = foe.mood === 'bold' || m.mad && foe.mood !== 'shy';
     m.windup = 0; const said = prowl(m.temper, t, m, free ? undefined : you, angry && !free && fight.fair && (!rival || rival === m) && gap(m, me.at) < temperRules.notice - 0.8 + wide), busy = m.temper.phase === 'tell' || m.temper.phase === 'pounce';
@@ -58,15 +65,17 @@ export function hunt(L) {
   }
   hud.swap.onclick = swap;
   return {
-    all, hit, swap, get swinging() { return swing >= 0; }, get down() { return fight.dizzy; },
+    all, hit, swap, get swinging() { return arm.age(L.clock) >= 0; }, get drawn() { return !busy() && (!!held || idle > 0 || arm.age(L.clock) >= 0); }, get down() { return fight.dizzy; },
     step(dt, t) {
-      fight.step(dt, t); if (swing >= 0 && fight.dizzy) swing = -1;
-      if (swing >= 0) {
+      fight.step(dt, t); if (busy()) arm.cancel(); else arm.tick(t);
+      const swing = arm.age(t); if (swing >= 0) me.still = true; else if (was && !L.busy) me.still = fight.dizzy; was = swing >= 0;
+      if (!landed && was) {
         for (const m of all) if (!landed && m.body?.userData.blow && alive(m)) strike(m, m.body.userData.blow);
-        if (!landed && swing > contact + 0.14) { landed = true; const m = all.filter((o) => close(o, REACH[arm]) && Math.abs(turn(me.yaw, Math.atan2(o.x - me.at.x, o.z - me.at.z))) < 0.9)[0]; if (m) strike(m, { yaw: me.yaw, shove: 0.4, lift: 0.1, push: 0.6 }); }
-        swing += dt; if (swing > moveLength) { swing = -1; me.still = fight.dizzy; if (again) hit(); }
+        // The figure itself says whom its edge reached; without that word, whoever stands right in front is struck.
+        if (!landed && t - began > quick + 0.07) { landed = true; const m = all.filter((o) => close(o, REACH[kind]) && Math.abs(turn(me.yaw, Math.atan2(o.x - me.at.x, o.z - me.at.z))) < 0.9)[0]; if (m) strike(m, { yaw: me.yaw, shove: 0.4, lift: 0.1, push: 0.6 }); }
       }
-      if (!me.wheel && !L.busy) { const word = fight.news(), tool = idle > 0 || swing >= 0 || word.woozy ? arm : ''; me.doing = tool || word.cue ? { ...word, tool, ...(swing >= 0 ? { strike: swing } : {}) } : null; }
+      heap.tick(t, me.at, 2);
+      if (!me.wheel && !L.busy) { const word = fight.news(), tool = held || idle > 0 || swing >= 0 || word.woozy ? kind : ''; me.doing = tool || word.cue ? { ...word, tool, ...(swing >= 0 ? { strike: swing } : {}) } : null; }
       let fresh = false, near = 0; const host = L.people.all.some((p) => p.at && gap(p.at, me.at) < 3.4);   // beside a friend nobody is chased, and the toy hammer stays at hand
       for (const m of all) {
         if (m.lost) continue; if (m.away > 0) { m.away -= dt; if (m.away > 0) continue; m.at = null; m.x = m.home.x; m.z = m.home.z; }
@@ -78,9 +87,9 @@ export function hunt(L) {
         if (go) { const p = go * dt, next = stride(m.at, Math.sin(yaw) * p, Math.cos(yaw) * p, ground, walls, sea); if (next) { m.at = next; m.x = next.x; m.z = next.z; m.step += p; } else { m.goal = 0; if (m.foe.mood === 'shy') m.stun = 0.5; } }
         draw(m, go, t);
       }
-      if (near) idle = 2.5; else idle = host ? 0 : idle - dt; hud.hit.hidden = hud.swap.hidden = !(idle > 0) || !!me.wheel || L.busy;
+      if (near) idle = 2.5; else idle = host ? 0 : idle - dt; hud.hit.hidden = hud.swap.hidden = !(held || idle > 0) || !!me.wheel || L.busy; if (!hud.swap.hidden) label();
     },
     marks: () => all.filter((m) => m.body?.visible && m.hp < m.foe.hp && m.hp > 0).map((m) => ({ x: m.at.x, y: m.at.y + m.foe.size * (m.foe.boss ? 1.12 : 1.2) + 0.25, z: m.at.z, kind: 'foe', part: m.hp / m.foe.hp })),
-    hide() { fight.hide(); for (const m of all) if (m.body) m.body.visible = m.soft.visible = false; },
+    hide() { fight.hide(); heap.clear(); for (const m of all) if (m.body) m.body.visible = m.soft.visible = false; },
   };
 }

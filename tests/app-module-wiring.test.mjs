@@ -57,3 +57,19 @@ test('shop keys preserve modal and text entry; Space uses current context only o
  const event=keystroke('Space');key(event);assert.equal(uses,1);assert.equal(event.prevented,true)
  key(keystroke('Escape'));assert.equal(exits,1)
 })
+
+test('with a weapon in hand Space always swings, held or tapped, and F does what stands nearby',t=>{
+ const old=globalThis.document;t.after(()=>{globalThis.document=old});globalThis.document={querySelector:()=>null}
+ const did=[],no={open:()=>false},swing={label:'',swing:true,run:()=>did.push('swing')},door={label:'',run:()=>did.push('door')}
+ let action=door,shortcut=swing,where='home'
+ const key=islandKeyboard(()=>({quality:no,firPortrait:false,boats:{inside:()=>false},chat:{key:()=>false},gearShop:{inside:()=>false},movement:{press(){}},
+  room:{inside:()=>false,editing:()=>false},jobs:{reading:()=>false},specialMenu:()=>false,residents:{open:()=>false,cottage:{inside:()=>false}},roster:null,post:no,away:no,localMap:{opened:()=>false},
+  calendar:{isOpen:()=>false},guide:no,studio:{yard:no,decor:no,open:()=>false,working:()=>false},rides:no,pair:null,fun:{key:()=>false},walks:{busy:()=>false},
+  tour:{trip:{busy:()=>false,where:()=>where},chart:{opened:()=>false},visible:()=>false},hammer:{key:()=>false},angler:{busy:()=>false,key:()=>false},
+  action,shortcut,leap:()=>did.push('leap'),greet:()=>did.push('greet')}))
+ key(keystroke('Space'));key(keystroke('Space',true));key(keystroke('KeyF'));key(keystroke('KeyF',true))
+ assert.deepEqual(did.splice(0),['swing','swing','door'])
+ action=undefined;key(keystroke('KeyF'));where='moon';key(keystroke('KeyF'));assert.deepEqual(did.splice(0),['greet','leap'])
+ action={...swing};shortcut=undefined;key(keystroke('Space'));assert.deepEqual(did.splice(0),['swing'])
+ action=door;key(keystroke('Space'));key(keystroke('Space',true));assert.deepEqual(did.splice(0),['door'])
+})

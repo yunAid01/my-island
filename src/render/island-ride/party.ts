@@ -11,7 +11,7 @@ import type {FishingPose} from '../../world/pair.ts'
 import type {Snack} from '../../world/snack.ts'
 import {isWeapon,type Tool} from '../../world/equipment.ts'
 
-export type Traveller={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,pets:()=>readonly TravelPetVisitor[]}
+export type Traveller={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,pets:()=>readonly TravelPetVisitor[],tool?:()=>Tool}
 /** What the traveller is busy with: fishing, swinging, eating, cheering or at the wheel. */
 export type Doing={cast?:FishingPose,strike?:number,tool?:Tool,snack?:Snack,cheer?:number,woozy?:boolean,flinched?:number,cue?:'hurt'|'fall',hidden?:boolean,ride?:{pose:'bike'|'motorbike'|'car',seat:number,phase:number,steer:number,tilt:number}}
 /** One step on the island, told by the island's own page. */
@@ -26,7 +26,7 @@ export function travelParty(who:Traveller){
  root.name='island-party';if(role===2||role===3)guestStyle(actor.root,role)
  const dress=()=>{applyAvatar(actor.root,who.avatar());dressPlayer(actor.root,who.wearing(),who.hat())}
  const basics=travelBasics(actor,pets,who)
- return {root,basics,
+ return {root,basics,tool:who.tool?.()??'' as Tool,
   sit(seat:T.Object3D,t:number,wave:boolean){
    if(actor.root.parent!==seat){seat.add(actor.root);actor.root.position.set(0,.17,-.08);actor.root.scale.setScalar(seatSize);actor.root.rotation.set(0,.45,0);actor.play('',t,0,0)}
    pets.aboard(seat,who.pets(),t,true);dress();actor.animate(t,0,wave,0)
