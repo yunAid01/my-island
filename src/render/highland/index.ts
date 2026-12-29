@@ -15,6 +15,9 @@ import {lamps} from '../grand-station/kit.ts'
 import {joiner,type Joiner} from '../house-kit.ts'
 import {hillFlight} from './hill-steps.ts'
 import {batch,group} from '../toys.ts'
+import {treePaint} from '../farming/tree-finish.ts'
+import {distantTree} from '../distant-tree.ts'
+import {sceneryBatch} from '../scenery-pass.ts'
 import {finishBake} from './park/materials.ts'
 import {laneSlabs} from './park/paving.ts'
 import {onParkTrack} from './park/track.ts'
@@ -74,6 +77,8 @@ export function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean
  let seed=57;const roll=()=>(seed=seed*16807%2147483647)/2147483647
  for(let i=0;i<60;i++){const x=(roll()-.5)*112,z=-74-roll()*68,n=2+Math.floor(roll()*3);for(let j=0;j<n;j++){const u=x+roll()*2.4,v=z+roll()*2.4;if(highlandOutside(u,v)<-3&&!highlandReserved(u,v,.4)&&!hillHamletReserved(u,v,.4)&&!stationReserved(u,v)&&!extraReserved(u,v)&&!districtLane(u,v,1.9)){const size=.8+.4*roll();if(!onParkTrack(u,v))put('posy',u,v,size)}}}
  batch(garden)
+ // From the plaza these trees are a few dots high, so they share the woods' far shape.
+ garden.traverse(m=>{if(m instanceof T.InstancedMesh&&m.material===treePaint&&!m.name)sceneryBatch(m,distantTree(m))})
 }
 export function openHill(home:T.Object3D,preview?:HillPreview,tide={value:0}){
  const root=group(home as T.Group),k=joiner(941),slabs=joiner(947);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)

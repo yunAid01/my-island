@@ -52,7 +52,7 @@ function benches(bark:Joiner,wood:Joiner){
 export function campfire(parent:T.Object3D,preview=false){
  const root=new T.Group(),stone=joiner(401),bark=joiner(409),wood=joiner(419);root.name='north-campfire';root.position.set(fireSite.x,lift,fireSite.z);parent.add(root)
  hearth(stone,bark,wood);benches(bark,wood)
- const paint=parkPaint(),lit=(k:Joiner,name:string,m:T.MeshStandardMaterial,size:number)=>{const mesh=k.bake(name);boxed(mesh.geometry,size);mesh.material=fireLit(m,name);root.add(mesh)}
+ const paint=parkPaint(),lit=(k:Joiner,name:string,m:T.MeshStandardMaterial,size:number)=>{const mesh=k.bake(name,true);boxed(mesh.geometry,size);mesh.material=fireLit(m,name);root.add(mesh)}
  lit(stone,'campfire-stone',paint.stone.clone(),.8);lit(bark,'campfire-bark',paint.bark.clone(),.62)
  lit(wood,'campfire-wood',textured(new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),'timber'),1)
  const burning=[glow(),flames(),embers()];root.add(...burning)

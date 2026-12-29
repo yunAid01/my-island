@@ -62,5 +62,5 @@ export function boxed(g:T.BufferGeometry,size:number){
  return g.setAttribute('uv',new T.BufferAttribute(uv,2))
 }
 export function finishBake(k:Joiner,name:string,kind:'leaf'|'stone',size:number){
- const m=k.bake(name);boxed(m.geometry,size);m.material=parkPaint()[kind];return m
+ const m=k.bake(name,true);boxed(m.geometry,size);m.material=parkPaint()[kind];return m
 }

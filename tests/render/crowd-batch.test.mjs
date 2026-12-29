@@ -17,12 +17,13 @@ function stage(){
  }
  return {scene,seen}
 }
+const tick=()=>new Promise(ok=>setTimeout(ok,5))
 const add=(scene,m,x=0,g=new T.BoxGeometry())=>{const o=new T.Mesh(g,m);o.position.x=x;scene.add(o);return o}
 test('parts of one surface share a draw whatever their colour or gloss, and are given back',async()=>{
  const {scene,seen}=stage(),all=[0,1,2,3,4].map(i=>add(scene,paint(0x111111*i,{roughness:.2*i}),i-2))
  const late=add(scene,paint(0xffffff,{transparent:true,opacity:.4}))
  assert.equal(seen().drawn.length,6,'drawn one by one until the program is ready')
- await null;await null
+ await tick()
  const after=seen()
  assert.deepEqual(after.drawn,[late]);assert.equal(after.pools.length,1);assert.equal(after.parts,5)
  assert.ok(all.every(o=>o.layers.mask===1))
@@ -32,14 +33,14 @@ test('parts of one surface share a draw whatever their colour or gloss, and are 
 test('a full pool grows, and every part is drawn one way or the other in each frame',async()=>{
  const {scene,seen}=stage(),m=paint(0xff0000)
  for(let i=0;i<4;i++)add(scene,m,i*.1)
- seen();await null;await null
+ seen();await tick()
  for(let i=0;i<90;i++)add(scene,m,i*.01,new T.SphereGeometry(1,8+i%5,8))
  for(let i=0;i<4;i++){const s=seen();assert.ok(s.parts+s.drawn.length>=94)}
  assert.equal(seen().parts,94)
 })
 test('a mirrored part turns its triangles and a rewritten shape goes back to the ordinary pass',async()=>{
  const {scene,seen}=stage(),m=paint(0xff0000),g=new T.BoxGeometry(),all=[0,1,2,3].map(i=>add(scene,m,i*.1,g))
- all[0].scale.x=-1;seen();await null;await null
+ all[0].scale.x=-1;seen();await tick()
  const [pool]=seen().pools,index=pool.geometry.index,[a,b]=[0,1].map(i=>pool.getGeometryRangeAt(i))
  const corner=(r,i)=>index.getX(r.start+i)-r.vertexStart
  assert.deepEqual([0,1,2].map(i=>corner(a,i)),[1,0,2].map(i=>corner(b,i)))
