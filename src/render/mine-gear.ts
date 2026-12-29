@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {ores,ruby} from '../world/mine.ts'
 import {joiner} from './house-kit.ts'
 import {gem,pickHead} from './town-fronts.ts'
 import type {Kit} from './shop-room.ts'
+import {mineralPiece} from './mineral-form.ts'
 
 // Five pickaxes, the lamp helmet and the ore itself. A pickaxe stands upright
 // here with the hand at its origin; `inHand` lays it along the swing.
@@ -49,16 +49,5 @@ export function lampHelmet(){
  const glow=new T.Mesh(new T.SphereGeometry(.145,18,10),new T.MeshBasicMaterial({color:0xfff2b8}));glow.scale.z=.5;glow.position.set(0,.59,1.025);g.add(glow)
  g.name='lamp-helmet-worn';return g
 }
-// One piece of each ore, as it lies in the hand, on a shelf or in a bag.
-export function orePiece(k:Kit,i:number,x:number,y:number,z:number,s=1){
- const c=ores[i]!.color
- if(i>3){
-  if(i===ruby){
-   const top=new T.CylinderGeometry(.1,.17,.07,8,1),low=new T.ConeGeometry(.17,.2,8);low.rotateX(Math.PI);low.translate(0,-.135,0)
-   for(const g of [top,low]){g.scale(s,s,s);k.put(g,c,x,y+.24*s,z,{rx:.25},0,(_,n)=>.78+.5*Math.max(0,n.x*.45+n.y*.75));g.dispose()}
-  }else{gem(k,c,x,y+.12*s,z,.2*s,{ry:.4},.12);gem(k,0xc49bee,x+.09*s,y+.07*s,z+.05*s,.13*s,{},-.5);gem(k,0x8f5fc6,x-.09*s,y+.06*s,z+.03*s,.12*s,{},.55)}
-  return
- }
- for(let j=0;j<4;j++){const a=j*2.2+i,r=j?.08*s:0,w=(j?.13:.19)*s;k.box(i===2&&j%2?0x8b8791:c,x+Math.cos(a)*r,y+(j?.055:.1)*s,z+Math.sin(a)*r,w,w*.82,w*.9,{rx:.3*j,ry:a,rz:.25*j},.12)}
- if(i===2||i===3)for(let j=0;j<4;j++)k.ball(i===3?0xffe695:0xe8a873,x+.07*s*Math.cos(j*1.7),y+.15*s,z+.07*s*Math.sin(j*1.7),.025*s)
-}
+// One piece of each ore; shared with the visible rock veins.
+export function orePiece(k:Kit,i:number,x:number,y:number,z:number,s=1){mineralPiece(k,i,x,y,z,s)}

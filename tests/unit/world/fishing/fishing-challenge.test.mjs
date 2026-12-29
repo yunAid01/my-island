@@ -76,7 +76,7 @@ test('every deterministic schedule is beatable with accurate timing before timeo
    if(c.snapshot(t).ready)c.hit(t)
   }
   assert.equal(c.snapshot(18).status,'won',`${rare}/${seed}`)
-  assert.ok(c.snapshot(18).hearts>=3)
+  assert.equal(c.snapshot(18).hearts,2)
  }
 })
 
@@ -87,19 +87,19 @@ test('the middle of a spot is a critical pull worth twice as much',()=>{
  const edge=new FishingChallenge(0,false,0),t=readyAt(edge)
  assert.equal(edge.snapshot(t).perfect,false)
 })
-test('a heart spot always adds one heart, with no upper limit',()=>{
- let best=0
+test('a heart spot restores a spent chance but never stacks beyond two',()=>{
+ let restored=0
  for(let roll=0;roll<1;roll+=.02){
-  const c=new FishingChallenge(0,false,roll);let hearts=3
+  const c=new FishingChallenge(0,false,roll);let hearts=2;assert.equal(c.hit(0),'miss');hearts--
   for(let t=0;t<18;t+=.01){
    const s=c.snapshot(t)
    if(s.status!=='playing')break
    if(!s.special||s.stamina<3)continue
-   assert.equal(c.hit(t),'gold');assert.equal(c.snapshot(t).hearts,++hearts)
+   assert.equal(c.hit(t),'gold');restored+=Number(hearts<2);hearts=Math.min(2,hearts+1);assert.equal(c.snapshot(t).hearts,hearts)
   }
-  best=Math.max(best,hearts)
+  assert.ok(hearts<=2)
  }
- assert.ok(best>=5,'most hearts in one fight '+best)
+ assert.ok(restored>0,'a spent heart can be restored')
 })
 test('rarer fish offer fewer hearts and fewer spots, and move less predictably',()=>{
  const survey=(rare,wild)=>{
@@ -131,7 +131,7 @@ test('each sweep floats up a different handful of the eighteen spots, clear of e
   const c=new FishingChallenge(0,rare,seed,.72),plans=new Set()
   for(let section=0;section<8;section++){
    const {lit,golds}=c.sweep(section);plans.add(String(lit))
-   assert.ok(lit.length>=(rare?5:6)&&lit.length<=(rare?7:8),String(lit));assert.ok(golds.every(k=>lit.includes(k)))
+   assert.ok(lit.length>=(rare?4:5)&&lit.length<=(rare?6:7),String(lit));assert.ok(golds.every(k=>lit.includes(k)))
    assert.ok(!lit.includes(section%2?17:0));assert.equal(c.sweep(section),c.sweep(section))
    lit.slice(1).forEach((k,i)=>assert.ok(fishingTargets[k]-fishingTargets[lit[i]]>2*c.tolerance,'spots overlap'))
   }

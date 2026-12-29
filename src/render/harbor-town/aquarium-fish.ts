@@ -23,19 +23,19 @@ export const inMain=(lane:number)=>(t:number):Place=>{
  return {x:(10-.5*(lane%4))*Math.sin(a),y:1.1+.62*(lane%5)+.24*Math.sin(a*2+lane),z:-10+(1.85-.16*(lane%3))*Math.cos(a)}
 }
 // Twelve small fish share one moving body, so a shoal costs one fish.
-export function shoal(scene:T.Object3D,spec:Specimen,size:number,path:(t:number)=>Place,seed:number){
- const lead=new T.Group(),swim=trophy(lead),count=12,sets:{source:T.Mesh,mesh:T.InstancedMesh}[]=[]
+export function shoal(scene:T.Object3D,spec:Specimen,size:number,path:(t:number)=>Place,seed:number,options:{count?:number,jitter?:readonly [number,number,number],name?:string}={}){
+ const lead=new T.Group(),swim=trophy(lead),count=options.count??12,offset=options.jitter??[.34,.26,.3],sets:{source:T.Mesh,mesh:T.InstancedMesh}[]=[]
  swim(spec.name,spec.color,4)
  lead.traverseVisible(o=>{
   if(!(o instanceof T.Mesh))return
-  const mesh=new T.InstancedMesh(o.geometry,o.material,count);mesh.frustumCulled=false;mesh.name='aquarium-shoal';scene.add(mesh);sets.push({source:o,mesh})
+  const mesh=new T.InstancedMesh(o.geometry,o.material,count);mesh.frustumCulled=false;mesh.name=options.name??'aquarium-shoal';scene.add(mesh);sets.push({source:o,mesh})
  })
  const q=new T.Object3D(),m=new T.Matrix4()
  return (t:number)=>{
   swim(spec.name,spec.color,4+t*1.1+seed);lead.updateMatrixWorld(true)
   for(let i=0;i<count;i++){
    steer(q,path,t-i*.31-.12*Math.sin(i*5))
-   q.position.x+=.34*Math.sin(i*2.4+seed);q.position.y+=.26*Math.sin(i*3.7+t*.6);q.position.z+=.3*Math.cos(i*2.4+seed)
+   q.position.x+=offset[0]*Math.sin(i*2.4+seed);q.position.y+=offset[1]*Math.sin(i*3.7+t*.6);q.position.z+=offset[2]*Math.cos(i*2.4+seed)
    q.scale.setScalar(size*(.85+.3*((i*5)%7)/7));q.updateMatrix()
    for(const {source,mesh} of sets)mesh.setMatrixAt(i,m.multiplyMatrices(q.matrix,source.matrixWorld))
   }

@@ -1,3 +1,4 @@
+import {tickAquariumWindows} from './harbor-town/aquarium-window-school.ts'
 import {westStationLayout,stationTreeMap} from '../world/city.ts'
 import {westStationApproach,westStationReserved} from '../world/homestead/west-station.ts'
 import {prepareKeepers} from './shop-crew.ts'
@@ -56,7 +57,7 @@ const keepers:readonly {key:TownKey,animal:LateAnimal,hello:readonly string[]}[]
 export function newTown(ctx:Context){
  joinLateAnimals()
  const scenes=new Map<TownKey,ShopScene>(),waiting=[...townKeys],visits=new Map<TownKey,number>()
- let unseen:T.Object3D[]|undefined
+ let unseen:T.Object3D[]|undefined,aquariumExterior:T.Group|undefined
  const shares=exchangeMenu(ctx),gear=mineMenu(ctx)
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
@@ -93,7 +94,9 @@ export function newTown(ctx:Context){
   // One building a frame as it loads, then prepare nearby interiors.
   tick(t:number,p:{x:number,y:number,z:number},actor:Actor,seconds=t){
    digging?.leave(actor);wide.tick(t,seconds,p)
-   const next=waiting.shift();if(next){townFront(ctx.home,next);return}
+   if(harbor.buildQuay())return
+   if(aquariumExterior)tickAquariumWindows(aquariumExterior,t,ctx.home.visible&&Math.hypot(p.x-town.aquarium.x,p.z-town.aquarium.z)<48)
+   const next=waiting.shift();if(next){const front=townFront(ctx.home,next);if(next==='aquarium')aquariumExterior=front;return}
    const more=later.shift();if(more){more(ctx.home);return}
    if(!station){station=grandStation(ctx.home);return}
    if(wide.build()||harbor.build())return

@@ -65,7 +65,7 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   contact?.tick(id,seed,actor,tool,t);hunt?.tick(id,!document.hidden&&!contact?.waiting(),local?.fieldSlot!==undefined,combatHint)
   const s=shop.state(),p=actor.position,wild=id!=='home'
   if(wild)fight()
-  if(impact.duel?.(wild?{key:current,t,actor,armed:isWeapon(tool)&&!document.querySelector('dialog[open]'),online:!!profile,alone:!hunt,ground:(x,z)=>ground(id,seed,x,z),notice}:undefined)){swing=-10;contact?.cancel()}
+  if(impact.duel?.(wild?{key:current,t,actor,armed:isWeapon(tool)&&!globalThis.document?.querySelector('dialog[open]'),online:!!profile,alone:!hunt,ground:(x,z)=>ground(id,seed,x,z),notice}:undefined)){swing=-10;contact?.cancel()}
   const woozy=impact.dizzy?.()
   for(const d of drops.slice()){
    const q=d.model.position,age=t+45-d.expires
