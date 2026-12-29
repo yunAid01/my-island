@@ -72,6 +72,10 @@ export function liveTable(dialog:HTMLElement,o:Acts){
   if(call!==called&&!acting){called=call;if(g.finished)cue.hush();else if(!covered)cue.call(mine?at.local&&at.people>1?name(r.seat)+' 차례!':'내 차례!':name(g.turn)+' 차례',mine)}
  }
  const watched=()=>JSON.stringify(r.members.map(m=>{const t=gesture(m),p=at.peers.find(q=>q.role===m);return [t?.lift,t?.mix,t?.order,t?.rev,lookOf(p),p?.wearing,p?.hat]}))
+ // A turned phone moves the bars, and the names beneath them with it.
+ let turned=0
+ const resized=()=>{cancelAnimationFrame(turned);turned=requestAnimationFrame(()=>{if(r)draw()})}
+ addEventListener('resize',resized)
  return {
   frame,look:()=>look,
   show(room:LiveRoom,around:Around){
@@ -85,6 +89,6 @@ export function liveTable(dialog:HTMLElement,o:Acts){
    past=r=room;at=around;hint='';draw()
   },
   watch(peers:readonly Pose[]){if(!r||at.local)return;at.peers=peers;const now=watched();if(now!==seen){seen=now;draw()}},
-  stop(){clearTimeout(after);cue.hush();table.stop();frame.remove()}
+  stop(){clearTimeout(after);cancelAnimationFrame(turned);removeEventListener('resize',resized);cue.hush();table.stop();frame.remove()}
  }
 }
