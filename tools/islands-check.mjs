@@ -31,7 +31,7 @@ try{
  await page.fill('#pass',process.env.ISLAND_PASS);await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible');assert.equal(await page.evaluate(()=>document.body.dataset.visit),undefined,'the ticket leaves the page')
  await page.keyboard.press('KeyM');await page.click('#isleMap [data-walk=station]')
- await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]');await page.waitForTimeout(400);await shot('board')
+ await page.waitForSelector('#use:has-text("유람선 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]');await page.waitForTimeout(400);await shot('board')
  // A dropped connection offers another try, and the second try arrives.
  await page.route('**/api/islands**part=1**',r=>r.abort(),{times:1})
  await pickLine(page,id);await page.waitForTimeout(1500);await shot('ride');await page.click('[data-trip-retry]');await page.click('[data-trip-skip]')
@@ -70,6 +70,6 @@ try{
  }
  await page.waitForFunction(()=>!document.querySelector('#islandTrip iframe'));assert.equal(page.frames().length,1,'the island is gone from memory');await page.waitForTimeout(800);await shot('home')
  await page.click('[data-trip-skip]');await page.waitForSelector('#islandTrip',{state:'hidden',timeout:5000})
- await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")');await page.keyboard.press('Space');await page.waitForSelector('#stationChoice[open]')
+ await page.waitForSelector('#use:has-text("유람선 타기")');await page.keyboard.press('Space');await page.waitForSelector('#stationChoice[open]')
  assert.deepEqual(errors,[]);console.log('PASS '+id+' '+width+': board, ride, retry, arrival, walk, sky, ride home')
 }finally{await browser.close();server.close()}

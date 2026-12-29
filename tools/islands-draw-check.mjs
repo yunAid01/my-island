@@ -41,7 +41,7 @@ try{
  await page.goto('http://localhost:'+server.address().port)
  await page.fill('#pass',process.env.ISLAND_PASS);await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible');await page.keyboard.press('KeyM');await page.click('#isleMap [data-walk=station]')
- await page.waitForSelector('#use:has-text("꾸버랜드행 기차 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]')
+ await page.waitForSelector('#use:has-text("유람선 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]')
  await pickLine(page,id);await page.click('[data-trip-skip]');await page.waitForSelector('#islandTrip .wait',{state:'hidden'})
  const isle=page.frames().find(f=>f!==page.mainFrame());await page.waitForTimeout(1500);await isle.click('#explore .skip')
  const names=await isle.evaluate(()=>(window.campus||window.park||window.city).places)

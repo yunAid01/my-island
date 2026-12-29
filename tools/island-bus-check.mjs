@@ -69,10 +69,10 @@ try{
  if(part==='call')for(const way of [1,-1]){
   // Called to the big station, ridden to the end, and back again as far as the station.
   const p=callPlace(b,way),name='call-'+(way>0?'main':'isle'),end=standPlace(i,-way)
-  await place(0,10);await page.waitForTimeout(600);await place(p.x-way*.9,p.z,p.yaw);await label('복슬 버스 부르기');await shot(name+'-sign');await page.click('#use')
+  await place(0,10);await page.waitForTimeout(600);await place(p.x+way*.4,p.z+.9,p.yaw);await label('복슬 버스 부르기');await shot(name+'-sign');await page.click('#use')
   await label('버스 타기');await page.waitForTimeout(500);await shot(name+'-open');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
   await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});assert.ok(far(await at(),end)<4,'driven on to the end');await label('복슬 기사님');await page.click('#use')
-  await label('꾸익역에서 내리기');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
+  await label('언덕항구에서 내리기');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
   await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});await page.waitForTimeout(300);await shot(name+'-off')
   assert.ok(far(await at(),p)<9,'set down at the big station')
  }

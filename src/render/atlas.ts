@@ -126,7 +126,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   if(index===0){
    dockView=!dockView
    yaw=0;pitch=dockView?.93:.68;scale=1
-   el('subtitle').textContent=dockView?'흰등대 항구 · 여덟 정박지':descriptions[0]!
+   el('subtitle').textContent=dockView?'리스항구 · 여덟 정박지':descriptions[0]!
    el('shuffle').textContent=dockView?'섬 전체':'부두 보기'
   }
  }

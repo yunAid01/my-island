@@ -92,7 +92,7 @@ export function renderWorkshopPanel(input:PanelInput){
     return '<div><span>'+plan.name+'<br><small>목재 '+plan.wood+'개 · '+plan.miles+'마일</small></span>'+
      button('craft-'+plan.id,reason||'만들기',!!reason)+'</div>'
    }).join('')+
-   '<small role="status">첫 목재는 꾸익 섬 항구의 첫 항해 꾸러미에서 얻을 수 있어요.</small>'
+   '<small role="status">첫 목재는 리스항구의 첫 항해 꾸러미에서 얻을 수 있어요.</small>'
   if(page===0)return field()
   if(page===1){
    if(!ctx.onHome()){
@@ -130,7 +130,7 @@ export function renderWorkshopPanel(input:PanelInput){
   const id=ctx.region(),item=stores[id],owned=s.badges.includes(id)
   const supplies=[item.wood?'목재 '+item.wood+'개':'',item.worms?'지렁이 '+item.worms+'마리':''].filter(Boolean).join(' · ')
   panel.innerHTML='<section><b>'+item.name+'</b>'+button('close','닫기')+'</section>'+
-   '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+names[ids.indexOf(id)]+' 항구<br><strong>'+s.miles+' 마일</strong></span></div>'+
+   '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+(id==='home'?'리스항구':names[ids.indexOf(id)]+' 항구')+'<br><strong>'+s.miles+' 마일</strong></span></div>'+
    '<article><div><span>'+item.gift+' 배지<br><small>이 섬 한정 · 한 번만 구매</small></span>'+button('gift',owned?'수집 완료':item.price+'마일 구매',owned||s.miles<item.price)+'</div>'+
    '<div><span>지렁이 한 마리<br><small>가방에 '+s.worms+'마리</small></span>'+button('bait','5마일 구매',s.miles<5)+'</div>'+
    '<div><span>'+item.pack+'<br><small>'+supplies+'</small></span>'+button('supply',item.cost+'마일 구매',s.miles<item.cost)+'</div>'+

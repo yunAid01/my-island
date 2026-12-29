@@ -1,3 +1,4 @@
+import {harbourDressBlocked} from './harbour-dress.js'
 import {expressApple,northApple,expressCorridor} from './west-express-geometry.js'
 export const stationSize={half:8.7,back:-4.5,front:2.9}
 // Quarter-turn: local +z (front) faces east, local +x faces north.
@@ -12,9 +13,11 @@ const apples=[expressApple,northApple]
 const treeNear=(x,z,r)=>apples.some(a=>Math.hypot(x-a.to[0],z-a.to[1])<=r)
 export function westStationBlocked(x,z){
  const u=westStation.z-z,v=x-westStation.x
- return Math.abs(u)<stationSize.half&&v>=stationSize.back&&v<stationSize.front||expressCorridor(u,v,.3)||treeNear(x,z,.95)
+ return Math.abs(u)<stationSize.half&&v>=stationSize.back&&v<stationSize.front||expressCorridor(u,v,.3)||treeNear(x,z,.95)||harbourDressBlocked(x,z)
 }
-export const westStationBoarding=(x,z)=>Math.hypot(x-westStationDoor.x,z-westStationDoor.z)<2.4&&!westStationBlocked(x,z)
+/** The garden gate of the pier, a second place to board. */
+const gate={x:-50,z:-109.6}
+export const westStationBoarding=(x,z)=>(Math.hypot(x-westStationDoor.x,z-westStationDoor.z)<2.4||Math.hypot(x-gate.x,z-gate.z)<1.7)&&!westStationBlocked(x,z)
 
 export function westStationReserved(x,z,margin=0){
  if(expressCorridor(westStation.z-z,x-westStation.x,margin)||treeNear(x,z,1.9+margin))return true

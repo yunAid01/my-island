@@ -27,7 +27,8 @@ export function callStop(notice:(text:string)=>void,seen:(i:number,way:Way,d:num
   nearby(b:Bus,i:number,p:Spot,busy:boolean,toward:(way:Way)=>string,board:(d:number)=>void){
    const r=roads[i]!
    if(r.call===undefined||busy)return undefined
-   if(b.trip&&here(b,i)){
+   // Also one that had to stop short of the sign because somebody stands in its lane.
+   if(b.trip&&(here(b,i)||b.off===false&&!b.called&&b.trip.v<.05&&b.trip.d>callAt(r,b.way)!-7)){
     const bus=busAt(i,b.way,b.trip.d)
     if(Math.hypot(p.x-bus.x,p.z-bus.z)<5)return {label:'버스 타기 · '+toward(b.way),run:()=>{if(b.trip)board(b.trip.d)}}
    }

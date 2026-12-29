@@ -3,20 +3,21 @@ import {homeward,mayLand} from '../world/island-ride.ts'
 import {parkLine} from '../world/station-lines.ts'
 import {tripHud,type Stage} from './island-ride/hud.ts'
 import {travelParty,type Traveller} from './island-ride/party.ts'
-import {islandRide} from './island-ride/scene.ts'
+import {voyage} from './cruise/voyage.ts'
+import {hillPort} from '../world/port-names.ts'
 
 export type Terminal={ready:()=>boolean,lost:()=>boolean,enter:()=>void}
-// The train to 꾸버랜드 and back: 꾸익역, the fields and the sea, then the park's
-// own platform. The mist covers the moment the park is put together.
+// The liner to 꾸버랜드 and back: out of 언덕항구, over the open sea, then the
+// park's own pier. The mist covers the moment the park is put together.
 const mist=750
 export function parkExpress(who:Traveller,reset:()=>void,notice:(text:string)=>void){
- const hud=tripHud('parkTrip'),name=parkLine.name
+ const hud=tripHud('parkTrip',hillPort),name=parkLine.name
  let stage:Stage='idle',seconds=0,hurried=false,timer=0
- let ride:ReturnType<typeof islandRide>|undefined,party:ReturnType<typeof travelParty>|undefined,park:Terminal|undefined
+ let ride:ReturnType<typeof voyage>|undefined,party:ReturnType<typeof travelParty>|undefined,park:Terminal|undefined
  hud.box.querySelector('progress')!.remove()
  const turn=(now:Stage)=>{stage=now;hud.stage(now)}
  function set(now:Stage){
-  clearTimeout(timer);ride?.dispose();ride=islandRide(name);party??=travelParty(who)
+  clearTimeout(timer);ride?.dispose();ride=voyage();party??=travelParty(who)
   seconds=0;hurried=false;turn(now);hud.skip.focus()
  }
  function clear(){clearTimeout(timer);ride?.dispose();ride=party=park=undefined}
@@ -28,7 +29,7 @@ export function parkExpress(who:Traveller,reset:()=>void,notice:(text:string)=>v
    timer=window.setTimeout(()=>{if(stage==='clear')turn('idle')},mist)
   },mist)
  }
- hud.home.onclick=()=>finish('꾸익역에 그대로 있어. 다음에 타자!')
+ hud.home.onclick=()=>finish(hillPort+'에 그대로 있어. 다음에 타자!')
  hud.skip.onclick=()=>{if(stage==='home')finish('꾸익 섬에 돌아왔어!');else hurried=true;hud.skip.hidden=true}
  hud.box.addEventListener('keydown',e=>{
   e.stopPropagation()
@@ -47,7 +48,7 @@ export function parkExpress(who:Traveller,reset:()=>void,notice:(text:string)=>v
    if(back&&seconds>=homeward){finish('꾸익 섬에 돌아왔어!');return}
    party.sit(ride.seat,clock,seconds<3&&!back)
    const caption=ride.frame(seconds,back,clock,innerWidth/innerHeight)
-   if(stage!=='land')hud.title(back?'꾸익역행 기차':name+'행 기차',caption)
+   if(stage!=='land')hud.title((back?hillPort:name)+'행 유람선',caption)
    renderer.render(ride.scene,ride.camera)
    if(stage==='out'&&mayLand(seconds,!!park?.ready(),hurried))land()
   }}

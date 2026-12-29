@@ -47,8 +47,8 @@ export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>voi
  const single=panel.querySelector<HTMLButtonElement>('#single')!
  const look=panel.querySelector<HTMLButtonElement>('#look')!
  let picked:Region='home'
- const train=document.createElement('button');train.id='parkTrain';train.textContent='기차 타러 가기';train.hidden=true;board.after(train)
- // 꾸버랜드 is reached by train, so it has one button instead of three.
+ const train=document.createElement('button');train.id='parkTrain';train.textContent='유람선 타러 가기';train.hidden=true;board.after(train)
+ // 꾸버랜드 is reached by ship, so it has one button instead of three.
  const byTrain=(on:boolean)=>{train.hidden=!on;look.hidden=single.hidden=board.hidden=on}
  function choose(id:Region){
   picked=id;byTrain(false)
@@ -80,8 +80,8 @@ export function installChart(select:(i:number)=>void,depart:(alone:boolean)=>voi
  function choosePark(){
   byTrain(true)
   panel.querySelector('b')!.textContent=parkLine.name
-  panel.querySelector('span')!.textContent='꾸익역에서 기차 · 무료'
-  panel.querySelector('p')!.textContent='놀이기구와 카드 게임방, 동물원이 있는 놀이섬. 꾸익역까지 걸어가 기차를 타요.'
+  panel.querySelector('span')!.textContent='언덕항구에서 유람선 · 무료'
+  panel.querySelector('p')!.textContent='놀이기구와 카드 게임방, 동물원이 있는 놀이섬. 언덕항구까지 걸어가 유람선을 타요.'
   routes.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.id==='park'));b.classList.remove('rival')})
   routes.querySelectorAll('path[data-path]').forEach(p=>p.classList.toggle('active',p.getAttribute('data-path')==='park'))
  }

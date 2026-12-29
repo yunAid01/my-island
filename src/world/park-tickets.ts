@@ -56,7 +56,7 @@ const ticketLines=[
 ]
 export const ticketGreeting=(tickets:number,visit:number)=>pick(ticketLines,visit)(tickets)
 export const farewell=(visit:number)=>pick([
- '벌써 가시게요? 기차는 바로 탈 수 있어요. 지금 나갈까요?',
- '오늘 재밌었어요? 섬으로 돌아가는 기차를 탈까요?',
+ '벌써 가시게요? 유람선은 바로 탈 수 있어요. 지금 나갈까요?',
+ '오늘 재밌었어요? 섬으로 돌아가는 유람선을 탈까요?',
  '입장권은 오늘 밤까지 쓸 수 있으니 또 와도 돼요. 지금 나갈까요?'
 ],visit)

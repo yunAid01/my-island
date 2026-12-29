@@ -26,7 +26,8 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark all new buildings and railway and stop at reachable doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,32)
+ assert.equal(guides.length,33)
+ const front=guides.find(g=>g.key==='frontPort');assert.equal(front.label,'리스항구');assert.notEqual(walkingGround('home',0,front.goal.x,front.goal.z),null)
  const mileage=guides.find(g=>g.key==='mileageShop')
  assert.deepEqual(mileage.marker,mileageShopSite);assert.deepEqual(mileage.goal,mileageShopDoor)
  assert.ok(nearMileageShop(mileage.goal.x,mileage.goal.z))
@@ -38,7 +39,7 @@ test('home routes mark all new buildings and railway and stop at reachable doors
  const tackle=guides.find(g=>g.key==='fishingStore')
  assert.deepEqual(tackle.marker,fishingStoreSite);assert.deepEqual(tackle.goal,fishingStoreDoor);assert.ok(nearFishingStore(tackle.goal.x,tackle.goal.z))
  const rail=guides.find(g=>g.key==='station')
- assert.equal(rail.label,'꾸익역')
+ assert.equal(rail.label,'언덕항구')
  assert.deepEqual(rail.marker,station)
  assert.deepEqual(rail.goal,stationDoor)
  assert.ok(nearStation(rail.goal.x,rail.goal.z))
@@ -52,7 +53,7 @@ test('home routes mark all new buildings and railway and stop at reachable doors
  assert.deepEqual(yard.marker,yardCenter)
  assert.deepEqual(yard.goal,yardSpot)
  const labels=guideLabels('home',guides,[{u:180,v:168,w:14,h:14}])
- assert.equal(labels.length,32)
+ assert.equal(labels.length,33)
  for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
   assert.ok(Math.abs(a.u-b.u)>=a.w+b.w||Math.abs(a.v-b.v)>=a.h+b.h)
  }

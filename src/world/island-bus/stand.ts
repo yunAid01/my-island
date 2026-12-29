@@ -1,4 +1,5 @@
 import {memberName,vacant} from '../house-lots.ts'
+import {hillPort} from '../port-names.ts'
 import {stops} from '../island-rail/stops.ts'
 import {standAt} from './bay.ts'
 import {bayLeaving,busAt,busHalf,busLength,roadPoint,type Place,type Way} from './lane.ts'
@@ -11,7 +12,7 @@ export const busName=(i:number)=>i===hillLine?(memberName(i)||'태영')+' 집':v
 // The other end of each line is the railway station nearest to the bridge.
 export const stationNames=[...stops.slice(0,4).map(s=>s.name),stops[2]!.name]
 // The big station, where the bus of the hill calls on its way.
-export const callName='꾸익역'
+export const callName=hillPort
 export const ends=[1,-1] as const
 // The stand a bus leaves from when it goes `way`.
 export const standPlace=(i:number,way:Way)=>busAt(i,way,0)
@@ -35,7 +36,7 @@ export const setWaiting=(i:number,way?:Way)=>{if(way===undefined)waiting.delete(
 const signs=()=>places??=busRoads().flatMap((r,i)=>ends.flatMap(way=>[signPlace(i,way),...(r.call?[callPlace(r,way)]:[])]))
 let places:Place[]|undefined
 export function busBlocked(x:number,z:number){
- if((Math.abs(x)<56||Math.abs(x)>215)&&z>-90)return false
+ if((Math.abs(x)<54||Math.abs(x)>215)&&z>-90)return false
  for(const [i,way] of waiting){
   const p=standPlace(i,way)
   if(Math.abs(x-p.x)>6||Math.abs(z-p.z)>6)continue

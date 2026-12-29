@@ -3,12 +3,12 @@ import {hillSlope,slopeLength,slopeOpen,slopePoint,slopeWay,slopeY} from '../../
 import {terrainMesh} from '../garden-terrain-sample.ts'
 import type {Joiner} from '../house-kit.ts'
 import {guardRail} from './cliff-connectors.ts'
-import {laneSlabs} from './park/paving.ts'
+import {brickLane,laneSlabs} from './park/paving.ts'
 
 // The road up the hill: a stone bank with a coping on both edges, flagstones up
 // the middle and the timber rail of the hill where it is open.
-const stones=[0xa8a497,0xb4aea0,0x9c988c,0xaca08f],cap=0xc4beb0,bed=0xc9bda3,core=0x8c877b
-const last=slopeOpen+.6,course=.46
+const stones=[0xb8614a,0xc46f54,0xaa5641,0xbe674d],cap=0xe9dcc2,bed=0xd0b48f,core=0x8f4c3a
+const last=slopeOpen+.6,course=.34
 type Sample=ReturnType<typeof terrainMesh>
 function wall(k:Joiner,sample:Sample,side:1|-1){
  const reach=side*(hillSlope.half+.3)
@@ -39,7 +39,7 @@ export function slopeRoad(k:Joiner,slabs:Joiner,sample=terrainMesh(false)){
   slopeWay.forEach(([a,b],i)=>{const d=(a-x)**2+(b-z)**2;if(d<far){far=d;near=i}})
   const [a,b]=slopeWay[near]!,[u,v]=slopeWay[Math.min(slopeLength,near+1)]!,[p,q]=slopeWay[Math.max(0,near-1)]!,r=Math.hypot(u-p,v-q)
   return slopeY(near+((x-a)*(u-p)+(z-b)*(v-q))/r)+.02
- },slopeWay.filter((_,i)=>i>0&&i<slopeLength-1))
+ },slopeWay.filter((_,i)=>i>0&&i<slopeLength-1),brickLane)
  for(const {side,from,to} of slopeRails){
   const n=Math.round((to-from)/2.45),points=Array.from({length:n+1},(_,i)=>{const s=from+(to-from)*i/n,[x,z]=slopePoint(s,side*slopeEdge);return [x,slopeY(s),z] as const})
   guardRail(k,points,sample,[false,false])

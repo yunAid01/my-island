@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {slope,type Joiner} from '../house-kit.ts'
 import {litGlass} from '../window-glow.ts'
+import {bricks} from './hall.ts'
 import {arch,aqua,archWindow,brick,copper,cream,gold,lathe,navy,trim} from './kit.ts'
 
 const rib=new T.TorusGeometry(1,.05,6,18,Math.PI)
@@ -13,7 +14,7 @@ export function wing(k:Joiner,g:T.Group,s:number){
   if(i<2)arch(k,trim,u+.775,2.45,1.38,.66,.2,9,brick,.34)
  }
  k.box(cream,x,3.3,.2,3.5,.36,2.7);k.box(gold,x,3.52,.25,3.6,.08,2.8)
- for(let j=0;j<6;j++)k.box(j%2?cream:brick,x,3.72+j*.32,.15,j%2?3.34:3.28,.33,j%2?2.44:2.38,undefined,.03)
+ bricks(k,x,3.56,.15,3.34,1.96,2.44,8)
  for(const u of [-1.05,0,1.05])archWindow(k,g,x+u,3.95,1.37,.62,1.35)
  k.box(trim,x,5.68,.15,3.7,.2,2.8)
  k.within(x,0,.15,{},()=>{
@@ -36,11 +37,8 @@ export function shed(k:Joiner,g:T.Group,seaExpress=false){
  }
  for(const a of [.5,1,1.57,2.14,2.64])k.box(copper,0,y+(r+.02)*Math.sin(a),z+(r+.02)*Math.cos(a),17,.06,.06)
  for(const v of [-1,1])k.box(gold,0,y,z+v*r,17.1,.12,.12)
- // Platform edge and track.
- if(seaExpress){
-  // Wheel plane .665 + actual train floor .8*1.25 = 1.665.
-  k.box(0xd9c6a4,0,1.0475,-.85,17,1.235,1.12);k.box(0xffd45e,0,1.67,-1.39,17,.01,.12)
- }else {k.box(0xd9c6a4,0,.55,-.95,17,.12,1.1);k.box(0xffd45e,0,.62,-1.44,17,.02,.12)}
+ // Platform edge and track; the harbour lays its own oak walk here.
+ if(!seaExpress){k.box(0xd9c6a4,0,.55,-.95,17,.12,1.1);k.box(0xffd45e,0,.62,-1.44,17,.02,.12)}
  if(!seaExpress)for(let i=0;i<20;i++)k.box(0x7d5d4c,-8.2+i*.863,.54,z+.1,.24,.08,1.7)
  if(!seaExpress)for(const v of [-.5,.5])k.box(0x9fb0ba,0,.62,z+.1+v,17,.09,.08)
 }

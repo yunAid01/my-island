@@ -18,7 +18,7 @@ type StationService='open'|'construction'
 export const stationService:StationService='open'
 export const canBoardCity=()=>stationService as StationService==='open'
 export const stationWorkBounds={halfWidth:4.15,back:-3.55,front:2.85} as const
-export const stationClosedMessage='꾸익역은 안전하게 공사 중이에요. 꾸버랜드행 열차는 잠시 쉬어갑니다.'
+export const stationClosedMessage='언덕항구는 안전하게 공사 중이에요. 유람선은 잠시 쉬어가요.'
 export const stationBlocked=(x:number,z:number)=>westStationLayout()?westStationBlocked(x,z):canBoardCity()
  ?Math.abs(x-station.x)<stationSize.half&&z>=station.z+stationSize.back&&z<station.z+stationSize.front
  :Math.abs(x-station.x)<stationWorkBounds.halfWidth&&z>=station.z+stationWorkBounds.back&&z<station.z+stationWorkBounds.front
