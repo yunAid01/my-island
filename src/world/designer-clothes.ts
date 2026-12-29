@@ -1,7 +1,6 @@
 import type {Outfit} from './player-clothes.ts'
-import type {Team} from './lck-clothes.ts'
 export type DesignerCut='runner'|'peach'|'sky'|'flower'|'formal'|'jersey'|'lemon'|'track'|'wave'
-export type DesignerOutfit=Outfit&{designer:DesignerCut,lower:number,sleeve:number,accent:number,ownPants?:true,pictured?:true,team?:Team}
+export type DesignerOutfit=Outfit&{designer:DesignerCut,lower:number,sleeve:number,accent:number,ownPants?:true,pictured?:true,team?:'HLE'}
 // ownPants keeps the wearer's trousers; pictured cards show supplied product art.
 const outfit=(id:string,name:string,designer:DesignerCut,color:number,trim:number,lower:number,sleeve:number,accent:number,miles:number,note:string):DesignerOutfit=>
  ({id,name,designer,color,trim,lower,sleeve,accent,miles,note,wood:0,stock:[0,0,0,0]})
@@ -29,7 +28,9 @@ export const designerClothes:readonly DesignerOutfit[]=[
 // Third drop. Saves count clothes by place, so this one joins after the island
 // clothes, at the very end of the wardrobe.
 export const laterDesigner:readonly DesignerOutfit[]=[
- {...kit('kd_t1_gold','T1 블랙 골드','jersey',0x201e22,0xf2bd3c,skin,0x201e22,180,'까만 유니폼 위에 황금빛 로고. 우승한 날처럼 반짝여.'),pictured:undefined}
+ {...kit('kd_t1_gold','T1 블랙 골드','jersey',0x201e22,0xf2bd3c,skin,0x201e22,180,'까만 유니폼 위에 황금빛 로고. 우승한 날처럼 반짝여.'),pictured:undefined},
+ {...kit('lck_hle','한화생명 반팔 유니폼','jersey',black,0xf37321,skin,black,180,'까만 천에 주황 두 줄. 노을처럼 뜨겁게 응원하자.'),pictured:undefined,team:'HLE'},
+ {...kit('lck_hle_jacket','한화생명 바람막이','track',black,0xf37321,black,0xf4f2f1,280,'어깨는 주황, 몸판은 까망. 바람 부는 날에도 끄떡없어.'),pictured:undefined,team:'HLE'}
 ]
 export function designerOf(o:Outfit|undefined):DesignerOutfit|undefined{
  return o&&'designer' in o?o as DesignerOutfit:undefined

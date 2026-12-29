@@ -39,4 +39,4 @@
 - 자세 확인: `tools/pilots/designer-fitting/poses.ts`, 매장·구매·재접속 확인: `browser-check.mjs`.
 - 펫 T1 옷 세 벌(`src/world/pet-team-kits.ts`, 조형 `src/render/pet-team-cuts.ts`)은 펫 숍 '티원' 탭에 있고 저장 번호는 58~60이다. 가격은 사람 옷과 같은 제안값이며, 새 펫 옷은 61부터 붙인다.
 - T1 블랙 골드(`kd_t1_gold`, 180마일 제안값)는 저장 번호 154다. 섬 옷 뒤에 붙으므로 `laterDesigner`에 두고, 새 옷은 155부터 붙인다. 저장 검증 상한은 155이다.
-- LCK 팀 옷 아홉 벌(`src/world/lck-clothes.ts`, 무늬 `designer/team.ts`, 로고 `designer/team-marks.ts`)은 옷집 `LCK` 칸에 있고 저장 번호는 155~163이다. 재단은 T1 유니폼과 같고 색·무늬·가슴 로고만 다르다. 로고는 공개된 팀 로고 사진에서 외곽선을 따 티원 마크와 같은 방식(`t1-mark.ts`의 `print`)으로 왼쪽 가슴에 넣는다. 새 옷은 164부터 붙이고, 저장 검증 상한은 164이다.
+- 한화생명 반팔(`lck_hle`, 180마일)과 바람막이(`lck_hle_jacket`, 280마일)는 저장 번호 155, 156이다. T1 유니폼·집업 재단에 `designer/team.ts`의 무늬를 얹고, 로고는 `designer/team-marks.ts`에 있다. 다른 LCK 8팀 옷은 소유자 뜻에 따라 뺐고 이력(c88dfa2d)에만 있다. 새 옷은 157부터 붙이고, 저장 검증 상한은 157이다.

@@ -4,7 +4,7 @@ import {box,group,shape} from '../../toys.ts'
 import {clothShell,cord,hoop,lid,panel,panels,plain,rib,type Rows,type Shell,type Spot} from './surface.ts'
 import {skirt} from './skirt.ts'
 import {t1Mark} from './t1-mark.ts'
-import {teamShirt} from './team.ts'
+import {teamShirt,teamSleeve,teamYoke} from './team.ts'
 
 const turn=Math.PI/180,{smoothstep,lerp}=T.MathUtils
 const mirrored=(spots:readonly Spot[],s:number)=>spots.map(([a,y])=>[a*s*turn,y] as Spot)
@@ -15,7 +15,7 @@ const shirtRows:Rows=[[.315,.418],[.34,.432],[.50,.430],[.64,.424],[.74,.398],[.
 const shirtDepth=.775
 export function jersey(p:T.Group,o:DesignerOutfit){
  const s=clothShell(shirtRows,shirtDepth),white=o.id==='kd_t1_white'
- if(o.team)return teamShirt(p,s,o,o.team)
+ if(o.team)return teamShirt(p,s,o)
  if(white){
   // Hip to armpit: a black sweep, a sliver of white, then the red side.
   const rise=(y:number)=>smoothstep(y,.34,.72)
@@ -43,7 +43,8 @@ const jacketRows:Rows=[[.31,.40],[.35,.408],[.375,.452],[.50,.462],[.64,.450],[.
 export function track(p:T.Group,o:DesignerOutfit){
  const s=clothShell(jacketRows,.79),white=o.accent,steel=0xd5d8de
  plain(p,s,o.color,18)
- pair(k=>{
+ if(o.team)teamYoke(p,s,o)
+ else pair(k=>{
   const face=(left:(u:number)=>Spot,right:(u:number)=>Spot,nu:number,nv:number,lift:number)=>k>0?panel(p,s,o.trim,left,right,nu,nv,lift):panel(p,s,o.trim,right,left,nu,nv,lift)
   // Side panel with a slanted pocket mouth, then the red shoulder.
   face(u=>[k*(52+22*smoothstep(u,.45,1))*turn,lerp(.385,.60,u)],u=>[k*(124-22*smoothstep(u,.45,1))*turn,lerp(.385,.60,u)],10,8,.006)
@@ -63,7 +64,7 @@ export function track(p:T.Group,o:DesignerOutfit){
  const pull=s.at(0,.80,.022)
  box(p,steel,0,pull.y+.018,pull.z,.036,.032,.018)
  shape(p,new T.TorusGeometry(.017,.0065,6,14),steel,0,pull.y-.014,pull.z+.004)
- t1Mark(p,s,o.trim,.20,.655,.205)
+ if(!o.team)t1Mark(p,s,o.trim,.20,.655,.205)
 }
 
 const knitRows:Rows=[[.325,.40],[.35,.452],[.43,.482],[.55,.478],[.67,.455],[.76,.41],[.84,.34],[.89,.285]]
@@ -111,7 +112,7 @@ const closed=(ease:number):Rows=>[[.30,.485+ease],[.42,.42+ease],[.50,.33+ease],
 export function sleeveCut(p:T.Group,o:DesignerOutfit){
  if(o.designer==='jersey'){
   const s=clothShell([[-.27,.475],[-.18,.49],[.0,.515],[.12,.525],...closed(.035)],1,.95),white=o.id==='kd_t1_white'
-  plain(p,s,o.team?.shoulder??o.color,10)
+  plain(p,s,o.color,10)
   if(!o.team)panel(p,s,o.trim,u=>[48*turn,lerp(-.12,.575,u)],u=>[132*turn,lerp(-.12,.575,u)],16,6,.018)
   const hem=clothShell(white?[[-.285,.465],[-.28,.495],[-.24,.50],[-.23,.475]]:[[-.29,.465],[-.28,.505],[-.16,.515],[-.145,.485]],1,.95)
   plain(p,hem,white?o.color:o.trim,4)
@@ -121,8 +122,11 @@ export function sleeveCut(p:T.Group,o:DesignerOutfit){
  if(o.designer==='track'){
   const s=clothShell([[-.36,.53],[-.29,.63],[-.12,.665],[.10,.625],...closed(.05)],1,.95)
   plain(p,s,o.color,14)
-  panel(p,s,o.trim,u=>[42*turn,lerp(.0,.575,u)],u=>[138*turn,lerp(.0,.575,u)],15,7,.018)
-  cord(p,s,o.accent,.028,[[34*turn,.48],[34*turn,.0],[40*turn,-.32]],8)
+  if(o.team)teamSleeve(p,s,o)
+  else{
+   panel(p,s,o.trim,u=>[42*turn,lerp(.0,.575,u)],u=>[138*turn,lerp(.0,.575,u)],15,7,.018)
+   cord(p,s,o.accent,.028,[[34*turn,.48],[34*turn,.0],[40*turn,-.32]],8)
+  }
   rib(p,o.color,cuffAt,1,16,.02)
  }else if(o.designer==='wave'){
   const s=clothShell([[-.36,.54],[-.28,.67],[-.10,.725],[.10,.68],...closed(.07)],1,.95),n=8
