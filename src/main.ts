@@ -57,7 +57,7 @@ import {dressPlayer} from './render/player-clothes.ts'
 import {tailorBlocked} from './world/tailor-shop.ts'
 import {nurseryBlocked} from './world/boksul-yard.ts'
 import {handTools} from './render/hand-tools.ts'
-import {islandHud} from './render/island-hud.ts'
+import {islandHud} from './render/island-hud.ts';import {milesPurse} from './render/miles-purse.ts'
 import {workJournal} from './render/work-journal.ts'
 import {barbecueMenu} from './render/barbecue-menu.ts'
 import {barbecueSpot,barbecueBlocked,nearBarbecue} from './world/barbecue.ts'
@@ -675,7 +675,7 @@ function frame(){
   chat.draw(lens)
  })
 }
-islandHud()
+islandHud();milesPurse(studio.state)
 void import('./app/island-audio.ts').then(m=>m.islandAudio({now:islandNow,seconds:()=>worldTime,purse:studio.state,position:()=>players[active].root.position,seed:tour.trip.seed,away:()=>tour.visible()||tour.trip.busy()||boats.inside(),place:()=>fair.open()?'park':city.open()?'city':tour.trip.where(),indoors:()=>gearShop.inside()||room.inside()||residents.cottage.inside()})).catch(()=>{})
 workJournal()
 notice(guest?worldNames[role]+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&presents.found()?'다시 왔구나! 선물 '+presents.found()+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
