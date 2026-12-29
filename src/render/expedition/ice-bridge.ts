@@ -56,7 +56,7 @@ export function iceBridgeModel(parent:T.Object3D,seed:number){
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
- const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.42,flatShading:true,emissive:0x2c5f86,emissiveIntensity:.16}))
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.42,emissive:0x2c5f86,emissiveIntensity:.16}))
  mesh.name='ice-bridge';mesh.userData.owned=true;mesh.castShadow=mesh.receiveShadow=true;mesh.scale.set(1/span,1/rise,1/span);parent.add(mesh)
  return mesh
 }

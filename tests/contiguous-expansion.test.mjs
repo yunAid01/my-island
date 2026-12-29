@@ -1,3 +1,4 @@
+import {bridgeFloor} from '../src/world/expedition/ice-bridge.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -17,7 +18,10 @@ test('all eight old island footprints stay unchanged; actual contiguous new walk
    const x=(i-60)*step*span,z=(j-60)*step*span,k=j*grid+i
    const p=ground(id,0,x,z,false,true),q=walkingGround(id,0,x,z)
    if(q!==null){after++;next[k]=1}
-   if(p!==null){before++;assert.equal(q,p,id+' old floor preserved');seen[k]=1;queue.push(k)}
+   if(p!==null){before++
+    // The ice bridge rests on both banks: its deck lies over them and its rails close the sides.
+    if(id==='ice'&&bridgeFloor(0,x,z)!==undefined)assert.ok(q===null||q>=p);else assert.equal(q,p,id+' old floor preserved')
+    seen[k]=1;queue.push(k)}
   }
   for(let a=0;a<queue.length;a++){
    const k=queue[a],i=k%grid,j=Math.floor(k/grid)
