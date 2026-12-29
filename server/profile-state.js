@@ -27,8 +27,7 @@ const species=new Set([
  '도토리피라미 밤톨볼락 솔잎미꾸리 도토리복 밤송이볼락 개암열매돔 잣송이장어 호두금붕어 갈잎농어 솔방울망둑 단풍잉어 왕도토리비늘치',
  '월광유영어 은하꼬리 초승비늘 별똥송사리 달토끼복 월석붕어 푸른혜성치 운석망둑 분화구대구 은하정어리 개기월식가오리 별자리용어',
 ].join(' ').split(' '))
-for(const entry of extraFish)species.add(entry.name)
-for(const key of lavaNames)species.add(key)
+for(const name of [...extraFish.map(f=>f.name),...lavaNames])species.add(name)
 const regions=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon']
 const tools=['','rod','net','shovel','hammer','axe','can','sword','spear']
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype

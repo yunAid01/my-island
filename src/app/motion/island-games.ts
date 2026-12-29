@@ -1,18 +1,19 @@
-import {hideSeekPanel} from '../../render/social/hide-seek.ts'
-import {concealed} from '../../world/social/hide-seek.ts'
-import type {Pose} from '../../world/pair.ts'
-import type {Game} from '../../world/social/game-pose.ts'
-import {caughtPet,scoopPet,dashStarted,dashWinner,tagCarrier,dashClaimKey,observedTags,ownerOf,petAt,type Follower,type Player} from '../../world/social/pet-dash.ts'
-import {petNames} from '../../world/pet-looks.ts'
-import {enabled} from '../../render/toy-hammer.ts'
-import {worldNames} from '../../render/island-storage.ts'
-import {drawDash,drawBait} from '../../render/social/pet-dash.ts'
-import {activeLure,bait,lureAssignments,trainPoint} from '../../world/social/pet-lure.ts'
-import type {friend} from '../../render/friends.ts'
-import type {petTeams} from '../../render/pet-teams.ts'
-import type {yardVisitors} from '../../render/yard-visitors.ts'
-import type {playMenu} from '../../render/play-menu.ts'
-import type {additionalCompanions} from './additional-companions.ts'
+import { gameSample } from './game-sample.ts'
+import { gameButtons } from './game-buttons.ts'
+import { hideSeekPanel } from '../../render/social/hide-seek.ts'
+import { concealed } from '../../world/social/hide-seek.ts'
+import type { Pose } from '../../world/pair.ts'
+import type { Game } from '../../world/social/game-pose.ts'
+import { caughtPet,scoopPet,dashStarted,tagCarrier,dashClaimKey,ownerOf,petAt,type Follower,type Player } from '../../world/social/pet-dash.ts'
+import { petNames } from '../../world/pet-looks.ts'
+import { worldNames } from '../../render/island-storage.ts'
+import { drawDash,drawBait } from '../../render/social/pet-dash.ts'
+import { activeLure,bait,lureAssignments,trainPoint } from '../../world/social/pet-lure.ts'
+import type { friend } from '../../render/friends.ts'
+import type { petTeams } from '../../render/pet-teams.ts'
+import type { yardVisitors } from '../../render/yard-visitors.ts'
+import type { playMenu } from '../../render/play-menu.ts'
+import type { additionalCompanions } from './additional-companions.ts'
 
 type Context={
  actors:readonly ReturnType<typeof friend>[],active:()=>number,notice:(s:string)=>void,
@@ -23,55 +24,12 @@ export function islandGames(ctx:Context){
  const {actors,active,notice}=ctx,local:(Game|undefined)[]=[]
  const panel=hideSeekPanel(!!ctx.get,local,notice)
  const hidden=new Set<number>(),tagged=new Set<string>()
- const button=document.createElement('button')
- button.id='petDash';button.hidden=true
- document.getElementById('toyHammer')!.before(button)
- const scoop=document.createElement('button');scoop.id='petScoop';scoop.hidden=true
- document.getElementById('toyHammer')!.before(scoop)
- const lure=document.createElement('button');lure.id='petLure';lure.hidden=true
- document.getElementById('toyHammer')!.before(lure)
+ const {button,scoop,lure}=gameButtons()
  const follows=new Map<number,{x:number,y:number,z:number}>()
  scoop.textContent='뜰채로 뜨고 튀기'
  const people:Player[]=[],pets:Follower[]=[]
  let now=0,home=false,nextSample=0
- function pet(slot:number){
-  const id=petAt(slot),owner=ownerOf(slot)
-  if(!id)return
-  const root=id==='siru'||(owner>>1)!==(active()>>1)?ctx.extraFollowers.pet(slot):
-   ctx.companions.model(owner%2 as 0|1,id).root
-  return root?.visible&&!ctx.school.staying(root)?root:undefined
- }
- function sample(){
-  people.length=pets.length=0
-  for(const [role,actor] of actors.entries()){
-   if(ctx.get&&role!==active()){
-    const peer=ctx.get(role)
-    if(peer?.zone==='home')people.push(peer)
-   }else if(actor.root.visible){
-    const seat=role%2 as 0|1,{x,y,z}=actor.root.position
-    people.push({role,x,y,z,yaw:actor.root.rotation?.y??0,action:ctx.fun.packet(0,seat).action||(ctx.busy(seat)?'busy':''),tool:ctx.tool(seat),game:local[role],
-     hammerOff:enabled(role)?undefined:true,rail:ctx.riding(seat)?true:undefined,...ctx.school.packet(seat)})
-   }
-  }
-  for(const p of people){
-   for(let slot=p.role*5;slot<p.role*5+5;slot++){
-    const root=pet(slot)
-    if(root){const {x,y,z}=root.position;pets.push({slot,x,y,z})}
-   }
-  }
- }
- // A verified tag stays acknowledged while that exact carrier packet remains
- // current. Falling out of range during the acknowledgement cannot resurrect
- // the carried visual; remove the token when the carrier stops advertising it.
- function observeTags(){
-  const advertised=new Set(people.flatMap(p=>p.game?.kind==='dash'?[dashClaimKey(p.game.slot,p.role,p.game.until)]:[]))
-  for(const key of tagged)if(!advertised.has(key))tagged.delete(key)
-  for(const key of observedTags(people,now))tagged.add(key)
- }
- function winner(slot:number){
-  const p=dashWinner(slot,people,now)
-  return p?.game?.kind==='dash'&&tagged.has(dashClaimKey(slot,p.role,p.game.until))?undefined:p
- }
+ const {pet,sample,observeTags,winner}=gameSample(ctx,local,people,pets,tagged,()=>now)
  function choice(){
   const me=people.find(p=>p.role===active())
   if(!me||!home)return

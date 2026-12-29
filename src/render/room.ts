@@ -1,28 +1,28 @@
-import {sunlight} from '../world/sunlight.ts'
-import {islandNow,islandWeather} from '../island-time.ts'
+import { roomControls } from './room-controls.ts'
+import { sunlight } from '../world/sunlight.ts'
+import { islandNow,islandWeather } from '../island-time.ts'
 import * as T from 'three'
-import {indoorPlay} from './indoor-play.ts'
-import {muteRoom,roomSound} from './room-sound.ts'
-import type {Settlement} from '../world/settlement.ts'
-import {furnishings,furnitureBlocks,targetPiece,pieceKey,type RoomPiece} from '../world/furniture.ts'
-import {advanceSnack,type SnackKind,type Snack} from '../world/snack.ts'
-import {tastingFocus} from './snack-motion.ts'
-import {snackTray} from './snack-tray.ts'
-import {seatRole} from './island-storage.ts'
-import type {personalAquariums} from './home-aquarium.ts'
-import {houseKey} from '../world/indoor-presence.ts'
-import {housePlan,roomNames} from '../world/house-plan.ts'
-import {roomLayout} from './room-layout.ts'
-import {roomEditor} from './room-editor.ts'
-import {pages,roomTarget} from '../world/room-activities.ts'
-import {roomActivities} from './room-activities.ts'
-import {lampPools,roomBackdrop,roomPhase} from './room-light.ts'
-import {showroomWindow} from './showroom-art.ts'
-import {css} from './room/style.ts'
-import {roomLights} from './room/lights.ts'
-import type {VisitDesign} from '../world/house-visit.ts'
-import {roomCamera} from './room/camera.ts'
-import {roomRefreshPosition} from './room/refresh-position.ts'
+import { indoorPlay } from './indoor-play.ts'
+import { roomSound } from './room-sound.ts'
+import type { Settlement } from '../world/settlement.ts'
+import { furnishings,furnitureBlocks,targetPiece,pieceKey,type RoomPiece } from '../world/furniture.ts'
+import { advanceSnack,type SnackKind,type Snack } from '../world/snack.ts'
+import { tastingFocus } from './snack-motion.ts'
+import { snackTray } from './snack-tray.ts'
+import { seatRole } from './island-storage.ts'
+import type { personalAquariums } from './home-aquarium.ts'
+import { houseKey } from '../world/indoor-presence.ts'
+import { housePlan,roomNames } from '../world/house-plan.ts'
+import { roomLayout } from './room-layout.ts'
+import { roomEditor } from './room-editor.ts'
+import { pages,roomTarget } from '../world/room-activities.ts'
+import { roomActivities } from './room-activities.ts'
+import { lampPools,roomBackdrop,roomPhase } from './room-light.ts'
+import { showroomWindow } from './showroom-art.ts'
+import { roomLights } from './room/lights.ts'
+import type { VisitDesign } from '../world/house-visit.ts'
+import { roomCamera } from './room/camera.ts'
+import { roomRefreshPosition } from './room/refresh-position.ts'
 export {roomCamera} from './room/camera.ts'
 export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean,aquariums?:ReturnType<typeof personalAquariums>,syncRole?:()=>number){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140);room.background=roomBackdrop()
@@ -47,20 +47,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  const editor=roomEditor(hud,reset,dress,()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked,syncRole,{camera,models:()=>layout.furniture.models})
  const clear=(x:number,z:number)=>layout.plan.clear(x,z)&&!furnitureBlocks(pieces,x,z)
  const act=roomActivities(room,hud),pools=lampPools(room)
- const style=document.createElement('style')
- style.textContent=css
- document.head.append(style)
- const leave=document.createElement('button'),extra=document.createElement('button'),hint=document.createElement('output')
- leave.id='roomLeave';leave.textContent='집 나가기';leave.onclick=exit
- extra.id='roomExtra';hint.id='roomAdvice'
- for(const node of [leave,extra,hint])node.className='roomPlay'
- const controls=document.createElement('div'),rooms=document.createElement('select'),audio=document.createElement('button')
- controls.id='roomControls';controls.className='roomPlay'
- rooms.setAttribute('aria-label','방 이동')
- rooms.onchange=()=>switchRoom(Number(rooms.value))
- controls.onkeydown=e=>e.stopPropagation()
- audio.textContent='소리 끄기'
- audio.onclick=()=>{audio.textContent=muteRoom()?'소리 켜기':'소리 끄기';roomSound()}
+ const {leave,extra,hint,controls,rooms,audio}=roomControls(exit,switchRoom)
  let openCloset:(()=>void)|undefined
  const closet=document.createElement('button');closet.textContent='내 옷장';closet.hidden=true
  closet.onclick=()=>{if(actor&&!guest&&!editor.editing()&&!act.busy()&&!snack&&target()==='dresser')openCloset?.()}

@@ -1,29 +1,30 @@
-import {releaseRemote} from './atlas-resources.ts'
-import {expeditionScale,spanFor} from '../world/scale.ts'
-import {expeditionOverviewExtent} from '../world/expedition-expansion.ts'
-import {waymarks} from './island-roads.ts'
-import {islandForest} from './island-forest.ts'
-import {islandVerge3d} from './island-verge.ts'
-import type {Passenger} from './together.ts'
-import {fishingPool} from './pond.ts'
-import {harbor} from '../world/harbor.ts'
-import type {Fares} from './fare-window.ts'
-import {community} from './community.ts'
-import {life} from './life.ts'
-import {installChart} from './chart.ts'
-import {pier} from './pier.ts'
-import {sight} from './sight.ts'
-import {weather} from './weather.ts'
-import {voyage} from './voyage.ts'
-import {span,rise} from '../world/journey.ts'
-import {readSpot,type Spot} from '../world/resume.ts'
-import {skyGarden} from './sky.ts'
+import { atlasEnvironment } from './atlas-environment.ts'
+import { releaseRemote } from './atlas-resources.ts'
+import { expeditionScale,spanFor } from '../world/scale.ts'
+import { expeditionOverviewExtent } from '../world/expedition-expansion.ts'
+import { waymarks } from './island-roads.ts'
+import { islandForest } from './island-forest.ts'
+import { islandVerge3d } from './island-verge.ts'
+import type { Passenger } from './together.ts'
+import { fishingPool } from './pond.ts'
+import { harbor } from '../world/harbor.ts'
+import type { Fares } from './fare-window.ts'
+import { community } from './community.ts'
+import { life } from './life.ts'
+import { installChart } from './chart.ts'
+import { pier } from './pier.ts'
+import { sight } from './sight.ts'
+import { weather } from './weather.ts'
+import { voyage } from './voyage.ts'
+import { span,rise } from '../world/journey.ts'
+import { readSpot,type Spot } from '../world/resume.ts'
+import { skyGarden } from './sky.ts'
 import * as T from 'three'
-import {ids,names} from '../world/terrain.ts'
-import {landscape} from './land.ts'
-import {landmarks} from './landmarks.ts'
-import {skyline} from './skyline.ts'
-import {skylineSites} from '../world/skyline.ts'
+import { ids,names } from '../world/terrain.ts'
+import { landscape } from './land.ts'
+import { landmarks } from './landmarks.ts'
+import { skyline } from './skyline.ts'
+import { skylineSites } from '../world/skyline.ts'
 
 const descriptions=['본섬 · 우리 집과 등불 축제','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
 const el=(id:string)=>document.getElementById(id)!
@@ -35,14 +36,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  let verge:ReturnType<typeof islandVerge3d>|undefined
  const remote=new T.Group()
  const forest=islandForest(remote,active)
- const skyColor=scene.background
- const waterFog=new T.FogExp2(0x116488,.018)
- const lunarNight=new T.Color(0x100e2d)
- const blue=new T.Color(0x116488)
- function environment(deep:boolean){
-  scene.background=deep?blue:!home.visible&&ids[index]==='moon'?lunarNight:skyColor
-  scene.fog=deep&&!visible()?waterFog:null
- }
+ const environment=atlasEnvironment(scene,()=>!home.visible&&ids[index]==='moon',()=>visible())
  scene.add(remote)
  const panel=el('atlas'),canvas=el('view')
  const visible=()=>!panel.hidden

@@ -1,25 +1,25 @@
-import {localTankJournal} from '../../../world/local-home-tank.ts'
-import {islandStorage,seatNames} from '../../island-storage.ts'
-import {fishStudyRoom} from './fish-study-room.ts'
-import {fishPrints,printStyle} from './fish-prints.ts'
-import {aquariumView} from '../aquarium/aquarium-view.ts'
-import {aquariumDesk} from '../aquarium/aquarium-desk.ts'
-import {aquariumAccessoryShop,placedAquariumAccessories} from '../aquarium/aquarium-accessory-shop.ts'
-import {aquariumName,expandAquarium} from '../../../world/fishing/aquarium/aquarium-project.ts'
-import {bagAtlas} from '../../bag-atlas.ts'
-import {satchelIcon,tile,storage} from '../../bag-view.ts'
-import {catalog,findCatch,toolShortcut,type Page as BookPage} from '../../../world/bag.ts'
-import type {Settlement} from '../../../world/settlement.ts'
-import {fish,donate,release,restore} from '../../../world/fishing/catalog/fishing.ts'
-import {ids,names} from '../../../world/terrain.ts'
-import {heldFish,consumeCaughtFish} from '../../../world/fishing/market/fish-market.ts'
-import {sellFish} from '../../../world/fishing/market/fish-sale.ts'
-import {marketStyle,wildBasket,fishCounter} from '../../market-basket.ts'
-import {pocket,pocketStyle} from '../../pocket.ts'
-import {harvested} from '../../harvest-events.ts'
-import {bugBook,guideLinks} from '../../insect-book.ts'
-import {donateBug,insects} from '../../../world/insects.ts'
-import {whaleIndex} from '../../whale-collection.ts'
+import { journalControls } from './journal-controls.ts'
+import { localTankJournal } from '../../../world/local-home-tank.ts'
+import { islandStorage,seatNames } from '../../island-storage.ts'
+import { fishStudyRoom } from './fish-study-room.ts'
+import { fishPrints,printStyle } from './fish-prints.ts'
+import { aquariumView } from '../aquarium/aquarium-view.ts'
+import { aquariumDesk } from '../aquarium/aquarium-desk.ts'
+import { aquariumAccessoryShop,placedAquariumAccessories } from '../aquarium/aquarium-accessory-shop.ts'
+import { aquariumName,expandAquarium } from '../../../world/fishing/aquarium/aquarium-project.ts'
+import { satchelIcon,tile,storage } from '../../bag-view.ts'
+import { catalog,findCatch,type Page as BookPage } from '../../../world/bag.ts'
+import type { Settlement } from '../../../world/settlement.ts'
+import { fish,donate,release,restore } from '../../../world/fishing/catalog/fishing.ts'
+import { ids,names } from '../../../world/terrain.ts'
+import { heldFish,consumeCaughtFish } from '../../../world/fishing/market/fish-market.ts'
+import { sellFish } from '../../../world/fishing/market/fish-sale.ts'
+import { marketStyle,wildBasket,fishCounter } from '../../market-basket.ts'
+import { pocket,pocketStyle } from '../../pocket.ts'
+import { harvested } from '../../harvest-events.ts'
+import { bugBook,guideLinks } from '../../insect-book.ts'
+import { donateBug,insects } from '../../../world/insects.ts'
+import { whaleIndex } from '../../whale-collection.ts'
 
 type Page=BookPage|'pets'|'bugs'|'bugHall'
 export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventory:()=>Settlement,profile:import('../../profile.ts').Profile|null,equip:(host:HTMLElement)=>void,mirror:(host:HTMLElement)=>void,saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,findBug:(i:number)=>void,atDesk:()=>boolean,localTankEnabled=false){
@@ -71,45 +71,7 @@ export function journal(active:()=>number,reset:()=>void,visit:()=>void,inventor
  }
  const personalTank=pilots?{tank:()=>tanks[active()]!,book,transfer:tankTransfer}:undefined
  let page:Page='bag',region='',period='',query='',travelling=false,marketOnly=false
- modal.setAttribute('aria-labelledby','bagOwner')
- modal.style.setProperty('--bag-sprites','url("'+bagAtlas+'")')
- modal.onpointerdown=e=>{
-  if(e.target!==modal)return
-  const r=modal.getBoundingClientRect()
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
- }
- modal.onkeydown=e=>{
-  // Keep input in the dialog, including Space, Enter and the game's hotkeys.
-  e.stopPropagation()
-  if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
-  if(study.opened()&&e.code==='Escape'){
-   e.preventDefault();modal.querySelector<HTMLButtonElement>('#studyBack')?.click();return
-  }
-  if(ocean.opened()&&e.code==='Escape'){
-   e.preventDefault()
-   modal.querySelector<HTMLButtonElement>('#oceanExit')?.click()
-   return
-  }
-  if(e.target instanceof HTMLInputElement){
-   if(e.code!=='Escape')return
-   if(e.target.value){
-    e.preventDefault()
-    e.target.value=''
-    e.target.dispatchEvent(new Event('input'))
-    return
-   }
-  }
-  if(e.code==='Escape'||e.code==='KeyB'){
-   e.preventDefault()
-   modal.close()
-  }else if(page==='bag'&&!travelling){
-   const id=toolShortcut(e.key,inventory())
-   if(id!==undefined){
-    e.preventDefault()
-    modal.querySelector<HTMLButtonElement>('[data-tool="'+id+'"]')?.click()
-   }
-  }
- }
+ journalControls(modal,study,ocean,inventory,()=>page==='bag'&&!travelling)
  function receipt(note:string){
   const banner=document.createElement('div')
   banner.className='tradeThanks'

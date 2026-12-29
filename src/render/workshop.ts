@@ -1,63 +1,59 @@
-import {restoreTransport,encodeTransport} from '../world/local-transport.ts'
-import {relicRank as readRelicRank,rankReason,upgradeRelic} from '../world/gear-dungeon/native-relic-ranks.ts'
-import {chosenRare} from '../world/rare-weapons.ts'
-import type {IslandId} from '../world/islands.ts'
-import type {Tier} from '../world/gear-dungeon/gear.ts'
-import {woodlandFor} from './woodland.ts'
-import {fellWoodland,nearestWoodland} from '../world/home-woodland.ts'
-import {lavaRodSale,localLavaDraft} from '../world/fishing/lava-fishing.ts'
-import {ownsRod,equipRod} from '../world/fishing/gear/fishing-rods.ts'
-import {nativeEquippedSpecialty} from '../app/local-specialty.ts'
-import {extraWood,nativeToolEffects} from '../world/gear-dungeon/native-tools.ts'
-import {islandSky} from '../island-time.ts'
-import {localAdventure,claimLocalReward} from '../world/local-monster-loot.ts'
-import {lootItems,type LootDrop} from '../world/monster-bonus-loot.ts'
-import type {Region} from '../world/terrain.ts'
-import {islandNow} from '../island-time.ts'
-import {axeReach} from '../world/island-trees.ts';import {marketMenus} from './market-square/market-menus.ts'
-import {atWorkReach,workStance} from '../world/work-stance.ts'
-import {logBook} from '../world/forage.ts'
-import {harvested as harvestEvent} from './harvest-events.ts'
-import {islandStorage,seatNames,legacyHouseRole,guestStorage} from './island-storage.ts'
-import {atHomeDoor,mainHomes} from '../world/main-homes.ts';import {memberWorld} from '../world/house-lots.ts'
-import {toolHeader,toolTiles,type ToolNotes} from './tool-menu.ts'
-import {questBook} from './quest-book.ts'
-import {craft,recipes} from '../world/workbench.ts'
-import {fieldShortcut} from '../world/farming/field-shortcut.ts'
-import {fixedFieldScope} from '../world/farming/field-access.ts';import {clearTownGround} from '../world/new-town.ts'
-import type {FieldDirection,Point} from '../world/farming/free-farm.ts'
-import {freeFarmView} from './farming/free-farm-view.ts'
-import {bedsPerField,fields,plotCenters} from '../world/farming/fields.ts'
-import {bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type Task} from '../world/farming/meadow.ts'
-import {meadowView,expansionSeconds} from './farming/meadow.ts'
-import {meadows,eastOpen,expandFarm} from '../world/farming/meadow.ts'
-import {appleRest,applesPerTree,coconut,fruitReady,pickApples,wait} from '../world/farming/fruit-picking.ts'
-import {orchardSites,treeBlocks} from '../world/farming/orchard.ts'
-import {treeChoice} from './tree-choice.ts'
-import {orchardView,orchardDuration} from './farming/orchard-view.ts'
-import {constructionDuration,constructionMeter} from './construction.ts'
-import type {Tool} from '../world/equipment.ts'
-import {yardBook} from './yard-book.ts'
-import {yardStudio} from './yard-studio.ts'
-import {villageDecor} from './village-decor.ts'
-import {propPhoto} from './prop-photo.ts'
-import {yardCell} from '../world/yard.ts'
-import {atCounter,stores,trade} from '../world/port-shops.ts'
-import {market} from './market.ts'
-import {mileageShopDoor,nearMileageShop,mileageShopBlocked} from '../world/mileage-shop.ts'
-import {crops,perform,prices,produceName,rice,refreshSettlement,settlement,stage,type Action} from '../world/settlement.ts'
-import {retireAnnex} from '../world/annex.ts'
-import {span} from '../world/harbor.ts'
-import {trees} from '../world/walk.ts'
-import {settlementView} from './settlement-view.ts'
-import {farmAction} from './farming/garden-sync.ts'
-import {farmContact,farmDuration,farmMotion,workDuration} from '../world/farming/farm-motion.ts'
-import type {Pose} from '../world/pair.ts'
-import type {Host,OrchardMotion} from './workshop/contracts.ts'
-import {button,tabs,bench,meadowPage,grovePage,freePage,renderWorkshopPanel} from './workshop/panel-content.ts'
-import {freePlotControls} from './workshop/free-plot-controls.ts'
-import {orchardControls} from './workshop/orchard-controls.ts'; import {commonFarmPanel} from './workshop/common-farm-panel.ts'; import {fixedFarmPanel} from './workshop/fixed-farm-panel.ts'
-import {forageControls} from './workshop/forage-controls.ts'
+import { workshopSave } from './workshop-save.ts'
+import { workshopHints } from './workshop-hints.ts'
+import { workshopRewards } from './workshop-rewards.ts'
+import { woodlandFor } from './woodland.ts'
+import { fellWoodland,nearestWoodland } from '../world/home-woodland.ts'
+import { lavaRodSale,localLavaDraft } from '../world/fishing/lava-fishing.ts'
+import { ownsRod,equipRod } from '../world/fishing/gear/fishing-rods.ts'
+import { nativeEquippedSpecialty } from '../app/local-specialty.ts'
+import { nativeToolEffects } from '../world/gear-dungeon/native-tools.ts'
+import { islandSky } from '../island-time.ts'
+import { islandNow } from '../island-time.ts'
+import { axeReach } from '../world/island-trees.ts'
+import { marketMenus } from './market-square/market-menus.ts'
+import { atWorkReach,workStance } from '../world/work-stance.ts'
+import { logBook } from '../world/forage.ts'
+import { harvested as harvestEvent } from './harvest-events.ts'
+import { seatNames,legacyHouseRole,guestStorage } from './island-storage.ts'
+import { atHomeDoor,mainHomes } from '../world/main-homes.ts'
+import { memberWorld } from '../world/house-lots.ts'
+import { toolHeader,toolTiles } from './tool-menu.ts'
+import { questBook } from './quest-book.ts'
+import { craft,recipes } from '../world/workbench.ts'
+import { fieldShortcut } from '../world/farming/field-shortcut.ts'
+import { fixedFieldScope } from '../world/farming/field-access.ts'
+import type { FieldDirection,Point } from '../world/farming/free-farm.ts'
+import { freeFarmView } from './farming/free-farm-view.ts'
+import { bedsPerField,fields,plotCenters } from '../world/farming/fields.ts'
+import { bedSites,buySeeds,nearMeadow,railBlocks,tend,turnRail,type Meadow,type Task } from '../world/farming/meadow.ts'
+import { meadowView,expansionSeconds } from './farming/meadow.ts'
+import { meadows,eastOpen,expandFarm } from '../world/farming/meadow.ts'
+import { appleRest,applesPerTree,coconut,fruitReady,pickApples,wait } from '../world/farming/fruit-picking.ts'
+import { orchardSites,treeBlocks } from '../world/farming/orchard.ts'
+import { treeChoice } from './tree-choice.ts'
+import { orchardView,orchardDuration } from './farming/orchard-view.ts'
+import { constructionDuration,constructionMeter } from './construction.ts'
+import type { Tool } from '../world/equipment.ts'
+import { yardStudio } from './yard-studio.ts'
+import { villageDecor } from './village-decor.ts'
+import { yardCell } from '../world/yard.ts'
+import { atCounter,stores,trade } from '../world/port-shops.ts'
+import { market } from './market.ts'
+import { mileageShopDoor,nearMileageShop,mileageShopBlocked } from '../world/mileage-shop.ts'
+import { crops,perform,produceName,rice,refreshSettlement,stage,type Action } from '../world/settlement.ts'
+import { span } from '../world/harbor.ts'
+import { trees } from '../world/walk.ts'
+import { settlementView } from './settlement-view.ts'
+import { farmAction } from './farming/garden-sync.ts'
+import { farmContact,farmDuration,farmMotion,workDuration } from '../world/farming/farm-motion.ts'
+import type { Pose } from '../world/pair.ts'
+import type { Host,OrchardMotion } from './workshop/contracts.ts'
+import { button,tabs,bench,meadowPage,grovePage,freePage,renderWorkshopPanel } from './workshop/panel-content.ts'
+import { freePlotControls } from './workshop/free-plot-controls.ts'
+import { orchardControls } from './workshop/orchard-controls.ts'
+import { commonFarmPanel } from './workshop/common-farm-panel.ts'
+import { fixedFarmPanel } from './workshop/fixed-farm-panel.ts'
+import { forageControls } from './workshop/forage-controls.ts'
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
@@ -67,15 +63,7 @@ export function workshop(ctx:Host){
   const lot=houses[i];if(!lot)return ctx.notice('집 위치를 확인하고 있어요.');const {x,z}=lot.door
   move(x,z,0,arrive)
  }
- const book=yardBook(ctx.profile)
- let savedRaw:string|null=null
- const load=()=>{
-  let raw:string|null=null
-  try{raw=islandStorage.getItem(key)}catch{ /* no local store */ }
-  savedRaw=raw;book.restore(raw)
-  const home=settlement(raw);restoreTransport(home,raw,ctx.localTransport===true);return home
- }
- const s=ctx.profile?.state.home??load();clearTownGround(s);retireAnnex(s)
+ const {book,s,save,saveTransport,load,temporary}=workshopSave(ctx,key)
  const resources=ctx.resources;if(resources)ctx.forest.shared(resources)
  const localWoods=!ctx.profile&&!resources&&typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('localContent')==='1'?woodlandFor(ctx.home):undefined
  let woodlandJob=-1
@@ -104,7 +92,7 @@ export function workshop(ctx:Host){
   motion.observe(p&&farmAction(p.action)?p:null,ctx.now(),s.plots,ctx.garden?.revision()??0)
   ctx.garden?.tick(p?.garden??0);common.personalTick(farmHint||!!p&&farmAction(p.action))
  }
- let job='',start:number|undefined,index=0,temporary=false,workTempo=1
+ let job='',start:number|undefined,index=0,workTempo=1
  const jobAge=(t:number)=>(t-(start??t))*workTempo
  let resourceJob:{region:ReturnType<Host['region']>,seed:number,kind:'tree'|'flower'|'mushroom',slot:number}|undefined
  let harvested:number|'coconut'|undefined,applePick=-1
@@ -129,19 +117,8 @@ export function workshop(ctx:Host){
  const distance=(x:number,z:number)=>Math.hypot(ctx.player().position.x-x,ctx.player().position.z-z)
  const nearest=()=>trees.map(([x,z],i)=>({i,d:distance(x*span,z*span)}))
   .filter(({i})=>resources?resources.can('home',0,'tree',i):s.cut[i]!<=islandNow()).sort((a,b)=>a.d-b.d)[0]
- function save(){
-  if(ctx.profile){temporary=!ctx.profile.change();return !temporary}
-  try{const raw=encodeTransport(s,book.encode(s));islandStorage.setItem(key,raw);savedRaw=raw;temporary=false}
-  catch{temporary=true;ctx.notice('저장 공간이 부족해 이번 접속 동안만 유지돼.')}
-  return !temporary
- }
- function saveTransport(){
-  if(ctx.profile||!ctx.localTransport)return false
-  try{if(islandStorage.getItem(key)!==savedRaw){ctx.notice('다른 창에서 저장했어요. 새로고침 후 다시 구매해 줘.');return false}}catch{return false}
-  return save()
- }
  const quest=questBook(ctx.profile,ctx.active,s,save,ctx.notice)
- const {gather,findPlant}=forageControls({ctx,s,panel,working,resourceState,save,temporary:()=>temporary,distance,blocked:(x,z)=>blocked(x,z),
+ const {gather,findPlant}=forageControls({ctx,s,panel,working,resourceState,save,temporary,distance,blocked:(x,z)=>blocked(x,z),
   begin(kind,slot){resourceJob={region:'home',seed:0,kind,slot};pending=undefined;harvested=undefined;job='harvest';index=-1;start=undefined;el('game').classList.add('working')}})
  const saveDesign=()=>{save();if(ctx.profile)void ctx.profile.flush();return !temporary}
  const markets=marketMenus({stock:()=>s,locked:()=>!!ctx.profile?.locked(),save:saveDesign,reset:ctx.reset})
@@ -149,66 +126,7 @@ export function workshop(ctx:Host){
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
  const yard=yardStudio({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
   locked:()=>ctx.profile?.locked()??false,save:saveDesign,notice:ctx.notice})
- const adventureLoot=()=>!ctx.profile&&!resources&&localAdventure()
- function specialtyWood(){
-  if(!adventureLoot())return false
-  const c=nativeEquippedSpecialty(ctx.active(),'axe',true),hour=(new Date(islandNow()).getUTCHours()+9)%24
-  return extraWood(s,c,{region:ctx.region(),weather:islandSky().rain>0?'rain':'clear',hour},Math.random())
- }
- const relicRank=(id:IslandId|undefined,owner=ctx.active())=>adventureLoot()&&[0,1].includes(owner)?readRelicRank(book.loot(owner),s.relics,id):1 as Tier
- const equippedRelicRank=(tool:Tool,owner=ctx.active())=>relicRank(chosenRare(s,tool),owner)
- const relicUpgradeReason=(id:IslandId,wins:number)=>!adventureLoot()?'로컬 모드에서만 강화할 수 있어요.':rankReason(s,book.loot(ctx.active()),id,wins)
- function rankRelic(id:IslandId,wins:number,expected:Tier){
-  if(!adventureLoot()||ctx.region()!==id||![0,1].includes(ctx.active()))return '이 섬 제작소에서만 강화할 수 있어요.'
-  const owner=ctx.active(),old=book.loot(owner)
-  return upgradeRelic(s,old,id,wins,expected,next=>{
-   book.setLoot(owner,next);if(save())return true;book.setLoot(owner,old);return false
-  })
- }
- function claimLoot(region:Region,token:string,drop:LootDrop|null,item?:number,miles?:number){
-  if(!adventureLoot()||ctx.region()!==region||region==='home')return false
-  const owner=ctx.active(),old=book.loot(owner)
-  return claimLocalReward(s,old,region,token,drop,islandNow(),next=>{
-   book.setLoot(owner,next);if(save())return true;book.setLoot(owner,old);return false
-  },item,miles)
- }
- function lootJournal(host:HTMLElement){
-  if(!adventureLoot())return
-  const card=document.createElement('section');card.className='warehouse';card.id='monsterLootJournal'
-  const title=document.createElement('h3');title.textContent='섬 전리품 수첩';card.append(title)
-  const counts=book.loot(ctx.active()).counts,rows=Object.entries(counts)
-  if(!rows.length){const tip=document.createElement('p');tip.textContent='외부 섬 수호자와 몬스터가 드물게 여러 전리품을 남겨요.';card.append(tip)}
-  for(const [id,n] of rows){const item=lootItems[id];if(!item)continue;const row=document.createElement('p');row.dataset.loot=id;row.textContent=item.name+' × '+n+' · '+({material:'재료',decoration:'장식품 수집',blueprint:'설계도 수집',pet:'펫 장식 수집'}[item.kind]);card.append(row)}
-  host.append(card)
- }
- function yardButton(host:HTMLElement){
-  lootJournal(host)
-  if(!ctx.onHome())return
-  const entry=document.createElement('button')
-  entry.id='openYard'
-  entry.innerHTML=propPhoto('bloom')+'내 섬 꾸미기'
-  entry.onclick=()=>{host.closest('dialog')?.close();yard.show()}
-  const village=document.createElement('button')
-  village.id='openDecor'
-  village.innerHTML=propPhoto('fir')+'마을 꾸미기'
-  village.onclick=()=>{host.closest('dialog')?.close();decor.show()}
-  host.querySelector('h3')!.after(entry,village)
- }
- function spend(type:'cast'|'loot'|'letter',i=0,miles?:number){
-  if(type==='cast'&&ctx.profile?.locked())return false
-  const before=type==='cast'?{worms:s.worms,bait:s.bait?structuredClone(s.bait):undefined}:undefined
-  if(!perform(s,{type,i,miles},islandNow()))return false
-  if(!save()&&before){
-   // Do not start a cast whose bait could not be stored for this device.
-   s.worms=before.worms
-   if(before.bait)s.bait=before.bait
-   else delete s.bait
-   return false
-  }
-  return true
- }
- function recordCatch(){perform(s,{type:'catch',i:0},islandNow());save()}
- function inventory(){return s}
+ const {adventureLoot,specialtyWood,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,claimLoot,yardButton,spend,recordCatch,inventory}=workshopRewards(ctx,s,book,save,yard,decor)
  function move(x:number,z:number,d:number,arrive=()=>{}){
   ctx.walk(x,z+d,()=>{ctx.player().rotation.y=Math.PI;arrive()})
  }
@@ -332,23 +250,12 @@ export function workshop(ctx:Host){
  function renderPanel(){
   const plots=page===0?visiblePlots(ctx.now()):s.plots
   if(page===0)fieldKey=JSON.stringify(plots)
-  return renderWorkshopPanel({ctx,panel,s:resourceState(),owners,page,patch,seed,cell,treeKind:orchard.treeKind(),temporary,freeCell,plots,
+  return renderWorkshopPanel({ctx,panel,s:resourceState(),owners,page,patch,seed,cell,treeKind:orchard.treeKind(),temporary:temporary(),freeCell,plots,
    farmTime,freeObstacle,riceBlocked,nearest,awayTree})
  }
  const content=()=>renderPanel().content()
  const portPage=()=>renderPanel().portPage()
- // One short line under each tool: what it can do for you right now.
- function toolNotes():ToolNotes{
-  const home=ctx.onHome(),now=farmTime(),stages=s.plots.filter(p=>p.crop>=0).map(p=>stage(p,now)),ripe=stages.filter(n=>n===3).length
-  return {
-   fish:s.worms?'지렁이 '+s.worms+'마리':'미끼 없이도 가능',
-   tab1:!s.axe?prices.axe+'마일에 구입':home&&!nearest()?'나무가 자라는 중':'나무 베기',
-   tab2:!home?'꾸익 섬에서':'집 넓히고 꾸미기',
-   tab0:!home?'꾸익 섬에서':ripe?ripe+'칸 수확 가능':stages.length?stages.length+'칸 자라는 중':'씨앗 심기',
-   tab3:atPort()?'항구 상점':atShop()?'사고팔기':'걸어서 가기',
-   satchel:'가진 물건 보기'
-  }
- }
+ const toolNotes=workshopHints(ctx,s,farmTime,nearest,atPort,atShop)
  function show(tab=-1,focusTrees=false){
   const changingPage=!panel.open||tab!==page
   if(tab===4){
@@ -365,7 +272,7 @@ export function workshop(ctx:Host){
   panel.innerHTML=toolHeader(owners[ctx.active()]!,s.miles,s.wood,!menu)+
    (menu?toolTiles(toolNotes()):
     '<nav>'+tabs.map((label,i)=>button('tab'+i,label,i===page)).join('')+'</nav><article>'+content()+'</article>')+
-   (temporary?'<small>이번 접속 동안만 저장돼요</small>':'')
+   (temporary()?'<small>이번 접속 동안만 저장돼요</small>':'')
   if(menu)panel.append(common.entry(),fixed.entry())
   if(!panel.open)panel.showModal()
   if(focusTrees)panel.querySelector('#orchard-seeds')?.scrollIntoView({block:'start'})

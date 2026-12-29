@@ -6,9 +6,13 @@ import {chopTree} from './island-trees.ts'
 import {treeHour} from './orchard.ts'
 import type {Settlement} from './settlement.ts'
 
+// Saved in the original 47-slot order. Keep the first 16 personal trees
+// and 19 headland trees before the two new groups added on the wider map.
+const orderedTrees=[...capeTrees.slice(0,16),...capeTrees.slice(32,46),...capeTrees.slice(71),
+ ...capeTrees.slice(16,32),...capeTrees.slice(46,71)]
 export const homeWoodlandSites=[
  ...groves.map(([x,z],i)=>({id:'grove:'+i,x:x*span,z:z*span,kind:grovePlanting[i]!})),
- ...capeTrees.map((p,i)=>({...p,id:'cape:'+i}))
+ ...orderedTrees.map((p,i)=>({...p,id:'cape:'+i}))
 ].map((p,index)=>({...p,index,y:homeHeight(p.x/span,p.z/span)*rise,width:groveScale(p.x/span,p.z/span)}))
 export function woodlandCuts(raw:unknown,now:number){
  return homeWoodlandSites.map((_,i)=>{

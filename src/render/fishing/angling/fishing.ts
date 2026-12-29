@@ -1,39 +1,42 @@
-import {nativeEquippedSpecialty} from '../../../app/local-specialty.ts'
-import {nativeToolEffects} from '../../../world/gear-dungeon/native-tools.ts'
-import {lavaTarget,lavaCastAllowed,molten} from '../../../world/fishing/lava-fishing.ts'
-import {anglingEffects} from '../../../world/gear-dungeon/specialty-craft.ts'
-import {islandNow,islandWeather} from '../../../island-time.ts'
-import {catchSize} from "../../../world/fishing/catalog/fish-guide.ts"
-import {fishPrice} from '../../../world/fishing/market/fish-sale.ts'
-import {castShortcut} from '../../../world/fishing/gear/cast-quick.ts'
-import {depthAt,fryAt} from '../../../world/basins.ts'
-import {catchSeconds,celebrate,disappointment,missSeconds} from '../../../world/celebrate.ts'
-import {townDoor} from '../../../world/new-town.ts'
-import {pond,poolLevel,waterTarget,physicalFishHabitat} from '../../../world/waters.ts';import {waterAhead} from './water-ahead.ts'
-import {ground} from '../../../world/journey.ts'
+import { fightPose } from './fight-pose.ts'
+import { catchContext as resolveCatch } from './catch-context.ts'
+import { nativeEquippedSpecialty } from '../../../app/local-specialty.ts'
+import { nativeToolEffects } from '../../../world/gear-dungeon/native-tools.ts'
+import { lavaTarget,lavaCastAllowed,molten } from '../../../world/fishing/lava-fishing.ts'
+import { anglingEffects } from '../../../world/gear-dungeon/specialty-craft.ts'
+import { islandNow,islandWeather } from '../../../island-time.ts'
+import { catchSize } from "../../../world/fishing/catalog/fish-guide.ts"
+import { fishPrice } from '../../../world/fishing/market/fish-sale.ts'
+import { castShortcut } from '../../../world/fishing/gear/cast-quick.ts'
+import { depthAt,fryAt } from '../../../world/basins.ts'
+import { catchSeconds,celebrate,disappointment,missSeconds } from '../../../world/celebrate.ts'
+import { townDoor } from '../../../world/new-town.ts'
+import { pond,poolLevel,waterTarget } from '../../../world/waters.ts'
+import { waterAhead } from './water-ahead.ts'
+import { ground } from '../../../world/journey.ts'
 import * as T from 'three'
-import {equippedRod,type Rod} from '../../../world/fishing/gear/fishing-rods.ts'
-import {equippedTackle} from '../../../world/fishing/gear/fishing-kit.js'
-import {Cast,choose,fish,fishRequirement,record,catchRarity,type FishingWater} from '../../../world/fishing/catalog/fishing.ts'
-import {selectedBait,baitCount,baitKinds} from '../../../world/fishing/gear/bait.ts'
-import {FishingChallenge,wildness} from '../../../world/fishing/encounter/fishing-challenge.ts'
-import {challengeOverlay} from './fishing-challenge.ts'
-import {curtain,type Angler,type ArenaSky,type FishingArena} from '../arena/curtain.ts'
-import {gearCode,gearOf,readGear,starterGear,type Gear} from '../../../world/fishing/gear/fishing-gear.ts'
-import {watchFight,fightLane} from './fishing-view.ts'
-import type {FishingPose} from '../../../world/pair.ts'
-import {tideLine,heave} from '../../../world/marina.ts'
-import {harbor} from '../../../world/harbor.ts'
-import type {Region} from '../../../world/terrain.ts'
-import {angling,fightReach,type Fight} from './angling.ts'
-import {journal} from '../catalog/fish-journal.ts'
-import {harvested} from '../../harvest-events.ts'
-import {insects,bugAway,bugAnchor,bugAvailable,nearBug,catchBug} from '../../../world/insects.ts'
-import {bugGarden} from '../../insect-model.ts'
-import {chooseWhale,recordWhale} from '../../../world/whale-sightings.js'
-import {whaleSightingSite} from '../../../world/whale-site.ts'
-import {whaleEncounterView} from '../../whale-view.ts'
-import type {Context} from './context.ts'
+import { equippedRod,type Rod } from '../../../world/fishing/gear/fishing-rods.ts'
+import { equippedTackle } from '../../../world/fishing/gear/fishing-kit.js'
+import { Cast,choose,fish,fishRequirement,record,catchRarity,type FishingWater } from '../../../world/fishing/catalog/fishing.ts'
+import { selectedBait,baitCount,baitKinds } from '../../../world/fishing/gear/bait.ts'
+import { FishingChallenge,wildness } from '../../../world/fishing/encounter/fishing-challenge.ts'
+import { challengeOverlay } from './fishing-challenge.ts'
+import { curtain,type Angler,type ArenaSky,type FishingArena } from '../arena/curtain.ts'
+import { gearCode,gearOf,readGear,starterGear,type Gear } from '../../../world/fishing/gear/fishing-gear.ts'
+import { watchFight } from './fishing-view.ts'
+import type { FishingPose } from '../../../world/pair.ts'
+import { tideLine,heave } from '../../../world/marina.ts'
+import { harbor } from '../../../world/harbor.ts'
+import type { Region } from '../../../world/terrain.ts'
+import { angling,fightReach } from './angling.ts'
+import { journal } from '../catalog/fish-journal.ts'
+import { harvested } from '../../harvest-events.ts'
+import { insects,bugAway,bugAnchor,bugAvailable,nearBug,catchBug } from '../../../world/insects.ts'
+import { bugGarden } from '../../insect-model.ts'
+import { chooseWhale,recordWhale } from '../../../world/whale-sightings.js'
+import { whaleSightingSite } from '../../../world/whale-site.ts'
+import { whaleEncounterView } from '../../whale-view.ts'
+import type { Context } from './context.ts'
 // Time for the cut to the stage before the fish starts to run.
 const entrance=.6
 const el=(id:string)=>document.getElementById(id)!
@@ -102,11 +105,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   el('hookHint').hidden=true
   rod(player(),'idle',0,0,0)
  }
- const catchContext=()=>{
-  if(!spot||net||spot.kind==='lava')return
-  const {x,z}=player().position,habitat=physicalFishHabitat(ctx.region(),x,z,spot)
-  return habitat?{habitat,weather:islandWeather()}:undefined
- }
+ const catchContext=()=>resolveCatch(spot,net,player().position,ctx.region())
  function finish(hit:boolean,selected?:typeof fish[number]){
   if(hit&&spot?.kind==='lava'&&!legalLava())hit=false
   const now=ctx.now(),clearing=challenge?0.45:0;watchFight();if(challenge)wipe(true)
@@ -183,12 +182,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   }}
  }
  // The tug-of-war overlay drives the 3D line: same fish position, pace and strikes.
- function fightState(c:FishingChallenge,t:number):Fight{
-  const s=c.snapshot(t)
-  // Seen from behind the angler, screen right is the line's left.
-  return {lateral:-(2*s.position-1)*fightLane().half,heading:-s.direction,speed:Math.min(1,s.motionSpeed/(c.speed*1.65)),submerged:s.submerged,
-   burst:s.pattern==='burst'&&s.phase==='react',strike:struck<0?-1:t-struck}
- }
+ const fightState=(c:FishingChallenge,t:number)=>fightPose(struck,c,t)
  function press(){
   const now=ctx.now()
   if(log.open()||end>now)return

@@ -1,36 +1,36 @@
-import {islandNow} from '../island-time.ts'
-import {canStrike,isWeapon,type Tool} from '../world/equipment.ts'
-import {fieldMonster} from '../world/field-monsters.ts'
-import {rollBonusLoot,lootItems,type LootDrop} from '../world/monster-bonus-loot.ts'
-import {lootToken} from '../world/local-monster-loot.ts'
-import {bonusLootView} from './monster-loot-view.ts'
-import {defeat} from '../world/monster-book.ts'
-import {relicBonus} from '../world/gear-dungeon/native-relic-ranks.ts'
-import {fieldPower} from '../world/workbench.ts'
-import {monsterMileage,monsterMileageRange,bonusMileage} from '../world/mileage.ts'
+import { recordDefeat } from './record-defeat.ts'
+import { islandNow } from '../island-time.ts'
+import { canStrike,isWeapon,type Tool } from '../world/equipment.ts'
+import { fieldMonster } from '../world/field-monsters.ts'
+import { rollBonusLoot,lootItems,type LootDrop } from '../world/monster-bonus-loot.ts'
+import { lootToken } from '../world/local-monster-loot.ts'
+import { bonusLootView } from './monster-loot-view.ts'
+import { relicBonus } from '../world/gear-dungeon/native-relic-ranks.ts'
+import { fieldPower } from '../world/workbench.ts'
+import { monsterMileage,monsterMileageRange,bonusMileage } from '../world/mileage.ts'
 import * as T from 'three'
-import {braceMonster} from './monster.ts'
-import {company,local} from './community.ts'
-import {travelDialogue} from './travel-dialogue.ts'
-import {groupTalk,personalTalk} from './travel-talk-now.ts'
-import {tellNews} from '../world/residents/dialogue/island-news.ts'
-import {names} from '../world/terrain.ts'
-import {healthOf} from './wild-health.ts'
-import {clueFor} from '../world/island-tale.ts'
-import type {Profile} from './profile.ts'
-import {festivalLights} from './festival-lights.ts'
-import {taleBook} from './tale-book.ts'
-import {group,shape,box,batch} from './toys.ts'
-import type {SharedHunt} from './hunt-sync.ts'
-import {huntOverlay} from './hunt-overlay.ts'
-import {huntContact} from './hunt-contact.ts'
-import {impact} from './combat/impact.ts'
-import {fight} from './combat/load.ts'
-import {ground} from '../world/journey.ts'
-import {ids,type Region} from '../world/terrain.ts'
-import {landmarkOffer} from './landmark-interaction.ts'
-import {crowdTales} from './residents/newcomers/arrive.ts'
-import type {workshop} from './workshop.ts'
+import { braceMonster } from './monster.ts'
+import { company,local } from './community.ts'
+import { travelDialogue } from './travel-dialogue.ts'
+import { groupTalk,personalTalk } from './travel-talk-now.ts'
+import { tellNews } from '../world/residents/dialogue/island-news.ts'
+import { names } from '../world/terrain.ts'
+import { healthOf } from './wild-health.ts'
+import { clueFor } from '../world/island-tale.ts'
+import type { Profile } from './profile.ts'
+import { festivalLights } from './festival-lights.ts'
+import { taleBook } from './tale-book.ts'
+import { group,shape,box,batch } from './toys.ts'
+import type { SharedHunt } from './hunt-sync.ts'
+import { huntOverlay } from './hunt-overlay.ts'
+import { huntContact } from './hunt-contact.ts'
+import { impact } from './combat/impact.ts'
+import { fight } from './combat/load.ts'
+import { ground } from '../world/journey.ts'
+import { ids,type Region } from '../world/terrain.ts'
+import { landmarkOffer } from './landmark-interaction.ts'
+import { crowdTales } from './residents/newcomers/arrive.ts'
+import type { workshop } from './workshop.ts'
 
 const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일']
 export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s:string)=>void,active:()=>number,reset:()=>void,profile:Profile|null,where:()=>Region,hunt?:SharedHunt){
@@ -38,13 +38,8 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
  const book=taleBook(active,reset,{profile,where,home:shop.state,save:shop.save,celebrate:lights.celebrate})
  // Everyday talk on the travel islands shares the round drop with home.
  const chat=travelDialogue(),overheardAt=new Map<string,number>()
+ const {record,hidden}=recordDefeat(shop,profile,active)
  company.voice=chat.now;company.hunt=hunt? huntOverlay(hunt):undefined;const contact=hunt&&huntContact(hunt,notice,record)
- function record(id:Region,slot:number){
-  if(profile?.locked()||!defeat(shop.state(),active(),id,slot))return false
-  shop.save()
-  return true
- }
- const hidden=new Map<T.Group,number>()
  const drops:{model:T.Group,item:number,miles:number,bonus:boolean,expires:number,loot:LootDrop|null,token:string,owner:number}[]=[]
  const removeDrop=(d:typeof drops[number])=>{scene.remove(d.model);d.model.traverse(o=>{if(o instanceof T.InstancedMesh){o.dispose();if(o.userData.ownGeometry)o.geometry.dispose()}})}
  const coin=new T.CylinderGeometry(.25,.25,.081,16)

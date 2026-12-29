@@ -1,3 +1,5 @@
+import {splitLocalSave} from './local-save-fields.ts'
+export {refreshSettlement} from './local-save-fields.ts'
 import {stripInvalidTownFields,type Shares,type MineBag,type PetRack,type GiftLog} from './new-town-save.js'
 import {validWhaleSightings,type WhaleKey} from './whale-sightings.js'
 import {validAttendance,type Attendance} from './attendance.js'
@@ -40,16 +42,6 @@ export type Settlement=ReturnType<typeof fresh> & {
  defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,build?:string,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,attendance?:Attendance
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
-// Tools, quests and shops share the same settlement even after another tab saves.
-// Drop absent optional upgrades as well as replacing the saved resources.
-export function refreshSettlement(current:Settlement,next:Settlement){
- for(const key of Object.keys(current))if(!Object.hasOwn(next,key))Reflect.deleteProperty(current,key)
- Object.defineProperties(current,Object.getOwnPropertyDescriptors(next))
-}
-export function splitLocalSave(data:string){
- const {localYards,localFires,localBuilds,localWoodlandCuts,localMonsterLoot,localTransport,...home}=JSON.parse(data)
- return {home,localYards,localFires,localBuilds,localWoodlandCuts,localMonsterLoot,localTransport}
-}
 export function settlement(data:string|null):Settlement{
  const s=fresh()
  if(!data)return s

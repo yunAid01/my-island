@@ -1,5 +1,5 @@
 import {cost,type Cost,type Material} from '../world/construction/catalog.ts'
-import {capeAt} from '../world/homestead/capes.ts'
+import {capeAt,personalCapeContains} from '../world/homestead/capes.ts'
 import {bagOf} from '../world/mine.ts'
 import type {Settlement} from '../world/settlement.ts'
 import type {Point} from '../world/construction/placement.ts'
@@ -37,7 +37,8 @@ export const rotatedFootprint=(w:number,d:number,yaw:number)=>{
  const c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw));return {w:w*c+d*s,d:w*s+d*c}
 }
 export function capePermission(role:number,area:'personal'|'public'|'route',x:number,z:number){
- const owners=[0,1,2,3].filter(i=>capeAt(x,z)===i)
- return area==='personal'?owners.includes(role):area==='public'?owners.length===0:owners.every(i=>i===role)
+ if(!Number.isInteger(role)||role<0||role>=4||!Number.isFinite(x)||!Number.isFinite(z))return false
+ const owner=capeAt(x,z)
+ return area==='personal'?personalCapeContains(role,x,z):area==='public'?owner<0:owner<0||owner===role
 }
 export const withinSite=(s:Site,x:number,z:number)=>Math.abs(x-s.x)<=s.w*.5+.12&&Math.abs(z-s.z)<=s.d*.5+.12

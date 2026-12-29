@@ -1,53 +1,31 @@
-import {yardPrices,yardBag,buyYardProp,placeYardProp,retrieveYardProp,validYardBag,type LocalDecoration,type YardToken} from './local-yard-inventory.ts'
-import {seatRole} from '../render/island-storage.ts'
-import {gardenInteriorCanPlace} from '../world/construction/garden-interior.ts'
-import {homeTimers,houseWorksite} from './local-home-upgrades.ts'
-import {tickConstruction} from './local-construction-motion.ts'
-import {nativeBotanical,koreanHour} from './local-botany-sources.ts'
-import {localSpecialty} from './local-specialty.ts'
+import { yardSelectors } from './yard-selectors.ts'
+import { localLinks } from './local-links.ts'
+import { type Context,type State,type Parcel,sharedConstructionEnabled,key,members,worldId,load } from './local-workshop-save.ts'
+import { elem,button,workshopForm } from './local-workshop-form.ts'
+import { gardenActions } from './local-garden-actions.ts'
+import { yardBag,buyYardProp,placeYardProp,retrieveYardProp } from './local-yard-inventory.ts'
+import { seatRole } from '../render/island-storage.ts'
+import { homeTimers,houseWorksite } from './local-home-upgrades.ts'
+import { tickConstruction } from './local-construction-motion.ts'
+import { nativeBotanical,koreanHour } from './local-botany-sources.ts'
+import { localSpecialty } from './local-specialty.ts'
 import * as T from 'three'
-import {cost,materials,projects,items,type Material,type ProjectKind,type ItemKind} from '../world/construction/catalog.ts'
-import {command,target,type Board} from '../world/construction/project.ts'
-import {gardenAction,withdrawExhibit,gardenView,species,growthStage,type Seed,type Garden,type Species,type Habitat,type Season,type Weather} from '../world/construction/garden.ts'
-import {linkSurvey,planPath,planFence,planBridge,bridgeFloor,type Point,type FencePlan,type PathPlan,type BridgePlan} from '../world/custom-links.ts'
-import type {Region} from '../world/terrain.ts'
-import {customFence,customLink} from '../render/custom-links.ts'
-import {drySoil,homePath} from '../world/placement.ts'
-import type {Settlement} from '../world/settlement.ts'
-import {islandIds,tiers,type Tier} from '../world/gear-dungeon/gear.ts'
-import {craftKinds,specialty,type CraftKind} from '../world/gear-dungeon/specialty-craft.ts'
-import {perkDemo} from '../world/gear-dungeon/island-passives.ts'
-import {localSite,localSiteAt,rotatedFootprint,capePermission,withinSite,wallet,changeWallet,type Site} from './local-content-state.ts'
-import {projectVisual,anchor,stageProject,stagePlant,stageItem,stageTool,disposeVisual,worldMetreLayer} from './local-content-visual.ts'
-type Context={scene:T.Scene,notice:(s:string)=>void,home:T.Scene,host:HTMLElement,player:()=>T.Object3D,active:()=>0|1,region:()=>Region,seed:()=>number,available:()=>boolean,ground:(x:number,z:number)=>number|null,blocked:(x:number,z:number)=>boolean,purse:()=>Settlement,save:()=>boolean,reset:()=>void,now:()=>number,weather:()=>Weather,gardenOpen?:()=>boolean}
-type Parcel={site:Site,project:ProjectKind,yaw?:number}
-type PlantSite={id:string,site:Site};type InteriorPlant={id:string,x:number,z:number,source:Seed['source']}
-type Decoration=LocalDecoration
-type State={board:Board,parcels:Parcel[],garden:Garden,plants:PlantSite[],gardenInterior?:InteriorPlant[],decor:Decoration[],decorBag?:YardToken[],paths:PathPlan[],fences:FencePlan[],bridges:BridgePlan[]}
-const sharedConstructionEnabled=false // Deliberately paused; preserve data and art without live funding actions.
-const key='kkuik.local-content.single-world.v1',members=['a','b'],worldId='local-single-world'
-const empty=():State=>({board:{worldId,revision:0,members,wallets:{a:cost(),b:cost()},reserved:[],history:[]},parcels:[],garden:{worldId,revision:0,members,inventory:[],specimens:[],collected:[]},plants:[],decor:[],paths:[],fences:[],bridges:[]})
-function load():State{try{const s=JSON.parse(localStorage.getItem(key)??'null') as State|null
- if(s&&s.board.worldId===worldId&&s.garden.worldId===worldId&&Array.isArray(s.parcels)&&s.parcels.length<=25&&Array.isArray(s.plants)&&s.plants.length<=50&&Array.isArray(s.decor)&&s.decor.length<=24&&Array.isArray(s.paths)&&Array.isArray(s.fences)&&s.paths.length<=8&&s.fences.length<=8)return {...s,decorBag:validYardBag(s.decorBag),gardenInterior:Array.isArray(s.gardenInterior)&&s.gardenInterior.length<=16?s.gardenInterior.filter(p=>p&&typeof p.id==='string'&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&['seed','sapling'].includes(p.source)):[],bridges:Array.isArray(s.bridges)&&s.bridges.length<=8?s.bridges:[]}
- }catch{}return empty()}
-const elem=<K extends keyof HTMLElementTagNameMap>(tag:K,text='')=>{const x=document.createElement(tag);x.textContent=text;return x}
-const button=(label:string,f:()=>void)=>{const b=elem('button',label);b.type='button';b.onclick=f;return b}
-const select=(rows:readonly [string,string][])=>{const s=elem('select');for(const [id,label] of rows){const o=elem('option',label);o.value=id;s.append(o)}return s}
+import { cost,materials,items,type Material,type ProjectKind } from '../world/construction/catalog.ts'
+import { command,target } from '../world/construction/project.ts'
+import { gardenAction,gardenView,species,growthStage,type Species,type Habitat,type Season } from '../world/construction/garden.ts'
+import { bridgeFloor,type Point } from '../world/custom-links.ts'
+import { customFence,customLink } from '../render/custom-links.ts'
+import { drySoil,homePath } from '../world/placement.ts'
+import { islandIds,type Tier } from '../world/gear-dungeon/gear.ts'
+import { specialty,type CraftKind } from '../world/gear-dungeon/specialty-craft.ts'
+import { perkDemo } from '../world/gear-dungeon/island-passives.ts'
+import { localSite,localSiteAt,rotatedFootprint,capePermission,withinSite,wallet,changeWallet } from './local-content-state.ts'
+import { projectVisual,anchor,stageProject,stagePlant,stageItem,stageTool,disposeVisual,worldMetreLayer } from './local-content-visual.ts'
 export function localContent(c:Context){
- let phaseKey='',state=load(),candidate:Parcel|null=null,preview:T.Group|undefined,sequence=Date.now(),marks:Point[]=[],placeMark:Point|undefined,placeYaw=0,lastTick=0
+ let phaseKey='',state=load(),candidate:Parcel|null=null,preview:T.Group|undefined,sequence=Date.now(),placeMark:Point|undefined,placeYaw=0,lastTick=0
  const layer=worldMetreLayer(c.home);const homeJobs=homeTimers({storage:localStorage,purse:c.purse,save:c.save,active:c.active,now:c.now,notice:c.notice}),worksite=houseWorksite(layer,homeJobs);let homeTick=-Infinity
  const completed=new T.Group(),plantsLayer=new T.Group(),deco=new T.Group(),paths=new T.Group();layer.add(completed,plantsLayer,deco,paths)
- const message=elem('output'),status=elem('p'),near=button('생활공방',()=>open());near.id='localContentButton';c.host.append(near)
- const dialog=elem('dialog');dialog.id='localContentDialog'
- const project=select(Object.entries(projects).map(([id,p])=>[id,p.name])),material=select([['wood','목재'],['iron','철광석'],['stone','돌'],['miles','마일리지']])
- const speciesList=select(Object.entries(species).map(([id,s])=>[id,s.name])),habitat=select(['woodland','tropical','alpine','desert','coastal','night'].map(x=>[x,x]))
- const plantZone=select([['personal','내 개인 섬 식재 (공동 식재는 기존 식물원)']])
- const item=select(Object.entries(yardPrices).map(([id,price])=>[id,items[id as ItemKind].name+' · '+price+'마일']))
- const ownedProp=select([]),placedProp=select([])
- ownedProp.setAttribute('aria-label','가방 소품');placedProp.setAttribute('aria-label','내 배치 소품');item.setAttribute('aria-label','구매할 정원 소품')
- const kind=select(craftKinds.map(k=>[k,k])),island=select(islandIds.map(k=>[k,k])),tier=select(tiers.map(t=>[String(t),t+'단계']))
- const style=select([['stone','돌길'],['brick','벽돌길'],['timber','나무길']])
- const amount=elem('input');amount.type='number';amount.min='1';amount.value='5'
+ const {message,status,near,dialog,project,material,speciesList,habitat,plantZone,item,ownedProp,placedProp,kind,island,tier,style,amount}=workshopForm(c,open)
  const say=(t:string)=>{message.textContent=t;if(!dialog.open)c.notice(t)}
  const wild=nativeBotanical(c.scene,c)
  const who=()=>members[c.active()]!, gear=localSpecialty(c.purse,c.save,who), onHome=()=>c.region()==='home'&&c.available()
@@ -119,19 +97,7 @@ export function localContent(c:Context){
  function water(){const v=state.garden.specimens.find(p=>p.species===speciesList.value&&(p.owner===who()||p.zone==='public'));if(!v)return say('선택한 식물이 없어요')
   const next=gardenAction(state.garden,state.board,gardenArgs(),{type:'water',id:v.id})
   if(next&&save({...state,garden:next})){say('물을 주었어요');refresh()}else say('이미 물을 줬거나 다 자랐어요')}
- function mark(){if(!onHome())return;const p=c.player().position;if(marks.length<8)marks.push({x:p.x,z:p.z});say('경유점 '+marks.length+'개 · 닫고 다음 지점까지 걸어가세요')}
- function link(fence:boolean){if(!onHome())return;const survey=linkSurvey('home',c.seed(),capeSurface('route').blocked)
-  if(fence){const plan=planFence(survey,marks);if(!plan||state.fences.length>=8)return say('구배·기둥·기존 통로를 확인하세요');if(save({...state,fences:[...state.fences,plan]})){marks=[];rebuild();say('울타리를 연결했어요')}}
-  else{const result=planPath(survey,marks,1.2,style.value as 'stone'|'brick'|'timber');if(!result.ok||state.paths.length>=8)return say('경사·물·기존 길을 확인하세요');if(save({...state,paths:[...state.paths,result.plan]})){marks=[];rebuild();say('길을 놓았어요')}}
- }
- function bridge(){
-  if(!onHome()||marks.length!==2||state.bridges.length>=8)return say('다리의 양쪽 마른 둑 두 곳만 기록하세요')
-  const survey=linkSurvey('home',c.seed(),(x,z)=>!capePermission(seatRole(c.active()),'route',x,z)||c.blocked(x,z)||state.bridges.some(p=>bridgeFloor(p,x,z)!==null))
-  const result=planBridge(survey,marks[0]!,marks[1]!,1.5,style.value as 'stone'|'brick'|'timber')
-  if(!result.ok)return say('다리 둑·수심·경사·통로를 다시 확인하세요')
-  const len=result.plan.stations.at(-1)!.distance,price=cost(Math.ceil(len*2),0,Math.ceil(len),15)
-  if(transact({...state,bridges:[...state.bridges,result.plan]},price,-1)){marks=[];rebuild();say('다리가 놓였어요. 방향키로 건너갈 수 있어요')}
- }
+ const {mark,link,bridge,clearMarks}=localLinks(c,()=>state,save,transact,onHome,say,style,capeSurface,rebuild)
  function buyProp(){
   if(!onHome())return say('본섬에서 구매하세요')
   const next=buyYardProp(state,who(),item.value,crypto.randomUUID())
@@ -154,13 +120,7 @@ export function localContent(c:Context){
   if(!next)return say('내가 배치한 소품만 회수할 수 있어요')
   if(save({...state,...next})){rebuild();refresh();say('가방에 그대로 돌아왔어요. 원하는 곳에 다시 배치하세요')}
  }
- function refreshProps(){
-  const prior=ownedProp.value,placed=placedProp.value
-  ownedProp.replaceChildren(new Option('가방 소품 선택',''),...yardBag(state,who()).map(v=>new Option(items[v.kind].name,v.id)))
-  placedProp.replaceChildren(new Option('내 배치 소품 선택',''),...state.decor.filter(d=>d.owner===who()).map(d=>new Option(items[d.kind].name+' · '+d.site.x.toFixed(1)+', '+d.site.z.toFixed(1),d.site.id)))
-  if([...ownedProp.options].some(o=>o.value===prior))ownedProp.value=prior
-  if([...placedProp.options].some(o=>o.value===placed))placedProp.value=placed
- }
+ const refreshProps=()=>yardSelectors(state,who,ownedProp,placedProp)
  const toolChoice=()=>({island:island.value as SpecialtyIsland,kind:kind.value as CraftKind,tier:Number(tier.value) as Tier})
  function craft(equip=false){
   if(!onHome())return say('본섬 공방에서 제작·착용하세요')
@@ -176,40 +136,15 @@ export function localContent(c:Context){
  if(sharedConstructionEnabled)block('공동 건설',project,button('후보지 미리보기',()=>previewSite()),button('지정 위치 미리보기',()=>previewSite(true)),button('사업 제안',()=>candidate?act({type:'propose',id:'project-'+(++sequence),kind:candidate.project,site:candidate.site.id}):say('후보지 먼저 확인')),button('찬성',()=>act({type:'vote',vote:'yes'})),material,amount,button('재료 기부',()=>act({type:'donate',material:material.value as Material,amount:Number(amount.value)})),button('역할 지정',()=>act({type:'role',material:material.value as Material})),button('완공 확인',()=>act({type:'finish'})),button('취소·환불',()=>act({type:'cancel'})))
  block('식목원',speciesList,button('첫 발견',()=>discover('discover')),button('씨앗 채집',()=>discover('collect')),plantZone,habitat,button('식재·기증',plant),button('물주기',water))
  block('직접 배치',button('현재 위치 지정',()=>{if(onHome()){const p=c.player().position;placeMark={x:p.x,z:p.z};say('배치 지점 지정 '+p.x.toFixed(1)+' / '+p.z.toFixed(1))}}),button('45도 회전',()=>{placeYaw=(placeYaw+Math.PI/4)%(Math.PI*2);say('배치 방향 '+Math.round(placeYaw*180/Math.PI)+'도')}),button('지정 해제',()=>{placeMark=undefined;placeYaw=0;clearPreview();say('직접 배치 초기화')}))
- block('지형과 장식',style,button('현재 지점 기록',mark),button('길 설치',()=>link(false)),button('울타리 설치',()=>link(true)),button('다리 설치',bridge),button('경유점 지우기',()=>{marks=[];say('지점 초기화')}),item,button('소품 구매',buyProp),ownedProp,button('소품 설치',()=>decorate()),button('지정 위치 소품',()=>decorate(true)),placedProp,button('소품 회수',retrieveProp))
+ block('지형과 장식',style,button('현재 지점 기록',mark),button('길 설치',()=>link(false)),button('울타리 설치',()=>link(true)),button('다리 설치',bridge),button('경유점 지우기',()=>{clearMarks();say('지점 초기화')}),item,button('소품 구매',buyProp),ownedProp,button('소품 설치',()=>decorate()),button('지정 위치 소품',()=>decorate(true)),placedProp,button('소품 회수',retrieveProp))
  block('섬별 도구 미리보기',island,kind,tier,button('현장 모델 보기',tool),button('실제 재료로 제작',()=>craft()),button('착용',()=>craft(true)))
  dialog.append(button('닫기',()=>dialog.close()));c.host.append(dialog)
  const css=elem('style');css.textContent='#localContentButton{position:absolute;right:12px;top:224px;z-index:3;border:0;border-radius:12px;background:#ead8af;color:#40523d;padding:10px 14px;font-weight:700}#localContentDialog{width:min(720px,94vw);max-height:82vh;overflow:auto;background:#fff7e1;color:#445342;border:3px solid #ac986e;border-radius:18px;padding:14px}#localContentDialog section{padding:7px;border-top:1px solid #cabc98}#localContentDialog h3{margin:5px 0}#localContentDialog select,#localContentDialog button,#localContentDialog input{padding:6px;margin:3px;min-height:32px;border-radius:7px;border:1px solid #bcab82;background:#fffdf0;color:inherit}#localContentDialog output{display:block;font-weight:700}';document.head.append(css)
  function refresh(){refreshProps();const p=state.board.project,w=wallet(c.purse()),g=gardenView(state.garden,worldId,who(),c.now())
   status.textContent='주민 '+(c.active()+1)+' · 목재 '+w.wood+' 철 '+w.iron+' 돌 '+w.stone+' 마일 '+w.miles+' · '+(sharedConstructionEnabled?(p?p.phase+' '+materials.map(k=>p.funded[k]+'/'+target(state.board,p.kind)[k]).join(' '):'사업 없음')+' · ':'')+'도감 '+(g?.discovered.length??0)+' / '+Object.keys(species).length+' · 공동 성목 '+(g?.sharedSpecies??0)}
- const gardenInventory=()=>state.garden.inventory.filter(s=>s.owner===who())
- const gardenInteriorStock=()=>(state.gardenInterior??[]).flatMap(p=>{
-  const s=state.garden.specimens.find(q=>q.id===p.id&&q.zone==='public')
-  return s?[{...p,species:s.species,stage:growthStage(s,c.now()),owner:s.owner}]:[]
- })
- function gardenDonate(id:string,x:number,z:number,habitat:Habitat){
-  if(!c.gardenOpen?.()||!gardenInteriorCanPlace(x,z,state.gardenInterior??[]))return false
-  const player=c.player().position;if(Math.hypot(player.x-x,player.z-z)>2.1)return false
-  const seed=gardenInventory().find(s=>s.id===id);if(!seed)return false
-  const next=gardenAction(state.garden,state.board,gardenArgs(),{type:'plant',id,zone:'public',habitat,season:season(),weather:c.weather()},{existingConservatory:true,publicCapacity:16})
-  return !!next&&save({...state,garden:next,gardenInterior:[...(state.gardenInterior??[]),{id,x,z,source:seed.source}]})
- }
- function gardenWater(id:string){
-  if(!c.gardenOpen?.())return false
-  const q=(state.gardenInterior??[]).find(p=>p.id===id),p=c.player().position
-  if(!q||Math.hypot(q.x-p.x,q.z-p.z)>2.1)return false
-  const next=gardenAction(state.garden,state.board,gardenArgs(),{type:'water',id})
-  return !!next&&save({...state,garden:next})
- }
- function gardenWithdraw(id:string){
-  if(!c.gardenOpen?.())return false
-  const q=(state.gardenInterior??[]).find(p=>p.id===id),p=c.player().position
-  if(!q||Math.hypot(q.x-p.x,q.z-p.z)>2.1)return false
-  const next=withdrawExhibit(state.garden,gardenArgs(),id,q.source)
-  return !!next&&save({...state,garden:next,gardenInterior:state.gardenInterior!.filter(p=>p.id!==id)})
- }
+ const garden=gardenActions(c,()=>state,save,who,season,gardenArgs)
  function open(){if(c.available()&&!dialog.open&&!document.querySelector('dialog[open]')){c.reset();refresh();dialog.showModal()}}
  rebuild()
- return {gardenOwner:who,gardenInventory,gardenInteriorStock,gardenDonate,gardenWater,gardenWithdraw,requestHouse:(seat:number)=>onHome()&&homeJobs.start(seat),houseRemaining:homeJobs.remaining,nearby:()=>{const s=wild.near();if(!s)return;const seen=(state.garden.discovered?.[who()]??[]).includes(s.species);return {label:species[s.species].name+(seen?' 씨앗 채집':' 발견'),run:()=>{speciesList.value=s.species;discover(seen?'collect':'discover')}}},specialty:()=>({rod:gear.equipped('rod'),float:gear.equipped('float'),weather:c.weather()}),bridgeFloor:(x:number,z:number)=>{for(const b of state.bridges){const y=bridgeFloor(b,x,z);if(y!==null)return y}return null},blocked:(x:number,z:number)=>(sharedConstructionEnabled&&state.parcels.some(p=>(state.board.history.some(h=>h.site===p.site.id&&h.phase==='complete')||state.board.project?.site===p.site.id&&state.board.project.phase==='building')&&withinSite(p.site,x,z)))||state.decor.some(p=>withinSite(p.site,x,z))||state.plants.some(p=>withinSite(p.site,x,z)),
+ return {gardenOwner:who,...garden,requestHouse:(seat:number)=>onHome()&&homeJobs.start(seat),houseRemaining:homeJobs.remaining,nearby:()=>{const s=wild.near();if(!s)return;const seen=(state.garden.discovered?.[who()]??[]).includes(s.species);return {label:species[s.species].name+(seen?' 씨앗 채집':' 발견'),run:()=>{speciesList.value=s.species;discover(seen?'collect':'discover')}}},specialty:()=>({rod:gear.equipped('rod'),float:gear.equipped('float'),weather:c.weather()}),bridgeFloor:(x:number,z:number)=>{for(const b of state.bridges){const y=bridgeFloor(b,x,z);if(y!==null)return y}return null},blocked:(x:number,z:number)=>(sharedConstructionEnabled&&state.parcels.some(p=>(state.board.history.some(h=>h.site===p.site.id&&h.phase==='complete')||state.board.project?.site===p.site.id&&state.board.project.phase==='building')&&withinSite(p.site,x,z)))||state.decor.some(p=>withinSite(p.site,x,z))||state.plants.some(p=>withinSite(p.site,x,z)),
   opened:()=>dialog.open,afterFrame(){wild.refresh();if(c.now()-homeTick>=1000||c.now()<homeTick){homeTick=c.now();homeJobs.tick()}if(c.region()==='home'){if(sharedConstructionEnabled)tickConstruction(completed,performance.now()/1000);worksite(performance.now()/1000);}near.hidden=!c.available();layer.visible=c.region()==='home';if(c.now()-lastTick>15000){lastTick=c.now();if(phaseKey!==state.garden.specimens.map(p=>growthStage(p,c.now())).join('/'))plantFrame();if(dialog.open)refresh()}}}
 }
