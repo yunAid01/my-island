@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {benches} from '../../world/cruise/timetable.ts'
 import {hullLines,sheet,yard,type V} from '../boat-form.ts'
-import {sun} from './decks.ts'
+import {raised,sun} from './decks.ts'
 import {paint} from './paint.ts'
 
 type Yard=ReturnType<typeof yard>
@@ -31,7 +31,7 @@ export function trimmings(y:Yard,panes:Yard,bulbs:Yard,lines:ReturnType<typeof h
  y.tube(paint.oak,[[-1.1,main[1]+2.7,main[2]],[1.1,main[1]+2.7,main[2]]],.04,6)
  for(const m of [fore,main]){const h=m===fore?6.75:4.45;y.put(new T.SphereGeometry(.11,10,8),paint.gold,[0,m[1]+h,m[2]])}
  // Strings of warm bulbs from bow to stern over masts and funnels.
- const stern:V=[0,sun+1.5,-15.1],bow:V=[0,lines.rim(1)+.5,lines.z(1,1)-.2],tops:V[]=[bow,[0,fore[1]+6.4,fore[2]],[0,main[1]+4.1,main[2]],[0,sun+3.75,-2.3],stern],flags=[paint.red,paint.gold,paint.teal,paint.cream,paint.navy]
+ const stern:V=[0,sun+1.5,-15.1],bow:V=[0,lines.rim(1)-raised+.5,lines.z(1,1)-.2],tops:V[]=[bow,[0,fore[1]+6.4,fore[2]],[0,main[1]+4.1,main[2]],[0,sun+3.75,-2.3],stern],flags=[paint.red,paint.gold,paint.teal,paint.cream,paint.navy]
  tops.slice(1).forEach((b,i)=>{
   const a=tops[i]!,l=Math.hypot(b[1]-a[1],b[2]-a[2]),n=Math.round(l/.85),at=(k:number):V=>[0,a[1]+(b[1]-a[1])*k-.07*l*sin(PI*k),a[2]+(b[2]-a[2])*k]
   y.tube(paint.dark,Array.from({length:9},(_,j)=>at(j/8)),.018,4)

@@ -47,7 +47,7 @@ export function aboard(i:number,seconds:number,q:Place):Place{
  const s=shipAt(i,seconds),c=Math.cos(s.yaw),k=Math.sin(s.yaw)
  return {x:s.x+q.x*c+q.z*k,y:ship.sea+swell(i,seconds)+q.y,z:s.z-q.x*k+q.z*c,yaw:s.yaw+q.yaw}
 }
-export const swell=(i:number,seconds:number)=>.07*Math.sin(seconds*.7+i*2)
+export const swell=(i:number,seconds:number)=>.11*Math.sin(seconds*.7+i*2)
 export const riderSeat=(role:number)=>benches[role&3]!
 /** Pets sit on the planks in front of their friend's bench. */
 export const petSeat=(role:number,index:number):Place=>{const b=benches[role&3]!;return {x:b.x+1.05+.75*(index>>1),y:ship.deck+.02,z:b.z+(index%2?.36:-.36),yaw:Math.PI/2}}

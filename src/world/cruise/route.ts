@@ -3,8 +3,11 @@
 // like every model that looks along +z: 0 is south, a quarter turn is east.
 export type Berth={x:number,z:number,yaw:number}
 export type Point=readonly [x:number,z:number]
-/** Ship size: the hull at the water, the deck where passengers sit. */
-export const ship={length:34,beam:8.4,deck:7.62,sea:-.62} as const
+/** Ship size in metres above her own water line: `deck` is where passengers
+ *  sit and `sea` where that line lies in the world, a hand under the surface. */
+export const ship={length:34,beam:8.4,deck:9.12,sea:-2.16} as const
+/** The sea's own level, as render/sea.ts draws it. */
+export const seaLevel=-1.96
 const {PI,hypot,atan2}=Math,west=-PI/2
 export const hillBerth:Berth={x:-83,z:-167.2,yaw:west},parkBerth:Berth={x:-83,z:-153,yaw:west}
 export const frontBerth:Berth={x:-1,z:147.6,yaw:west}

@@ -10,5 +10,5 @@ export const pier={
  /** Where the gangways cross to the stern terraces. */
  gate:{v:-22.1,half:.8},
  /** Sea level seen from the hill top. */
- sea:-7.46,bed:-15.6
+ sea:-8.86,bed:-15.7
 } as const

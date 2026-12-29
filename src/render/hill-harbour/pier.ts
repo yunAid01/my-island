@@ -44,6 +44,8 @@ export function headWalk(k:Joiner,bulbs:Spot[]){
    const x=-length/2+9.2+i*8.6,z=(i%2?1:-1)*(head.half-.1);if(Math.abs(x-g)<1.6)continue
    lantern(k,[],x,z);bulbs.push([head.u+(z<0?z+.68:z-.68),floor+3.02,mid-x])
   }
+  // The waiting bench faces the berth of the round-the-island ships.
+  bench(k,at(-16.4),.1,0);bench(k,at(-18.4),.1,0)
   // Bollards with coils of rope, luggage and flower tubs for company.
   for(const x of [-15.5,-9,3,11,19])for(const s of [-1,1]){lathe(k,0x39424d,x,floor,s*1.62,[[0,0],[.2,0],[.14,.1],[.13,.34],[.23,.42],[0,.48]],12);k.put(coil,0xe6d3a4,x+.55,floor+.06,s*1.58,{rx:PI/2})}
   luggage(k,g-3,-1.35);luggage(k,g+3.4,1.3,1.6);bench(k,-3.2,-1.6,0);bench(k,15,1.6,PI);bench(k,7,-1.6,0)

@@ -1,5 +1,4 @@
 import * as T from 'three'
-import {ship} from '../../world/cruise/route.ts'
 import {sheet,yard,type V} from '../boat-form.ts'
 import {paint} from './paint.ts'
 
@@ -9,7 +8,8 @@ type Yard=ReturnType<typeof yard>
 export type Outline={z0:number,z1:number,half:number}
 /** A deck floor with its cabins below it, and how tall those are. */
 export type Deck={floor:Outline,wall:Outline,y:number,h:number,windows:number,sill:number,tall:number,band:number}
-export const sun=ship.deck
+/** Heights here count from 1.5 m above the water line; the liner lifts them. */
+export const sun=7.62,raised=1.5
 export const decks:readonly Deck[]=[
  {floor:{z0:-15.6,z1:10.5,half:3.92},wall:{z0:-13.9,z1:9.2,half:2.95},y:2.4,h:2.62,windows:.98,sill:.62,tall:1.22,band:paint.gold},
  {floor:{z0:-15.4,z1:9.75,half:3.62},wall:{z0:-12.4,z1:7.3,half:2.75},y:5.02,h:2.6,windows:1.12,sill:.6,tall:1.2,band:paint.teal},

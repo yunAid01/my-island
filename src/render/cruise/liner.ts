@@ -1,38 +1,39 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {ship} from '../../world/cruise/route.ts'
 import {buildHull,hullLines,sheet,yard,type Band,type V} from '../boat-form.ts'
 import {litGlass} from '../window-glow.ts'
-import {cabins,deckFloor,decks,rails,wire} from './decks.ts'
+import {cabins,deckFloor,decks,raised,rails,wire} from './decks.ts'
 import {paint} from './paint.ts'
 import {funnels,trimmings} from './fittings.ts'
 
 // The island cruise liner: a round, generous passenger ship with a navy hull,
 // two decks of cabins and an open stern terrace on the sun deck. Local +z is
 // the bow, y=0 the water line, one unit one metre.
-export const hullShape={length:ship.length,beam:ship.beam,draft:1.35,free:2.75,sheer:1.15,transom:.7,rake:.62}
+export const hullShape={length:ship.length,beam:ship.beam,draft:1.9,free:4.25,sheer:1.15,transom:.7,rake:.62}
 const lines=hullLines(hullShape)
 export type Glass=ReturnType<typeof yard>
 let made:{body:T.BufferGeometry,wood:T.Material|T.Material[],lights:{geometry:T.BufferGeometry,color:number,day:number,night:number}[]}|undefined
 function build(){
- const y=yard(),panes=yard(),bulbs=yard(),bay=new T.Group()
+ const y=yard(),upper=yard(),panes=yard(),ports=yard(),bulbs=yard(),bay=new T.Group()
  const line=(o:number)=>(u:number)=>o+hullShape.sheer*u**2.2*.85
- const bands:Band[]=[[paint.red,()=>.12],[paint.cream,()=>.3],[paint.navy,line(1.95)],[paint.gold,line(2.1)],[paint.white,u=>lines.rim(u)]]
- buildHull(y,hullShape,bands,paint.white,0xd9a26a,undefined,2.35,paint.gold,.1)
+ const bands:Band[]=[[paint.red,()=>.42],[paint.cream,()=>.62],[paint.navy,line(3.3)],[paint.gold,line(3.46)],[paint.white,u=>lines.rim(u)]]
+ buildHull(y,hullShape,bands,paint.white,0xd9a26a,undefined,3.85,paint.gold,.1)
  // Portholes with brass rings along the navy side.
  for(const s of [-1,1])for(let i=0;i<13;i++){
-  const u=.1+i*.062,h=1.18+1.15*u*u*.8,x=lines.wide(u,h),z=lines.z(u,lines.height(u,h)),b=lines.wide(u+.02,h),yaw=s*(Math.PI/2-Math.atan2(x-b,.02*hullShape.length))
+  const u=.1+i*.062,h=2.28+1.15*u*u*.8,x=lines.wide(u,h),z=lines.z(u,lines.height(u,h)),b=lines.wide(u+.02,h),yaw=s*(Math.PI/2-Math.atan2(x-b,.02*hullShape.length))
   // Tipped like the plating, which flares outward as it rises.
   const flare=Math.atan((lines.wide(u,h+.2)-lines.wide(u,h-.2))/.4),at:V=[s*(x+.02),h,z]
   y.put(new T.TorusGeometry(.27,.06,5,16).rotateX(flare),paint.gold,at,[0,yaw,0])
-  panes.put(new T.CylinderGeometry(.25,.25,.05,14).rotateX(Math.PI/2+flare),undefined,at,[0,yaw,0])
+  ports.put(new T.CylinderGeometry(.25,.25,.05,14).rotateX(Math.PI/2+flare),undefined,at,[0,yaw,0])
  }
- for(const d of decks){if(d.y>2.4)deckFloor(y,d);cabins(y,panes,d);rails(y,d)}
- funnels(y,bulbs);trimmings(y,panes,bulbs,lines)
+ for(const d of decks){if(d.y>2.4)deckFloor(upper,d);cabins(upper,panes,d);rails(upper,d)}
+ funnels(upper,bulbs);trimmings(upper,panes,bulbs,lines)
  // An anchor hangs either side of the bow.
  for(const s of [-1,1]){
   const at=(u:number,h:number):V=>[s*(lines.wide(u,h)+.13),h,lines.z(u,lines.height(u,h))]
-  y.tube(paint.gold,[at(.9,2.45),at(.9,1.6)],.07,6);y.tube(paint.gold,[at(.917,1.86),at(.91,1.62),at(.9,1.55),at(.89,1.62),at(.883,1.86)],.07,6)
-  y.tube(paint.gold,[at(.908,2.28),at(.892,2.28)],.05,6)
+  y.tube(paint.gold,[at(.9,3.75),at(.9,2.9)],.07,6);y.tube(paint.gold,[at(.917,3.16),at(.91,2.92),at(.9,2.85),at(.89,2.92),at(.883,3.16)],.07,6)
+  y.tube(paint.gold,[at(.908,3.58),at(.892,3.58)],.05,6)
  }
  // The stern board is as thick as the bulwark, and an oak rail runs along it.
  const top=lines.rim(0)-.03,wide=lines.wide(0,top)
@@ -42,9 +43,12 @@ function build(){
   for(const p of along(.3))y.put(new T.CylinderGeometry(.03,.04,.6,6),paint.white,p)
   wire(y,paint.oak,along(.61),.05,false);wire(y,paint.white,along(.32),.024,false)
  }
- const body=y.launch(bay,.58)
+ const body=y.launch(bay,.58),house=upper.launch(bay,.58),lift=(g:T.BufferGeometry)=>g.translate(0,raised,0)
  const glow=(g:Glass,color:number,day:number,night:number)=>({geometry:g.launch(bay).geometry,color,day,night})
- return {body:body.geometry,wood:body.material,lights:[glow(panes,0xe8dfb4,0,.9),glow(bulbs,0xffe2a0,.35,1.8)]}
+ const glass=glow(panes,0xe8dfb4,0,.9),round=glow(ports,0xe8dfb4,0,.9),lamps=glow(bulbs,0xffe2a0,.35,1.8)
+ for(const g of [house.geometry,glass.geometry,lamps.geometry])lift(g)
+ glass.geometry=mergeGeometries([glass.geometry,round.geometry])
+ return {body:mergeGeometries([body.geometry,house.geometry]),wood:body.material,lights:[glass,lamps]}
 }
 /** Every ship shares one set of shapes and paints. */
 export function liner(name='island-liner'){
