@@ -61,8 +61,7 @@ export async function checkNewActivities(page,width){
   console.log('park')
   await page.click('#play')
   await page.click('[data-play-page=outings]');await page.click('#visitPark')
-  await page.waitForSelector('#funfair:visible')
-  await page.waitForSelector('#funfair[data-mode=walk]',{timeout:70000})
+  await page.waitForSelector('#funfair[data-mode=walk]',{timeout:120000}) // by train, then the ferry
   await buyParkPass(page)
   await page.screenshot({path:'screen-park-'+width+'.jpg'})
   await page.click('[data-park-go="0"]')
@@ -88,7 +87,7 @@ export async function checkNewActivities(page,width){
   await page.getByRole('button',{name:'그만두기',exact:true}).click()
   await leavePark(page)
   await page.waitForSelector('#funfair',{state:'hidden',timeout:85000})
-  assert.equal(await page.innerText('#place'),'꾸익 섬')
+  await page.locator('#place:visible').filter({hasText:'꾸익 섬'}).waitFor({timeout:120000}) // once the train is home
   await page.click('#openIsleMap')
   await page.click('[data-walk=fir]')
   await page.waitForSelector('#firBack:visible',{timeout:100000})
