@@ -1,27 +1,62 @@
 import * as T from 'three'
 import {fireSeats,fireSite,fireYaw} from '../../world/homestead/campfire.ts'
-import {railJoiner} from '../island-rail/parts.ts'
+import {cushionAt,cushionTop} from '../../world/homestead/rest-seats.ts'
+import {boxed,parkPaint} from '../highland/park/materials.ts'
+import {joiner,type Joiner} from '../house-kit.ts'
+import {textured} from '../material-grain.ts'
+import {burn,embers,fireLit,flames,glow} from './campfire-flame.ts'
 
-// A ring of river stones, crossed logs and three tongues of flame, with split
-// log benches round it.
-export function campfire(parent:T.Object3D,preview=false){
- const root=new T.Group(),k=railJoiner(401);root.name='north-campfire';root.position.set(fireSite.x,.03,fireSite.z);parent.add(root)
- for(let i=0;i<14;i++){const a=i/14*Math.PI*2;k.ball([0xb9ad9c,0xa59a8c,0xcbbfae][i%3]!,Math.cos(a)*1.08,.12,Math.sin(a)*1.08,.27,.2,.22,{ry:-a})}
- for(let i=0;i<5;i++){const a=i*Math.PI*.4;k.pole(0x7a4e33,Math.cos(a)*.3,.38,Math.sin(a)*.3,.09,1.05,{rx:Math.sin(a)*-.75,rz:Math.cos(a)*.75})}
- for(const p of fireSeats)k.within(p.x-fireSite.x,0,p.z-fireSite.z,{ry:preview?fireYaw(p):p.yaw},()=>{
-  const log=new T.CylinderGeometry(.34,.34,1.9,16,1,false,Math.PI,Math.PI);log.rotateZ(Math.PI/2);k.put(log,0x855638,0,.48,0);log.dispose()
-  k.box(0xe0b582,0,.47,0,1.86,.07,.66,undefined,.03)
-  for(const s of [-1,1])k.box(0x6d452f,s*.6,.12,0,.22,.24,.6)
- })
- root.add(k.bake('campfire-wood'))
- const flame=new T.Shape();flame.moveTo(0,0);flame.bezierCurveTo(.42,.02,.46,.5,.2,.8);flame.bezierCurveTo(.12,.95,.1,1.1,.04,1.3);flame.bezierCurveTo(-.06,1,-.42,.82,-.4,.38);flame.bezierCurveTo(-.38,.12,-.2,0,0,0)
- const profile=flame.getPoints(10).filter(p=>p.x>=0).sort((a,b)=>a.y-b.y).map(p=>new T.Vector2(Math.max(.001,p.x),p.y)),g=new T.LatheGeometry(profile,14)
- const tongues=([[0xff7a2e,1,0,0],[0xffb53d,.72,.16,.12],[0xffe9a0,.45,-.08,.16]] as const).map(([color,size,x,z])=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color}));m.position.set(x,.3,z);m.scale.setScalar(size);root.add(m);return {m,size}})
- const warmth=preview?new T.PointLight(0xffb15a,0,9,1.7):undefined
- if(warmth){warmth.position.y=1.22;root.add(warmth)}
- if(preview)for(const {m} of tongues)m.visible=false
- return (t:number,active=!preview)=>{
-  if(warmth)warmth.intensity=active?5.2+.45*Math.sin(t*5):0
-  tongues.forEach(({m,size},i)=>{m.visible=active;if(!active)return;m.scale.set(size*(1+.08*Math.sin(t*7+i*2)),size*(1+.17*Math.sin(t*5.3+i)+.06*Math.sin(t*13)),size*(1+.08*Math.cos(t*6+i)));m.rotation.y=t*.8+i;m.rotation.z=.07*Math.sin(t*3+i)})
+const {PI,cos,sin}=Math,lift=.03
+const barkTone=0x9a6b48,wool=[0xd9705c,0xe8b04f,0x5f9f93,0xf1e3c8]
+// A round of timber between two points, bark outside and pale rings at the ends.
+function log(bark:Joiner,wood:Joiner,a:T.Vector3,b:T.Vector3,r:number,tone=barkTone,char=false){
+ const way=b.clone().sub(a),long=way.length(),turn=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),way.normalize())),mid=a.clone().add(b).multiplyScalar(.5)
+ const skin=new T.CylinderGeometry(r*.92,r,long,12,5,true)
+ bark.put(skin,tone,mid.x,mid.y,mid.z,{rx:turn.x,ry:turn.y,rz:turn.z},.04,p=>char?.3+.7*T.MathUtils.smoothstep(Math.abs(p.y/long+.1),.05,.42):1)
+ for(const s of [-1,1]){const end=new T.RingGeometry(0,r*(s>0?.92:1),12,4).rotateX(-s*PI/2).translate(0,s*long/2,0);wood.put(end,0xe0b582,mid.x,mid.y,mid.z,{rx:turn.x,ry:turn.y,rz:turn.z},0,p=>.86+.14*cos(Math.hypot(p.x,p.z)/r*20));end.dispose()}
+ skin.dispose()
+}
+function hearth(stone:Joiner,bark:Joiner,wood:Joiner){
+ // River stones, shoulder to shoulder, round a bed of ash.
+ const pebble=new T.SphereGeometry(1,12,8),n=15
+ for(let i=0;i<n;i++){
+  const a=i/n*PI*2,w=.245+.02*sin(i*2.3),h=.21+.035*sin(i*4.1)
+  const one=pebble.clone().scale(w,h,.23);stone.put(one,[0xc3b7a5,0xada291,0xd3c8b5,0x9f978b][i*3%4]!,1.08*cos(a),.1,1.08*sin(a),{ry:-a+.12*sin(i*5)},.06);one.dispose()
  }
+ pebble.dispose()
+ const bed=new T.CylinderGeometry(.95,1.02,.09,28);stone.put(bed,0x5a5049,0,.045,0,undefined,0);bed.dispose()
+ for(let i=0;i<11;i++){const a=i*2.4,q=.2+.055*i;stone.ball([0x3a3330,0x4a413c,0x776c63][i%3]!,q*cos(a),.1,q*sin(a),.085,.05,.075,{ry:a})}
+ // Three logs on the ash, five leaning together over them.
+ for(let i=0;i<3;i++){const a=i*PI/3+.3;log(bark,wood,new T.Vector3(-.68*cos(a),.17+i*.035,-.68*sin(a)),new T.Vector3(.68*cos(a),.17+i*.035,.68*sin(a)),.085,barkTone,true)}
+ for(let i=0;i<5;i++){const a=i*PI*.4+.15,b=a+.5;log(bark,wood,new T.Vector3(.72*cos(a),.12,.72*sin(a)),new T.Vector3(-.12*cos(b),1.08+.05*sin(i*3),-.12*sin(b)),.088,barkTone,true)}
+}
+function benches(bark:Joiner,wood:Joiner){
+ const half=new T.CylinderGeometry(.33,.33,1.9,18,6,true,PI,PI).rotateX(PI).rotateZ(PI/2)
+ const face=new T.CircleGeometry(.33,18,PI,PI)
+ for(const [i,p] of fireSeats.entries()){
+  const at=(k:Joiner,build:()=>void)=>k.within(p.x-fireSite.x,0,p.z-fireSite.z,{ry:fireYaw(p)},build)
+  at(bark,()=>{bark.put(half,barkTone,0,.41,0,undefined,.05);for(const s of [-1,1])for(const e of [-1,1])bark.pole(0x7a5236,s*.62,.1,e*.17,.085,.24,{rx:e*.28})})
+  at(wood,()=>{
+   for(const s of [-1,1])wood.put(face.clone().rotateY(s*PI/2),0xe3bd8b,s*.951,.41,0,undefined,0,q=>.86+.14*cos(Math.hypot(q.y,q.z)*58))
+   wood.box(0xd9ab76,0,.425,0,1.92,.05,.665,undefined,.02)
+   // A folded wool pad marks each place.
+   for(const s of [-1,1]){
+    const c=wool[(i*2+(s>0?1:0))%4]!,top=cushionTop-lift
+    wood.box(c,s*cushionAt,top-.03,0,.66,.06,.52,undefined,.02)
+    for(const z of [-.17,.17])wood.box(c===0xf1e3c8?0xd9705c:0xfff3dc,s*cushionAt,top-.0005,z,.655,.006,.045,undefined,0)
+   }
+  })
+ }
+ half.dispose();face.dispose()
+}
+export function campfire(parent:T.Object3D,preview=false){
+ const root=new T.Group(),stone=joiner(401),bark=joiner(409),wood=joiner(419);root.name='north-campfire';root.position.set(fireSite.x,lift,fireSite.z);parent.add(root)
+ hearth(stone,bark,wood);benches(bark,wood)
+ const paint=parkPaint(),lit=(k:Joiner,name:string,m:T.MeshStandardMaterial,size:number)=>{const mesh=k.bake(name);boxed(mesh.geometry,size);mesh.material=fireLit(m,name);root.add(mesh)}
+ lit(stone,'campfire-stone',paint.stone.clone(),.8);lit(bark,'campfire-bark',paint.bark.clone(),.62)
+ lit(wood,'campfire-wood',textured(new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),'timber'),1)
+ const burning=[glow(),flames(),embers()];root.add(...burning)
+ const show=(active:boolean)=>{for(const m of burning)m.visible=active}
+ show(!preview)
+ return (t:number,active=!preview)=>{burn(t,active);show(active)}
 }

@@ -35,6 +35,6 @@ test('a swinging rider stays recognisable, above the lawn and on the ropes',()=>
 })
 test('the station leads on foot to the arch, the gazebo floor and the swings',()=>{
  assertHomeRoute(stationDoor,parkGoal,'hill park arch')
- assertHomeRoute(parkGoal,{x:-29.5,z:-116.4},'gazebo')
- assertHomeRoute({x:-29.5,z:-116.4},{x:-21.95,z:-118.3},'swings')
+ assertHomeRoute(parkGoal,{x:-31,z:-117},'gazebo')
+ assertHomeRoute({x:-31,z:-117},{x:-15.75,z:-116.05},'swings')
 })

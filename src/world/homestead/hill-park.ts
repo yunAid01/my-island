@@ -3,7 +3,7 @@
 export const fifthHillLot={x:-24,z:-125,door:{x:-24,z:-120.09},bounds:{left:-34.8,right:-7,back:-134,front:-111}} as const
 export const parkLanes=[
  [[39.4,-72.8],[34,-85],[27,-94],[16,-104],[16,-130],[16,-138]],
- [[16,-104],[8,-106],[-5,-111],[-24,-111]],
+ [[16,-104],[8,-106],[-5,-111],[-30,-111]],
  [[-24,-111],[-24,-107]]
 ] as const
 export const coastDescent={x:16,half:1.9,top:-138,end:-159.8,topY:6.9,bottomY:-.95} as const
@@ -28,28 +28,35 @@ const shelterSolid=(x:number,z:number)=>{
   Math.abs(u-h.w*.41)<.13&&Math.abs(v)<h.d*.42||
   Math.abs(u-h.w*.18)<.30&&Math.abs(v)<h.d*.40
 }
-export const parkTables=[[-29.3,-105.2],[-13.2,-105.2]] as const
+// Two straight axes: from the arch to the clipped dog, and from the station to
+// the fountain. Everything else stands in step with x = -24.
+export const parkTables=[[-29.8,-106.5],[-18.2,-106.5]] as const
 // The third number turns the bench; 0 looks out over the village.
-export const parkBenches=[[-18.6,-113.8,Math.PI],[-15.4,-113.8,Math.PI],[-17.4,-103.8,0],[-33,-104,0]] as const
+export const parkBenches=[[-27.6,-109.1,Math.PI],[-20.4,-109.1,Math.PI],[-13.4,-109.1,Math.PI],[-13.4,-112.9,0]] as const
 // The hill park stays inside the lawn that has always been kept for it, so no
 // saved ornament or bed has to move. Posts, kerbs and frames are solid.
-export const parkGazebo={x:-29.5,z:-116.4,r:2.3} as const
-export const parkFountain={x:-17,z:-117.6,r:2.35} as const
+export const parkGazebo={x:-31,z:-117,r:2.3} as const
+export const parkFountain={x:-24,z:-117,r:2.35} as const
+export const parkCourt=3.2
 export const parkGoal={x:-12,z:-111} as const
-export const parkTopiary={x:-19,z:-107,r:1.4} as const
-export const parkSwing={x:-23,z:-119.3,gap:1.05,leg:2.3,foot:.8} as const
+export const parkTopiary={x:-32,z:-111,half:1.35} as const
+export const parkSwing={x:-16.8,z:-117,gap:1.05,leg:2.3,foot:.8} as const
 export const parkArch={x:-9.3,z:-111,half:1.6} as const
-export const parkLamps=[[-26.2,-114.6],[-20.6,-114.5],[-26.4,-104.6],[-21.4,-104.6]] as const
-export const parkHedges=[[-33.6,-26.4],[-19.6,-10.4]] as const
-export const hedgeZ=-120.8
+export const parkLamps=[[-26,-112.9],[-22,-112.9],[-26,-104.5],[-22,-104.5]] as const
+export const parkTrees=[[-11.7,-117],[-11.7,-105.4]] as const
+// Clipped hedges and flower beds: centre and half sizes.
+export const parkHedges=[[-22.1,-120.75,11.6,.32],[-29.9,-104.2,3.4,.32],[-18.1,-104.2,3.4,.32]] as const
+export const parkBeds=[[-28.6,-112.9,1.7,.5],[-19.4,-112.9,1.7,.5]] as const
+const blocks=[...parkHedges,...parkBeds,[parkTopiary.x,parkTopiary.z,parkTopiary.half,parkTopiary.half],[parkSwing.x,parkSwing.z,1.75,.22],
+ ...parkTables.map(([x,z])=>[x,z,1.35,1.15] as const),...parkBenches.map(([x,z])=>[x,z,.85,.35] as const)] as const
 const posts=[...parkLamps.map(([x,z])=>[x,z,.34] as const),
- ...[-1,1].map(s=>[parkArch.x,parkArch.z+s*parkArch.half,.45] as const),
+ ...[-1,1].map(s=>[parkArch.x,parkArch.z+s*parkArch.half,.5] as const),
  ...[-1,1].flatMap(a=>[-1,1].map(b=>[parkSwing.x+a*parkSwing.leg,parkSwing.z+b*parkSwing.foot,.32] as const)),
- [parkFountain.x,parkFountain.z,parkFountain.r+.3],[parkTopiary.x,parkTopiary.z,parkTopiary.r+.25]] as const
-// Four railed sides with a bench each; the north and south sides are open.
+ [parkFountain.x,parkFountain.z,parkFountain.r+.3]] as const
+// Four railed sides with a bench each; the east and west sides are open.
 function gazeboSolid(x:number,z:number){
- const u=Math.abs(x-parkGazebo.x),v=Math.abs(z-parkGazebo.z),out=u*.866+v*.5,along=Math.abs(v*.866-u*.5)
- return out>1.28&&out<2.25&&along<(out<1.75?.95:1.2)||Math.hypot(u-1.15,v-1.99)<.33
+ const u=Math.abs(x-parkGazebo.x),v=Math.abs(z-parkGazebo.z),out=v*.866+u*.5,along=Math.abs(u*.866-v*.5)
+ return out>1.28&&out<2.25&&along<(out<1.75?.95:1.2)||Math.hypot(v-1.15,u-1.99)<.33
 }
 const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 const ease=(n:number)=>{const t=clamp(n);return t*t*(3-2*t)}
@@ -84,10 +91,7 @@ export function parkBlocked(x:number,z:number){
  if(shelterSolid(x,z))return true
  if(x< -36||x> -8||z< -122||z> -102)return false
  return gazeboSolid(x,z)||posts.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||
-  Math.abs(x-parkSwing.x)<1.95&&Math.abs(z-parkSwing.z)<.42||
-  Math.abs(z-hedgeZ)<.55&&parkHedges.some(([a,b])=>x>a-.2&&x<b+.2)||
-  parkTables.some(([a,b])=>Math.abs(x-a)<1.55&&Math.abs(z-b)<1.35)||
-  parkBenches.some(([a,b])=>Math.abs(x-a)<1.05&&Math.abs(z-b)<.55)
+  blocks.some(([a,b,w,d])=>Math.abs(x-a)<w+.2&&Math.abs(z-b)<d+.2)
 }
 export function parkReserved(x:number,z:number,margin=0){
  const {x:cx,top,end,half}=coastDescent
