@@ -1,59 +1,10 @@
+import {checkContentProfile} from './content-profile-roundtrip.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs/promises'
-import {syncBuiltinESMExports} from 'node:module'
-import game from '../api/game.js'
-import profile from '../api/profile.js'
 import {settlement} from '../src/world/settlement.ts'
 import {fish} from '../src/world/fishing.ts'
 import {validProfile} from '../server/profile-state.js'
-
-const pass='password-for-tests-only',secret='a'.repeat(64)
-const state={version:1,role:0,home:settlement(null),fish:{귤빛돔:{count:1,total:1,best:32}},
- gifts:[1,3],tool:'rod',spot:{zone:'home',seed:0,x:-.86,z:1.6,yaw:0}}
-function response(){
- return {headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},
-  end(data){this.data=data;return this}}
-}
-async function login(role=0,body=pass){
- const res=response()
- await game({method:'POST',headers:{'x-island-role':String(role)},body},res)
- return res
-}
-async function request(token,body={op:'load'}){
- const res=response()
- await profile({method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body},res)
- assert.equal(res.headers['Cache-Control'],'private, no-store')
- return {status:res.code,data:res.data?JSON.parse(res.data):null}
-}
-function setup(t){
- process.env.ISLAND_PASS=pass
- process.env.ISLAND_SAVE_KEY=secret
- process.env.ISLAND_SAVE_PREVIEW_KEY='b'.repeat(64)
- process.env.VERCEL_ENV='production'
- t.mock.method(fs,'readFile',async()=>Buffer.from('fixture game'))
- syncBuiltinESMExports()
- t.after(()=>{t.mock.restoreAll();syncBuiltinESMExports()})
- const rows=new Map()
- t.mock.method(globalThis,'fetch',async(url,options)=>{
-  assert.equal(url,'https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_profile_v1')
-  assert.match(options.headers.apikey,/^sb_publishable_/)
-  assert.equal(options.headers.Authorization,undefined)
-  assert.equal(options.redirect,'error')
-  assert.equal(options.method,'POST')
-  const {access_key,player,expected_revision,new_state}=JSON.parse(options.body)
-  assert.equal(access_key,process.env.VERCEL_ENV==='production'?secret:'b'.repeat(64))
-  const slot=access_key+player
-  const old=rows.get(slot)
-  if(expected_revision===null)return Response.json(old??{revision:0,state:null})
-  if(expected_revision!==(old?.revision??0))return Response.json({conflict:true})
-  const revision=expected_revision+1
-  rows.set(slot,{revision,state:new_state})
-  return Response.json({revision})
- })
- return rows
-}
-const getToken=async role=>(await login(role)).headers['X-Island-Profile']
+import {setup,state,login,getToken,pass,secret,request} from './profile-api-fixture.mjs'
 test('only admitted online players get expiring tokens bound to environment and role',async t=>{
  setup(t)
  t.mock.timers.enable({apis:['Date'],now:1800000000000})
@@ -147,27 +98,7 @@ test('legacy layout admission rejects occupied terrain without changing any save
  const before=structuredClone(rows);assert.equal((await login(1)).code,503)
  assert.deepEqual(rows,before)
 })
-
 test('profile endpoint round trips older saves, all catch IDs, remote plots and clothing without crossing owners',async t=>{
  setup(t)
- const a=await getToken(0),b=await getToken(1)
- const save=(id,revision,next)=>request(id,{op:'save',revision,state:next})
- assert.equal((await save(a,0,state)).status,200)
- const {data:prior}=await request(a)
- assert.deepEqual(prior.state,state)
- const fishBook=Object.fromEntries(fish.map(({name})=>[name,{count:1,total:2,best:70,donated:true}]))
- assert.equal(Object.keys(fishBook).length,302)
- const owned=[0,...Array.from({length:24},(_,i)=>130+i)]
- const home={...prior.state.home,build:'00WWWW00',decor:[['bench',176,2,1]],isles:{'fish.carp':3,'done.roll-call':20817}}
- const next={...prior.state,home,fish:fishBook,wardrobe:{owned,wearing:153}}
- for(const wearing of owned)assert.ok(validProfile({...next,wardrobe:{owned,wearing}},0))
- assert.equal((await save(a,1,next)).status,200)
- const {data:current}=await request(a)
- assert.deepEqual(current.state,next)
- assert.deepEqual(settlement(JSON.stringify(current.state.home)),home)
- assert.equal((await save(a,1,state)).status,409)
- assert.equal((await save(a,2,{...next,fish:{...fishBook,unknown:fishBook[fish[0].name]}})).status,400)
- assert.equal((await save(b,0,next)).status,400)
- assert.deepEqual((await request(b)).data,{revision:0,state:null})
- assert.deepEqual((await request(a)).data,current)
+ await checkContentProfile({getToken,request,state})
 })
