@@ -81,7 +81,12 @@ export function partPool(scene:T.Scene,source:T.MeshStandardMaterial,cast:boolea
    const id=n<places?shape(g,at.determinant()<0,m,now):undefined
    if(id===undefined){wanted[0]!+=g.attributes.position!.count;wanted[1]!+=g.index?.count??g.attributes.position!.count;wanted[2]=Math.max(wanted[2]!,places)+1;return false}
    if(n===shown){mesh.addInstance(id);shown++}
-   else{if(mesh.getGeometryIdAt(n)!==id)mesh.setGeometryIdAt(n,id);mesh.setVisibleAt(n,true)}
+   else{
+    // Three redoes its list of draws only when a part appears or goes. Without that
+    // step the old shape stays: a tiny fin in the place of a whole head.
+    if(mesh.getGeometryIdAt(n)!==id)mesh.setVisibleAt(n,false).setGeometryIdAt(n,id)
+    mesh.setVisibleAt(n,true)
+   }
    mesh.setMatrixAt(n,at)
    const o=n*3
    if(tints[o]!==color.r||tints[o+1]!==color.g||tints[o+2]!==color.b){color.toArray(tints,o);mesh.setColorAt(n,color)}

@@ -28,6 +28,8 @@ for(const s of residents[0].slice(0,3)){const h=new T.Group();scene.add(h);neigh
 for(const slot of [0,1]){const h=new T.Group();scene.add(h);fieldRig(h,'lava',fieldMonster('lava',slot))(.25,.35);roots.push(h)}
 roots.forEach((r,i)=>{r.position.x=(i%6-2.5)*2;r.position.z=Math.floor(i/6)*-2.4;r.rotation.y=i*.35-.8})
 roots[4].scale.x*=-1
+// The same animals in another order: every place in a pool changes hands.
+window.shuffle=()=>{for(const r of [...roots].reverse())scene.add(r)}
 light.update('home',new T.Vector3(),false,1)
 const camera=new T.PerspectiveCamera(40,1.6,.1,200)
 const crowd=crowdBatch(renderer,scene),gl=renderer.getContext()
@@ -50,7 +52,8 @@ try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(/THREE|error/i.test(m.text())&&!/not supported/.test(m.text()))errors.push(m.text())})
  await page.setContent('<body>');await page.addScriptTag({content:outputFiles[0].text})
- for(const [name,at] of Object.entries({far:[0,4,13,-2],near:[-2,1.6,4.4,-1]})){
+ for(const [name,at] of Object.entries({far:[0,4,13,-2],near:[-2,1.6,4.4,-1],shuffled:[-2,1.6,4.4,-1]})){
+  if(name==='shuffled')await page.evaluate(()=>window.shuffle())
   const {shots,...seen}=await page.evaluate(a=>window.look(...a),at)
   for(const [i,s] of shots.entries())await writeFile(`${dir}/${name}-${i?'together':'alone'}.png`,Buffer.from(s.split(',')[1],'base64'))
   console.log(name,JSON.stringify(seen))

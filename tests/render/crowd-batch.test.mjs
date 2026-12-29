@@ -47,6 +47,18 @@ test('a mirrored part turns its triangles and a rewritten shape goes back to the
  g.attributes.position.needsUpdate=true
  assert.equal(seen().drawn.length,4)
 })
+// The pet dragon once turned into a giant fin: as many parts as before, in another order.
+test('a place in the pool that changes hands is drawn in its new shape',async()=>{
+ const {scene,seen}=stage(),m=paint(0xff0000),shapes=[new T.BoxGeometry(),new T.SphereGeometry(1,8,6),new T.ConeGeometry(1,1,5),new T.TorusGeometry()]
+ const all=shapes.map((g,i)=>add(scene,m,i*.1,g))
+ const drawn=()=>{
+  const [pool]=seen().pools;pool.onBeforeRender(undefined,scene,new T.PerspectiveCamera(),pool.geometry,pool.material)
+  return Array.from(pool._multiDrawCounts.slice(0,pool._multiDrawCount))
+ }
+ const corners=()=>scene.children.filter(o=>all.includes(o)).map(o=>o.geometry.index.count)
+ seen();await tick();assert.deepEqual(drawn(),corners())
+ scene.add(all[0]);assert.deepEqual(drawn(),corners())
+})
 test('only finishes that read nothing of their own material may be shared',()=>{
  const wool=()=>plush(textured(paint(1),'cloth'),'cloth')
  assert.equal(family(wool()),family(wool()));assert.notEqual(family(wool()),family(paint(1)))
