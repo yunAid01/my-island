@@ -21,5 +21,5 @@ export function additionalCompanions(scene:T.Scene,role:number,world:string,visi
   if(siruOwner(world,role))owners.push({root:local,pets:[{role,id:'siru',look:siruWorn()}],...(riding?{seat:(n:number)=>petSeat(role,n)}:afloat?{seat:(_:number,n:number)=>tubeSeat(role,n,seconds)}:{})})
   followers.walk(owners,dt,time,(x,z)=>floor(x,z)!==null,floor)
  }
- return {walk,clear:followers.clear,pet:followers.pet}
+ return {walk,clear:followers.clear,pet:followers.pet,model:followers.model}
 }

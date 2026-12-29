@@ -341,6 +341,7 @@ const captureSpot=resumeCapture({profile,riding,safe:safeAt,blocked:()=>boats.in
 const islandSeconds=islandClock()
 let worldTime=0
 const tricks=petSkills(companions,()=>active,school.staying,notice,()=>clock.elapsedTime)
+const orders=laterRoom(()=>import('./render/pet-commands/index.ts').then(m=>m.petOrders({actors:visitors?.ordered??players,role:()=>live?role:active,live,companions,followers:extraFollowers,staying:school.staying,dash:games.packet,now:islandNow,notice})),()=>{})
 const mirror=petMirror(companions,()=>active,tricks.button)
 const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
  seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,restock:()=>kiosk.show(),aquarium:{inside:()=>gearShop.shop()==='aquarium',enter:()=>newTown.use(()=>enterShop('aquarium'))},bait:()=>studio.spend('cast'),inventory:studio.inventory,saveInventory:studio.save,findPlant:studio.findPlant,holdNet:()=>hold('net'),recordCatch:studio.recordCatch})
@@ -652,6 +653,7 @@ function frame(){
  newTown.ready()?.trails(dt,teams.map((team,i)=>({trail:companions.trail(i as 0|1),pets:team.pets.map(pet=>pet.root)})))
  extraFollowers.walk(p,live?.others()??[],id,tour.trip.seed(),dt,t,floor,riding(),tubes.afloat(active),sharedSeconds);school.tick(sharedSeconds,dt,id==='home'&&!tour.visible()&&!sailing)
  tricks.tick(t,dt,p,floor,!vehicle&&!riding()&&!sailing&&!tour.visible()&&!shot&&!onStage,.56)
+ orders.ready()?.tick(t,dt,floor,!vehicle&&!riding()&&!shot&&!onStage&&!tubes.afloat(active)&&!fun.dance(active,sharedSeconds),!!tricks.view(t))
  if(id==='home')giftHunt(gifts,t,p.position,i=>{bag.add(i);saveGifts();score();greet();notice(giftNews(bag.size,places.length))})
  weather(p.position.x,p.position.z,!sailing&&!tour.visible()&&id!=='moon'&&id!=='deep',p.position.y)
  const trick=tricks.view(t)

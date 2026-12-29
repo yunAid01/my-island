@@ -42,7 +42,8 @@ export function movePetTeams(teams:readonly Team[],players:readonly {root:Group}
    pet.root.position.set(pose.x,pose.y+.008,pose.z)
    const cue=cues.find(c=>c.index===j)
    pet.root.rotation.y=dance?0:cue?turnToward(pet.root.rotation.y,cue.yaw,petDt):pose.distance>.002||visit?pose.yaw:turnToward(pet.root.rotation.y,pose.yaw,petDt)
-   pet.move(t+i*1.2+j*.68,pose.distance,petDt,dance??cue?.pose)
+   // A pet carrying out an order takes its own steps this frame.
+   if(!pet.root.userData.commanded)pet.move(t+i*1.2+j*.68,pose.distance,petDt,dance??cue?.pose)
   })
  })
 }

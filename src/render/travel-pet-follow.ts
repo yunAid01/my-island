@@ -6,11 +6,12 @@ import {contactShade} from './daylight.ts'
 import {travelPetSlot,type TravelPetVisitor} from '../world/travel-pet-visitors.ts'
 import {siruModel} from './residents/visual/siru.ts'
 import type {WornLook} from '../world/pet-looks.ts'
+import type {DanceStep} from '../world/dance.ts'
 import {travelPetPose} from '../world/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
 type Seat={x:number,y:number,z:number,yaw:number,size:number}
 type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[],seat?:(index:number,place:number)=>Seat}
-type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number)=>void,trail?:(n:number)=>void,react?:(action:DragonAction)=>void}
+export type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number,dance?:DanceStep)=>void,trail?:(n:number)=>void,react?:(action:DragonAction)=>void}
 type Actor={model:CompanionModel,look:WornLook,pose?:Position}
 export function companionModel(scene:T.Scene,id:TravelPetVisitor['id']):CompanionModel{
  if(id!=='siru'){const model=petModel(scene,id);if('mode' in model)model.mode('walk');return model}
@@ -50,7 +51,8 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    }
    const q=travelPetPose({x:owner.position.x,z:owner.position.z,yaw:owner.rotation.y},slot%5,dt,clear,a.pose)
    r.visible=true;r.scale.setScalar(scale);r.position.set(q.x,floor?.(q.x,q.z)??owner.position.y,q.z);r.rotation.set(0,q.yaw,0)
-   a.model.move(time+slot*.37,q.distance,Math.max(.001,dt));a.pose=q
+   if(!r.userData.commanded)a.model.move(time+slot*.37,q.distance,Math.max(.001,dt))
+   a.pose=q
   }
   hide(active)
  }
@@ -70,5 +72,5 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
   }
   hide(active)
  }
- return {walk,aboard,pet:(slot:number)=>actors.get(slot)?.model.root,clear:()=>hide(new Set()),detach:()=>{hide(new Set());for(const a of actors.values())a.model.root.removeFromParent()}}
+ return {walk,aboard,pet:(slot:number)=>actors.get(slot)?.model.root,model:(slot:number)=>actors.get(slot)?.model,clear:()=>hide(new Set()),detach:()=>{hide(new Set());for(const a of actors.values())a.model.root.removeFromParent()}}
 }
