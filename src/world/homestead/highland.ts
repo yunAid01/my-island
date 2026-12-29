@@ -30,6 +30,20 @@ export function highlandOutside(x:number,z:number){
 // Canonical rim segments: renderer and narrow walking collision use the
 // same survey without extending legacy land reservations.
 export type CliffGuard={from:readonly [number,number],to:readonly [number,number],north:boolean}
+// Seen from the middle of the lawn, the north-east headland hides a stretch of
+// its own shore. Follow the edge there instead of cutting across the grass.
+function alongRim(from:readonly [number,number],to:readonly [number,number]){
+ const line:(readonly [number,number])[]=[],step=2.5
+ let [x,z]=from
+ for(let i=0;i<40&&Math.hypot(to[0]-x,to[1]-z)>step*1.4;i++){
+  const slope=(u:number,v:number)=>[highlandOutside(u+.05,v)-highlandOutside(u-.05,v),highlandOutside(u,v+.05)-highlandOutside(u,v-.05)].map(d=>d/.1) as [number,number]
+  const [a,b]=slope(x,z),l=Math.hypot(a,b)
+  x+=b/l*step;z-=a/l*step
+  for(let k=0;k<6;k++){const [c,d]=slope(x,z),off=(highlandOutside(x,z)+.55)/(c*c+d*d);x-=c*off;z-=d*off}
+  line.push([x,z])
+ }
+ return line
+}
 function cliffGuards():CliffGuard[]{
  const edge=(a:number):readonly [number,number]=>{
   const c=Math.cos(a),s=Math.sin(a);let near=20,far=92
@@ -40,10 +54,12 @@ function cliffGuards():CliffGuard[]{
  for(let i=1;i<=760;i++){
   const p=edge(.62-i/760*(Math.PI*2-1.24))
   if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.3)continue
-  const from=last,[u,v]=from;last=p
-  if(descentRailGap(u,v)||descentRailGap(p[0],p[1])||Math.max(v,p[1])>-73&&Math.abs(u)<37||
-   u>40&&Math.min(Math.abs(v-crossing.z),Math.abs(p[1]-crossing.z))<crossing.half+.5)continue
-  segments.push({from,to:p,north:Math.max(v,p[1])<=-132})
+  for(const to of [...alongRim(last,p),p]){
+   const from=last,[u,v]=from;last=to
+   if(descentRailGap(u,v)||descentRailGap(...to)||Math.max(v,to[1])>-73&&Math.abs(u)<37||
+    u>50&&Math.min(Math.abs(v-crossing.z),Math.abs(to[1]-crossing.z))<crossing.half+.5)continue
+   segments.push({from,to,north:Math.max(v,to[1])<=-132})
+  }
  }
  // Join the existing white rim to the stair post without resampling the other shore.
  segments.splice(0,2,{from:stairPoint(railStair.top,railStair.side),to:segments[1]!.to,north:false})
