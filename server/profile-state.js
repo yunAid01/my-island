@@ -147,7 +147,7 @@ function settlement(s,role){
  if(Object.hasOwn(s,'decor')){
   const kinds=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath',...barrelKinds,...flowerKinds]
   const occupied=new Set(),barrels=new Set()
-  if(!Array.isArray(s.decor)||s.decor.length>60||!fixed(s.decor,s.decor.length,item=>{
+  if(!Array.isArray(s.decor)||s.decor.length>120||!fixed(s.decor,s.decor.length,item=>{
    if(!Array.isArray(item)||!kinds.includes(item[0]))return false
    if(barrelKinds.includes(item[0])){if(barrels.has(item[0]))return false;barrels.add(item[0])}
    if(item.length===1)return true

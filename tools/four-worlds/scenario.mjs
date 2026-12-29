@@ -55,13 +55,15 @@ export async function run(gameText){
  }
  assert.equal(rooms.size,4)
 
- // Money, house and decorations follow the person; fields stay, and nothing is paid again.
+ // Money, house, islet, tools and quests follow the person. Bag, fields and the
+ // main island's decorations stay, and nothing is paid again.
  let home=await join('dkrc','jiwon'),mine=await load(home)
- mine.state.home.miles-=500;mine.state.home.wood=9;mine.state.home.built=true;mine.state.home.levels=[2,0];mine.state.home.decor=[['bench',10,12,1]];mine.state.home.freePlots=[];mine.state.home.cut[3]=77;mine.state.spot={zone:'sky',seed:0,x:1,z:2,yaw:0}
+ mine.state.home.miles-=500;mine.state.home.wood=9;mine.state.home.built=true;mine.state.home.levels=[2,0];mine.state.home.can=true;mine.state.home.decor=[['bench',10,12,1],['light',-140,110,0],['fir']];mine.state.home.forage={flower:4,mushroom:0,timber:Array(8).fill(0),picked:{}};
+ mine.state.quests=[{from:1,accepted:1,kind:5,topic:2,base:3,done:false}];mine.state.home.cut[3]=77;mine.state.spot={zone:'sky',seed:0,x:1,z:2,yaw:0}
  assert.equal((await save(home,mine)).code,200)
  assert.equal((await save(home,mine)).code,409)
  const away=await join('boksul','jiwon'),there=await load(away)
- assert.equal(there.state.home.miles,1500);assert.equal(there.state.home.wood,9);assert.equal(there.state.home.built,true);assert.deepEqual(there.state.home.levels,[2,0]);assert.deepEqual(there.state.home.decor,[['bench',10,12,1]]);assert.equal(there.state.home.cut[3],0)
+ assert.equal(there.state.home.miles,1500);assert.equal(there.state.home.wood,0);assert.equal(there.state.home.can,true);assert.equal(there.state.home.built,true);assert.deepEqual(there.state.home.levels,[2,0]);assert.deepEqual(there.state.home.decor,[['light',-140,110,0],['fir']]);assert.equal(there.state.quests[0].from,1);assert.equal(there.state.home.forage,undefined);assert.equal(there.state.home.cut[3],0)
  // The first device is told that the account moved, and can no longer save.
  for(const [name,body] of [['profile',{op:'load'}],['world',{op:'renew'}],['garden',{op:'read'}],['hunt',{op:'read'}],['cards',{op:'read'}],['personal-farm',{op:'personal'}]]){
   const r=await call(name,body,{token:home.token})
@@ -71,7 +73,7 @@ export async function run(gameText){
  assert.equal((await call('world',{op:'renew'},{token:away.token})).code,200)
  assert.equal((await call('profile',{op:'load'},{token:away.token.replace('.boksul.','.dkrc.')})).code,401)
  home=await join('dkrc','jiwon');mine=await load(home)
- assert.equal(mine.state.home.miles,1500);assert.equal(mine.state.home.built,true);assert.equal(mine.state.spot.zone,'sky')
+ assert.equal(mine.state.home.miles,1500);assert.equal(mine.state.home.built,true);assert.equal(mine.state.home.wood,9);assert.equal(mine.state.home.decor.length,3);assert.equal(mine.state.quests[0].base,3);assert.equal(mine.state.spot.zone,'sky')
 
  // Farm: five people at the shared field, one harvest each at most per crop.
  const five=[home,...await Promise.all(fourWorlds.dkrc.members.slice(1).map(m=>join('dkrc',m)))]
