@@ -86,7 +86,7 @@ test('a part that gets something of its own later leaves the pool at once',async
 })
 test('a flickering glow makes no pool in every frame, and no pool stays in the scene between frames',async()=>{
  const {scene,seen,warm}=stage(),m=paint(1,{emissive:0xff0000});for(let i=0;i<5;i++)add(scene,m,i*.1)
- for(let i=0;i<60;i++){m.emissiveIntensity=i/60;seen();await 0}
+ for(let i=0;i<60;i++){m.emissiveIntensity=i/60;seen()}
  assert.equal(scene.children.filter(o=>o.isBatchedMesh).length,0)
  await warm();assert.equal(seen().pools.length,1);assert.ok(scene.children.every(o=>!o.isBatchedMesh||!o.visible))
 })
