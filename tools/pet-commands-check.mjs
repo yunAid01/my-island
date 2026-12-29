@@ -24,10 +24,10 @@ try{for(const [width,height] of (process.env.VIEW?[process.env.VIEW.split("x").m
  await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible',{timeout:150000})
  await page.waitForSelector('#petOrders:not([hidden])',{timeout:60000})
- const title=page.locator('#petOrders .title'),list=page.locator('#petOrders .orders')
+ const title=page.locator('#petOrders .toys'),list=page.locator('#petOrders .orders')
  assert.equal(await list.isVisible(),!phone,'open on a PC, folded on a phone')
  await page.screenshot({path:`.local-only/pet-orders-${width}-start.png`})
- if(phone)await title.tap()
+ if(phone)await page.locator('#petOrders .title').tap()
  assert.ok(await list.isVisible())
  for(const part of [list,title])for(const id of ['use','quick','toyHammer','pad','satchel']){
   const other=page.locator('#'+id)
@@ -37,8 +37,8 @@ try{for(const [width,height] of (process.env.VIEW?[process.env.VIEW.split("x").m
   assert.ok(b.x+b.width<=box.x||box.x+box.width<=b.x||b.y>=box.y+box.height||b.y+b.height<=box.y,'covers '+id)
  }
  for(const b of await page.locator('#petOrders button').all())assert.ok((await b.boundingBox()).height>=(phone?44:40))
- for(const [id,wait] of [['attention',3500],['sit',2500],['hello',900],['hello',1900],['spin',1100],['jump',700],['roll',900],['dance',2500],['play',3500],['play',5000],['come',2500]]){
-  if(wanted&&!wanted.includes(id)||phone&&!['attention','play'].includes(id))continue
+ for(const [id,wait] of [['attention',3500],['sit',2500],['hello',900],['hello',1900],['spin',1100],['jump',700],['roll',900],['dance',2500],['play',3500],['play',5000],['ball',1300],['ball',4500],['disc',1500],['disc',3000],['come',2500]]){
+  if(wanted&&!wanted.includes(id)||phone&&!['attention','play','disc'].includes(id))continue
   await page.locator(`[data-order=${id}]`).click();await page.waitForTimeout(wait)
   await page.screenshot({path:`.local-only/pet-orders-${width}-${id}-${wait}.png`})
   await page.locator('[data-order=come]').click();await page.waitForTimeout(1800)

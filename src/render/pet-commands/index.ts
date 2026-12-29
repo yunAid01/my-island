@@ -1,50 +1,73 @@
-import type * as T from 'three'
+import * as T from 'three'
 import type {Floor} from '../../world/parade.ts'
 import type {Pose} from '../../world/pair.ts'
 import type {Game} from '../../world/social/game-pose.ts'
 import {ownerOf,petAt} from '../../world/social/pet-dash.ts'
 import {isDance} from '../../world/dance.ts'
 import type {Order} from '../../world/pet-commands/acts.ts'
-import {commandMail,petCommands,readCommand,type PetCommand} from '../../world/pet-commands/data.ts'
+import {landing} from '../../world/pet-commands/fetch.ts'
+import {commandMail,petCommands,readCommand,toys,type PetCommand,type Said,type Toy} from '../../world/pet-commands/data.ts'
 import type {petTeams} from '../pet-teams.ts'
 import type {travelPetFollowers} from '../travel-pet-follow.ts'
 import {commandBar} from './bar.ts'
+import {fetching,type Thrower} from './fetching.ts'
 import {commandStage,type Actor} from './stage.ts'
 
 type Live={get:(role:number)=>Pose|null,visit:(to:number,mail:object)=>boolean,visits:(hear:(from:number,mail:unknown)=>void)=>void}
 type Context={
- actors:readonly {root:T.Object3D}[],role:()=>number,live:Live|null,
+ scene:T.Object3D,lens:T.PerspectiveCamera,actors:readonly Thrower[],role:()=>number,live:Live|null,
  companions:Pick<ReturnType<typeof petTeams>,'model'>,followers:Pick<ReturnType<typeof travelPetFollowers>,'model'>,
  staying:(root:T.Group)=>boolean,dash:()=>Game|undefined,now:()=>number,notice:(text:string)=>void
 }
-const roles=[0,1,2,3],places=[0,1,2,3,4],nobody=places.map(()=>undefined)
+const roles=[0,1,2,3],places=[0,1,2,3,4],nobody=places.map(()=>undefined),eye=new T.Vector3()
 export function petOrders(ctx:Context){
- const {live}=ctx,stage=commandStage(),orders:(Order|undefined)[]=[],heard:(PetCommand|undefined)[]=[]
- const show=commandBar(give)
- let clock=0,last=-Infinity,allowed=false
+ const {live}=ctx,stage=commandStage(),orders:(Order|undefined)[]=[],heard:(Said|undefined)[]=[]
+ const games=roles.map(role=>fetching(ctx.scene,stage,role))
+ const show=commandBar(give,pitch)
+ let clock=0,last=-Infinity,allowed=false,turn=Math.floor(Math.random()*5),ground:Floor=()=>null
  function model(slot:number):Actor|undefined{
   const id=petAt(slot),owner=ownerOf(slot)
   if(!id)return
   const actor:Actor|undefined=id==='siru'||(owner>>1)!==(ctx.role()>>1)?ctx.followers.model(slot):ctx.companions.model(owner%2 as 0|1,id)
   return actor?.root.visible&&!ctx.staying(actor.root)?actor:undefined
  }
- function begin(role:number,command:PetCommand){
-  const {x,z}=ctx.actors[role]!.root.position
-  orders[role]=command==='come'?undefined:{command,start:clock,x,z}
+ function begin(role:number,said:Said){
+  const {root}=ctx.actors[role]!,{x,z}=root.position
+  orders[role]=undefined
+  if('toss' in said){games[role]!.begin(said.toss,root,clock);return}
+  games[role]!.stop()
+  if(said.command!=='come')orders[role]={command:said.command,start:clock,x,z}
  }
- function give(command:PetCommand){
-  if(!allowed||clock-last<.35)return
+ function say(said:Said,words:string){
   last=clock
-  begin(ctx.role(),command)
-  ctx.notice(petCommands[command].say)
-  for(const to of roles)if(to!==ctx.role())live?.visit(to,commandMail(command))
+  begin(ctx.role(),said)
+  // On a phone the words would lie over the buttons; the lit button says enough.
+  if(innerWidth>675)ctx.notice(words)
+  for(const to of roles)if(to!==ctx.role())live?.visit(to,commandMail(said))
  }
- live?.visits((from,mail)=>{const command=readCommand(mail);if(command&&roles.includes(from)&&from!==ctx.role())heard[from]=command})
+ const early=()=>!allowed||clock-last<.35
+ function give(command:PetCommand){if(!early())say({command},petCommands[command].say)}
+ /** On screen, and not behind the buttons in the lower corner. */
+ function seen({x,y,z}:{x:number,y:number,z:number}){
+  const p=eye.set(x,y,z).project(ctx.lens),tall=ctx.lens.aspect<1
+  return Math.abs(p.x)<.86&&p.y<.8&&p.y>(tall?-.16:-.6)&&!(p.x>.5&&p.y<.05)
+ }
+ function pitch(toy:Toy){
+  const role=ctx.role()
+  if(early())return
+  if(games[role]!.toy()){ctx.notice('지금 물어오는 중이야!');return}
+  const {root}=ctx.actors[role]!,to=landing({x:root.position.x,z:root.position.z,yaw:root.rotation.y},toy,ground,seen)
+  if(!to){ctx.notice('조금 더 넓은 곳에서 던져 줘!');return}
+  // Everyone gets a turn at winning.
+  const here=places.filter(i=>model(role*5+i)),first=here[(turn+=1)%here.length]
+  if(first!==undefined)say({toss:{toy,to,first}},toys[toy].say)
+ }
+ live?.visits((from,mail)=>{const said=readCommand(mail);if(said&&roles.includes(from)&&from!==ctx.role())heard[from]=said})
  function tick(t:number,dt:number,floor:Floor,free:boolean,trick:boolean){
   // Away for a while: indoors, sailing or on another island. A slow phone's
   // long frame is not an absence.
-  if(t-clock>3){stage.clear();orders.length=heard.length=0}
-  clock=t
+  if(t-clock>3){stage.clear();orders.length=heard.length=0;for(const g of games)g.stop()}
+  clock=t;ground=floor
   const carried=new Set<number>()
   for(const role of roles){
    const game=role===ctx.role()?ctx.dash():live?.get(role)?.game
@@ -53,16 +76,18 @@ export function petOrders(ctx:Context){
   const people=ctx.actors.map(({root:{position:{x,z},rotation}})=>({x,z,yaw:rotation.y})),near=people.filter((_,i)=>ctx.actors[i]!.root.visible)
   for(const role of roles){
    const own=role===ctx.role(),peer=own?undefined:live?.get(role),root=ctx.actors[role]?.root
-   if(!root||live&&!own&&!peer){for(const i of places)stage.giveBack(role*5+i);continue}
-   const command=heard[role]
-   if(command){heard[role]=undefined;if(root.visible)begin(role,command)}
+   if(!root||live&&!own&&!peer){for(const i of places)stage.giveBack(role*5+i);games[role]!.stop();continue}
+   const said=heard[role],game=games[role]!
+   if(said){heard[role]=undefined;if(root.visible)begin(role,said)}
    const able=root.visible&&(own?free&&!trick:!!peer&&!isDance(peer.action)&&!peer.vehicle&&!peer.tubes&&!peer.rail||!live)
    if(own&&trick)for(const i of places)stage.giveBack(role*5+i,false)
    const pets=places.map(i=>carried.has(role*5+i)?undefined:model(role*5+i))
    if(own)allowed=able&&pets.some(Boolean)
-   if(!stage.play(role*5,able?pets:nobody,people[role],orders[role],t,dt,floor,near))orders[role]=undefined
+   if(!stage.play(role*5,able?pets:nobody,people[role],orders[role],t,dt,floor,near,able?game.acts(people[role]!,t,floor):undefined))orders[role]=undefined
+   if(able)game.draw(ctx.actors[role]!,t,floor)
+   else game.stop()
   }
-  show(allowed,orders[ctx.role()]?.command)
+  show(allowed,orders[ctx.role()]?.command??games[ctx.role()]!.toy())
  }
  return {tick}
 }

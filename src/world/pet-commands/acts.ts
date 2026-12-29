@@ -6,11 +6,12 @@ type Point={x:number,z:number}
 export type Owner=Point&{yaw:number}
 export type Order={command:PetCommand,start:number,x:number,z:number}
 /** Where one pet should be and what it does there. `roll` tips the whole animal
- * around its tummy, `hop` lifts it mid-run; everything else is an ordinary step the rigs already know. */
-export type Act=Point&{yaw:number,run:boolean,roll:number,hop:number,pose?:DanceStep}
+ * around its tummy, `hop` lifts it mid-run; everything else is an ordinary
+ * step the rigs already know. Runners make room for each other, except for the one in the `lead`. */
+export type Act=Point&{yaw:number,run:boolean,roll:number,hop:number,speed?:number,lead?:boolean,pose?:DanceStep}
 const {sin,cos,PI}=Math,tau=2*PI
 const ramp=(v:number)=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u)}
-const still=(open:number,reach:number,rest:Partial<DanceStep>={}):DanceStep=>{
+export const still=(open:number,reach:number,rest:Partial<DanceStep>={}):DanceStep=>{
  const limb=()=>({open,reach,out:0,lift:0,kick:0})
  return {spin:0,turn:0,lean:0,shift:0,hop:0,bob:0,nod:0,limbs:[limb(),limb()],...rest}
 }
@@ -31,11 +32,11 @@ function row(owner:Owner,index:number,floor:Floor,people:readonly Point[]):Point
  }
 }
 /** Runners go round people instead of through them. */
-export function aside(p:Point,people:readonly Point[],floor:Floor){
+export function aside(p:Point,people:readonly Point[],floor:Floor,gap=.95){
  for(const q of people){
   const d=Math.hypot(p.x-q.x,p.z-q.z)
-  if(d>=.95||d<.01)continue
-  const to={x:q.x+(p.x-q.x)/d*.95,z:q.z+(p.z-q.z)/d*.95}
+  if(d>=gap||d<.01)continue
+  const to={x:q.x+(p.x-q.x)/d*gap,z:q.z+(p.z-q.z)/d*gap}
   if(reachable(to,floor))Object.assign(p,to)
  }
 }

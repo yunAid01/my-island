@@ -70,6 +70,11 @@ try{
  assert.equal(await b.locator('#petOrders [aria-pressed=true]').count(),0,"a friend's order does not press my buttons")
  await a.locator('[data-order=roll]').click();await b.waitForTimeout(900)
  await b.screenshot({path:'.local-only/pet-orders-friend-roll.png'})
+ await a.locator('[data-order=come]').click();await b.waitForTimeout(1500)
+ await a.locator('[data-order=disc]').click();await b.waitForTimeout(3200)
+ await Promise.all([a.screenshot({path:'.local-only/pet-orders-own-disc.png'}),b.screenshot({path:'.local-only/pet-orders-friend-disc.png'})])
+ const {toss}=mails.at(-1).mail
+ assert.ok(toss?.toy==='disc'&&Number.isFinite(toss.to.x)&&toss.first>=0,'the throw tells where it lands and who wins')
  assert.deepEqual(errors,[])
  console.log('PASS order carried out on the other page; look at the captures')
 }finally{await browser.close();server.close()}
