@@ -6,7 +6,7 @@ import {huntCatalog} from '../../server/hunt-preview.js'
 const stub=()=>({style:{},className:'',textContent:'',hidden:false,setAttribute(){},append(){},remove(){},querySelector:()=>stub(),classList:{toggle(){}}})
 const page={hidden:false,createElement:stub,createElementNS:stub,getElementById:()=>stub(),querySelector:()=>null,addEventListener(){},body:stub(),head:stub()}
 const load=p=>import('../../src/'+p)
-const [{friend},{community,local,company},{errands},{huntSync},{impact},{healthOf},{span,rise,walkingGround,ground},{fixture}]=await Promise.all([load('render/friends.ts'),load('render/community.ts'),load('render/errands.ts'),load('render/hunt-sync.ts'),load('render/combat/impact.ts'),load('render/wild-health.ts'),load('world/journey.ts'),import('../../tests/support/four-world-hunt-fixture.mjs')])
+const [{friend},{community,company},{errands},{huntSync},{impact},{healthOf},{span,rise,walkingGround,ground},{fixture}]=await Promise.all([load('render/friends.ts'),load('render/community.ts'),load('render/errands.ts'),load('render/hunt-sync.ts'),load('render/combat/impact.ts'),load('render/wild-health.ts'),load('world/journey.ts'),import('../../tests/support/four-world-hunt-fixture.mjs')])
 await load('render/combat/stage.ts')
 const live=await load('render/community.ts'),turn=()=>new Promise(setImmediate)
 export async function fight(region,m,tool='sword',seconds=22){
