@@ -20,7 +20,7 @@ import {hillFlight} from './hill-steps.ts'
 import {slopeRoad} from './slope.ts'
 import {batch,group} from '../toys.ts'
 import {finishBake} from './park/materials.ts'
-import {laneSlabs} from './park/paving.ts'
+import {brickLane,laneSlabs} from './park/paving.ts'
 import {onParkTrack} from './park/track.ts'
 
 const iron=0x4c5a66
@@ -32,8 +32,9 @@ const eastGate=[-6.5,-111] as const,southGate=[-24,-102.2] as const
 function trail(k:Joiner,extra:readonly Lane[]=[]){
  const lanes=[...highlandLanes.slice(1),parkLanes[0],[...parkLanes[1].slice(0,-1),eastGate],...extra.map(lane=>[southGate,...lane.slice(1)]),...(extra.length?[hillBusLane]:[]),slopeTopLane]
  // The lay-bys of the minibus lie beside the way, a hair lower.
- if(extra.length)hillBays.forEach((lane,i)=>laneSlabs(k,highlandLevel-.012+i*.002,lane))
- lanes.forEach((lane,i)=>laneSlabs(k,highlandLevel+i*.005,lane))
+ if(extra.length)hillBays.forEach((lane,i)=>laneSlabs(k,highlandLevel-.012+i*.002,lane,brickLane))
+ // The ways to the harbour are brick, everything else keeps its flagstones.
+ lanes.forEach((lane,i)=>laneSlabs(k,highlandLevel+i*.005,lane,i<highlandLanes.length+1?undefined:brickLane))
 }
 // One timber rail on stone footings runs round the whole hill, to match the
 // stairs down to the railway and to the pier.
@@ -47,7 +48,7 @@ function rim(k:Joiner,sample:ReturnType<typeof terrainMesh>,railGap?:(x:number,z
   for(const [x,z] of [[u,v],p]){
    const key=x+':'+z;if(posts.has(key))continue;posts.add(key)
    guardFoot(k,x,highlandLevel,z,sample)
-   k.box(0xc4beb0,x,highlandLevel+.42,z,.47,.13,.47,undefined,.04)
+   k.box(0xe9dcc2,x,highlandLevel+.42,z,.47,.13,.47,undefined,.04)
    k.box(0xa46943,x,highlandLevel+.72,z,.17,.61,.17)
    k.box(0xc18b57,x,highlandLevel+1.04,z,.24,.13,.24)
   }

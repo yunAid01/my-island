@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {slope,type Joiner} from '../house-kit.ts'
 import {litGlass} from '../window-glow.ts'
+import {bricks} from './hall.ts'
 import {arch,aqua,archWindow,brick,copper,cream,gold,lathe,navy,trim} from './kit.ts'
 
 const rib=new T.TorusGeometry(1,.05,6,18,Math.PI)
@@ -13,7 +14,7 @@ export function wing(k:Joiner,g:T.Group,s:number){
   if(i<2)arch(k,trim,u+.775,2.45,1.38,.66,.2,9,brick,.34)
  }
  k.box(cream,x,3.3,.2,3.5,.36,2.7);k.box(gold,x,3.52,.25,3.6,.08,2.8)
- for(let j=0;j<6;j++)k.box(j%2?cream:brick,x,3.72+j*.32,.15,j%2?3.34:3.28,.33,j%2?2.44:2.38,undefined,.03)
+ bricks(k,x,3.56,.15,3.34,1.96,2.44,8)
  for(const u of [-1.05,0,1.05])archWindow(k,g,x+u,3.95,1.37,.62,1.35)
  k.box(trim,x,5.68,.15,3.7,.2,2.8)
  k.within(x,0,.15,{},()=>{

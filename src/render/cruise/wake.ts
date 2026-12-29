@@ -68,7 +68,7 @@ function collar(){
  })
  const bows=[-1,1].map(s=>sheet(20,8,(k,j)=>{
   // k runs aft along the hull, j outward; the crest curls away from the plating.
-  const u=.985-k*.55,q=at(u),away=.02+j*(.7+6.2*k**.8),crest=1.75*Math.sin(Math.PI*Math.min(1,k+.012)**.5)**1.25*(1+.13*Math.sin(k*41)+.09*Math.sin(k*83))
+  const u=.985-k*.55,q=at(u),away=.02+j*(.7+6.2*k**.8),crest=1.35*Math.sin(Math.PI*Math.min(1,k+.012)**.5)**1.25*(1+.13*Math.sin(k*41)+.09*Math.sin(k*83))
   return [s*(q.x+away),low+swell+.02,q.z-away*.55,k,crest*Math.sin(Math.min(1,j*1.05)**.8*Math.PI),j,2]
  }))
  return geometry([loop,...bows])

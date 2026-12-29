@@ -30,6 +30,7 @@ import {hallNote} from '../world/harbor-town/aquarium-hall.ts'
 import {caseNote,gardenHelpers,gardenNote,gardenTales,insectHelpers} from '../world/plaza-gardens.ts'
 import {grandStation} from './grand-station/index.ts'
 import {railClock} from '../world/island-rail/footing.ts'
+import {harbourDress} from './hill-harbour/dress.ts'
 import {cruise} from './cruise/index.ts'
 import {flowerCottage} from './flowers/flower-shop.ts'
 import {familyClerks} from './residents/family/clerks.ts'
@@ -108,7 +109,7 @@ export function newTown(ctx:Context){
    if(aquariumExterior)tickAquariumWindows(aquariumExterior,t,ctx.home.visible&&Math.hypot(p.x-town.aquarium.x,p.z-town.aquarium.z)<48)
    const next=waiting.shift();if(next){const front=townFront(ctx.home,next);if(next==='aquarium')aquariumExterior=front;return}
    const more=later.shift();if(more){more(ctx.home);return}
-   if(!station){station=grandStation(ctx.home);return}
+   if(!station){station=grandStation(ctx.home);if(westStationLayout())harbourDress(ctx.home);return}
    if(wide.build()||harbor.build()||bus.build()||sea.build())return
    // Hand over the shaders of far pieces early, one a frame, not on first sight.
    unseen??=['wide-island','white-harbor'].flatMap(name=>[...ctx.home.getObjectByName(name)?.children??[]])
