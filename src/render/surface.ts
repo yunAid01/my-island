@@ -23,7 +23,7 @@ export function surface(id:Region,mask?:T.DataTexture){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='ice'?.38:.92})
  const time={value:0}
  if(mask)mat.addEventListener('dispose',()=>mask.dispose())
- mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v2'
+ mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v3'
  mat.onBeforeCompile=shader=>{
   shader.uniforms.tide=time
   if(id==='home')shader.uniforms.islandGrain={value:grainTile()}
@@ -81,7 +81,9 @@ export function surface(id:Region,mask?:T.DataTexture){
     // Sedimentary strata on cliff faces: wavy beds of alternating hardness,
     // a pale cap where the bed weathers out and a darker seam beneath it.
     float cliff=smoothstep(.2,.48,landSlope)*smoothstep(-.35,.1,landHeight);
-    float bed=landHeight*3.3+.42*sin(.83*p.x+.6*sin(1.3*p.y))+.24*sin(2.1*p.y-p.x);
+    ${id==='home'?`// Long, nearly level beds: short waves turn into zigzags along the hill.
+    float bed=landHeight*3.3+.55*(lawnNoise(p*.13)-.5)+.3*(lawnNoise(p*.37+5.1)-.5)+.12*sin(.21*p.x-.17*p.y);`:
+     'float bed=landHeight*3.3+.42*sin(.83*p.x+.6*sin(1.3*p.y))+.24*sin(2.1*p.y-p.x);'}
     float layer=fract(bed);
     float band=fract(sin(floor(bed)*91.7)*437.1);
     float strata=(.24*band-.12)-.24*smoothstep(.7,.97,layer)+.14*smoothstep(.0,.06,layer)*(1.-smoothstep(.06,.24,layer));
