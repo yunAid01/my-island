@@ -1,3 +1,4 @@
+import {seatLimit} from '../../world/house-lots.ts'
 import * as T from 'three'
 import type {Floor} from '../../world/parade.ts'
 import type {Pose} from '../../world/pair.ts'
@@ -19,10 +20,10 @@ type Context={
  companions:Pick<ReturnType<typeof petTeams>,'model'>,followers:Pick<ReturnType<typeof travelPetFollowers>,'model'>,
  staying:(root:T.Group)=>boolean,dash:()=>Game|undefined,now:()=>number,notice:(text:string)=>void
 }
-const roles=[0,1,2,3],places=[0,1,2,3,4],nobody=places.map(()=>undefined),eye=new T.Vector3()
+const places=[0,1,2,3,4],nobody=places.map(()=>undefined),eye=new T.Vector3()
 export function petOrders(ctx:Context){
  const {live}=ctx,stage=commandStage(),orders:(Order|undefined)[]=[],heard:(Said|undefined)[]=[]
- const games=roles.map(role=>fetching(ctx.scene,stage,role))
+ const roles=Array.from({length:seatLimit()},(_,i)=>i),games=roles.map(role=>fetching(ctx.scene,stage,role))
  const show=commandBar(give,pitch)
  let clock=0,last=-Infinity,allowed=false,turn=Math.floor(Math.random()*5),ground:Floor=()=>null
  function model(slot:number):Actor|undefined{
