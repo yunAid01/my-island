@@ -9,6 +9,7 @@ import {buildSession} from '../src/world/build/session.ts'
 import {isleInbox,packIsle,readIsle,tagOf} from '../src/world/build/mail.ts'
 import {shareIsles} from '../src/render/build/share.ts'
 import {settlement} from '../src/world/settlement.ts'
+import {toSaved} from '../src/world/homestead/isle-frame.ts'
 import {starterYard} from '../src/world/yard.ts'
 
 const h=homeSites[0],[WALL,TOP]=[7,10]
@@ -64,6 +65,17 @@ test('pieces on the old yard squares become free ones and are not doubled',()=>{
  assert.equal(yard[0],'bag')
  assert.ok(decode(0,saved.text).some(p=>p.code===slotCode))
  assert.equal(s.adopt(0),false)
+})
+test('ornaments from the village table join where they stand, the rest stay put',()=>{
+ const spot=toSaved(Math.round(h.x-13),Math.round(h.z+6)),away=[2,40],home={miles:0,wood:0,decor:[['bench',spot.x,spot.z,1],['bench',...away,0],['fishtub',spot.x-4,spot.z,0],['bench',spot.x,spot.z+1,0],['light']]}
+ const {s}=table(home)
+ assert.equal(s.adopt(0),true)
+ const [p]=s.pieces()
+ assert.equal(s.pieces().length,1);assert.ok(Math.hypot(p.x-Math.round(h.x-13),p.z-Math.round(h.z+6))<.03);assert.equal(p.turn,270)
+ // The bag is empty of it, and nothing was lost or doubled.
+ assert.deepEqual(home.decor,[['bench',...away,0],['fishtub',spot.x-4,spot.z,0],['bench',spot.x,spot.z+1,0],['light']])
+ assert.equal(s.adopt(0),false)
+ s.remove(p);assert.deepEqual(home.decor.at(-1),['bench'])
 })
 test('the magnet sets a gate across the road and leaves the way open',()=>{
  const site=buildSite(()=>0),w={role:0,ground:()=>0,blocked:()=>false,people:[]}

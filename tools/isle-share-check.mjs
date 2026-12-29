@@ -8,6 +8,7 @@ import {validProfile} from '../server/profile-state.js'
 import {openProfile} from '../src/render/profile.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
 import {ground} from '../src/world/journey.ts'
+import {toSaved} from '../src/world/homestead/isle-frame.ts'
 import {encode} from '../src/world/build/pieces.ts'
 import {line,snap,tryPiece} from '../src/world/build/rules.ts'
 import {buildSite} from '../src/world/build/site.ts'
@@ -33,7 +34,8 @@ const state=async role=>{
  const {state}=await openProfile(role%2,null,{getItem:()=>null,setItem(){}},()=>{})
  state.spot={zone:'home',seed:0,x:h.x+1.2+(role%2)*1.6,z:h.z+20.5,yaw:Math.PI}
  if(role===0&&process.env.SPOT){const [x,z]=process.env.SPOT.split(',').map(Number);Object.assign(state.spot,{x:h.x+x,z:h.z+z})}
- if(role===owner)state.home.build=encode(owner,list)
+ // An ornament from the older village table waits on the lawn to be taken over.
+ if(role===owner){const {x,z}=toSaved(Math.round(h.x+17),Math.round(h.z+20));state.home.build=encode(owner,list);state.home.decor=[['bench',x,z,1]]}
  assert.ok(validProfile(state,role%2),'the server accepts the save')
  return {revision:1,state}
 }
@@ -53,12 +55,12 @@ try{
  await me.p.evaluate(()=>{document.querySelector('#satchel').click();document.querySelector('#openYard').click()})
  await me.p.waitForSelector('#isleBuild[open]',{timeout:40000});await me.p.waitForTimeout(800)
  await me.p.screenshot({path:out+'/table.png'})
- assert.equal(await count(me.p)>=list.length,true)
+ assert.equal(await count(me.p),list.length+1,'the older ornament can be moved here too')
  const {width,height}=me.p.viewportSize(),was=await copy()
  for(let i=0;i<4;i++){await me.p.mouse.move(width/2,height/2.4);await me.p.mouse.wheel(0,240)}
  await me.p.waitForTimeout(800);await me.p.screenshot({path:out+'/table-far.png'})
  await me.p.locator('[data-tab=garden]').click();await me.p.locator('.bStrip button').first().click()
- for(const [x,y] of [[.35,.45],[.3,.5],[.4,.35],[.65,.5]]){await me.p.mouse.click(width*x,height*y);if(await count(me.p)>list.length+3)break}
+ for(const [x,y] of [[.35,.45],[.3,.5],[.4,.35],[.65,.5]]){await me.p.mouse.click(width*x,height*y);if(await count(me.p)>list.length+1)break}
  await friend.p.waitForTimeout(3500)
  assert.notEqual(await copy(),was,'a new piece reaches the friend')
  assert.deepEqual(errors,[]);console.log('PASS castle shared; look at the captures')

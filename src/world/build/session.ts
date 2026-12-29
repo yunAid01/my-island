@@ -1,11 +1,12 @@
 import type {Yard} from '../yard.ts'
 import type {Decor} from '../village-decor.ts'
 import {kindOf,slotCode} from './kinds.ts'
+import {buildLimit} from './save.js'
 import {decode,encode,grid,type Piece} from './pieces.ts'
 import {local,place} from './shape.ts'
-import {settle,trapped,tryPiece,type Fit,type World} from './rules.ts'
+import {ownIsland,settle,trapped,tryPiece,type Fit,type World} from './rules.ts'
 import {buildSite,type Site,type Standing} from './site.ts'
-import {buySlot,exchange,yardPieces} from './stock.ts'
+import {buySlot,decorPieces,exchange,yardPieces} from './stock.ts'
 
 export type Home={miles:number,wood:number,decor?:Decor}
 export type Store={read:()=>string,write:(text:string)=>void,yard:()=>Yard,home:()=>Home,world:()=>World}
@@ -40,15 +41,29 @@ export function buildSession(store:Store){
    return {...at,piece}
   })
  }
+ // So do ornaments from the village table, as long as they can stay exactly
+ // where they are. Anything else is left alone.
+ function gather(){
+  const home=store.home(),before=home.decor,trial=buildSite(store.world().ground,pieces),found:Piece[]=[],next=(before??[]).slice()
+  for(const {i,piece} of decorPieces(role,next)){
+   if(pieces.length+found.length>=buildLimit||!ownIsland(role,piece.x,piece.z)||trial.fit(piece).error)continue
+   trial.put(piece);found.push(piece);next[i]=[next[i]![0]]
+  }
+  if(!found.length)return false
+  home.decor=next
+  if(!accept([...pieces,...found]).error)return true
+  if(before)home.decor=before
+  return false
+ }
  // Pieces still on the old yard squares join the free ones where they stand.
  function adopt(owner:number){
-  const yard=store.yard(),old=yardPieces(role,owner,yard)
-  if(!old.length)return false
+  const moved=gather(),yard=store.yard(),old=yardPieces(role,owner,yard)
+  if(!old.length)return moved
   const taken=old.map(p=>p.code-slotCode),slots=taken.map(i=>yard[i]!)
   for(const i of taken)yard[i]='bag'
   const r=accept([...pieces,...old])
   if(r.error)taken.forEach((i,k)=>{yard[i]=slots[k]!})
-  return !r.error
+  return moved||!r.error
  }
  return {
   adopt,pieces:()=>pieces,site:():Site=>site,

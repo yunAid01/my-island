@@ -1,5 +1,4 @@
-import {homeSites} from '../homestead/sites.ts'
-import {capeGap} from '../homestead/capes.ts'
+import {capeAt} from '../homestead/capes.ts'
 import {doorPaths,homeRoads,nearHomeRoad} from '../homestead/roads.ts'
 import {kindOf} from './kinds.ts'
 import {buildLimit} from './save.js'
@@ -10,12 +9,7 @@ import {grid,type Piece} from './pieces.ts'
 type Point={x:number,z:number}
 export type World={role:number,ground:Ground,blocked:(x:number,z:number)=>boolean,people:readonly Point[]}
 export const clearWay=1.1
-export function ownIsland(role:number,x:number,z:number){
- if(capeGap(x,z)<=0)return false
- let best=-1,least=Infinity
- homeSites.forEach((h,i)=>{const d=(h.x-x)**2+(h.z-z)**2;if(d<least){least=d;best=i}})
- return best===role
-}
+export const ownIsland=(role:number,x:number,z:number)=>capeAt(x,z)===role
 // The road to the bridge, the door and the beach always stays open. An arch may
 // stand across it as long as its posts leave the way clear.
 function onRoad(p:Piece,y:number,floor:number){

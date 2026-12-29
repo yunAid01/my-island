@@ -121,7 +121,7 @@ export function workshop(ctx:Host){
   begin(kind,slot){resourceJob={region:'home',seed:0,kind,slot};pending=undefined;harvested=undefined;job='harvest';index=-1;start=undefined;el('game').classList.add('working')}})
  const saveDesign=()=>{save();if(ctx.profile)void ctx.profile.flush();return !temporary}
  const markets=marketMenus({stock:()=>s,locked:()=>!!ctx.profile?.locked(),save:saveDesign,reset:ctx.reset})
- const decor=villageDecor({home:ctx.home,stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
+ const decor=villageDecor({home:ctx.home,taken:(x,z)=>yard.blocked(x,z),stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
  const yard=yardStudio({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
   locked:()=>ctx.profile?.locked()??false,save:saveDesign,notice:ctx.notice})

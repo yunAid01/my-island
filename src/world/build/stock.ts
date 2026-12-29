@@ -2,6 +2,7 @@ import {recipes,type Yard} from '../yard.ts'
 import type {Decor} from '../village-decor.ts'
 import {kindOf,propCodeOf,slotCode} from './kinds.ts'
 import {yardCell} from '../yard.ts'
+import {toWorld} from '../homestead/isle-frame.ts'
 import {grid,type Piece} from './pieces.ts'
 
 // Ornaments bought in the shops are single objects. Set down freely, one leaves
@@ -53,6 +54,13 @@ export function exchange(s:Purse,before:readonly Piece[],after:readonly Piece[])
  s.decor=next
  return ''
 }
+// Ornaments set out with the village decorating table, where they stand in the
+// world. Gift barrels keep to that table: the shared record knows their place.
+export const decorPieces=(role:number,decor:Decor)=>decor.flatMap((item,i)=>{
+ const code=item.length===4?propCodeOf(item[0]):-1
+ if(item.length!==4||code<0)return []
+ return [{i,piece:grid(role,{code,tint:0,...toWorld(item[1],item[2]),turn:(360-item[3]*90)%360})}]
+})
 // Pieces still on the old yard squares, as if they had been set down freely.
 export function yardPieces(role:number,owner:number,yard:Yard):Piece[]{
  return yard.flatMap((slot,i)=>{
