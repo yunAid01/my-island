@@ -23,7 +23,7 @@ import {orchardView,orchardDuration} from './farming/orchard-view.ts'
 import {constructionDuration,constructionMeter} from './construction.ts'
 import type {Tool} from '../world/equipment.ts'
 import {yardBook} from './yard-book.ts'
-import {yardEditor} from './yard-editor.ts'
+import {yardStudio} from './yard-studio.ts'
 import {villageDecor} from './village-decor.ts'
 import {propPhoto} from './prop-photo.ts'
 import {yardCell} from '../world/yard.ts'
@@ -123,17 +123,13 @@ export function workshop(ctx:Host){
  const markets=marketMenus({stock:()=>s,locked:()=>!!ctx.profile?.locked(),save:saveDesign,reset:ctx.reset})
  const decor=villageDecor({home:ctx.home,stock:()=>s,player:()=>ctx.player().position,people:ctx.people,
   reset:ctx.reset,locked:()=>ctx.profile?.locked()??false,save:saveDesign})
- const yard=yardEditor({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
-  save:saveDesign,
-  visit:()=>{
-   const {x,z}=yardCell(ctx.active(),4,3)
-   move(x,z,1.02,()=>ctx.notice('마당에 도착했어. 가방에서 소품을 더 꺼내 봐!'))
-  }})
+ const yard=yardStudio({home:ctx.home,book,stock:()=>s,active:ctx.active,people:ctx.people,reset:ctx.reset,
+  locked:()=>ctx.profile?.locked()??false,save:saveDesign,notice:ctx.notice})
  function yardButton(host:HTMLElement){
   if(!ctx.onHome())return
   const entry=document.createElement('button')
   entry.id='openYard'
-  entry.innerHTML=propPhoto('bloom')+'마당 꾸미기'
+  entry.innerHTML=propPhoto('bloom')+'내 섬 꾸미기'
   entry.onclick=()=>{host.closest('dialog')?.close();yard.show()}
   const village=document.createElement('button')
   village.id='openDecor'
@@ -581,7 +577,7 @@ export function workshop(ctx:Host){
    return {label:'텃밭 살피기',run:()=>{patch=Math.floor(i/bedsPerField);show(0)}}
   }
   const {x,z}=yardCell(ctx.active(),4,1.5)
-  if(Math.abs(ctx.player().position.x-x)<8.2&&Math.abs(ctx.player().position.z-z)<4.1)return {label:'마당 꾸미기',run:yard.show}
+  if(Math.abs(ctx.player().position.x-x)<8.2&&Math.abs(ctx.player().position.z-z)<4.1)return {label:'내 섬 꾸미기',run:yard.show}
   const tree=nearest()
   if(tree&&tree.d<3.55)return {label:'사과나무 살펴보기',run:()=>appleTree(tree.i)}
  }
