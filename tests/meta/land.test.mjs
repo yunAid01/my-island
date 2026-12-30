@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {land,landPlan} from '../../tools/land.mjs'
 const allowed='**배포 상태: 허용** (2026-12-26)'
 // A branch that gains the listed commits at each fetch.
@@ -31,4 +32,9 @@ test('only a clean tree goes to a working branch while pushing is allowed',()=>{
  assert.equal(landPlan(['art/blender-detail'],'',allowed),'art/blender-detail')
  for(const args of [['main'],['backup/archive'],[],['work/gpt','--force']])assert.throws(()=>landPlan(args,'',allowed))
  assert.throws(()=>landPlan(['work/gpt'],' M a',allowed));assert.throws(()=>landPlan(['work/gpt'],'','**배포 상태: 보류** (2026-12-26)'))
+})
+test('permission is read again after merging, right before the push',()=>{
+ const source=readFileSync(new URL('../../tools/land.mjs',import.meta.url),'utf8')
+ assert.match(source,/allowed=\(\)=>landPlan\(.*readFileSync\(resolve\(cwd,'AGENTS\.md'\)/)
+ assert.match(source,/push:commit=>\{allowed\(\);return ok\('git',pushArgs/)
 })
