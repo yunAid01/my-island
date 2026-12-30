@@ -6,7 +6,7 @@ import {isBarrel,type DecorKind} from '../../world/plaza/village-decor.ts'
 import {isFlower,type FlowerKind} from '../../world/nature/flower-decor.ts'
 import {flowerModel} from '../flowers/flower-models.ts'
 import {barrelPhoto,photograph} from '../gifts/barrel-photo.ts'
-import {propAtlas} from './prop-atlas.ts'
+import {latePicture} from './late-picture.ts'
 
 // Order of the photographed props. Furniture follows in catalogue order.
 export const propKinds:readonly YardKind[]=['bench','bloom','post','mill','table','light','fir','snowman','gifts','cane','wreath','brazier']
@@ -18,8 +18,9 @@ function develop(){
  if(ready||typeof document==='undefined')return
  ready=true
  const style=document.createElement('style')
- style.textContent='svg.propPhoto{background-image:url("'+propAtlas+'");background-repeat:no-repeat;background-size:'+count*100+'% 100%}'
+ style.textContent='svg.propPhoto{background-repeat:no-repeat;background-size:'+count*100+'% 100%}'
  document.head.append(style)
+ latePicture('svg.propPhoto',async()=>(await import('./prop-atlas.ts')).propAtlas)
 }
 function frame(i:number){
  develop()
