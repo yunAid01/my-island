@@ -580,7 +580,7 @@ function drawFrame(){
  leapBtn.hidden=sailing||id!=='moon'
  if(tipsEl.dataset.region!==id){
   tipsEl.dataset.region=id
-  tipsEl.textContent=id==='moon'?'WASD · 이동　 Space 저중력 점프　 Q 캐릭터 전환':'방향키 이동　Space 사용　G 도구　F 실행　M 지도　J 퀘스트　C 채팅　드래그 시점 · R 초기화'
+  tipsEl.textContent=id==='moon'?'WASD · 이동　 Space 말 걸기 · 저중력 점프　 F 도구　 Q 캐릭터 전환':'방향키 이동　Space 말 걸기 · 들어가기　F 도구 쓰기　G 도구 바꾸기　M 지도　J 퀘스트　C 채팅　드래그 시점 · R 초기화'
  }
  pets.forEach((pet,i)=>{
   pet.root.visible=!sailing&&!tour.visible()&&tour.trip.where()==='home'

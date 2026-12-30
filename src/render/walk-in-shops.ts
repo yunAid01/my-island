@@ -29,6 +29,8 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  const exitButton=document.createElement('button');exitButton.id='shopExit';exitButton.textContent='매장 나가기';exitButton.hidden=true
  const hint=document.createElement('output');hint.id='shopHint';hint.hidden=true
  hud.append(exitButton,hint)
+ // Mining is the one thing in a room that is done with a tool.
+ const atVein=()=>!leaving&&!!near?.id.startsWith('vein')
  function prompts(){
   if(!actor||!key)return
   const room=interior(key),p=actor.position
@@ -36,7 +38,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   near=leaving?undefined:nearestStand(key,p.x,p.z,islandNow())
   useButton.hidden=!!snack
   const floor=!leaving&&near?.id!=='keeper'?scenes.get(key)?.floorPrompt?.({x:p.x,z:p.z,yaw:actor.rotation.y}):undefined
-  const label=spaceLabel(floor??near?.label??'밖으로 나가기')
+  const label=spaceLabel(floor??near?.label??'밖으로 나가기',atVein())
   if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
    key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':key==='harbour'?room.name+' · 탈 배를 골라 봐':near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
@@ -115,6 +117,6 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const room=key!
   return {key:shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z)&&!scenes.get(room)?.floorBlocked?.(x,z),focus:talking(),...(snack?{snack}:{})}
  }
- return {enter,exit,use,say,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
+ return {enter,exit,use,dig:()=>{if(atVein())use()},say,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
   eat(kind:SnackKind){if(actor){snack={kind,age:0};prompts()}return !!actor}}
 }

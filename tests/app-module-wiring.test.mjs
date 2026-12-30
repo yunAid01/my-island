@@ -44,10 +44,10 @@ test('admission rejects incomplete new world session and consumes transient cred
 
 test('shop keys preserve modal and text entry; Space uses current context only once',t=>{
  const old=globalThis.document;t.after(()=>{globalThis.document=old})
- let modal=false,chat=false,uses=0,exits=0
+ let modal=false,chat=false,uses=0,exits=0,digs=0
  globalThis.document={querySelector:()=>modal?{}:null}
  const key=islandKeyboard(()=>({quality:{open:()=>false},firPortrait:false,boats:{inside:()=>false},chat:{key:()=>chat},
-  gearShop:{inside:()=>true,use:()=>uses++,exit:()=>exits++},movement:{press(){}}}))
+  gearShop:{inside:()=>true,use:()=>uses++,dig:()=>digs++,exit:()=>exits++},movement:{press(){}}}))
  for(const extra of [{isComposing:true},{defaultPrevented:true},{target:{closest:()=>({})}}]){
   const event={...keystroke('Space'),...extra};key(event);assert.equal(event.prevented,false)
  }
@@ -56,9 +56,10 @@ test('shop keys preserve modal and text entry; Space uses current context only o
  key(keystroke('Space',true));assert.equal(uses,0)
  const event=keystroke('Space');key(event);assert.equal(uses,1);assert.equal(event.prevented,true)
  key(keystroke('Escape'));assert.equal(exits,1)
+ key(keystroke('KeyF'));key(keystroke('KeyF',true));assert.equal(digs,1);assert.equal(uses,1)
 })
 
-test('with a weapon in hand Space always swings, held or tapped, and F does what stands nearby',t=>{
+test('on every island F uses what is in the hand, held or tapped, and Space does what stands nearby',t=>{
  const old=globalThis.document;t.after(()=>{globalThis.document=old});globalThis.document={querySelector:()=>null}
  const did=[],no={open:()=>false},swing={label:'',swing:true,run:()=>did.push('swing')},door={label:'',run:()=>did.push('door')}
  let action=door,shortcut=swing,where='home'
@@ -67,9 +68,10 @@ test('with a weapon in hand Space always swings, held or tapped, and F does what
   calendar:{isOpen:()=>false},guide:no,studio:{yard:no,decor:no,open:()=>false,working:()=>false},rides:no,pair:null,fun:{key:()=>false},walks:{busy:()=>false},
   tour:{trip:{busy:()=>false,where:()=>where},chart:{opened:()=>false},visible:()=>false},hammer:{key:()=>false},angler:{busy:()=>false,key:()=>false},
   action,shortcut,leap:()=>did.push('leap'),greet:()=>did.push('greet')}))
- key(keystroke('Space'));key(keystroke('Space',true));key(keystroke('KeyF'));key(keystroke('KeyF',true))
+ key(keystroke('KeyF'));key(keystroke('KeyF',true));key(keystroke('Space'));key(keystroke('Space',true))
  assert.deepEqual(did.splice(0),['swing','swing','door'])
- action=undefined;key(keystroke('KeyF'));where='moon';key(keystroke('KeyF'));assert.deepEqual(did.splice(0),['greet','leap'])
- action={...swing};shortcut=undefined;key(keystroke('Space'));assert.deepEqual(did.splice(0),['swing'])
+ action=undefined;key(keystroke('Space'));where='moon';key(keystroke('Space'));assert.deepEqual(did.splice(0),['greet','leap'])
+ action={...swing};shortcut=undefined;key(keystroke('KeyF'));key(keystroke('Space'));assert.deepEqual(did.splice(0),['swing','leap'])
  action=door;key(keystroke('Space'));key(keystroke('Space',true));assert.deepEqual(did.splice(0),['door'])
+ shortcut={label:'',run:()=>did.push('tool')};key(keystroke('KeyF'));key(keystroke('Space'));assert.deepEqual(did.splice(0),['tool','door'])
 })

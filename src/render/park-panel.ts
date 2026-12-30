@@ -75,6 +75,7 @@ body.park-playing #game .speech{z-index:16}
  #funfair .hint{font-size:12px;top:auto;bottom:calc(var(--safe) + 100px)}
  #funfair .act{font-size:15px}#funfair .stick{height:88px}
 }
+@media not all and (pointer:coarse){#funfair .act::before{content:"Space · "}}
 @media(max-height:510px){
  #funfair .quick{flex-wrap:nowrap;justify-content:start;max-height:52px}
 }
