@@ -88,8 +88,13 @@ try{
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.isOpen())
   // Listen in on a pair, then on all four.
   for(const [name,from,count] of [['pair',100,2],['four',300,4]]){
-   const [g,s]=await page.evaluate(([from,count])=>{for(let s=from;s<from+100;s++){const g=window.groups(s).find(g=>g.members.length===count);if(g&&window.groups(s+3).some(k=>k.members.join()===g.members.join()))return [g,s+2]}},[from,count])
-   const label=await page.evaluate(([s,x,z])=>window.at(s,x,z),[s,g.x+.3,g.z+2.4])
+   // A resident from elsewhere may be chatting at the same spot and is heard first,
+   // so go on to the next meeting of this size until its own prompt shows.
+   let g,s,label='',after=from
+   for(let i=0;i<6&&!(count>2?/외 둘 /:/ · .* 대화/).test(label);i++){
+    [g,s]=await page.evaluate(([from,count])=>{for(let s=from;s<from+900;s++){const g=window.groups(s).find(g=>g.members.length===count);if(g&&window.groups(s+3).some(k=>k.members.join()===g.members.join()))return [g,s+2]}},[after,count])
+    label=await page.evaluate(([s,x,z])=>window.at(s,x,z),[s,g.x+.3,g.z+2.4]);after=s+100
+   }
    assert.match(label,count>2?/외 둘 대화 살짝 엿듣기/:/ · .* 대화 살짝 엿듣기/)
    await page.evaluate(()=>{window.act();window.step(20);window.shoot()});await page.waitForTimeout(1600);await page.evaluate(()=>{window.step(8);window.shoot()});await shot(name)
    await inside('#earTalk',['#earName','p','.pages button'])
