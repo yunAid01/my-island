@@ -19,7 +19,7 @@ export function sailingBoard(root:T.Object3D,x:number,y:number,z:number){
   g.textBaseline='middle';g.textAlign='left';g.font='bold 48px Jua,sans-serif';g.fillStyle='#ffdf93';g.fillText(hillPort+' 배편',36,49)
   g.textAlign='right';g.fillStyle='#fff8e6';g.fillText(at,988,49)
   for(const [i,[name,when,dot]] of ([['꾸버랜드','언제든 바로 출발','#c79be0'],['우리 섬 한 바퀴',lap,'#7cc8e8']] as const).entries()){
-   const row=154+i*110;if(i)g.fillStyle='#2c445b',g.fillRect(20,row-52,984,104)
+   const row=154+i*110;if(i){g.fillStyle='#2c445b';g.fillRect(20,row-52,984,104)}
    g.fillStyle=dot;g.beginPath();g.arc(58,row,16,0,7);g.fill()
    g.textAlign='left';g.fillStyle='#fff8e6';g.font='bold 56px Jua,sans-serif';g.fillText(name,96,row+3)
    g.textAlign='right';g.fillStyle='#ffdf93';g.font='bold 48px Jua,sans-serif';g.fillText(when,988,row+3)
