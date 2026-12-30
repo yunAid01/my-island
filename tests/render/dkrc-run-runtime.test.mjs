@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import {setWestStationLayout} from '../../src/world/city/city.ts'
 import {dkrcRun} from '../../src/app/interaction/dkrc-run.ts'
 import {clubAt,clubStay} from '../../src/world/residents/club/days.ts'
 import {groupRunTiming} from '../../src/world/residents/club/group-run.ts'
@@ -10,7 +11,7 @@ const root=()=>{
  socket.name='held-tool';socket.visible=false;arm.add(socket);a.add(arm);return a
 }
 test('legacy four-seat runtime action joins explicitly and clears on unsuitable pose or actor switch',()=>{
- selectHillHamlet(4)
+ selectHillHamlet(4);setWestStationLayout(true)
  try{
   const seconds=groupRunTiming(clubStay*3).run+14,last=clubAt('taeyoung',seconds),a=root(),b=root(),session=dkrcRun()
   a.position.set(last.x-3.8*Math.sin(last.yaw),6.9,last.z-3.8*Math.cos(last.yaw));b.position.copy(a.position)
@@ -26,5 +27,5 @@ test('legacy four-seat runtime action joins explicitly and clears on unsuitable 
   session.nearby(b,frame).run();assert.equal(session.draw(b,2),true)
   session.clear();assert.equal(b.getObjectByName('dkrc-player-blue-flag').visible,false)
   for(const mode of [0,5]){selectHillHamlet(mode);assert.equal(session.nearby(a,frame),undefined)}
- }finally{selectHillHamlet(0)}
+ }finally{selectHillHamlet(0);setWestStationLayout(false)}
 })
