@@ -1,11 +1,11 @@
-import {spanFor} from '../../src/world/scale.ts'
+import {spanFor} from '../../src/world/land/scale.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Group,Vector3} from 'three'
-import {river} from '../../src/world/home.ts'
-import {rise} from '../../src/world/harbor.ts'
-import {landscape} from '../../src/render/land.ts'
-import {skyGarden} from '../../src/render/sky.ts'
+import {river} from '../../src/world/homes/home.ts'
+import {rise} from '../../src/world/harbor/harbor.ts'
+import {landscape} from '../../src/render/land/land.ts'
+import {skyGarden} from '../../src/render/sky/sky.ts'
 
 test('a single ribbon carries each sky stream around a rounded lip and down into mist',()=>{
  const root=new Group()
@@ -66,7 +66,7 @@ test('river currents follow the channel and fade out within the existing coastal
 })
 
 test('the foam and surface displacement use the same breaking wave as the sound',async()=>{
- const {surfCycle}=await import('../../src/world/surf-cycle.ts')
+ const {surfCycle}=await import('../../src/world/sky/surf-cycle.ts')
  const root=new Group(),draw=landscape(root,'home',0)
  for(const t of [9.1,406.12,46799.85]){
   draw(t)

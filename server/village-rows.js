@@ -1,9 +1,9 @@
 import {deflateRawSync,inflateRawSync} from 'node:zlib'
 import {validProfile} from './profile-state.js'
-import {validPost} from '../src/world/post.js'
+import {validPost} from '../src/world/mail/post.js'
 import {validGifts} from '../src/world/gifts/gift-store.js'
 import {validRounds} from '../src/world/presents/present-round.js'
-import {validMailStyle} from '../src/world/mail-style.js'
+import {validMailStyle} from '../src/world/mail/mail-style.js'
 import {worldRow} from './world-storage.js'
 
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_profile_v1'

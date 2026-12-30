@@ -1,10 +1,10 @@
 import type * as T from 'three'
 import {hallBenches,hallCourts,hallLamps,hallRails,hallTubs,streetSign} from '../../world/harbor-town/cape-halls.ts'
-import {rise,span} from '../../world/harbor.ts'
-import {terrainMesh} from '../garden-terrain-sample.ts'
-import {joiner} from '../house-kit.ts'
-import {wallSign} from '../shop-room.ts'
-import {group} from '../toys.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
+import {terrainMesh} from '../land/garden-terrain-sample.ts'
+import {joiner} from '../parts/house-kit.ts'
+import {wallSign} from '../shops/shop-room.ts'
+import {group} from '../pets/toys.ts'
 import {blue,brass,lampPost,lamps,railing,stone,timber,turned} from './masonry.ts'
 
 // The harbour's blue tiles, rope rails and lamps carried on to the two halls.

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Matrix4,Vector3} from 'three'
-import {yardProp,turnYardProp} from '../../src/render/yard-props.ts'
-import {propPhoto} from '../../src/render/prop-photo.ts'
+import {yardProp,turnYardProp} from '../../src/render/homes/yard-props.ts'
+import {propPhoto} from '../../src/render/icons/prop-photo.ts'
 
 test('every yard piece rests on the ground and fits its own tile, including the turning blades',()=>{
  for(const [kind,height] of Object.entries({bench:1.15,bloom:.95,post:1.45,mill:2.1,table:1,light:2.1,fir:2.83,snowman:2.12,gifts:1.01,cane:1.83,wreath:1.81,brazier:.61})){

@@ -1,7 +1,7 @@
 import * as T from 'three'
-import type {Joiner} from '../../house-kit.ts'
-import {wallSign} from '../../shop-room.ts'
-import {litGlass} from '../../window-glow.ts'
+import type {Joiner} from '../../parts/house-kit.ts'
+import {wallSign} from '../../shops/shop-room.ts'
+import {litGlass} from '../../parts/window-glow.ts'
 
 // The household's 티볼리: a short, square little SUV with a two-tone roof,
 // parked nose out in its own marked space.

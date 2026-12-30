@@ -1,12 +1,12 @@
-import {walkingGround,landing} from '../../src/world/journey.ts'
-import {accountHousePass} from '../../src/world/account-home-navigation.ts'
-import {accountHomePass,staticAccountWalk} from '../../src/world/account-home-movement.ts'
-import {settle} from '../../src/world/community.ts'
-import {islandTrees,treeBlocked} from '../../src/world/island-trees.ts'
-import {retreatSites,retreatBlocked} from '../../src/world/retreat-sites.ts'
-import {skylineSite,skylineBlocked} from '../../src/world/skyline.ts'
-import {forgeSite,forgeBlocked} from '../../src/world/forge-site.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {walkingGround,landing} from '../../src/world/travel/journey.ts'
+import {accountHousePass} from '../../src/world/accounts/account-home-navigation.ts'
+import {accountHomePass,staticAccountWalk} from '../../src/world/accounts/account-home-movement.ts'
+import {settle} from '../../src/world/talk/community.ts'
+import {islandTrees,treeBlocked} from '../../src/world/land/island-trees.ts'
+import {retreatSites,retreatBlocked} from '../../src/world/travel/retreat-sites.ts'
+import {skylineSite,skylineBlocked} from '../../src/world/sky/skyline.ts'
+import {forgeSite,forgeBlocked} from '../../src/world/forge/forge-site.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 export const regions=Object.freeze([...ids])
 const cache=new Map()

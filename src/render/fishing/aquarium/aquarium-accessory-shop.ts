@@ -1,7 +1,7 @@
-import {islandStorage} from '../../island-storage.ts'
+import {islandStorage} from '../../online/island-storage.ts'
 import {aquariumAccessories,aquariumAccessoryLabel,aquariumPlace,aquariumPlacement,buyAquariumAccessory,ownedAquariumAccessory} from '../../../world/fishing/aquarium/aquarium-accessories.ts'
-import {furnishings} from '../../../world/furniture.ts'
-import type {Settlement} from '../../../world/settlement.ts'
+import {furnishings} from '../../../world/furniture/furniture.ts'
+import type {Settlement} from '../../../world/land/settlement.ts'
 const key=(role:number)=>'kkuik.aquarium-accessories.v1.'+role
 export function placedAquariumAccessories(role:number,home:Settlement){try{return aquariumPlacement(islandStorage.getItem(key(role)),home)}catch{return []}}
 export function aquariumAccessoryShop(role:number,home:Settlement,save:()=>boolean,refresh:()=>void){

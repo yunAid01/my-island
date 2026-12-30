@@ -4,7 +4,7 @@ import {railAt,railLength} from '../src/world/island-rail/line.ts'
 import {inTunnel} from '../src/world/island-rail/grade.ts'
 import {railClock,setRailClock,stepAside,waitsForTrain} from '../src/world/island-rail/footing.ts'
 import {lapTime} from '../src/world/island-rail/timetable.ts'
-import {stride} from '../src/world/footpath.ts'
+import {stride} from '../src/world/land/footpath.ts'
 
 test('a character being walked over the line is never run down, even on a slow screen',()=>{
  assert.equal(railClock(),undefined)

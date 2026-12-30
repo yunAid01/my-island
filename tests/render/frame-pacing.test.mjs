@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {shadowBeat} from '../../src/render/shadow-beat.ts'
-import {warmShaders} from '../../src/render/warm-shaders.ts'
+import {shadowBeat} from '../../src/render/draw/shadow-beat.ts'
+import {warmShaders} from '../../src/render/draw/warm-shaders.ts'
 
 const run=(beat,frames,dt,from=0,at={x:0,z:0})=>{let n=0;for(let i=1;i<=frames;i++)n+=beat(from+i*dt,at);return n}
 test('a fast machine refreshes the shadow map every frame, a slow one every other frame',()=>{

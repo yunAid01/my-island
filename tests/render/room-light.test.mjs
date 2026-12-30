@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,PointLight} from 'three'
-import {housePlan} from '../../src/world/house-plan.ts'
-import {roomDefaults} from '../../src/world/room-decor.ts'
-import {roomLayout} from '../../src/render/room-layout.ts'
-import {lampLimit,lampPools,paneOnFloor,roomBackdrop,roomPhase} from '../../src/render/room-light.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
+import {roomDefaults} from '../../src/world/homes/room-decor.ts'
+import {roomLayout} from '../../src/render/room/room-layout.ts'
+import {lampLimit,lampPools,paneOnFloor,roomBackdrop,roomPhase} from '../../src/render/room/room-light.ts'
 
 test('window light lands inside every room and falls the same way from both windows',()=>{
  for(let level=0;level<=3;level++)for(let room=0;room<=level;room++){

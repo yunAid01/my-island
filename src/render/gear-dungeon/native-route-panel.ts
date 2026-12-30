@@ -3,11 +3,11 @@ import {dungeon,type NodeId,type Response} from '../../world/gear-dungeon/routes
 import {createRun,type DungeonRun} from '../../world/gear-dungeon/run.ts'
 import {nativeRouteResponse,nativeRouteMove,routePrompt,routeReady} from '../../world/gear-dungeon/native-route.ts'
 import {dungeonModel} from './dungeon-model.ts'
-import {friend} from '../friends.ts'
-import {applyAvatar} from '../player-avatar.ts'
+import {friend} from '../people/friends.ts'
+import {applyAvatar} from '../people/player-avatar.ts'
 import {dressPlayer} from '../player-clothes.ts'
-import type {Level} from '../../world/attack-marks.ts'
-import type {IslandId} from '../../world/islands.ts'
+import type {Level} from '../../world/monsters/attack-marks.ts'
+import type {IslandId} from '../../world/land/islands.ts'
 const labels:Record<Response,string>={wait:'잠시 기다리기',step:'표식 밟기',light:'등불 비추기',listen:'소리 듣기'}
 const css=`#retreat.route-walk[open]{justify-content:flex-end;align-items:flex-end;background:linear-gradient(90deg,transparent 48%,#19343649)}#retreat.route-walk>:not(.route-card){display:none}#retreat .route-card{width:min(360px,45vw);max-height:88vh;overflow:auto;background:#20313aee;border:2px solid #ffedc3;border-radius:22px;padding:15px;color:#fff8df;box-shadow:0 8px 22px #17202977}#retreat .route-card[hidden]{display:none}#retreat .route-card h2{font-size:20px;margin:5px 0}#retreat .route-card p{font-size:13px;line-height:1.45;margin:5px 0}#retreat .route-card nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#retreat .route-card button{padding:8px;font-size:13px;white-space:normal}#retreat .route-card button[data-route-fight]{background:#ffcf78;width:100%;margin-top:8px}#retreat .route-card [role=status]{color:#ffdb9b;min-height:19px}#retreat .route-card button:disabled{opacity:.55} @media(orientation:portrait){#retreat.route-walk[open]{align-items:center;background:linear-gradient(transparent 45%,#19343655)}#retreat .route-card{width:min(95vw,410px);max-height:47dvh;padding:10px}}`
 function add<K extends keyof HTMLElementTagNameMap>(parent:HTMLElement,tag:K,text=''){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}

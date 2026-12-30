@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {islandNow} from '../../island-time.ts'
 import {callText,shipClock} from '../../world/cruise/ports.ts'
-import {hillPort} from '../../world/port-names.ts'
+import {hillPort} from '../../world/shops/port-names.ts'
 
 // The departures over the counter, painted again only when a word changes.
 export function sailingBoard(root:T.Object3D,x:number,y:number,z:number){

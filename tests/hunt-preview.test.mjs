@@ -7,7 +7,7 @@ import {issueProfile} from '../server/profile-token.js'
 import {issueVisitor} from '../server/guest-ticket.js'
 import {issueWorldSession} from '../server/world-membership.js'
 import {monsterCatalog} from '../server/shared-monster-catalog.mjs'
-import {ids} from '../src/world/terrain.ts'
+import {ids} from '../src/world/land/terrain.ts'
 const key=randomBytes(32).toString('hex')
 Object.assign(process.env,{VERCEL_ENV:'preview',ISLAND_HUNT_PREVIEW:'1',ISLAND_SAVE_PREVIEW_KEY:key,ISLAND_SAVE_KEY:randomBytes(32).toString('hex'),ISLAND_PASS:'synthetic-hunt-preview-only',ISLAND_GUEST_PASS:'synthetic-hunt-guest',ISLAND_WORLD_PILOT:'1'})
 test('frozen JS-only catalog matches every actual canonical field spawn; unknown or rare slots are forbidden',()=>{

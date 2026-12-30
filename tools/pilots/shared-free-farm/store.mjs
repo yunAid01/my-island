@@ -1,5 +1,5 @@
 import {DatabaseSync} from 'node:sqlite'
-import {settlement} from '../../../src/world/settlement.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 import {emptySharedFreeField,proposeFreeField,validSharedFreeField} from '../../../src/world/farming/shared-free-field.ts'
 import {emptyFreeLedger,reconcileFreeLedger} from '../../../src/world/farming/shared-free-ledger.ts'
 import {tendFree} from '../../../src/world/farming/free-farm.ts'

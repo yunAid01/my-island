@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {farmyards,fieldRails,growingBlocked,orchardArch,orchardGates,orchardGround,orchardHedges} from '../../src/world/farming/growing-grounds.ts'
 import {fields,plotCenters} from '../../src/world/farming/fields.ts'
 import {nearOrchard,orchardSites} from '../../src/world/farming/orchard.ts'
-import {freeGround} from '../../src/world/village-decor.ts'
-import {walkingGround} from '../../src/world/journey.ts'
+import {freeGround} from '../../src/world/plaza/village-decor.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
 import {wideBlocked} from '../../src/world/homestead/reserved.ts'
-import {workStance,atWorkReach} from '../../src/world/work-stance.ts'
+import {workStance,atWorkReach} from '../../src/world/forge/work-stance.ts'
 
 test('hedges and rails take no spot that a saved bed or ornament could hold',()=>{
  let open=0

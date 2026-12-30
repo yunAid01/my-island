@@ -1,9 +1,9 @@
 // The surface feel of 꾸익섬 itself: the same grain tile, the same strengths, the same lawn, read from the game's own files.
-import { grainTile } from '../../../../src/render/material-grain.ts';
-import { lawnNoise, lawnShading } from '../../../../src/render/meadow-shading.ts';
+import { grainTile } from '../../../../src/render/parts/material-grain.ts';
+import { lawnNoise, lawnShading } from '../../../../src/render/land/meadow-shading.ts';
 
 const STONE = /^(brick|cobble|cast-rock|rock|slate|terracotta|granite|stone|beige|sand|paving|concrete|roof|red-roof|mint-roof)/, WOOD = /^(timber|wood|deck|half-timber|shingle|bark)/, CLOTH = /^(cloth|canvas|flag|pennant|awning)/, STRAW = /^(thatch|hedge|fur|.*-hide|giraffe)/;
-// uv and strength as in src/render/material-grain.ts. Pale walls stay plaster: only darker browns show the rings of wood.
+// uv and strength as in src/render/parts/material-grain.ts. Pale walls stay plaster: only darker browns show the rings of wood.
 const KINDS = {
   paint: { uv: 'vec2(p.x+.45*p.z,p.y+p.z*.81)*vec2(.54,1.06)', tone: 'mix(g.g*.31,g.r*.55,smoothstep(.015,.15,diffuseColor.r-diffuseColor.g)*smoothstep(.008,.12,diffuseColor.g-diffuseColor.b)*smoothstep(.7,.4,diffuseColor.r))', rough: 0.78 },
   timber: { uv: 'vec2(p.x+.45*p.z,p.y+p.z*.81)*vec2(.54,1.06)', tone: 'g.r*.55', rough: 0.78 },

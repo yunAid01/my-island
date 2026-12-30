@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {friend} from '../../../src/render/friends.ts'
+import {friend} from '../../../src/render/people/friends.ts'
 import {dressPlayer} from '../../../src/render/player-clothes.ts'
-import {guestStyle} from '../../../src/render/guest-style.ts'
-import {designerClothes} from '../../../src/world/designer-clothes.ts'
-import {clothes} from '../../../src/world/player-clothes.ts'
+import {guestStyle} from '../../../src/render/people/guest-style.ts'
+import {designerClothes} from '../../../src/world/wardrobe/designer-clothes.ts'
+import {clothes} from '../../../src/world/wardrobe/player-clothes.ts'
 import {designerLogoReady} from '../../../src/render/player-clothes/designer/logo.ts'
 const width=1440,height=870,scene=new T.Scene();scene.background=new T.Color(0xeaf1e9)
 const cam=new T.OrthographicCamera(-6.9,6.9,6.9*height/width,-6.9*height/width,.1,50);cam.position.set(0,3.55,18);cam.lookAt(0,3.55,0)

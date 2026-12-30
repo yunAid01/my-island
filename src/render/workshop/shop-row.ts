@@ -1,6 +1,6 @@
-import {menuPhoto,type MenuPhoto} from '../menu-photo.ts'
-import {bagAtlas} from '../bag-atlas.ts'
-import {toolAtlas} from '../tool-atlas.ts'
+import {menuPhoto,type MenuPhoto} from '../icons/menu-photo.ts'
+import {bagAtlas} from '../icons/bag-atlas.ts'
+import {toolAtlas} from '../icons/tool-atlas.ts'
 
 export type ShopPhoto=MenuPhoto|'can'|'tomato'|'pumpkin'
 export const cropPhotos=['carrot','tomato','pumpkin','rice'] as const

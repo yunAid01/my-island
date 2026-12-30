@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Color,Scene,Group} from 'three'
-import {retreatScenery} from '../../src/render/retreat-view.ts'
-import {retreatSites} from '../../src/world/retreat-sites.ts'
-import {retreatState,retreats} from '../../src/world/retreat.ts'
-import {ground} from '../../src/world/journey.ts'
+import {retreatScenery} from '../../src/render/travel/retreat-view.ts'
+import {retreatSites} from '../../src/world/travel/retreat-sites.ts'
+import {retreatState,retreats} from '../../src/world/travel/retreat.ts'
+import {ground} from '../../src/world/travel/journey.ts'
 
 test('the villa, farm and illuminated dungeon share the walkable world without replacing the scene',()=>{
  const seed=42

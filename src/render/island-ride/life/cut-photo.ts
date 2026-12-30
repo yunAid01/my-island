@@ -1,7 +1,7 @@
 import * as T from 'three'
-import type {HairStyle} from '../../../world/hair.ts'
-import {hairPart} from '../../neighbor-model.ts'
-import {livePhoto} from '../../prop-photo.ts'
+import type {HairStyle} from '../../../world/wardrobe/hair.ts'
+import {hairPart} from '../../residents/visual/neighbor-model.ts'
+import {livePhoto} from '../../icons/prop-photo.ts'
 
 const skin=new T.MeshStandardMaterial({color:0xf6d3ae,roughness:.8}),ink=new T.MeshStandardMaterial({color:0x2b2430,roughness:.6}),ball=new T.SphereGeometry(1,24,16)
 /** A cut on a plain fitting head, photographed once for each colour. */

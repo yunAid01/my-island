@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {localTankJournal} from '../../../src/world/local-home-tank.ts'
-import {fish} from '../../../src/world/fishing.ts'
+import {localTankJournal} from '../../../src/world/homes/local-home-tank.ts'
+import {fish} from '../../../src/world/fishing/catalog/fishing.ts'
 const name=fish[0].name
 const fixture=()=>{
  const data=new Map([['old0',JSON.stringify({[name]:{count:9,total:10,best:30,donated:true}})],['old1',JSON.stringify({[name]:{count:2,total:2,best:30}})]])
@@ -26,7 +26,7 @@ test('quota failure leaves previous atomic state and original journal unchanged;
 })
 
 test('wall mounted aquarium fits beneath real tide clock, rests on connected cleats and leaves walkable strip',async()=>{
- const T=await import('three'),{homeTankView}=await import('../../../src/render/home-tank-view.ts'),{houseSizes}=await import('../../../src/world/house-plan.ts')
+ const T=await import('three'),{homeTankView}=await import('../../../src/render/homes/home-tank-view.ts'),{houseSizes}=await import('../../../src/world/homes/house-plan.ts')
  for(const {depth} of houseSizes){
   const scene=new T.Scene(),v=homeTankView();v.attach(scene,depth);scene.updateMatrixWorld(true)
   const bounds=new T.Box3().setFromObject(v.root)

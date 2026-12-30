@@ -1,4 +1,4 @@
-import {tackleSite} from '../../harbor-district.ts'
+import {tackleSite} from '../../harbor/harbor-district.ts'
 // The front door faces the lane to the south; the shop is 4 m wide and 2.4 m deep.
 export const fishingStoreSite=tackleSite
 export const fishingStoreDoor={x:tackleSite.x,z:tackleSite.z+2.15} as const

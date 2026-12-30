@@ -1,4 +1,4 @@
-import {letterRound} from '../../world/gull-letters.ts'
+import {letterRound} from '../../world/mail/gull-letters.ts'
 
 const css=`
 #gullLetter{border:0;padding:0;background:none;max-width:min(430px,92vw);width:92vw;color:#4d4034;overflow:visible}

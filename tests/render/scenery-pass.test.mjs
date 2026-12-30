@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {sceneryBatch,sceneryPass} from '../../src/render/scenery-pass.ts'
-import {life} from '../../src/render/life.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {sceneryBatch,sceneryPass} from '../../src/render/draw/scenery-pass.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 
 test('software draws only visible plants, keeps their colors and restores indices for the next pose',()=>{
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)

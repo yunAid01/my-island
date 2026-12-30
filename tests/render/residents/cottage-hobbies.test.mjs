@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {cottageHobby} from '../../../src/render/residents/home/cottage-hobbies.ts'
-import {batch} from '../../../src/render/toys.ts'
+import {batch} from '../../../src/render/pets/toys.ts'
 
 const displays={
  kang:['roadster','road-map'],

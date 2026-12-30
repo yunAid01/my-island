@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite'
 import assert from 'node:assert/strict'
 import {pack,unpack} from '../../server/village-rows.js'
-import {settlement} from '../../src/world/settlement.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 import {tendFree} from '../../src/world/farming/free-farm.ts'
 const beds=()=>Array.from({length:4},()=>({dug:true,crop:1,watered:100}))
 function fixture(slot,crop){

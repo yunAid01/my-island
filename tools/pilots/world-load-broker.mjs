@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {connect} from '../../src/render/live.ts'
+import {connect} from '../../src/render/online/live.ts'
 import {groupIds,pose,stepMs,phaseMs,phases,measure,checkRates} from './world-load-metrics.mjs'
 
 // No real socket or fetch is constructed. This mock counts actual JSON sent

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group} from 'three'
-import {nurseryToys} from '../../src/render/nursery-toys.ts'
+import {nurseryToys} from '../../src/render/homes/nursery-toys.ts'
 test('sled, hill and gym are each a single baked mesh',()=>{
  const yard=new Group(),{sled}=nurseryToys(yard)
  assert.ok(sled.parent===yard)

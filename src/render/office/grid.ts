@@ -1,4 +1,4 @@
-import {add} from '../mail-dom.ts'
+import {add} from '../mail/mail-dom.ts'
 
 export type Cell={text:string,cls?:string,part?:number,formula?:string,run?:(at:DOMRect)=>void}
 export type Page={title:string,widths:readonly number[],rows:number,cell:(r:number,c:number)=>Cell|undefined}

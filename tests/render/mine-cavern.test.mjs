@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mineCavern} from '../../src/render/mine-cavern.ts'
-import {interior,entrance,interiorClear,nearestStand,stepInterior} from '../../src/world/shop-interiors.ts'
-import {mineRoom} from '../../src/render/mine-room.ts'
-import {veinCount} from '../../src/world/mine.ts'
+import {mineCavern} from '../../src/render/forge/mine-cavern.ts'
+import {interior,entrance,interiorClear,nearestStand,stepInterior} from '../../src/world/shops/shop-interiors.ts'
+import {mineRoom} from '../../src/render/forge/mine-room.ts'
+import {veinCount} from '../../src/world/forge/mine.ts'
 
 test('cave relief is deterministic, low at the floor and high over the playable room',()=>{
  const {x,z,stands}=interior('mine'),[wall,floor]=mineCavern(x,z,stands),[again,againFloor]=mineCavern(x,z,stands)

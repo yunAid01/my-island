@@ -8,15 +8,15 @@ import {writeFile} from 'node:fs/promises'
 const cell=96
 const code=`
 import * as T from 'three'
-import {carriedTools} from './src/render/carried-tools.ts'
-import {order} from './src/world/bag.ts'
-import {gearPhotos} from './src/render/tool-photo.ts'
-import {gearCode} from './src/world/fishing-gear.ts'
-import {baitModel,floatModel,reelModel,spoolModel} from './src/render/fishing-gear-look.ts'
-import {yardProp} from './src/render/yard-props.ts'
-import {propKinds} from './src/render/prop-photo.ts'
-import {furnitureModel} from './src/render/furniture.ts'
-import {furnishings} from './src/world/furniture.ts'
+import {carriedTools} from './src/render/forge/carried-tools.ts'
+import {order} from './src/world/wardrobe/bag.ts'
+import {gearPhotos} from './src/render/icons/tool-photo.ts'
+import {gearCode} from './src/world/fishing/gear/fishing-gear.ts'
+import {baitModel,floatModel,reelModel,spoolModel} from './src/render/fishing/gear/fishing-gear-look.ts'
+import {yardProp} from './src/render/homes/yard-props.ts'
+import {propKinds} from './src/render/icons/prop-photo.ts'
+import {furnitureModel} from './src/render/furniture/furniture.ts'
+import {furnishings} from './src/world/furniture/furniture.ts'
 const S=1024
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 renderer.setSize(S,S,false);renderer.setClearColor(0,0)
@@ -90,8 +90,8 @@ try{
  await page.waitForFunction('window.done',null,{timeout:60000})
  const [tools,props,gear]=await page.evaluate('window.done')
  for(const [name,[webp,png],about] of [
-  ['tool',tools,'the held tools in world/bag.ts order'],
-  ['gear',gear,'fishing tackle in tool-photo.ts gearPhotos order'],
+  ['tool',tools,'the held tools in world/wardrobe/bag.ts order'],
+  ['gear',gear,'fishing tackle in icons/tool-photo.ts gearPhotos order'],
   ['prop',props,'yard props in propKinds order, then furnishings']
  ]){
   if(process.argv[2])await writeFile(process.argv[2]+'/'+name+'s.png',Buffer.from(png.split(',')[1],'base64'))

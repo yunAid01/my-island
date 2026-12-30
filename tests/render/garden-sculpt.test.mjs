@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {life} from '../../src/render/life.ts'
-import {habitat} from '../../src/world/biome.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {habitat} from '../../src/world/land/biome.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 test('the field keeps at most six out of ten animals without moving habitat points',()=>{
  for(const id of ids){

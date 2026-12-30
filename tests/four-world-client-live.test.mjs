@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {selectGuestStorage} from '../src/render/island-storage.ts'
-import {connect} from '../src/render/live.ts'
+import {selectGuestStorage} from '../src/render/online/island-storage.ts'
+import {connect} from '../src/render/online/live.ts'
 
 const pose=(role,more={})=>({role,zone:'home',seed:0,x:role,y:0,z:1,yaw:0,wave:false,action:'',age:0,...more})
 const token=n=>'f1.dkrc.m'+n+'.s.9.x'

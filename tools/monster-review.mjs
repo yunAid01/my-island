@@ -8,10 +8,10 @@ const dir='.local-only/monsters'
 await mkdir(dir,{recursive:true})
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
-import {fieldRig} from './src/render/monster.ts'
-import {ids} from './src/world/terrain.ts'
-import {fieldMonster} from './src/world/field-monsters.ts'
-import {settle} from './src/world/community.ts'
+import {fieldRig} from './src/render/monsters/monster.ts'
+import {ids} from './src/world/land/terrain.ts'
+import {fieldMonster} from './src/world/monsters/field-monsters.ts'
+import {settle} from './src/world/talk/community.ts'
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true})
 renderer.setSize(640,506)
 const scene=new T.Scene()

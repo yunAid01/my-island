@@ -1,6 +1,6 @@
-import type {Avatar} from '../../../world/avatar.ts'
-import {lookOf,readLook,type Hair} from '../../../world/hair.ts'
-import type {WornLook} from '../../../world/pet-looks.ts'
+import type {Avatar} from '../../../world/wardrobe/avatar.ts'
+import {lookOf,readLook,type Hair} from '../../../world/wardrobe/hair.ts'
+import type {WornLook} from '../../../world/pets/pet-looks.ts'
 import type {Traveller} from '../party.ts'
 
 export type Trying={cloth?:number,pet?:number,hair?:Hair}

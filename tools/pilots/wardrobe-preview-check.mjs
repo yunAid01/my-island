@@ -9,12 +9,12 @@ const output=resolve('.local-only/wardrobe-pilot')
 await mkdir(output,{recursive:true})
 await writeFile(resolve(output,'entry.ts'),`
 import * as T from 'three'
-import {tailorMenu} from '../../src/render/tailor-menu.ts'
-import {settlement} from '../../src/world/settlement.ts'
-import {runningShopPilot,wardrobeCabinet} from '../../src/render/running-gear-pilot.ts'
-import {previewStage} from '../../src/render/preview-stage.ts'
-import {fitOutfit} from '../../src/render/outfit-framing.ts'
-import {daylight} from '../../src/render/daylight.ts'
+import {tailorMenu} from '../../src/render/wardrobe/tailor-menu.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
+import {runningShopPilot,wardrobeCabinet} from '../../src/render/people/running-gear-pilot.ts'
+import {previewStage} from '../../src/render/draw/preview-stage.ts'
+import {fitOutfit} from '../../src/render/wardrobe/outfit-framing.ts'
+import {daylight} from '../../src/render/sky/daylight.ts'
 const stock=settlement(null);stock.miles=2000
 const tailor=tailorMenu(null,()=>0,stock,()=>{},()=>{},()=> 'hyoseon')
 const buttons=document.getElementById('controls')

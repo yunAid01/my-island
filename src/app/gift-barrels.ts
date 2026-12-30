@@ -1,8 +1,8 @@
 import type * as T from 'three'
 import type {Journal} from '../world/fishing/catalog/fishing.ts'
-import type {Settlement} from '../world/settlement.ts'
-import type {Decor} from '../world/village-decor.ts'
-import type {Profile} from '../render/profile.ts'
+import type {Settlement} from '../world/land/settlement.ts'
+import type {Decor} from '../world/plaza/village-decor.ts'
+import type {Profile} from '../render/online/profile.ts'
 import {laterRoom} from './later-room.ts'
 
 type Context={

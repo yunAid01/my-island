@@ -3,8 +3,8 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {type Hobby} from '../../../world/residents/life/resident-life.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
-import {group,shape} from '../../toys.ts'
-import {carve} from '../../carvings.ts'
+import {group,shape} from '../../pets/toys.ts'
+import {carve} from '../../parts/carvings.ts'
 
 type Rig=ReturnType<typeof neighborModel>
 type Held=Exclude<Hobby,'pet-talk'>

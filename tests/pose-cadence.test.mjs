@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {budgetedPose,poseFingerprint,poseActionKey,poseInterval,motionInterest,poseStartsAction,legacyPose} from '../src/world/pose-budget.ts'
-import {connect} from '../src/render/live.ts'
+import {connect} from '../src/render/online/live.ts'
 const pose=(role=0)=>({role,zone:'home',seed:0,x:role,y:0,z:1,yaw:0,wave:false,action:'',age:0})
 function oldDecision(p,rev,last,lastAction,elapsed,starting,secondary,pilot,peers){
  const value=poseFingerprint(p,rev),action=poseActionKey(p)

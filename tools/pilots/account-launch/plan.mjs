@@ -1,6 +1,6 @@
 // Offline conversion of nine individually confirmed saves, never a login reward.
-import {validAvatar} from '../../../src/world/avatar.ts'
-import {validHair} from '../../../src/world/hair.ts'
+import {validAvatar} from '../../../src/world/wardrobe/avatar.ts'
+import {validHair} from '../../../src/world/wardrobe/hair.ts'
 import {validProfile} from '../../../server/profile-state.js'
 import {initialAccountProfile,splitAccountProfile} from '../../../server/account-profile-fields.js'
 import {digest} from '../account-admission/legacy-cutover/partition.mjs'

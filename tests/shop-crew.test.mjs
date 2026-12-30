@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {shopCrew,shopGreeting,nearSupplies} from '../src/world/shop-crew.ts'
-import {ground} from '../src/world/journey.ts'
-import {harbor} from '../src/world/harbor.ts'
+import {shopCrew,shopGreeting,nearSupplies} from '../src/world/shops/shop-crew.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
 test('five distinct shop owners have shop-specific rotating dialogue',()=>{
  assert.equal(Object.keys(shopCrew).length,5)
  assert.equal(new Set(Object.values(shopCrew).map(x=>x.name)).size,5)

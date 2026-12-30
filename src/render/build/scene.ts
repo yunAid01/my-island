@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {rise,span} from '../../world/harbor.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
 import {kindOf,tints} from '../../world/build/kinds.ts'
-import {brazierSlot} from '../../world/hearth.ts'
-import {yardProp,turnYardProp} from '../yard-props.ts'
-import {fireFx} from '../hearth.ts'
-import {group} from '../toys.ts'
+import {brazierSlot} from '../../world/homes/hearth.ts'
+import {yardProp,turnYardProp} from '../homes/yard-props.ts'
+import {fireFx} from '../homes/hearth.ts'
+import {group} from '../pets/toys.ts'
 import {pieceModel} from './models.ts'
 
 export type Shown={code:number,tint:number,x:number,y:number,z:number,turn:number,on?:boolean}

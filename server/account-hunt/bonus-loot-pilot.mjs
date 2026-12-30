@@ -1,7 +1,7 @@
 import {createHmac} from 'node:crypto'
 import {capacities,propose,validActor,validLedger,uuid,safe,nowOK} from './state.mjs'
 import {monsterCatalog} from '../shared-monster-catalog.mjs'
-import {lootItems,rollBonusLoot} from '../../src/world/monster-bonus-loot.ts'
+import {lootItems,rollBonusLoot} from '../../src/world/monsters/monster-bonus-loot.ts'
 
 const obj=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype
 const exact=(o,keys)=>obj(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))

@@ -13,7 +13,7 @@ test('search exclusions stay explicit, synchronized and limited to generated ass
  assert.equal(read('.rgignore'),read('.geminiignore'))
  assert.equal(read('.rgignore'),read('.cursorindexingignore'))
  for(const path of files){
-  assert.ok(/^\/src\/render\/[a-z-]+\.ts$/.test(path)||['/server/online-cards-runtime.js','/server/common-farm-runtime.js'].includes(path),path)
+  assert.ok(/^\/src\/render\/(?:[a-z-]+\/)*[a-z-]+\.ts$/.test(path)||['/server/online-cards-runtime.js','/server/common-farm-runtime.js'].includes(path),path)
   assert.match(read(path.slice(1)).split('\n')[0],/Blender|Generated|Rendered/)
  }
  assert.ok(!read('.rgignore').includes('src/world'))

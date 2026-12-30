@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {notebooks} from '../src/world/island-tale.ts'
-import {chronicle} from '../src/world/island-chronicle.ts'
-import {landmarkEpisodes} from '../src/world/landmark-episodes.ts'
+import {notebooks} from '../src/world/quests/island-tale.ts'
+import {chronicle} from '../src/world/quests/island-chronicle.ts'
+import {landmarkEpisodes} from '../src/world/quests/landmark-episodes.ts'
 import {supperQuest,decideSupper,supperEnding,readChoices} from '../src/world/supper/quest.ts'
 
 const islands=notebooks.map(c=>c.id)

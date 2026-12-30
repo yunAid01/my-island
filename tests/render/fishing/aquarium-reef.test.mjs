@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {reefRockGeometry,reefRockGrain,reefGarden} from '../../../src/render/aquarium-reef.ts'
+import {reefRockGeometry,reefRockGrain,reefGarden} from '../../../src/render/fishing/aquarium/aquarium-reef.ts'
 
 test('seabed rocks are small indexed smooth meshes with bounded deterministic textures',()=>{
  const a=reefRockGeometry(0),b=reefRockGeometry(2.8)

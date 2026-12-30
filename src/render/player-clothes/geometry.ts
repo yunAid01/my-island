@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {carve} from '../carvings.ts'
-import {group,shape} from '../toys.ts'
+import {carve} from '../parts/carvings.ts'
+import {group,shape} from '../pets/toys.ts'
 
 export const {sin,cos,PI}=Math
 export const cream=0xfff2cf,leaf=0x4b9850,gold=0xffba3d,rose=0xd73b51,ink=0x243d5c

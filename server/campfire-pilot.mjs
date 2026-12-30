@@ -1,6 +1,6 @@
 import {gameIdentity} from './world-access.js'
 import {fireSite,campfireBlocked} from '../src/world/homestead/campfire.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 import {campfireView,startCampfire} from '../src/world/homestead/campfire-event.js'
 
 // Deliberately local, not imported by an API route. A durable per-world CAS and

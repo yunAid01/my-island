@@ -1,6 +1,6 @@
 import {railAt} from './line.ts'
 import {coachOffsets,trainAt} from './timetable.ts'
-import {railLevel} from '../home.ts'
+import {railLevel} from '../homes/home.ts'
 import {railScale} from './size.ts'
 
 // Model sizes, except `truck`: where a car is held, in metres of line.

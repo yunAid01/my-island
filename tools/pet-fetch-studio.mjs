@@ -7,9 +7,9 @@ const {outputFiles}=await build({stdin:{contents:`
  import {commandStage} from './src/render/pet-commands/stage.ts'
  import {fetching} from './src/render/pet-commands/fetching.ts'
  import {landing} from './src/world/pet-commands/fetch.ts'
- import {companionModel} from './src/render/travel-pet-follow.ts'
- import {contactShade} from './src/render/daylight.ts'
- import {friend} from './src/render/friends.ts'
+ import {companionModel} from './src/render/travel/travel-pet-follow.ts'
+ import {contactShade} from './src/render/sky/daylight.ts'
+ import {friend} from './src/render/people/friends.ts'
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),camera=new T.PerspectiveCamera(26,2,.1,60)
  renderer.setSize(640,320);document.body.append(renderer.domElement)
  scene.background=new T.Color(0x9fc777);camera.position.set(4.2,7.5,13.5);camera.lookAt(4.2,.5,.2)

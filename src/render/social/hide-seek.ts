@@ -1,7 +1,7 @@
 import {roundView,beginRound,tag,inviting} from '../../world/social/hide-seek.ts'
 import type {Game} from '../../world/social/game-pose.ts'
 import type {Player} from '../../world/social/pet-dash.ts'
-import {worldNames} from '../island-storage.ts'
+import {worldNames} from '../online/island-storage.ts'
 
 export function hideSeekPanel(online:boolean,local:(Game|undefined)[],notice:(s:string)=>void){
  const menu=document.querySelector<HTMLDialogElement>('#playMenu')!

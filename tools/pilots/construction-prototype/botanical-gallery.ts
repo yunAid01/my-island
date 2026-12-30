@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {botanicalPlant} from '../../../src/render/construction-prototype/botany.ts'
 import {species,type Species,type Stage} from '../../../src/world/construction/garden.ts'
-import {box,group} from '../../../src/render/toys.ts'
+import {box,group} from '../../../src/render/pets/toys.ts'
 const target=document.getElementById('stage')!
 const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(1);r.toneMapping=T.ACESFilmicToneMapping;r.setSize(target.clientWidth,target.clientHeight,false);target.append(r.domElement)
 const s=new T.Scene();s.background=new T.Color(0xdde9d8)

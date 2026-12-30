@@ -1,11 +1,11 @@
 // Sample the production rig. These matrices are column-major in world space,
 // including the lean, hand reach and turn of the cup at the lips.
 import {Matrix4,Scene,Vector3} from 'three'
-import {friend} from '../src/render/friends.ts'
+import {friend} from '../src/render/people/friends.ts'
 import {neighborModel} from '../src/render/residents/visual/neighbor-model.ts'
 import {hostSip} from '../src/render/residents/dialogue/host-sip.ts'
 import {residents} from '../src/world/residents/roster/neighbors.ts'
-import {snackDuration} from '../src/world/snack.ts'
+import {snackDuration} from '../src/world/plaza/snack.ts'
 
 const fps=24
 const links=[-1,1].flatMap(side=>['sleeve','forearm','hand'].map(part=>'snack-'+part+'-'+side))

@@ -1,9 +1,9 @@
 // Local pilot contract, not enabled by the production garden API.
 // The storage adapter must authenticate the seat/world, obtain its verified
 // profile and compare-and-swap the returned revision before making it visible.
-import {placeReach} from '../home-bounds.js'
-import {settlement,type Settlement} from '../settlement.ts'
-import type {Region} from '../terrain.ts'
+import {placeReach} from '../homes/home-bounds.js'
+import {settlement,type Settlement} from '../land/settlement.ts'
+import type {Region} from '../land/terrain.ts'
 import {validFreePlots,type FreePlot} from './free-farm-save.js'
 import {tendFree,expandFree,findFree,fieldDirections,type FieldDirection,type Point} from './free-farm.ts'
 import type {Task} from './meadow.ts'

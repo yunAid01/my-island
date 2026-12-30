@@ -1,6 +1,6 @@
 // The fullest save the far islands can produce, taken from the game's own lists.
 import assert from 'node:assert/strict'
-import {fourWorlds} from '../../src/world/four-worlds.js'
+import {fourWorlds} from '../../src/world/accounts/four-worlds.js'
 import {isleFish} from '../../src/world/far-isles/life/fish.ts'
 import {foes} from '../../src/world/far-isles/life/foes.ts'
 import {tackles} from '../../src/world/far-isles/life/gear.ts'
@@ -8,11 +8,11 @@ import {meals} from '../../src/world/far-isles/life/meals.ts'
 import {memories} from '../../src/world/far-isles/life/memories.ts'
 import {quests} from '../../src/world/far-isles/life/quest-list.ts'
 import {rides} from '../../src/world/far-isles/life/rides.ts'
-import {furnitureKinds} from '../../src/world/furniture-stock.js'
-import {petClothesKinds,petGemKinds,petCharmKinds,petIsleKinds,petTeamKinds} from '../../src/world/new-town-save.js'
+import {furnitureKinds} from '../../src/world/furniture/furniture-stock.js'
+import {petClothesKinds,petGemKinds,petCharmKinds,petIsleKinds,petTeamKinds} from '../../src/world/plaza/new-town-save.js'
 import {fruitKinds} from '../../src/world/timber/woods-save.js'
 import {homeTrees,villageCount} from '../../src/world/timber/home-trees.ts'
-import {clothes} from '../../src/world/player-clothes.ts'
+import {clothes} from '../../src/world/wardrobe/player-clothes.ts'
 function islandLife(state){
  const log={'star.all':999,'wear.rod':1,'wear.float':2,'wear.reel':3,'wear.bait':4}
  for(const f of isleFish)for(const k of ['fish','box','worth','best'])log[k+'.'+f.id]=99999

@@ -1,4 +1,4 @@
-import type {Region} from '../../world/terrain.ts'
+import type {Region} from '../../world/land/terrain.ts'
 import {projection,dot} from './shared.ts'
 import type {Guide} from './guide-data.ts'
 export {mainHomeGuide,mapGuides,expeditionGuides,type Guide} from './guide-data.ts'

@@ -1,8 +1,8 @@
 import {pickedFruit} from '../trees/fruits.ts'
 import {BufferGeometry,CatmullRomCurve3,Color,CylinderGeometry,Float32BufferAttribute,InstancedMesh,MathUtils,Matrix4,MeshStandardMaterial,TubeGeometry,Vector3,type Group} from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {group,box,shape,batch} from '../toys.ts'
-import {forms} from '../forms.ts';import {carve} from '../carvings.ts'
+import {group,box,shape,batch} from '../pets/toys.ts'
+import {forms} from '../parts/forms.ts';import {carve} from '../parts/carvings.ts'
 
 const leaf=0x48813b,tip=0x9cc849,stem=0x4e7631,amber=0xffb13c
 const signs=[0xf26e29,0xf44336,0xffb13c,0xf3bf39],sides=[-1,1]

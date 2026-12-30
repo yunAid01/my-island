@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3,Matrix4} from 'three'
-import {parkIsland} from '../../src/render/park-island.ts'
+import {parkIsland} from '../../src/render/park/park-island.ts'
 
-import {parkPaving} from '../../src/render/park-paths.ts'
+import {parkPaving} from '../../src/render/park/park-paths.ts'
 const scene=new Scene()
 const park=parkIsland(scene)
 const find=name=>scene.getObjectByName('park-'+name)

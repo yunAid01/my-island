@@ -1,7 +1,7 @@
 // Synthetic five-seat envelope. The actor seat is never supplied by a client.
 // Reuse the legacy value validators for *seat-independent* fields only. No
 // paired save, inventory, pet ownership, targeted or group action is mapped.
-import {readPose,publicPose} from '../../world/pair.ts'
+import {readPose,publicPose} from '../../world/talk/pair.ts'
 const required=['zone','seed','x','y','z','yaw','wave','action','age']
 const optional=['room','avatar','hair','wearing','hat','snack','crop','jump','fall','tool','vehicle','fishing','gear','relic','rail','tubes','dizzy','park','city']
 const fields=new Set([...required,...optional])

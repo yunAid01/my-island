@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {connect} from '../src/render/live.ts'
+import {connect} from '../src/render/online/live.ts'
 
 const message={role:1,text:'같이 낚시 갈래? 🐟',id:'park-1'}
 function pair(t){

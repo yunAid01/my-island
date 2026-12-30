@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import {cycles,meetings,outing,stroll,trips} from '../../../../src/world/residents/life/resident-outings.ts'
 import {gathering,meetingWindow,residentLife} from '../../../../src/world/residents/life/resident-life.ts'
 import {chatter,overheard} from '../../../../src/world/residents/dialogue/resident-chatter.ts'
-import {town,townBlocked} from '../../../../src/world/new-town.ts'
+import {town,townBlocked} from '../../../../src/world/plaza/new-town.ts'
 import {porches} from '../../../../src/world/residents/life/resident-journeys.ts'
-import {inPlaza} from '../../../../src/world/plaza.ts'
+import {inPlaza} from '../../../../src/world/plaza/plaza.ts'
 import {setRailClock,trainBlocks} from '../../../../src/world/island-rail/footing.ts'
-import {walkingGround} from '../../../../src/world/journey.ts'
+import {walkingGround} from '../../../../src/world/travel/journey.ts'
 
 test('a full rota keeps everyone on dry ground, apart, and moving without jumps',()=>{
  let before

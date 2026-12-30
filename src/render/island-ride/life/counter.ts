@@ -1,16 +1,16 @@
-import {buyFurniture,furnishings} from '../../../world/furniture.ts'
-import {islandStart,setThemes} from '../../../world/furniture-sets.ts'
-import {cutFare,dyeFare,hairColors,hairStyles,isleCuts,readHair,readLook,type Hair,type HairColor,type HairStyle} from '../../../world/hair.ts'
+import {buyFurniture,furnishings} from '../../../world/furniture/furniture.ts'
+import {islandStart,setThemes} from '../../../world/furniture/furniture-sets.ts'
+import {cutFare,dyeFare,hairColors,hairStyles,isleCuts,readHair,readLook,type Hair,type HairColor,type HairStyle} from '../../../world/wardrobe/hair.ts'
 import {isleClothes} from '../../../world/far-isles/wares.ts'
 import type {IslesLog} from '../../../world/far-isles/life/log.js'
 import {quests} from '../../../world/far-isles/life/quest-list.ts'
-import {buyPetClothes,petClothes} from '../../../world/pet-clothes.ts'
-import {rackOf,type DressId} from '../../../world/pet-looks.ts'
-import {clothes,type Wardrobe} from '../../../world/player-clothes.ts'
-import type {IsleId} from '../../../world/station-lines.ts'
-import {petPictures} from '../../pet-pictures.ts'
-import {furniturePhoto} from '../../prop-photo.ts'
-import {samples} from '../../tailor-parts.ts'
+import {buyPetClothes,petClothes} from '../../../world/pets/pet-clothes.ts'
+import {rackOf,type DressId} from '../../../world/pets/pet-looks.ts'
+import {clothes,type Wardrobe} from '../../../world/wardrobe/player-clothes.ts'
+import type {IsleId} from '../../../world/travel/station-lines.ts'
+import {petPictures} from '../../pets/pet-pictures.ts'
+import {furniturePhoto} from '../../icons/prop-photo.ts'
+import {samples} from '../../wardrobe/tailor-parts.ts'
 import {cutPhoto} from './cut-photo.ts'
 import type {Trying} from './fitting.ts'
 import type {Purse} from './keeper.ts'
@@ -84,7 +84,7 @@ export function shopCounter(isle:IsleId,till:Till,on:Trying,log:()=>IslesLog){
   },
   /** Photographs of the very things on sale, laid into the page's own cards. */
   photos(kind:Kind,hosts:readonly [string,HTMLElement][]){
-   if(kind==='tackle'){void Promise.all([import('./isle-tackle.ts'),import('../../prop-photo.ts')]).then(([m,p])=>{for(const [key,host] of hosts)host.innerHTML=p.livePhoto('tackle-'+key,()=>m.tackleShow(key))},()=>{});return}
+   if(kind==='tackle'){void Promise.all([import('./isle-tackle.ts'),import('../../icons/prop-photo.ts')]).then(([m,p])=>{for(const [key,host] of hosts)host.innerHTML=p.livePhoto('tackle-'+key,()=>m.tackleShow(key))},()=>{});return}
    if(kind==='cloth')(drawCloth??=samples())(hosts.map(([key,host])=>[+key,host]))
    for(const [key,host] of hosts){
     if(kind==='pet')host.replaceChildren((drawPets??=petPictures()).outfit(+key))

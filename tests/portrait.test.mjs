@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {patterns} from '../src/render/patterns.ts'
+import {patterns} from '../src/render/parts/patterns.ts'
 test('portrait shells have complete rings, finite points and two different fringes',()=>{
  for(const [name,[n,data]] of Object.entries(patterns)){
   const raw=Buffer.from(data,'base64')

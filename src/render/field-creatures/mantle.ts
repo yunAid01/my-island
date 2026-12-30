@@ -1,8 +1,8 @@
 import type {Carve} from './profiles.ts'
-import type {Stroke} from '../monster-sculpt.ts'
-import {sides,ivory,gold} from '../monster-species.ts'
-import {vane} from '../monster-vane.ts'
-import {hide} from '../monster-hide.ts'
+import type {Stroke} from '../monsters/monster-sculpt.ts'
+import {sides,ivory,gold} from '../monsters/monster-species.ts'
+import {vane} from '../monsters/monster-vane.ts'
+import {hide} from '../monsters/monster-hide.ts'
 import {bird,spread} from './flight.ts'
 const {cos,sin,PI}=Math
 

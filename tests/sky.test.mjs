@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {rim,peaks} from '../src/world/sky.ts'
+import {rim,peaks} from '../src/world/sky/sky.ts'
 test('five separate floating mesas have closed seeded irregular rims',()=>{
  assert.equal(peaks.length,5)
  for(const [x,z,r] of peaks){

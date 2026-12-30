@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {friend} from '../friends.ts'
-import {guestStyle} from '../guest-style.ts'
-import {applyAvatar} from '../player-avatar.ts'
-import {seatRole} from '../island-storage.ts'
-import {daylight,contactShade} from '../daylight.ts'
-import {previewStage,type PreviewMount} from '../preview-stage.ts'
+import {friend} from '../people/friends.ts'
+import {guestStyle} from '../people/guest-style.ts'
+import {applyAvatar} from '../people/player-avatar.ts'
+import {seatRole} from '../online/island-storage.ts'
+import {daylight,contactShade} from '../sky/daylight.ts'
+import {previewStage,type PreviewMount} from '../draw/preview-stage.ts'
 export type Seat=0|1
 
 // A single off-player scene supplies both the portraits and the turnable preview.

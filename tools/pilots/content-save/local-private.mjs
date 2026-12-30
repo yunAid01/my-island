@@ -2,7 +2,7 @@ import {initialAccountProfile,splitAccountProfile} from '../../../server/account
 import {accountProfileHandler} from '../../../server/account-profile-http.js'
 import {privateAlbums} from './private-albums.mjs'
 import {lifeService} from './life-service.mjs'
-import {fish} from '../../../src/world/fishing.ts'
+import {fish} from '../../../src/world/fishing/catalog/fishing.ts'
 import {readFile} from 'node:fs/promises'
 export async function startPrivate(db,ids){
  if(process.env.VERCEL||process.env.VERCEL_ENV||db.dataDir&&!db.dataDir.startsWith('memory://'))throw Error('Local only')

@@ -19,7 +19,7 @@ node tools/atelier/dankook/view.mjs
 
 ## 톤
 
-크기와 배치는 실제, 색과 빛은 꾸익 섬을 따른다. 낮 조명은 `src/render/daylight.ts`의 색을 쓰고 톤매핑은 끈다. 색은 `shapes.py`의 `PALETTE`, 바닥은 `paint.py`, 잎은 `trees.py`에 모여 있다. 벽돌과 돌의 줄눈은 알아볼 정도만 남긴다.
+크기와 배치는 실제, 색과 빛은 꾸익 섬을 따른다. 낮 조명은 `src/render/sky/daylight.ts`의 색을 쓰고 톤매핑은 끈다. 색은 `shapes.py`의 `PALETTE`, 바닥은 `paint.py`, 잎은 `trees.py`에 모여 있다. 벽돌과 돌의 줄눈은 알아볼 정도만 남긴다.
 
 ## 주차장과 길
 

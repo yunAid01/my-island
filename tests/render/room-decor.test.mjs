@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene} from 'three'
-import {roomDefaults,roomOptions} from '../../src/world/room-decor.ts'
-import {roomFurnishings} from '../../src/render/room-furnishings.ts'
+import {roomDefaults,roomOptions} from '../../src/world/homes/room-decor.ts'
+import {roomFurnishings} from '../../src/render/room/room-furnishings.ts'
 
 test('each ornament rests on its own shelf and outside the walking route, without growing the scene',()=>{
  const scene=new Scene(),paint=roomFurnishings(scene),d=roomDefaults(0)

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {rail,run,lap,length,coasterStation,coasterFoot,coasterTieCount,coasterSupportStep} from '../src/world/star-run.ts'
+import {rail,run,lap,length,coasterStation,coasterFoot,coasterTieCount,coasterSupportStep} from '../src/world/monsters/star-run.ts'
 test('shoreline circuit wraps both main island and garden peninsula, banks and clears the ferry channel',()=>{
  let slow=100,fast=0,prev=rail(0),bank=0
  const bounds=[Infinity,-Infinity,Infinity,-Infinity]
@@ -34,9 +34,9 @@ test('shoreline circuit wraps both main island and garden peninsula, banks and c
 
 
 test('the relocated platform and every rendered concrete pier keep public walking lanes open',async()=>{
- const {parkClear,parkGoal}=await import('../src/world/theme-park.ts')
- const {route}=await import('../src/world/footpath.ts')
- const {gardenLandRadius,gardenConnectorArea}=await import('../src/world/park-garden-district.ts')
+ const {parkClear,parkGoal}=await import('../src/world/park/theme-park.ts')
+ const {route}=await import('../src/world/land/footpath.ts')
+ const {gardenLandRadius,gardenConnectorArea}=await import('../src/world/park/park-garden-district.ts')
  const gate=parkGoal(8)
  assert.deepEqual(gate,coasterStation.goal);assert.ok(parkClear(gate.x,gate.z))
  assert.ok(route({x:0,z:13},gate,parkClear).length)

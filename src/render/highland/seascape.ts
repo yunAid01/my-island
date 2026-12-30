@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {duskLevel} from '../window-glow.ts'
+import {duskLevel} from '../parts/window-glow.ts'
 import {highlandLevel} from '../../world/homestead/highland.ts'
 import {tower} from '../../world/homestead/lighthouse.ts'
 

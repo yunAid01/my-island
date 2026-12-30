@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {joiner,type Joiner} from '../house-kit.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
 import {blue,lampPost,lamps,stone,type Lamps} from '../harbor-town/masonry.ts'
-import {group} from '../toys.ts'
+import {group} from '../pets/toys.ts'
 import {daisy} from '../flowers/flower-models.ts'
-import {wallSign} from '../shop-room.ts'
+import {wallSign} from '../shops/shop-room.ts'
 import {crown,greens,lathe,mushroom} from './plants.ts'
 
 // The insect house is a ladybird sitting among honeycombs: a red spotted dome

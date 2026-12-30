@@ -1,7 +1,7 @@
 import type {Specialty,Weather} from './specialty-craft.ts'
 import {islandIds,tiers} from './gear.ts'
-import type {Region} from '../terrain.ts'
-import type {Settlement} from '../settlement.ts'
+import type {Region} from '../land/terrain.ts'
+import type {Settlement} from '../land/settlement.ts'
 import {mineOre} from './distinct-tools.ts'
 type Context={region:Region,weather:Weather,hour:number}
 const climate={lava:'heat',sky:'wind',ice:'snow',amazon:'rain',deep:'clear',desert:'dust',squirrel:'clear',moon:'night'} as const

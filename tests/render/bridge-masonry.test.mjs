@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {bridgeMasonryPixels,masonrySize,bridgeBody,bridgeArchTrim} from '../../src/render/highland/bridge-masonry.ts'
 import {Group,Raycaster,Vector3} from 'three'
-import {joiner} from '../../src/render/house-kit.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
 import {crossing} from '../../src/world/homestead/lighthouse.ts'
 test('staggered masonry texture has deterministic recessed joints and shaded grain',()=>{
  const a=bridgeMasonryPixels(),b=bridgeMasonryPixels(),w=masonrySize.width

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {layPath,pathField} from '../../src/render/stone-path.ts'
-import {districtLane,districtLanes} from '../../src/world/harbor-district.ts'
+import {layPath,pathField} from '../../src/render/stone-path/stone-path.ts'
+import {districtLane,districtLanes} from '../../src/world/harbor/harbor-district.ts'
 
 test('open lawn is skipped, yet every stone and rim lies where the field says',()=>{
  let asked=0

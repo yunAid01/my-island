@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {friend} from '../../../src/render/friends.ts'
-import {playMenu} from '../../../src/render/play-menu.ts'
-import {applyAvatar} from '../../../src/render/player-avatar.ts'
+import {friend} from '../../../src/render/people/friends.ts'
+import {playMenu} from '../../../src/render/hud/play-menu.ts'
+import {applyAvatar} from '../../../src/render/people/player-avatar.ts'
 import {drawnReady} from '../../../src/render/avatar/arrive.ts'
 import {emotions} from '../../../src/world/reactions/reaction.ts'
 const scene=new T.Scene();scene.background=new T.Color(0xe2efdc);scene.add(new T.HemisphereLight(0xf9ffff,0xb5a690,2.2))

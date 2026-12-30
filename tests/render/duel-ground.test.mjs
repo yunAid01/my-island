@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {duelGround} from '../../src/render/duel-ground.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {duelGround} from '../../src/render/monsters/duel-ground.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 test('eight themed arenas have a clear 20 m floor, open southern sightline and distinct crests',()=>{
  const crests=new Set()

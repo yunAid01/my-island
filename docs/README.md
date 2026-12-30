@@ -4,6 +4,7 @@
 
 - [공통 작업 규칙 (AGENTS.md)](../AGENTS.md)
 - [작업 표준: 요청부터 배포까지 (work-standard.md)](ops/work-standard.md)
+- [AI 노하우: 이 게임에서 겪고 배운 것 (ai-knowhow.md)](ops/ai-knowhow.md)
 - [기능별 구조도 및 검수 명령 (architecture-map.md)](architecture-map.md)
 - [프로젝트 README](../README.md)
 

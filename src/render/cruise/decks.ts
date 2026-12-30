@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {sheet,yard,type V} from '../boat-form.ts'
+import {sheet,yard,type V} from '../boats/boat-form.ts'
 import {paint} from './paint.ts'
 
 // Decks are drawn from one rounded outline each: walls, windows, planks and

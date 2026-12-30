@@ -1,7 +1,7 @@
 import {aquariumName,aquariumPlans,canExpand} from '../../../world/fishing/aquarium/aquarium-project.ts'
-import type {Settlement} from '../../../world/settlement.ts'
-import {actionPage} from '../../bounded-actions.ts'
-import type {CatchRow} from '../../../world/bag.ts'
+import type {Settlement} from '../../../world/land/settlement.ts'
+import {actionPage} from '../../draw/bounded-actions.ts'
+import type {CatchRow} from '../../../world/wardrobe/bag.ts'
 
 const style=`
 #fishBook .aquaDesk{padding:14px;margin-bottom:10px;border-radius:19px;background:linear-gradient(134deg,#e2f7eb,#c2eee8);color:#135160;font-size:14px;line-height:1.5}

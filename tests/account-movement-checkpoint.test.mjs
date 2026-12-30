@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {accountCheckpointAuthority} from '../server/account-movement/checkpoint-authority.mjs'
 import {commandOK,initial,move,validState} from '../server/account-movement/checkpoint-state.mjs'
 import {dockSpawn,pass} from '../server/account-movement/ground.mjs'
-import {townBlocked,townDoor} from '../src/world/new-town.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {townBlocked,townDoor} from '../src/world/plaza/new-town.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 test('checkpoint coalesces no more than one second of movement, not accumulated idle time',()=>{
  const a={role:4},s=initial(a,1000),c={op:'move',sequence:1,dx:1,dz:0}
  assert.equal(move(s,c,1999),null)

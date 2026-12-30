@@ -5,7 +5,7 @@ import {onPlatform,railFloor,stationBlocked,deckLevel} from '../../../../src/wor
 import {railScale} from '../../../../src/world/island-rail/size.ts'
 import {railNear} from '../../../../src/world/island-rail/line.ts'
 import {capeTrees} from '../../../../src/world/homestead/cape-trees.ts'
-import {walkingGround} from '../../../../src/world/journey.ts'
+import {walkingGround} from '../../../../src/world/travel/journey.ts'
 
 test('five bigger platforms retain the train gauge, boarding height and usable end steps',()=>{
  const scale=1.35*1.5

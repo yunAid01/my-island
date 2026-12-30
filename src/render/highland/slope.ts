@@ -1,7 +1,7 @@
 import {slopeEdge,slopeRails} from '../../world/homestead/hill-brow.ts'
 import {hillSlope,slopeLength,slopeOpen,slopePoint,slopeWay,slopeY} from '../../world/homestead/hill-slope.ts'
-import {terrainMesh} from '../garden-terrain-sample.ts'
-import type {Joiner} from '../house-kit.ts'
+import {terrainMesh} from '../land/garden-terrain-sample.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {guardRail} from './cliff-connectors.ts'
 import {brickLane,laneSlabs} from './park/paving.ts'
 

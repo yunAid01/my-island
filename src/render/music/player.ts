@@ -1,4 +1,4 @@
-import {audioOutput} from '../audio-volume.ts'
+import {audioOutput} from '../hud/audio-volume.ts'
 import {arrange} from '../../world/music/arrange.ts'
 import {nowPlaying,type MusicPlace} from '../../world/music/repertoire.ts'
 import {playNote,smallRoom} from './instruments.ts'

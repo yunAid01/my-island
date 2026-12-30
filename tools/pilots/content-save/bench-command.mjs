@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import {accountWireSlot,joinAccountProfile,splitAccountProfile} from '../../../server/account-profile-fields.js'
-import {decorShop,buyDecor} from '../../../src/world/village-decor.ts'
+import {decorShop,buyDecor} from '../../../src/world/plaza/village-decor.ts'
 
 const revision=n=>Number.isSafeInteger(n)&&n>0&&n<Number.MAX_SAFE_INTEGER
 const keys=['op','revision','estateRevision']

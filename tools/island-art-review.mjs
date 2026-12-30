@@ -5,12 +5,12 @@ const label=process.argv[2]||'candidate'
 if(!/^[a-zA-Z0-9_-]+$/.test(label))throw Error('Invalid review label')
 const result=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
 import * as T from 'three'
-import {fishingPool} from './src/render/pond.ts'
-import {dwelling} from './src/render/dwellings.ts'
-import {basins} from './src/world/basins.ts'
-import {span,rise} from './src/world/harbor.ts'
-import {daylight} from './src/render/daylight.ts'
-import {cottage} from './src/render/village.ts'
+import {fishingPool} from './src/render/sea/pond.ts'
+import {dwelling} from './src/render/homes/dwellings.ts'
+import {basins} from './src/world/land/basins.ts'
+import {span,rise} from './src/world/harbor/harbor.ts'
+import {daylight} from './src/render/sky/daylight.ts'
+import {cottage} from './src/render/plaza/village.ts'
 const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 gl.setSize(innerWidth,innerHeight)
 gl.shadowMap.enabled=true

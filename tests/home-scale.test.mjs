@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {coast} from '../src/world/home.ts'
-import {landing} from '../src/world/journey.ts'
-import {resumeOnMap} from '../src/world/resume.ts'
-import {chatShortcut} from '../src/world/chat.ts'
+import {coast} from '../src/world/homes/home.ts'
+import {landing} from '../src/world/travel/journey.ts'
+import {resumeOnMap} from '../src/world/talk/resume.ts'
+import {chatShortcut} from '../src/world/talk/chat.ts'
 test('home coastline encloses two thirds of its old area and legacy variants relocate safely',()=>{
  let old=0,next=0
  for(let i=0;i<720;i++){

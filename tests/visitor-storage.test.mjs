@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {seatNames,seatRole,islandStorage,selectGuestStorage} from '../src/render/island-storage.ts'
+import {seatNames,seatRole,islandStorage,selectGuestStorage} from '../src/render/online/island-storage.ts'
 
 test('visitor keepsakes are independent on shared devices and cannot overwrite residents',()=>{
  const map=new Map()

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {sculpture} from '../../neighbor-model.ts'
+import {sculpture} from '../visual/neighbor-model.ts'
 
 // Modelling clay for newcomers: the shared rings and beads, plus one smooth
 // stroke that follows a curve. Stems, horns, tentacles and star points stay

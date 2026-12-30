@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Joiner} from '../../house-kit.ts'
+import type {Joiner} from '../../parts/house-kit.ts'
 
 // An old fishing boat, turned over, makes the roof of the tackle shop. The
 // bow points along +x; every strake is its own band and laps over the next.

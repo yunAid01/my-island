@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import garden from '../../../api/garden.js'
 import {issueProfile} from '../../../server/profile-token.js'
 import {issueVisitor} from '../../../server/guest-ticket.js'
-import {settlement} from '../../../src/world/settlement.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 import {pack,unpack} from '../../../server/village-rows.js'
 const beds=()=>[{dug:true,crop:1,watered:-1},...Array.from({length:3},()=>({dug:false,crop:-1,watered:-1}))]
 test('legacy preview drain fences new planting for both roles while original guest harvest and receipt still commit',async t=>{

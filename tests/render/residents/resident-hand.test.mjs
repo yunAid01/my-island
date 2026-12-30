@@ -4,8 +4,8 @@ import {Scene,Vector3,Group} from 'three'
 import {clubModel} from '../../../src/render/residents/club/model.ts'
 import {neighborModel} from '../../../src/render/residents/visual/neighbor-model.ts'
 import {residents} from '../../../src/world/residents/roster/neighbors.ts'
-import {playerHandForm} from '../../../src/render/player-hand.ts'
-import {snackMotion} from '../../../src/render/snack-motion.ts'
+import {playerHandForm} from '../../../src/render/people/player-hand.ts'
+import {snackMotion} from '../../../src/render/plaza/snack-motion.ts'
 
 // Count topological components within a baked sleeve without changing the
 // material/draw batching: one continuous palm, no separate finger tubes.

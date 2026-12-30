@@ -1,10 +1,10 @@
-import {worldReach} from '../src/world/home-bounds.js'
+import {worldReach} from '../src/world/homes/home-bounds.js'
 import {createHmac} from 'node:crypto'
-import {canStrike,isWeapon} from '../src/world/equipment.ts'
-import {fieldPower} from '../src/world/workbench.ts'
-import {walkingGround} from '../src/world/journey.ts'
-import {monsterMileage} from '../src/world/mileage.ts'
-import {perform} from '../src/world/settlement.ts'
+import {canStrike,isWeapon} from '../src/world/forge/equipment.ts'
+import {fieldPower} from '../src/world/forge/workbench.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {monsterMileage} from '../src/world/shops/mileage.ts'
+import {perform} from '../src/world/land/settlement.ts'
 import {locatedMonster,monsterCatalog} from './shared-monster-catalog.mjs'
 const cooldown=780,respawn=50_000,fresh=4_000
 const seats={kkuik:4,'gang-park-park-min':4,'hyoseon-hyerin':3}

@@ -40,7 +40,7 @@ test('recursive portable discovery and partition; reverse transitively follows r
 })
 test('changed plans fall back for generated, missing, config, nonliteral or unresolved dependencies',t=>{
  const {root,put}=fixture(t)
- for(const paths of [['package.json'],['src/render/atelier-data.ts'],['src/world/deleted.ts']]){
+ for(const paths of [['package.json'],['src/render/atelier/atelier-data.ts'],['src/world/deleted.ts']]){
   const result=plan(root,'changed',{paths});assert.equal(result.files.length,5);assert.ok(result.reasons.length)
  }
  put('tests/other.test.mjs','const path="./a";await import(path)')

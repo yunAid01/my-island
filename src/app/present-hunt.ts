@@ -1,7 +1,7 @@
 import type {Object3D,Vector3} from 'three'
 import {presentMiles,receivePresent,waitText,type PresentCommand,type PresentReply} from '../world/presents/present-round.js'
-import type {Settlement} from '../world/settlement.ts'
-import type {Profile} from '../render/profile.ts'
+import type {Settlement} from '../world/land/settlement.ts'
+import type {Profile} from '../render/online/profile.ts'
 import {giftHunt} from './frame/gift-hunt.ts'
 
 type Context={

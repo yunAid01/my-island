@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fish as oldFish,Cast as OldCast} from '../src/world/fishing.ts'
+import {fish as oldFish,Cast as OldCast} from '../src/world/fishing/catalog/fishing.ts'
 import {fish,Cast} from '../src/world/fishing/catalog/fishing.ts'
-import {tackle as oldTackle} from '../src/world/fishing-kit.js'
+import {tackle as oldTackle} from '../src/world/fishing/gear/fishing-kit.js'
 import {tackle} from '../src/world/fishing/gear/fishing-kit.js'
 import {selectFiles} from '../tools/repo-map.mjs'
 

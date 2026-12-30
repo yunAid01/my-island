@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Matrix4,Raycaster} from 'three'
-import {village} from '../../src/render/village.ts'
-import {rise,span} from '../../src/world/harbor.ts'
-import {gardenLane,homeLots} from '../../src/world/community.ts'
-import {allMailPosts} from '../../src/world/mailbox.ts'
-import {homeHeight} from '../../src/world/home.ts'
-import {plazaTree} from '../../src/world/walk.ts'
+import {village} from '../../src/render/plaza/village.ts'
+import {rise,span} from '../../src/world/harbor/harbor.ts'
+import {gardenLane,homeLots} from '../../src/world/talk/community.ts'
+import {allMailPosts} from '../../src/world/mail/mailbox.ts'
+import {homeHeight} from '../../src/world/homes/home.ts'
+import {plazaTree} from '../../src/world/land/walk.ts'
 
 test('paving meets each terrace porch, both lanes and the tree without floating over their thresholds',()=>{
  const home=new Scene()

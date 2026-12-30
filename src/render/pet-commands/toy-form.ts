@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {Toy} from '../../world/pet-commands/data.ts'
-import {contactShade} from '../daylight.ts'
+import {contactShade} from '../sky/daylight.ts'
 
 const dye=(color:number)=>new T.MeshStandardMaterial({color,roughness:.6})
 function ball(){

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {poolMap} from '../nightfall.ts'
-import {duskLevel} from '../window-glow.ts'
+import {poolMap} from '../sky/nightfall.ts'
+import {duskLevel} from '../parts/window-glow.ts'
 
 // The lamp of the lighthouse. Its light is thickest at the glass, melts away
 // over the water and has no edge, so it reads as mist catching the light.

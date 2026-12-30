@@ -1,4 +1,4 @@
-import type {Floor} from '../parade.ts'
+import type {Floor} from '../park/parade.ts'
 import type {Toy} from './data.ts'
 
 export type Point={x:number,z:number}

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {bridgeHalf,bridgeTop,bedUnder,iceBridge} from '../../../src/world/expedition/ice-bridge.ts'
-import {advance,ground,walkingGround} from '../../../src/world/journey.ts'
-import {islandTrees,treeBlocked} from '../../../src/world/island-trees.ts'
-import {retreatBlocked,retreatSites} from '../../../src/world/retreat-sites.ts'
-import {skylineBlocked,skylineSite} from '../../../src/world/skyline.ts'
+import {advance,ground,walkingGround} from '../../../src/world/travel/journey.ts'
+import {islandTrees,treeBlocked} from '../../../src/world/land/island-trees.ts'
+import {retreatBlocked,retreatSites} from '../../../src/world/travel/retreat-sites.ts'
+import {skylineBlocked,skylineSite} from '../../../src/world/sky/skyline.ts'
 
 const seeds=Array.from({length:14},(_,i)=>i)
 test('the ice bridge can be walked from bank to bank and back without a jump, clear of trees and buildings',()=>{

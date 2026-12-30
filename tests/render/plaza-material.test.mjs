@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Scene} from 'three'
-import {gardenWalk} from '../../src/render/garden-walk.ts'
-import {compass,plaza} from '../../src/world/plaza.ts'
+import {gardenWalk} from '../../src/render/online/garden-walk.ts'
+import {compass,plaza} from '../../src/world/plaza/plaza.ts'
 
 test('only the roundabout paving receives stone joints and the compass stays an inlay',()=>{
  const scene=new Scene();gardenWalk(scene)

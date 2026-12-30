@@ -1,13 +1,13 @@
 import type * as T from 'three'
-import {samePlace,type Pose} from '../../world/pair.ts'
+import {samePlace,type Pose} from '../../world/talk/pair.ts'
 import {petsWaitAt} from '../../world/build/waiting.ts'
-import {siruOwner,travelPetVisitors} from '../../world/travel-pet-visitors.ts'
-import type {Region} from '../../world/terrain.ts'
-import {travelPetFollowers} from '../../render/travel-pet-follow.ts'
+import {siruOwner,travelPetVisitors} from '../../world/pets/travel-pet-visitors.ts'
+import type {Region} from '../../world/land/terrain.ts'
+import {travelPetFollowers} from '../../render/travel/travel-pet-follow.ts'
 import {petSeat} from '../../render/island-wide/passengers.ts'
 import {tubeSeat} from '../../render/waterpark/tube-pets.ts'
-import {siruWorn} from '../../render/siru-rail.ts'
-import type {onlineVisitors} from '../../render/online-visitors.ts'
+import {siruWorn} from '../../render/vehicles/siru-rail.ts'
+import type {onlineVisitors} from '../../render/people/online-visitors.ts'
 
 export {travelPetVisitors}
 export function additionalCompanions(scene:T.Scene,role:number,world:string,visitors:ReturnType<typeof onlineVisitors>|null,loose=()=>false){

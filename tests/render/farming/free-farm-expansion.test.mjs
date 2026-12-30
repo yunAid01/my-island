@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
 import {Scene,Matrix4,Vector3} from 'three'
-import {settlement} from '../../../src/world/settlement.ts'
-import {tendFree,expandFree} from '../../../src/world/free-farm.ts'
-import {freeFarmView} from '../../../src/render/free-farm-view.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
+import {tendFree,expandFree} from '../../../src/world/farming/free-farm.ts'
+import {freeFarmView} from '../../../src/render/farming/free-farm-view.ts'
 const anchor={x:-30,z:-42}
 test('connected farm fills the seam and center, omits interior rails, and reuses static surface until a layout changes',()=>{
  const s=settlement(null);s.miles=500

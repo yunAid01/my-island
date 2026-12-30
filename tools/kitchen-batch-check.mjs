@@ -4,8 +4,8 @@ import {build} from 'esbuild'
 import {chromium} from 'playwright'
 
 const {outputFiles}=await build({stdin:{contents:`
- import {furnitureExtras} from './src/render/furniture-extras.ts'
- import {settlement} from './src/world/settlement.ts'
+ import {furnitureExtras} from './src/render/furniture/furniture-extras.ts'
+ import {settlement} from './src/world/land/settlement.ts'
  const s=settlement(null);s.stock=[12,5,0,3];let saves=0
  const panel=furnitureExtras({stock:()=>s,save:()=>{saves++;return true},locked:()=>false,dress(){},notice(){},taste(){}})
  window.k={s,get saves(){return saves}};panel.useExtra(16,true)

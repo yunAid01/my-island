@@ -1,7 +1,7 @@
 import * as T from 'three'
-import type {CatchRow} from '../../../world/bag.ts'
+import type {CatchRow} from '../../../world/wardrobe/bag.ts'
 import {livery} from './fish-livery.ts'
-import {trophy} from '../../trophy.ts'
+import {trophy} from '../../shops/trophy.ts'
 
 export function sideView(f:CatchRow['f']):[number,number]{
  const {kind,variation}=livery(f.name,f.color)

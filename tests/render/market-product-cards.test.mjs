@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
-import {marketOffers} from '../../src/world/market-trade.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {marketOffers} from '../../src/world/shops/market-trade.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 import {productGroups,productModel} from '../../src/render/market-square/product-model.ts'
 
 test('one model card per product retains every original offer and prices',()=>{

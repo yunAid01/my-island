@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {box,oval,group} from '../toys.ts'
-import {waterparkDeck as deck,waterparkGate as gate,waterparkCabin,waterparkSlidePoint,waterparkSlideDuration} from '../../world/waterpark.ts'
+import {box,oval,group} from '../pets/toys.ts'
+import {waterparkDeck as deck,waterparkGate as gate,waterparkCabin,waterparkSlidePoint,waterparkSlideDuration} from '../../world/waterpark/waterpark.ts'
 import {aqua,cream,coral,navy,teal,wood} from './parts.ts'
 export function gateSign(root:T.Group){
  if(typeof document==='undefined')return

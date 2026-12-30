@@ -1,5 +1,5 @@
-import type {Region} from '../../terrain.ts'
-import type {CampusWeather} from '../../campus-time.ts'
+import type {Region} from '../../land/terrain.ts'
+import type {CampusWeather} from '../../sky/campus-time.ts'
 export type PhysicalHabitat='river'|'lake'|'pond'|'sea'|'deep'
 export type FishKind='bream'|'trout'|'puffer'|'catfish'|'gar'|'eel'|'ray'|'flat'|'carp'|'guppy'|'horse'|'angler'
 export type FishCell={region:Region,physicalHabitat:PhysicalHabitat,water:'lake'|'pool'|'sea'|'deep',label:string}

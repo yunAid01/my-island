@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {supportingRoster,supportingLines} from '../src/world/supporting-residents.ts'
+import {supportingRoster,supportingLines} from '../src/world/talk/supporting-residents.ts'
 import {newcomersDay,crewPairs} from '../src/world/residents/newcomers/day.ts'
 import {newTalk} from '../src/world/residents/newcomers/talk/index.ts'
-import {ids} from '../src/world/terrain.ts'
-import {settle,residentName} from '../src/world/community.ts'
-import {chronicleProgress} from '../src/world/island-chronicle.ts'
-import {readTale,summary} from '../src/world/island-tale.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {settle,residentName} from '../src/world/talk/community.ts'
+import {chronicleProgress} from '../src/world/quests/island-chronicle.ts'
+import {readTale,summary} from '../src/world/quests/island-tale.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 const expeditions=ids.filter(id=>id!=='home')
 test('six real supporting personalities per expedition, preserving the four saved core clue identities',()=>{
  const allNames=new Set()

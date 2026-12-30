@@ -1,5 +1,5 @@
-import type {CampusTime} from './world/campus-time.ts'
-import {skyState} from './world/campus-time.ts'
+import type {CampusTime} from './world/sky/campus-time.ts'
+import {skyState} from './world/sky/campus-time.ts'
 
 // The public arrival screen and the dynamically loaded game share one clock.
 // Standalone render tools have no network or admission screen.

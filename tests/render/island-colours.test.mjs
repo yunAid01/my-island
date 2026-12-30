@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {projectFiles} from '../../tools/repo-map.mjs'
 import {Color} from 'three'
-import {palettes} from '../../src/render/land.ts'
-import {paving} from '../../src/render/surface.ts'
+import {palettes} from '../../src/render/land/land.ts'
+import {paving} from '../../src/render/parts/surface.ts'
 
 // Oklab: equal steps look equally different, whatever the hue.
 function lab(hex){

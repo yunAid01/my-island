@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {ids} from '../../src/world/terrain.ts'
-import {duelGround} from '../../src/render/duel-ground.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {duelGround} from '../../src/render/monsters/duel-ground.ts'
 
 test('the eight fighting lanes and skylines have distinct relief, even with all colour removed',()=>{
  const lanes=new Set(),skylines=new Set()

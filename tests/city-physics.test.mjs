@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {driveRide,gravity,parked,physics} from '../src/world/city-physics.ts'
-import {cityRamps,cityRides,rampSize} from '../src/world/city-rides.ts'
+import {driveRide,gravity,parked,physics} from '../src/world/city/city-physics.ts'
+import {cityRamps,cityRides,rampSize} from '../src/world/city/city-rides.ts'
 const at=(id,x,z,yaw)=>Object.assign(parked(cityRides.find(r=>r.id===id)),{x,z,yaw})
 // The long straight of 미래대로 lies along x with nothing in the way.
 const road=id=>at(id,-50,-19.5,Math.PI/2)

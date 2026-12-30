@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {guides,guideTips,josa} from '../src/world/island-guide.ts'
-import {islands} from '../src/world/islands.ts'
-import {ids} from '../src/world/terrain.ts'
+import {guides,guideTips,josa} from '../src/world/quests/island-guide.ts'
+import {islands} from '../src/world/land/islands.ts'
+import {ids} from '../src/world/land/terrain.ts'
 
 test('Korean particles follow the final consonant',()=>{
  assert.equal(josa('용암 폭포','이','가'),'용암 폭포가')

@@ -1,4 +1,4 @@
-import {sheet,type V,type Lines,hullLines,yard} from '../boat-form.ts'
+import {sheet,type V,type Lines,hullLines,yard} from '../boats/boat-form.ts'
 type Ship=ReturnType<typeof yard>
 const oak=0x9b613a,gold=0xe5ad45,dark=0x65402d,cream=0xfff3d9
 /** Thin colored relief follows the exact structural hull rather than floating. */

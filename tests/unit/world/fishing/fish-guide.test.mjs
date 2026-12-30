@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {catalog} from '../../../../src/world/bag.ts'
-import {record,donate} from '../../../../src/world/fishing.ts'
-import {fishGuide} from '../../../../src/world/fish-guide.ts'
-import {fishPrice} from '../../../../src/world/fish-sale.ts'
+import {catalog} from '../../../../src/world/wardrobe/bag.ts'
+import {record,donate} from '../../../../src/world/fishing/catalog/fishing.ts'
+import {fishGuide} from '../../../../src/world/fishing/catalog/fish-guide.ts'
+import {fishPrice} from '../../../../src/world/fishing/market/fish-sale.ts'
 
 test('a silhouette hints at actual hours, island and lengths without disclosing its name',()=>{
  const entries=catalog({},[{}],'guide')

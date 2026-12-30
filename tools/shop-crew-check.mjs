@@ -5,15 +5,15 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {shops} from '../src/world/high-street.ts'
-import {tailorSpot} from '../src/world/tailor-shop.ts'
-import {garageSpot} from '../src/world/village-garage.ts'
-import {watercraftSite} from '../src/world/watercraft-site.ts'
-import {fishingStoreDoor} from '../src/world/fishing-store.ts'
-import {flowerDoor} from '../src/world/flower-shop.ts'
-import {harbor} from '../src/world/harbor.ts'
-import {clothes} from '../src/world/player-clothes.ts'
-import {interior,interiors} from '../src/world/shop-interiors.ts'
+import {shops} from '../src/world/plaza/high-street.ts'
+import {tailorSpot} from '../src/world/shops/tailor-shop.ts'
+import {garageSpot} from '../src/world/vehicles/village-garage.ts'
+import {watercraftSite} from '../src/world/boats/watercraft-site.ts'
+import {fishingStoreDoor} from '../src/world/fishing/market/fishing-store.ts'
+import {flowerDoor} from '../src/world/shops/flower-shop.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {clothes} from '../src/world/wardrobe/player-clothes.ts'
+import {interior,interiors} from '../src/world/shops/shop-interiors.ts'
 // Walks into every shop, stands in front of goods and the keeper, and buys.
 // `node tools/shop-crew-check.mjs 1280` or `390` runs one screen size.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
@@ -52,7 +52,7 @@ async function visit(width,height){
  const miles=()=>page.evaluate(()=>window.review.home().miles)
  for(const [key,door,selector,name] of visits){
   await page.evaluate(({x,z})=>window.review.place(x,z),door)
-  await use(interiors[key].name);await page.keyboard.press('Space');await page.waitForSelector('#game.shop-open[data-shop='+key+']')
+  await use(key==='garage'?'탈것 구매점':interiors[key].name);await page.keyboard.press('Space');await page.waitForSelector('#game.shop-open[data-shop='+key+']')
   await page.waitForTimeout(500)
   await page.screenshot({path:'.local-only/inside-'+key+'-'+width+'.png'})
   assert.equal(await page.locator('dialog[open]').count(),0,'you look round before any menu opens')

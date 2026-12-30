@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {fireFx} from '../../src/render/hearth.ts'
+import {fireFx} from '../../src/render/homes/hearth.ts'
 
 test('two braziers flicker independently, reuse meshes, and go dark on expiry',()=>{
  const a=new Group(),b=new Group()

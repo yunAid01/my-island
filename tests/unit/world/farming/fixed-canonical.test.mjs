@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../../../../src/world/settlement.ts'
+import {settlement} from '../../../../src/world/land/settlement.ts'
 import {emptyFixedGarden,proposeFixedGarden} from '../../../../src/world/farming/fixed-canonical.ts'
 import {emptyFreeLedger,reconcileFreeLedger} from '../../../../src/world/farming/shared-free-ledger.ts'
 import {legacyGardenAllowed} from '../../../../server/legacy-garden-drain.js'

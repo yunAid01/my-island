@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cityFleet,vehicleAt,signalAt,walkAt,trafficLap,signalCycle,junctions,laneOf,stopLines,busStopX} from '../src/world/city-traffic.ts'
-import {cityRoads} from '../src/world/city-district.ts'
+import {cityFleet,vehicleAt,signalAt,walkAt,trafficLap,signalCycle,junctions,laneOf,stopLines,busStopX} from '../src/world/city/city-traffic.ts'
+import {cityRoads} from '../src/world/city/city-district.ts'
 const dt=.1
 const samples=(fn)=>{for(let t=0;t<trafficLap;t+=dt)fn(t)}
 const states=t=>cityFleet.map((_,i)=>vehicleAt(t,i))
@@ -106,7 +106,7 @@ test('the city bus pulls up at the avenue shelter and waits for passengers',()=>
 })
 
 test('the commuter train brakes into the central station, dwells with doors open, then pulls away',async()=>{
- const {railMotion,railAt}=await import('../src/world/city.ts')
+ const {railMotion,railAt}=await import('../src/world/city/city.ts')
  let dwell=0,open=0,prev=railMotion(0),stoppedAt=[]
  for(let t=.1;t<200;t+=.1){
   const m=railMotion(t)
@@ -125,8 +125,8 @@ test('the commuter train brakes into the central station, dwells with doors open
 })
 
 test('walkers keep to the sidewalks and start across a signalled crossing only on a steady walk light',async()=>{
- const {walkerAt,cityWalkers,walkerLap,walkerRoundTime}=await import('../src/world/city-walkers.ts')
- const {crosswalks,onCrosswalk,onRoadway}=await import('../src/world/city-signals.ts')
+ const {walkerAt,cityWalkers,walkerLap,walkerRoundTime}=await import('../src/world/city/city-walkers.ts')
+ const {crosswalks,onCrosswalk,onRoadway}=await import('../src/world/city/city-signals.ts')
  assert.ok(cityWalkers.length>=10)
  cityWalkers.forEach((_,i)=>{
   assert.ok(walkerRoundTime(i)<walkerLap-2,'walker '+i+' finishes its round inside a lap')
@@ -146,7 +146,7 @@ test('walkers keep to the sidewalks and start across a signalled crossing only o
 })
 
 test('drivers stop for anyone on a zebra crossing',async()=>{
- const {walkerAt,cityWalkers}=await import('../src/world/city-walkers.ts')
+ const {walkerAt,cityWalkers}=await import('../src/world/city/city-walkers.ts')
  let crossings=0
  for(let t=0;t<trafficLap;t+=.1){
   const cars=states(t)
@@ -166,7 +166,7 @@ test('drivers stop for anyone on a zebra crossing',async()=>{
 })
 
 test('a car brakes short of a player standing in its lane and drives on once they step aside',async()=>{
- const {CityTrafficFlow,laneOf:lane}=await import('../src/world/city-traffic.ts')
+ const {CityTrafficFlow,laneOf:lane}=await import('../src/world/city/city-traffic.ts')
  let t0=-1,car=-1
  for(let t=0;t<trafficLap&&car<0;t+=.05)states(t).forEach((s,i)=>{if(car<0&&Math.abs(s.x+62)<1&&Math.abs(s.z-lane('avenue',1))<.2&&s.speed>6){car=i;t0=t}})
  assert.ok(car>=0,'an eastbound car on the avenue')

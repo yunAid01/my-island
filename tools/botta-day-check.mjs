@@ -5,11 +5,11 @@ import {mkdir,readFile} from 'node:fs/promises'
 // Follows 보따 through their schedule, talks with one of them and listens in.
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {landscape} from './src/render/land.ts'
- import {span,rise} from './src/world/harbor.ts'
+ import {landscape} from './src/render/land/land.ts'
+ import {span,rise} from './src/world/harbor/harbor.ts'
  import {neighbors} from './src/render/residents/neighbors.ts'
- import {uiFeel} from './src/render/ui-feel.ts'
- import {talkReady} from './src/render/travel-talk-now.ts'
+ import {uiFeel} from './src/render/hud/ui-feel.ts'
+ import {talkReady} from './src/render/travel/travel-talk-now.ts'
  import {bottaLife,bottaMeetings} from './src/world/residents/botta/botta-day.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
  const world=new T.Scene();scene.add(world);landscape(world,'home',0);world.scale.set(span,rise,span)
@@ -88,8 +88,13 @@ try{
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.isOpen())
   // Listen in on a pair, then on all four.
   for(const [name,from,count] of [['pair',100,2],['four',300,4]]){
-   const [g,s]=await page.evaluate(([from,count])=>{for(let s=from;s<from+100;s++){const g=window.groups(s).find(g=>g.members.length===count);if(g&&window.groups(s+3).some(k=>k.members.join()===g.members.join()))return [g,s+2]}},[from,count])
-   const label=await page.evaluate(([s,x,z])=>window.at(s,x,z),[s,g.x+.3,g.z+2.4])
+   // A resident from elsewhere may be chatting at the same spot and is heard first,
+   // so go on to the next meeting of this size until its own prompt shows.
+   let g,s,label='',after=from
+   for(let i=0;i<6&&!(count>2?/외 둘 /:/ · .* 대화/).test(label);i++){
+    [g,s]=await page.evaluate(([from,count])=>{for(let s=from;s<from+900;s++){const g=window.groups(s).find(g=>g.members.length===count);if(g&&window.groups(s+3).some(k=>k.members.join()===g.members.join()))return [g,s+2]}},[after,count])
+    label=await page.evaluate(([s,x,z])=>window.at(s,x,z),[s,g.x+.3,g.z+2.4]);after=s+100
+   }
    assert.match(label,count>2?/외 둘 대화 살짝 엿듣기/:/ · .* 대화 살짝 엿듣기/)
    await page.evaluate(()=>{window.act();window.step(20);window.shoot()});await page.waitForTimeout(1600);await page.evaluate(()=>{window.step(8);window.shoot()});await shot(name)
    await inside('#earTalk',['#earName','p','.pages button'])

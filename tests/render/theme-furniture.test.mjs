@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Mesh} from 'three'
-import {applianceModel,animateAppliance} from '../../src/render/appliances.ts'
-import {themeUses,themeBuilds} from '../../src/render/theme-furniture.ts'
-import {indoorPlay} from '../../src/render/indoor-play.ts'
-import {furnishings} from '../../src/world/furniture.ts'
-import {furnitureThemes,themeFurniture,themeStart} from '../../src/world/theme-furniture.ts'
-import {furnitureKinds,validFurnitureRooms} from '../../src/world/furniture-stock.js'
+import {applianceModel,animateAppliance} from '../../src/render/homes/appliances.ts'
+import {themeUses,themeBuilds} from '../../src/render/homes/theme-furniture.ts'
+import {indoorPlay} from '../../src/render/room/indoor-play.ts'
+import {furnishings} from '../../src/world/furniture/furniture.ts'
+import {furnitureThemes,themeFurniture,themeStart} from '../../src/world/homes/theme-furniture.ts'
+import {furnitureKinds,validFurnitureRooms} from '../../src/world/furniture/furniture-stock.js'
 import {islandSets} from '../../src/render/furniture-sets/index.ts'
 await islandSets
 

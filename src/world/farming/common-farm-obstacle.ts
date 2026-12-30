@@ -1,6 +1,6 @@
-import {blocksDecor} from '../village-decor.ts'
-import type {Settlement} from '../settlement.ts'
-import type {Region} from '../terrain.ts'
+import {blocksDecor} from '../plaza/village-decor.ts'
+import type {Settlement} from '../land/settlement.ts'
+import type {Region} from '../land/terrain.ts'
 import type {FreePlot} from './free-farm-save.js'
 import {savedIn} from '../homestead/isle-frame.ts'
 

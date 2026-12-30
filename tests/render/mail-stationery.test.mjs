@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {postOffice} from '../../src/render/post-office.ts'
+import {postOffice} from '../../src/render/shops/post-office.ts'
 import {ui} from './post-office-fixture.mjs'
-import {mailStyles} from '../../src/world/mail-style.js'
-import {envelopeFor,stampFor} from '../../src/render/mail-stationery.ts'
+import {mailStyles} from '../../src/world/mail/mail-style.js'
+import {envelopeFor,stampFor} from '../../src/render/mail/mail-stationery.ts'
 const flush=()=>new Promise(resolve=>setImmediate(resolve))
 test('six unique stationery designs and legacy fallbacks render without user-supplied markup',()=>{
  assert.equal(mailStyles.length,6)

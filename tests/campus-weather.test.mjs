@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {campusFeed} from '../server/campus-weather.js'
-import {campusClock,koreanDate,skyState} from '../src/world/campus-time.ts'
-import {nightfall} from '../src/world/sunlight.ts'
+import {campusClock,koreanDate,skyState} from '../src/world/sky/campus-time.ts'
+import {nightfall} from '../src/world/sky/sunlight.ts'
 const now=Date.parse('2026-12-26T23:07:25Z')
 const raw={current:{time:now/1000-445,temperature_2m:-3.7,relative_humidity_2m:87,weather_code:71,
  wind_speed_10m:12,cloud_cover:90},daily:{sunrise:[now/1000-1380],sunset:[now/1000+33240]}}

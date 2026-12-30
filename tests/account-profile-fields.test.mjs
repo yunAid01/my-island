@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
 import {initialAccountProfile,splitAccountProfile,joinAccountProfile,accountWireSlot} from '../server/account-profile-fields.js'
 import {legacyAccountMigrationReport,legacyAccountSourceInventory} from '../server/account-profile-migration.js'
@@ -64,7 +64,7 @@ test('old four players require verified source migration; forged scope and produ
 })
 
 test('strict canonical client never imports stale legacy device data or treats missing profile as ready',async()=>{
- const {openProfile}=await import('../src/render/profile.ts')
+ const {openProfile}=await import('../src/render/online/profile.ts')
  const map=new Map([['kkuik.homestead.v1',JSON.stringify({...settlement(null),miles:9999})]])
  const store={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)}
  let sent=0

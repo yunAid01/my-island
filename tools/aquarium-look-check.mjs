@@ -6,9 +6,9 @@ const out=process.argv[2]??'.local-only/aquarium-look'
 await mkdir(out,{recursive:true})
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {oceanGallery} from './src/render/aquarium-gallery.ts'
- import {tankDesign} from './src/world/aquarium-design.ts'
- import {fish} from './src/world/fishing.ts'
+ import {oceanGallery} from './src/render/fishing/aquarium/aquarium-gallery.ts'
+ import {tankDesign} from './src/world/fishing/aquarium/aquarium-design.ts'
+ import {fish} from './src/world/fishing/catalog/fishing.ts'
  const g=oceanGallery(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);document.body.append(renderer.domElement)
  const stock=['참돔','오로라가오리','청보리송사리'].map(name=>fish.find(f=>f.name===name)).filter(Boolean)

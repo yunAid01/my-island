@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {yardView} from '../../src/render/yard-view.ts'
-import {yardBook} from '../../src/render/yard-book.ts'
-import {span,rise} from '../../src/world/harbor.ts'
-import {yardCell,cellSize} from '../../src/world/yard.ts'
+import {yardView} from '../../src/render/homes/yard-view.ts'
+import {yardBook} from '../../src/render/homes/yard-book.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
+import {yardCell,cellSize} from '../../src/world/homes/yard.ts'
 
 test('a piece from the old yard shows and blocks only once it is on a square',()=>{
  const home=new T.Scene(),book=yardBook(null)

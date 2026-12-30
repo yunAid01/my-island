@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {openProfile} from '../src/render/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {validProfile} from '../server/profile-state.js'
-import {readPose} from '../src/world/pair.ts'
-import {petCloset} from '../src/render/pet-closet.ts'
-import {outfitFor,rosters,validOutfits} from '../src/world/pet-looks.ts'
+import {readPose} from '../src/world/talk/pair.ts'
+import {petCloset} from '../src/render/pets/pet-closet.ts'
+import {outfitFor,rosters,validOutfits} from '../src/world/pets/pet-looks.ts'
 
 const pose={zone:'home',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0}
 function storage(){

@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
-import {villageGarage} from '../../src/render/village-garage.ts'
-import {garageCenter,garageBlocked,garageSpot} from '../../src/world/village-garage.ts'
-import {span,rise} from '../../src/world/journey.ts'
+import {villageGarage} from '../../src/render/vehicles/village-garage.ts'
+import {garageCenter,garageBlocked,garageSpot} from '../../src/world/vehicles/village-garage.ts'
+import {span,rise} from '../../src/world/travel/journey.ts'
 
 function fixture(){
  const home=new Scene()

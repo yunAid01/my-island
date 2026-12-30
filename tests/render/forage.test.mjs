@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Matrix4,Scene} from 'three'
-import {life} from '../../src/render/life.ts'
-import {forageSites,gather,regrow} from '../../src/world/forage.ts'
-import {span} from '../../src/world/harbor.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {forageSites,gather,regrow} from '../../src/world/nature/forage.ts'
+import {span} from '../../src/world/harbor/harbor.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 
 test('picking hides the actual stem, petals and mushroom clump and restores the same geometry on regrowth',t=>{
  const scene=new Scene(),s=settlement(null),sites=forageSites()

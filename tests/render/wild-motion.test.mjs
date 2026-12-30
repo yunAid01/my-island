@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Scene,Vector3} from 'three'
-import {ids} from '../../src/world/terrain.ts'
-import {monster,braceMonster} from '../../src/render/monster.ts'
-import {ride} from '../../src/render/ride.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {monster,braceMonster} from '../../src/render/monsters/monster.ts'
+import {ride} from '../../src/render/vehicles/ride.ts'
 
 test('the first hammer stroke has a wind-up, contact and recovery independent of login time',()=>{
  for(const id of ids)for(const variant of [0,1]){

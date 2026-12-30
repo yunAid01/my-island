@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {fish} from '../../world/fishing/catalog/fishing.ts'
-import {trophy} from '../trophy.ts'
-import {group} from '../toys.ts'
+import {trophy} from '../shops/trophy.ts'
+import {group} from '../pets/toys.ts'
 
 export type Specimen=(typeof fish)[number]
 type Place={x:number,y:number,z:number}

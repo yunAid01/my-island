@@ -8,7 +8,7 @@ await mkdir(out,{recursive:true})
 // profile saves and all network connections. The stage is not the full island.
 const js=await build({bundle:true,write:false,format:'iife',platform:'browser',stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
 import * as T from 'three'
-import {selectGuestStorage,storageKey} from './src/render/island-storage.ts'
+import {selectGuestStorage,storageKey} from './src/render/online/island-storage.ts'
 import {clubHouses} from './src/render/residents/club/houses.ts'
 import {newcomers} from './src/render/residents/club/newcomers.ts'
 import {openHill} from './src/render/highland/index.ts'
@@ -16,8 +16,8 @@ import {paper} from './src/render/isle-map/background.ts'
 import {projection} from './src/render/isle-map/shared.ts'
 import {clubAt} from './src/world/residents/club/days.ts'
 import {hillHamletHomes,hillHamletMode} from './src/world/residents/club/hill-hamlet.ts'
-import {homeHeight} from './src/world/home.ts'
-import {span,rise} from './src/world/harbor.ts'
+import {homeHeight} from './src/world/homes/home.ts'
+import {span,rise} from './src/world/harbor/harbor.ts'
 selectGuestStorage(-1)
 const scene=new T.Scene(),home=new T.Group();home.scale.set(span,rise,span);scene.add(home)
 scene.background=new T.Color(0xadd7de)

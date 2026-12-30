@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {interior} from '../../world/shop-interiors.ts'
-import {joiner,type Joiner} from '../house-kit.ts'
+import {interior} from '../../world/shops/shop-interiors.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
 
-import {wallSign} from '../shop-room.ts'
+import {wallSign} from '../shops/shop-room.ts'
 import {lathe,rocks} from '../plaza-gardens/plants.ts'
 import {bubbles,lightOn,surface} from './aquarium-water.ts'
 import {blue,brass,stone} from './masonry.ts'

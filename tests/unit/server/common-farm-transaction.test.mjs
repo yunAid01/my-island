@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {commonFarm,commonScope} from '../../../server/common-farm-transaction.js'
 import {unpack,pack} from '../../../server/village-rows.js'
-import {settlement} from '../../../src/world/settlement.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 import {tendFree} from '../../../src/world/farming/free-farm.ts'
 
 const spot={x:-30,z:-39}

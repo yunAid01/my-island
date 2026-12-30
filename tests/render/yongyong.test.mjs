@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Group} from 'three'
-import {plazaDragon} from '../../src/render/plaza-dragon.ts'
-import {petTeams} from '../../src/render/pet-teams.ts'
-import {movePetTeams} from '../../src/render/pet-trails.ts'
+import {plazaDragon} from '../../src/render/plaza/plaza-dragon.ts'
+import {petTeams} from '../../src/render/pets/pet-teams.ts'
+import {movePetTeams} from '../../src/render/pets/pet-trails.ts'
 
 test('YongYong’s reference features survive a hood change, except the covered ears',()=>{
  const dragon=plazaDragon(new Scene())

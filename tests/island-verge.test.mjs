@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {islandVerge,laneAt,skyBank,skyStream,trailField} from '../src/world/island-verge.ts'
-import {islandPaths} from '../src/world/island-paths.ts'
-import {islandTrees} from '../src/world/island-trees.ts'
-import {lavaFlow} from '../src/world/lava-flow.ts'
+import {islandVerge,laneAt,skyBank,skyStream,trailField} from '../src/world/land/island-verge.ts'
+import {islandPaths} from '../src/world/land/island-paths.ts'
+import {islandTrees} from '../src/world/land/island-trees.ts'
+import {lavaFlow} from '../src/world/land/lava-flow.ts'
 
 const islands=['lava','sky','ice','amazon','deep','desert','squirrel','moon']
 test('verge plants keep off lanes, buildings, trunks, molten rock and sky streams',()=>{

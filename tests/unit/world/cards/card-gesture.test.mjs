@@ -28,7 +28,7 @@ test('a stale or partial order falls back to the dealt order',()=>{
  assert.deepEqual(seenOrder(4,{order:[2,0,1]}),[0,1,2,3]);assert.deepEqual(seenOrder(2),[0,1])
 })
 test('a raised card travels with the public pose, and nothing but positions fits in it',async()=>{
- const {publicPose,readPose}=await import('../../../../src/world/pair.ts')
+ const {publicPose,readPose}=await import('../../../../src/world/talk/pair.ts')
  const table={cards:'0123456789abcdef-room',rev:3,lift:[2],mix:1,order:[1,0,2]}
  const pose={role:1,zone:'travel',park:true,seed:0,x:5,y:0,z:4,yaw:0,action:'',age:0,wave:false,table}
  assert.deepEqual(readPose(JSON.parse(JSON.stringify(publicPose(pose))),0,true)?.table,table)

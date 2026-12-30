@@ -4,7 +4,7 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {viewYaw} from '../src/world/view.ts'
+import {viewYaw} from '../src/world/land/view.ts'
 
 const source=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const font=await readFile('web/Jua-Regular.woff2')

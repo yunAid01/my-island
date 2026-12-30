@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {joiner,type Joiner} from '../house-kit.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
 
 // The garage wears the face of a big old car: round fenders and headlamps each
 // side of the shutter, which reads as the grille, and a windscreen upstairs.

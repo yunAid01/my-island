@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {openProfile} from '../../../src/render/profile.ts'
+import {openProfile} from '../../../src/render/online/profile.ts'
 import handler from '../../../api/common-farm.js'
 
 async function rig(){

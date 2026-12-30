@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {patterns} from '../src/render/patterns.ts'
+import {patterns} from '../src/render/parts/patterns.ts'
 
 test('tailoring narrows at the collar and turns forward at the toe',()=>{
  function rings(part){

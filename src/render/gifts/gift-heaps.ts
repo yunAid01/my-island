@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {joiner} from '../house-kit.ts'
+import {joiner} from '../parts/house-kit.ts'
 import {pickedProduce} from '../farming/crops.ts'
 import type {BarrelKind} from '../../world/gifts/gift-store.js'
 

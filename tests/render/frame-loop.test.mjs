@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {plazaFir,frameFir} from '../../src/render/plaza-fir.ts'
-import {islandChat} from '../../src/render/chat.ts'
-import {plazaTree} from '../../src/world/walk.ts'
-import {yardCenter} from '../../src/world/boksul-yard.ts'
+import {plazaFir,frameFir} from '../../src/render/plants/plaza-fir.ts'
+import {islandChat} from '../../src/render/talk/chat.ts'
+import {plazaTree} from '../../src/world/land/walk.ts'
+import {yardCenter} from '../../src/world/homes/boksul-yard.ts'
 
 test('plazaFir skips bulb GPU uploads while hidden behind the nursery view and refreshes once visible',()=>{
  const scene=new T.Scene()

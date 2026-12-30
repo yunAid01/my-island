@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {newTalk} from '../src/world/residents/newcomers/talk/index.ts'
 import {crewLikes,crewPairs,crewSize,newcomersDay} from '../src/world/residents/newcomers/day.ts'
-import {islandLife,lifeCycle} from '../src/world/island-life.ts'
-import {overhearing,readScene,telling} from '../src/world/travel-talk.ts'
-import {settle} from '../src/world/community.ts'
+import {islandLife,lifeCycle} from '../src/world/quests/island-life.ts'
+import {overhearing,readScene,telling} from '../src/world/talk/travel-talk.ts'
+import {settle} from '../src/world/talk/community.ts'
 
 const isles=['lava','ice','desert','amazon','sky','deep','moon','squirrel']
 const noon={hour:'day',season:'겨울',weekend:false},gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)

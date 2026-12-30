@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Scene,Mesh,SphereGeometry,MeshBasicMaterial,Fog,Color,HemisphereLight,DirectionalLight} from 'three'
 
 test('꾸버랜드 keeps its noon look by day and turns to a starry night on the Korean clock',async()=>{
- const {parkNight}=await import('../../src/render/park-night.ts')
+ const {parkNight}=await import('../../src/render/park/park-night.ts')
  const s=new Scene();s.fog=new Fog(0xaee7e6,72,137);s.background=new Color(0x9ee5ed)
  const dome=new Mesh(new SphereGeometry(1),new MeshBasicMaterial({vertexColors:true}));dome.name='park-sky';s.add(dome)
  const meadow=new Mesh(new SphereGeometry(1),new MeshBasicMaterial({vertexColors:true}));meadow.name='park-meadow-marks';s.add(meadow)
@@ -23,8 +23,8 @@ test('꾸버랜드 keeps its noon look by day and turns to a starry night on the
 
 
 test('night lighting stays one merged draw with inward-facing entrance and connected bunting pools',async()=>{
- const {parkNight}=await import('../../src/render/park-night.ts')
- const {buntingPosts}=await import('../../src/world/park-footprints.ts')
+ const {parkNight}=await import('../../src/render/park/park-night.ts')
+ const {buntingPosts}=await import('../../src/world/park/park-footprints.ts')
  const s=new Scene(),sky=new HemisphereLight(),sun=new DirectionalLight();sun.position.set(0,20,10);s.add(sky,sun)
  const n=parkNight(s,sky,sun),pool=s.getObjectByName('park-lamp-pools')
  const pos=pool.geometry.getAttribute('position'),centers=[]

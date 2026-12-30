@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {ids} from '../../src/world/terrain.ts'
-import {passage} from '../../src/world/passage.ts'
-import {crossing} from '../../src/render/crossing.ts'
-import {voyageVistas} from '../../src/render/voyage-vistas.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {passage} from '../../src/world/park/passage.ts'
+import {crossing} from '../../src/render/land/crossing.ts'
+import {voyageVistas} from '../../src/render/voyage-vistas/scene.ts'
 
 test('the eight crossings have three different, animated landmarks clear of the vehicle lane',()=>{
  const names=new Set()

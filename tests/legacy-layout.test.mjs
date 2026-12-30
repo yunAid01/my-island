@@ -1,15 +1,15 @@
-import {canTill,tendFree} from '../src/world/free-farm.ts'
-import {changeDecor} from '../src/world/village-decor.ts'
+import {canTill,tendFree} from '../src/world/farming/free-farm.ts'
+import {changeDecor} from '../src/world/plaza/village-decor.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {legacyLayoutEnabled,legacyLayoutClear,legacyLayoutReady} from '../server/legacy-layout.js'
-import {selectGuestStorage,storageKey} from '../src/render/island-storage.ts'
+import {selectGuestStorage,storageKey} from '../src/render/online/island-storage.ts'
 import {hillHamletMode} from '../src/world/residents/club/hill-hamlet.ts'
-import {westStationLayout} from '../src/world/city.ts'
-import {clearTownGround} from '../src/world/new-town.ts'
+import {westStationLayout} from '../src/world/city/city.ts'
+import {clearTownGround} from '../src/world/plaza/new-town.ts'
 import {mapGuides} from '../src/render/isle-map/guide-data.ts'
 import {hillHamletHomes} from '../src/world/residents/club/hill-hamlet.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 
 test('verified legacy layout preserves all four storage namespaces and excludes other worlds',()=>{
  try{

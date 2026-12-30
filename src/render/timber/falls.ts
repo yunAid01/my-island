@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {farmDuration} from '../../world/farming/farm-motion.ts'
-import {treeFall} from '../settlement-view.ts'
+import {treeFall} from '../homes/settlement-view.ts'
 
 type Spot={x:number,y:number,z:number,size:number,turn:number}
 // A few trees can come down at once: yours and your friends'. Each borrows one

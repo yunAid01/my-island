@@ -1,10 +1,10 @@
 import {playMenuDocument} from './helpers/play-menu-dom.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {playNames} from '../src/world/play.ts'
-import {danceStep,isDance} from '../src/world/dance.ts'
-import {playMenu} from '../src/render/play-menu.ts'
-import {readPose} from '../src/world/pair.ts'
+import {playNames} from '../src/world/fair/play.ts'
+import {danceStep,isDance} from '../src/world/quests/dance.ts'
+import {playMenu} from '../src/render/hud/play-menu.ts'
+import {readPose} from '../src/world/talk/pair.ts'
 
 const dances=['dance','twirl','disco']
 test('three numbered dances keep the original wire action, each with its own mirrored score',()=>{

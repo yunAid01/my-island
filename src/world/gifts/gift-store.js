@@ -1,4 +1,4 @@
-import {placeReach} from '../home-bounds.js'
+import {placeReach} from '../homes/home-bounds.js'
 // Gifts waiting in the village's barrels, shared by the server and by local play.
 // Every giver and every taker counts upwards, so a message that is sent twice, or
 // an answer that never arrives, can neither copy a gift nor lose one.

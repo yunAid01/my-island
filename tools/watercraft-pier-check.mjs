@@ -5,9 +5,9 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {harbor} from '../src/world/harbor.ts'
-import {clubBerths,clubDock,clubGateApproach,watercraftSite} from '../src/world/watercraft-site.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {clubBerths,clubDock,clubGateApproach,watercraftSite} from '../src/world/boats/watercraft-site.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 
 // Fixture starts on public pier; every subsequent move uses actual game input.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')

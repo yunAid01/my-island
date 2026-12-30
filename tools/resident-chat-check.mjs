@@ -5,15 +5,15 @@ import {mkdir,readFile} from 'node:fs/promises'
 // Drives the five neighbours through their shared schedule and listens in on them.
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {landscape} from './src/render/land.ts'
- import {landmarks} from './src/render/landmarks.ts'
- import {span,rise} from './src/world/harbor.ts'
- import {pier} from './src/render/pier.ts'
- import {fishingPool} from './src/render/pond.ts'
- import {village} from './src/render/village.ts'
+ import {landscape} from './src/render/land/land.ts'
+ import {landmarks} from './src/render/quests/landmarks.ts'
+ import {span,rise} from './src/world/harbor/harbor.ts'
+ import {pier} from './src/render/sea/pier.ts'
+ import {fishingPool} from './src/render/sea/pond.ts'
+ import {village} from './src/render/plaza/village.ts'
  import {neighbors} from './src/render/residents/neighbors.ts'
- import {uiFeel} from './src/render/ui-feel.ts'
- import {talkReady} from './src/render/travel-talk-now.ts'
+ import {uiFeel} from './src/render/hud/ui-feel.ts'
+ import {talkReady} from './src/render/travel/travel-talk-now.ts'
  import {residentLife,gathering} from './src/world/residents/life/resident-life.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
  const world=new T.Scene();scene.add(world);landscape(world,'home',0);landmarks(world,'home',0);pier(world,'home',0);const ripple=fishingPool(world,'home',0);world.scale.set(span,rise,span)

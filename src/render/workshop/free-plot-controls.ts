@@ -1,6 +1,6 @@
 import {savedIn,worldIn} from '../../world/homestead/isle-frame.ts'
 import {canTill,findFree,freeSpot,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
-import {crops,produceName,stage} from '../../world/settlement.ts'
+import {crops,produceName,stage} from '../../world/land/settlement.ts'
 import type {Task} from '../../world/farming/meadow.ts'
 import {farmContact} from '../../world/farming/farm-motion.ts'
 import type {Host,WorkshopState} from './contracts.ts'

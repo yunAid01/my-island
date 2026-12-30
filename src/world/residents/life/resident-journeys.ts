@@ -1,8 +1,8 @@
 import {gateShut} from '../../island-rail/timetable.ts'
 import {railCrossings} from '../../island-rail/route.ts'
-import {homeLots} from '../../community.ts'
+import {homeLots} from '../../talk/community.ts'
 import {friendPorch} from '../club/homes.ts'
-import {span} from '../../scale.ts'
+import {span} from '../../land/scale.ts'
 import {stroll,walkPace,type Spot} from './resident-outings.ts'
 import type {Path} from './resident-ground.ts'
 

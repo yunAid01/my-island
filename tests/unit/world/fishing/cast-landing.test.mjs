@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {basins,depthAt} from '../../../../src/world/basins.ts'
-import {waterTarget,maxCastDrop} from '../../../../src/world/waters.ts'
-import {walkingGround} from '../../../../src/world/journey.ts'
-import {tideLine} from '../../../../src/world/marina.ts'
+import {basins,depthAt} from '../../../../src/world/land/basins.ts'
+import {waterTarget,maxCastDrop} from '../../../../src/world/waterpark/waters.ts'
+import {walkingGround} from '../../../../src/world/travel/journey.ts'
+import {tideLine} from '../../../../src/world/harbor/marina.ts'
 
 test('a line thrown at a pond lands in it from every bank and every distance',()=>{
  for(const b of basins)if(b.id!=='deep')for(let i=0;i<24;i++)for(const back of [.7,1.4,2.2]){

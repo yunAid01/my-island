@@ -1,5 +1,5 @@
-import type {Region} from '../../../terrain.ts'
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {Region} from '../../../land/terrain.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 import {lava} from './lava.ts'
 import {ice} from './ice.ts'
 import {desert} from './desert.ts'

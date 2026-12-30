@@ -1,4 +1,4 @@
-import type {Weapon} from '../equipment.ts'
+import type {Weapon} from '../forge/equipment.ts'
 import {contact} from './beat.ts'
 
 /** One key of a move. Angles are radians in the fighter's own space: the blade

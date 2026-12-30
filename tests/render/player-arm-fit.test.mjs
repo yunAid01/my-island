@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Matrix4,Quaternion} from 'three'
-import {friend} from '../../src/render/friends.ts'
+import {friend} from '../../src/render/people/friends.ts'
 import {dressPlayer} from '../../src/render/player-clothes.ts'
-import {applyAvatar} from '../../src/render/player-avatar.ts'
-import {friendAvatars} from '../../src/world/avatar.ts'
-import {palmSocket,relaxedArmLength} from '../../src/render/player-arm-fit.ts'
+import {applyAvatar} from '../../src/render/people/player-avatar.ts'
+import {friendAvatars} from '../../src/world/wardrobe/avatar.ts'
+import {palmSocket,relaxedArmLength} from '../../src/render/people/player-arm-fit.ts'
 const arms=root=>root.getObjectByName('portrait-body').children.filter(o=>Math.abs(o.position.x)===.377)
 const palm=arm=>arm.children.find(m=>m.geometry?.name.startsWith('player-hand-'))
 const handCentre=arm=>{const hand=palm(arm),m=new Matrix4();hand.getMatrixAt(0,m);return new Vector3().setFromMatrixPosition(m).applyMatrix4(hand.matrix)}

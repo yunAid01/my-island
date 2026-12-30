@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mailSession,promptMailProof} from '../../src/render/mail-unlock.ts'
+import {mailSession,promptMailProof} from '../../src/render/mail/mail-unlock.ts'
 const synthetic='synthetic-test-mail-'+ 'x'.repeat(32)
 const challenge=()=>Response.json({code:'mail-proof-required'},{status:403})
 const request={op:'villageRead'}

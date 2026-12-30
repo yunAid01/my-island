@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {route,stride,checkedStride,bufferedRoute} from '../src/world/footpath.ts'
-import {ground,landing,span} from '../src/world/journey.ts'
-import {trees} from '../src/world/walk.ts'
-import {settle} from '../src/world/community.ts'
-import {pond} from '../src/world/waters.ts'
+import {route,stride,checkedStride,bufferedRoute} from '../src/world/land/footpath.ts'
+import {ground,landing,span} from '../src/world/travel/journey.ts'
+import {trees} from '../src/world/land/walk.ts'
+import {settle} from '../src/world/talk/community.ts'
+import {pond} from '../src/world/waterpark/waters.ts'
 
 test('walk around walls without skipping turns or moving a stationary actor',()=>{
  const ok=(x,z)=>Math.abs(x-2)>.5||Math.abs(z)>2

@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {box,shape,group,batch} from '../toys.ts'
-import {waterparkDeck as deck} from '../../world/waterpark.ts'
-import {bucketCycle,bucketTilt,splashIsland as isle,splashMushrooms,splashTower as tower} from '../../world/waterpark-west.ts'
+import {box,shape,group,batch} from '../pets/toys.ts'
+import {waterparkDeck as deck} from '../../world/waterpark/waterpark.ts'
+import {bucketCycle,bucketTilt,splashIsland as isle,splashMushrooms,splashTower as tower} from '../../world/waterpark/waterpark-west.ts'
 import {aqua,coral,cream,navy,poolClock,teal,wood} from './parts.ts'
 
 const tube=new T.CylinderGeometry(1,1,1,16)

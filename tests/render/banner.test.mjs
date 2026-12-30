@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {pier} from '../../src/render/pier.ts'
-import {ids,names} from '../../src/world/terrain.ts'
+import {pier} from '../../src/render/sea/pier.ts'
+import {ids,names} from '../../src/world/land/terrain.ts'
 test('the named cloth on each pier moves independently of its fixed edge',()=>{
  for(const [i,id] of ids.entries()){
   const root=new Group(),update=pier(root,id,0)

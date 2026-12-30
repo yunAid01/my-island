@@ -1,6 +1,6 @@
-import {isSeat} from '../house-lots.ts'
+import {isSeat} from '../homes/house-lots.ts'
 import {validRound,type Invitation,type Search,type Hiding} from './hide-seek.ts'
-import type {Pose} from '../pair.ts'
+import type {Pose} from '../talk/pair.ts'
 import {ownerOf,petAt,emptyHands,validRecall,type Dash,type Recall} from './pet-dash.ts'
 import {validLure,type Lure} from './pet-lure.ts'
 export type Game=Dash|Recall|Invitation|Search|Hiding|Lure

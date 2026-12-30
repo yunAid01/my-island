@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {hairPart,portraitParts} from '../../../src/render/residents/visual/neighbor-model.ts'
 import {residents} from '../../../src/world/residents/roster/neighbors.ts'
-import {grainTile} from '../../../src/render/material-grain.ts'
+import {grainTile} from '../../../src/render/parts/material-grain.ts'
 
 const cuts=['long','curl','bun','pony','braid','bob','bangs','short']
 test('skin does not break through the crown above either temple when viewed from behind',()=>{

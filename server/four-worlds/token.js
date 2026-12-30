@@ -1,5 +1,5 @@
 import {createHmac,timingSafeEqual} from 'node:crypto'
-import {isFourWorld,fourWorlds} from '../../src/world/four-worlds.js'
+import {isFourWorld,fourWorlds} from '../../src/world/accounts/four-worlds.js'
 const day=86400000,uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
 const env=()=>process.env.VERCEL_ENV??'test'
 const sign=(key,kind,parts)=>createHmac('sha256',key).update(JSON.stringify(['four-worlds-v1',kind,env(),...parts])).digest('base64url')

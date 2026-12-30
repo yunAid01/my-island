@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group} from 'three'
 import {petVisitorsFrame} from '../../src/render/theme-park/visitors.ts'
-import {petParkSite,petParkIdentity} from '../../src/world/park-pet-play.ts'
-import {travelPetVisitors} from '../../src/world/travel-pet-visitors.ts'
+import {petParkSite,petParkIdentity} from '../../src/world/park/park-pet-play.ts'
+import {travelPetVisitors} from '../../src/world/pets/travel-pet-visitors.ts'
 
 test('toy occupants and following overflow are mutually exclusive for four owners, including Siru',()=>{
  const scene=new Scene(),deck=new Group(),actors=new Map()

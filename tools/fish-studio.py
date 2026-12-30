@@ -63,6 +63,6 @@ for i,(name,rows) in enumerate(studies.items()):
     obj.location=(i%4*1.53,0,-(i//4)*1.29)
     packed=b''.join(struct.pack('<hhh',*(round(a*10000) for a in (v.co.x,v.co.z,-v.co.y))) for v in mesh.vertices)
     forms[name]=base64.b64encode(packed).decode()
-out=root/'src/render/fish-forms.ts'
+out=root/'src/render/fishing/fish-forms.ts'
 write_groups(out,forms,'fishForms','ring')
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'fish-studio.blend'),copy=True)

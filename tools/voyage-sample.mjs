@@ -1,7 +1,7 @@
 import {Group,Vector3} from 'three'
-import {ids} from '../src/world/terrain.ts'
-import {voyageVistas} from '../src/render/voyage-vistas.ts'
-import {routeEffects} from '../src/render/route-effects.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {voyageVistas} from '../src/render/voyage-vistas/scene.ts'
+import {routeEffects} from '../src/render/atlas/route-effects.ts'
 
 // Export the actual position/color/index buffers, including hinge transforms.
 // Pipe to a temporary JSON file for tools/voyage-review.py.

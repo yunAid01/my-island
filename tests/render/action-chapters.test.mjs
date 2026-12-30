@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {questChapters,chapterStyle,chapterIndex} from '../../src/render/quest-chapters.ts'
+import {questChapters,chapterStyle,chapterIndex} from '../../src/render/quests/quest-chapters.ts'
 
 test('paper tabs show one section at a time and return to the first available section when a group disappears',t=>{
  const old={document:globalThis.document,HTMLDetailsElement:globalThis.HTMLDetailsElement,matchMedia:globalThis.matchMedia}
@@ -23,7 +23,7 @@ test('paper tabs show one section at a time and return to the first available se
  assert.equal(rows[0].hidden,false)
  assert.equal(nav.children[0]['aria-current'],'true')
 })
-import {actionPage,actionPageSize} from '../../src/render/bounded-actions.ts'
+import {actionPage,actionPageSize} from '../../src/render/draw/bounded-actions.ts'
 test('quest index includes only existing action chapters and retains both optional living journals',()=>{
  assert.deepEqual(questChapters(0,0,0,false),[])
  assert.deepEqual(questChapters(2,0,8,true).map(({key,count})=>[key,count]),[['ready',2],['done',8],['life-evaluation',undefined],['life-journey',undefined]])

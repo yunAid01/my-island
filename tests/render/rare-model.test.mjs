@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3} from 'three'
-import {atelierMesh} from '../../src/render/atelier.ts'
-import {rareModel} from '../../src/render/rare-model.ts'
+import {atelierMesh} from '../../src/render/atelier/atelier.ts'
+import {rareModel} from '../../src/render/forge/rare-model.ts'
 
 const blades={sword:['lava','amazon','desert','moon'],spear:['ice','sky','deep','squirrel']}
 

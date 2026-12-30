@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {homeSolid} from '../../src/world/homestead/sites.ts'
 import {capeTreeBlocked} from '../../src/world/homestead/cape-trees.ts'
 import {nearYardFence} from '../../src/world/homestead/yard-fence.ts'
-import {walkingGround} from '../../src/world/journey.ts'
-import {publicPose,readPose} from '../../src/world/pair.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
+import {publicPose,readPose} from '../../src/world/talk/pair.ts'
 import {validLoose} from '../../src/world/pet-home/loose.ts'
 import {isGame,meadows,planRoam} from '../../src/world/pet-home/roam.ts'
 import {onFloor,petHouseSolid,petSpot,petSpots,toHouse} from '../../src/world/pet-home/spot.ts'
-import {travelPetVisitors} from '../../src/world/travel-pet-visitors.ts'
+import {travelPetVisitors} from '../../src/world/pets/travel-pet-visitors.ts'
 
 const ground=(x,z)=>walkingGround('home',0,x,z),taken=(x,z)=>homeSolid(x,z)||capeTreeBlocked(x,z),islets=[0,1,2,3]
 const lawn=(x,z)=>taken(x,z)||nearYardFence(x,z,.5)?null:ground(x,z)

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ground} from '../src/world/journey.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {starterYard,validYard,changeYard,yardCell,cellAt,blocksYard,recipes} from '../src/world/yard.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {starterYard,validYard,changeYard,yardCell,cellAt,blocksYard,recipes} from '../src/world/homes/yard.ts'
 
 test('three gifts are ready and moving or returning furniture never costs more',()=>{
  const yard=starterYard(),home=settlement(null)
@@ -59,7 +59,7 @@ test('both houses have 32 flat planting spots, a clear entrance and no shared ob
 })
 
 test('decorative spawns stay out of the yard and the last path segment follows the reserved column',async()=>{
- const {habitat}=await import('../src/world/biome.ts')
+ const {habitat}=await import('../src/world/land/biome.ts')
  const {homeRoads,doorPaths}=await import('../src/world/homestead/roads.ts')
  const points=habitat('home',0)
  for(const role of [0,1]){

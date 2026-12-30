@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {brazierSlot,burning,changeFire,fireDuration} from '../src/world/hearth.ts'
+import {brazierSlot,burning,changeFire,fireDuration} from '../src/world/homes/hearth.ts'
 
 test('one stick of kindling burns for ten real minutes across reloads, with no double spend',()=>{
  const yard=Array(20).fill(null),home={wood:2},now=1000000000

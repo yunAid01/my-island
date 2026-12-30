@@ -1,5 +1,5 @@
-import type {Interior,Stand} from '../shop-interiors.ts'
-import type {Helper} from '../plaza-gardens.ts'
+import type {Interior,Stand} from '../shops/shop-interiors.ts'
+import type {Helper} from '../plaza/plaza-gardens.ts'
 
 // The aquarium indoors: a long entrance hall of jellyfish and little coves,
 // the glass tunnel through the reef, and the great tank at the far end.

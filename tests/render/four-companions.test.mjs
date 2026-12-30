@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group} from 'three'
-import {travelPetFollowers} from '../../src/render/travel-pet-follow.ts'
-import {travelPetVisitors} from '../../src/world/travel-pet-visitors.ts'
+import {travelPetFollowers} from '../../src/render/travel/travel-pet-follow.ts'
+import {travelPetVisitors} from '../../src/world/pets/travel-pet-visitors.ts'
 import {additionalCompanions} from '../../src/app/motion/additional-companions.ts'
 
 test('four near players retain distinct pets and one Siru, then hide disconnected or different-zone followers',()=>{

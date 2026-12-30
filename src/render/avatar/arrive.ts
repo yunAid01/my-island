@@ -1,4 +1,4 @@
-import type {DrawnAvatar} from '../../world/avatar.ts'
+import type {DrawnAvatar} from '../../world/wardrobe/avatar.ts'
 
 // The drawn cast comes with the later part of the game. Until it is here the
 // player simply keeps their own face.

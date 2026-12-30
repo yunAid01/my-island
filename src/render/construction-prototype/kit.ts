@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {box,oval,shape,group,batch} from '../toys.ts'
+import {box,oval,shape,group,batch} from '../pets/toys.ts'
 import {items,type ItemKind} from '../../world/construction/catalog.ts'
 const wood=0xa2774c,oak=0x68492e,cream=0xffe6c3,leaf=0x68a860,rose=0xe3a5a2,stone=0xb4aaa0,dark=0x394954
 const cylinder=new T.CylinderGeometry(.5,.5,1,12)

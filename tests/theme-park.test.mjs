@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readPark,changeRide,parkPads,price,earnTickets,parkClear,parkGoal} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
+import {readPark,changeRide,parkPads,price,earnTickets,parkClear,parkGoal} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
 
 test('new parks can build without grinding, reuse tickets and cannot exploit replacement',()=>{
  const p=readPark(null),before=p.tickets

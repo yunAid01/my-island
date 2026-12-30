@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Quaternion,Scene,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
+import {friend} from '../../src/render/people/friends.ts'
 
 test('both characters hold one tool at the mitten through turns, waves and steps',()=>{
  for(const park of [false,true]){

@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {plazaBenches,plazaPlanters} from '../../world/plaza.ts'
-import {atelierMesh} from '../atelier.ts'
+import {plazaBenches,plazaPlanters} from '../../world/plaza/plaza.ts'
+import {atelierMesh} from '../atelier/atelier.ts'
 import {railJoiner,turned} from '../island-rail/parts.ts'
-import {repeatScenery} from '../repeat-scenery.ts'
-import {firedStone} from '../material-grain.ts'
+import {repeatScenery} from '../draw/repeat-scenery.ts'
+import {firedStone} from '../parts/material-grain.ts'
 
 const iron=0x285c55,trim=0x428677,brass=0xe6ab50
 

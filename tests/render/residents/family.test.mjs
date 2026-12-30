@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {familyModel} from '../../../src/render/residents/family/people.ts'
 import {flowerModel} from '../../../src/render/flowers/flower-models.ts'
-import {flowerKinds} from '../../../src/world/flower-kinds.js'
+import {flowerKinds} from '../../../src/world/nature/flower-kinds.js'
 test('the family are whole figures that stand on the ground, hair closed over the skull',()=>{
  for(const id of ['produce','orchard','fish']){
   const {model,animate}=familyModel(new T.Group(),id)

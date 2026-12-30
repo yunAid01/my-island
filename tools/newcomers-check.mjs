@@ -6,7 +6,7 @@ import {mkdir} from 'node:fs/promises'
 // node tools/newcomers-check.mjs [island,island]
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {islandFolk} from './src/render/island-folk.ts'
+ import {islandFolk} from './src/render/people/island-folk.ts'
  import {townsfolk} from './src/render/residents/townsfolk/townsfolk.ts'
  import {cast} from './src/render/residents/newcomers/cast.ts'
  import {newcomer} from './src/render/residents/newcomers/newcomer.ts'

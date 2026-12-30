@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
-import {parkIsland} from '../../src/render/park-island.ts'
-import {fitParkProps,parkPeople} from '../../src/render/park-scale.ts'
+import {parkIsland} from '../../src/render/park/park-island.ts'
+import {fitParkProps,parkPeople} from '../../src/render/park/park-scale.ts'
 
 const measure=o=>{const b=new Box3().setFromObject(o);return {b,c:b.getCenter(new Vector3()),h:b.max.y-b.min.y}}
 test('carts and booths are sized for park people, standing on the same spot',()=>{

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {teaOpening,teaPage,teaChoice,teaFlavors} from '../src/world/room-activities.ts'
+import {teaOpening,teaPage,teaChoice,teaFlavors} from '../src/world/homes/room-activities.ts'
 
 test('tea choices lead to a personal sip and leave a new cup optional',()=>{
  const menu=teaPage(teaOpening)

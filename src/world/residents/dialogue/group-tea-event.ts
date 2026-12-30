@@ -1,4 +1,4 @@
-import {snackDuration,type Snack} from '../../snack.ts'
+import {snackDuration,type Snack} from '../../plaza/snack.ts'
 const actorValid=(actor:string)=>/^[0-3]$/.test(actor)
 const pairValid=(members:readonly number[]|undefined)=>members?.length===2&&members.includes(3)&&members.includes(4)
 export function groupTeaEvent(raw:unknown={}){

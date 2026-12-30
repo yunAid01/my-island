@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3,Vector3} from 'three'
-import {ids} from '../../src/world/terrain.ts'
-import {outfit,syncOutfit} from '../../src/render/outfit.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {outfit,syncOutfit} from '../../src/render/wardrobe/outfit.ts'
 
 test('worn pieces follow their own head and torso and stow on return',()=>{
  for(const i of [0,1]){

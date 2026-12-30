@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {facility,cottage,scaffold} from '../../../src/render/construction-prototype/facilities.ts'
 import {itemModel} from '../../../src/render/construction-prototype/kit.ts'
-import {box,group} from '../../../src/render/toys.ts'
+import {box,group} from '../../../src/render/pets/toys.ts'
 import type {ProjectKind} from '../../../src/world/construction/catalog.ts'
 import type {Placement,Point} from '../../../src/world/construction/placement.ts'
 export function staging(container:HTMLElement,choose:(p:Point)=>void){

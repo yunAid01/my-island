@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {westStation,westStationDoor,westStationLot,westStationApproach,westStationReserved,westStationBlocked,westStationBoarding,westStationConflicts} from '../src/world/homestead/west-station.ts'
-import {station,stationDoor,nearStation,stationReserved} from '../src/world/city.ts'
-import {districtLane} from '../src/world/harbor-district.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {westStation,westStationDoor,westStationLot,westStationApproach,westStationReserved,westStationBlocked,westStationBoarding,westStationConflicts} from '../src/world/homestead/west-station-geometry.js'
+import {station,stationDoor,nearStation,stationReserved} from '../src/world/city/city.ts'
+import {districtLane} from '../src/world/harbor/harbor-district.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 import {wideBlocked,wideReserved} from '../src/world/homestead/reserved.ts'
-import {townBlocked,clearTownGround} from '../src/world/new-town.ts'
-import {freeGround} from '../src/world/village-decor.ts'
-import {canTill} from '../src/world/free-farm.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {townBlocked,clearTownGround} from '../src/world/plaza/new-town.ts'
+import {freeGround} from '../src/world/plaza/village-decor.ts'
+import {canTill} from '../src/world/farming/free-farm.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {railNear} from '../src/world/island-rail/line.ts'
 
 test('west site and approach are dry, level, free of static fixtures and away from loop railway',()=>{
@@ -63,7 +63,7 @@ test('new footprint detects placed decor and home crops without touching either 
 test('sea express runs straight north and ends just beyond the shore, cabinet and planted corridor remain independent',async()=>{
  const {expressRail:r,expressLine,expressWorld,expressCorridor,expressTree,expressApple}=await import('../src/world/homestead/west-express.ts')
  const {hillHamletFootprint}=await import('../src/world/residents/club/hill-hamlet.ts')
- const {trainLength,carLength}=await import('../src/render/city-train.ts')
+ const {trainLength,carLength}=await import('../src/render/city/city-train.ts')
  assert.ok(Math.abs(r.gauge-.68*r.trainScale)<1e-9)
  assert.ok(r.lead+(carLength/2+1.15)*r.trainScale > 8.5)
  // The entire static train sits on the straight rail before the bend.
@@ -98,7 +98,7 @@ test('sea express runs straight north and ends just beyond the shore, cabinet an
 
 test('the sea gate is at the rail endpoint, over water and large enough for the electric express',async()=>{
  const {expressGate:g,expressGatePoint:point,expressGateYaw:yaw,expressLine,expressWorld,expressRail:r}=await import('../src/world/homestead/west-express.ts')
- const {panTop}=await import('../src/render/city-train.ts')
+ const {panTop}=await import('../src/render/city/city-train.ts')
  const p=expressWorld(westStation,point)
  assert.equal(walkingGround('home',0,p.x,p.z),null)
  assert.deepEqual(expressLine.at(-1),point)

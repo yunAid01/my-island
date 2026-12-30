@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readPose,publicPose} from '../../../src/world/pair.ts'
-import {inRiver} from '../../../src/world/waterpark-west.ts'
-import {hop,hopSeconds,nearTubes,tubeAt,tubeSlot,tubeSlots} from '../../../src/world/waterpark-tubes.ts'
+import {readPose,publicPose} from '../../../src/world/talk/pair.ts'
+import {inRiver} from '../../../src/world/waterpark/waterpark-west.ts'
+import {hop,hopSeconds,nearTubes,tubeAt,tubeSlot,tubeSlots} from '../../../src/world/waterpark/waterpark-tubes.ts'
 test('twenty rings float in the river all lap long and never touch',()=>{
  for(let t=0;t<1/.021;t+=.5){
   const all=Array.from({length:tubeSlots},(_,i)=>tubeAt(i,t))

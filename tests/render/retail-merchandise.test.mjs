@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {retailMerchandise} from '../../src/render/retail-merchandise.ts'
+import {retailMerchandise} from '../../src/render/shops/retail-merchandise.ts'
 
 test('handmade shop props are grounded in their authored booth and baked into four finish batches',()=>{
  for(const [kind,w] of [['cafe',1.95],['furniture',2.75]]){

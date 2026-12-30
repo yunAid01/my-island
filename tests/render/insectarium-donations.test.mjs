@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 
 import {insectRoomScene} from '../../src/render/plaza-gardens/insect-room.ts'
 import {exhibitMotion,museumCase} from '../../src/render/plaza-gardens/insect-museum-motion.ts'
-import {insects,bugKind} from '../../src/world/insects.ts'
-import {joinLateAnimals} from '../../src/render/town-animals.ts'
-import {insectRoom} from '../../src/world/plaza-gardens.ts'
+import {insects,bugKind} from '../../src/world/nature/insects.ts'
+import {joinLateAnimals} from '../../src/render/plaza/town-animals.ts'
+import {insectRoom} from '../../src/world/plaza/plaza-gardens.ts'
 
 test('actual existing insectarium displays only donated species; no default living butterflies',()=>{
  joinLateAnimals();let donated=[];const room=insectRoomScene(()=>donated)

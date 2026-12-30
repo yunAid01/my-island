@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {batch,box,group,shape} from '../../toys.ts'
+import {batch,box,group,shape} from '../../pets/toys.ts'
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // A broad sheet of rippling light and narrow fans of filtered sunlight.

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {legLength,pointAt} from '../../world/cruise/route.ts'
-import {frontPort,hillPort} from '../../world/port-names.ts'
-import {joiner} from '../house-kit.ts'
+import {frontPort,hillPort} from '../../world/shops/port-names.ts'
+import {joiner} from '../parts/house-kit.ts'
 
 // The round trip on a framed chart, drawn from the route the ships really take.
 export function seaChart(root:T.Object3D,x:number,y:number,z:number){

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {routeFish,routeFishPose} from '../../src/render/route-fish.ts'
-import {coatRouteMaterial,routeMistRange} from '../../src/render/route-haze.ts'
-import {voyageVistas} from '../../src/render/voyage-vistas.ts'
+import {routeFish,routeFishPose} from '../../src/render/atlas/route-fish.ts'
+import {coatRouteMaterial,routeMistRange} from '../../src/render/atlas/route-haze.ts'
+import {voyageVistas} from '../../src/render/voyage-vistas/scene.ts'
 
 test('route solids share the bank mist curve and live sky tint, not an independent cutoff',()=>{
  const tint=new T.Color(0x8bc0ce)

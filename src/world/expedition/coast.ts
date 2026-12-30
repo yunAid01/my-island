@@ -1,6 +1,6 @@
-import {height,ease,ids,type Region} from '../terrain.ts'
-import {harbor} from '../harbor.ts'
-import {spanFor} from '../scale.ts'
+import {height,ease,ids,type Region} from '../land/terrain.ts'
+import {harbor} from '../harbor/harbor.ts'
+import {spanFor} from '../land/scale.ts'
 import {distanceField} from './distance.ts'
 
 // The land added round the six voyage islands that stand in a sea. Everything

@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {roundPosterior} from '../../posterior-head.ts'
+import {roundPosterior} from '../../people/posterior-head.ts'
 import type {Neighbor} from '../../../world/residents/roster/neighbors.ts'
 import {sculpture,skin,tint} from './resident-sculpture.ts'
-import {isleCuts} from '../../../world/hair.ts'
+import {isleCuts} from '../../../world/wardrobe/hair.ts'
 import {isleHair} from './isle-hair.ts'
 import {hairFinish} from './combed-crown.ts'
 

@@ -5,7 +5,7 @@ import {mkdir} from 'node:fs/promises'
 const out=process.argv[2]??'.local-only/station-destinations'
 await mkdir(out,{recursive:true})
 const src=`
-import {stationDestinationPicker} from './src/render/station-destination-picker.ts'
+import {stationDestinationPicker} from './src/render/city/station-destination-picker.ts'
 let ready=true,city=0,campus=0,resets=0,miles=100,offered=0
 const route={city:()=>{city++;offered++},ready:()=>ready,reset:()=>{resets++}}
 const picker=stationDestinationPicker(route)

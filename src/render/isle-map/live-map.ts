@@ -1,6 +1,6 @@
-import {shopName} from '../../world/shop-interiors.ts'
-import type {Region} from '../../world/terrain.ts'
-import {samePlace} from '../../world/pair.ts'
+import {shopName} from '../../world/shops/shop-interiors.ts'
+import type {Region} from '../../world/land/terrain.ts'
+import {samePlace} from '../../world/talk/pair.ts'
 import {paper} from './background.ts'
 import {dot,inks,namesOf,projection,title,type Point,type Actor,type Options} from './shared.ts'
 

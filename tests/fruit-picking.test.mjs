@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {applesPerTree,appleRest,coconut,fruitReady,pickApples,pickCoconuts} from '../src/world/fruit-picking.ts'
-import {perform,settlement} from '../src/world/settlement.ts'
-import {finds} from '../src/world/forage.ts'
-import {questPool} from '../src/world/hourly-quests.ts'
+import {applesPerTree,appleRest,coconut,fruitReady,pickApples,pickCoconuts} from '../src/world/farming/fruit-picking.ts'
+import {perform,settlement} from '../src/world/land/settlement.ts'
+import {finds} from '../src/world/nature/forage.ts'
+import {questPool} from '../src/world/quests/hourly-quests.ts'
 import {validProfile} from '../server/profile-state.js'
 const now=1e12
 test('picking takes the apples and leaves the tree standing for the axe',()=>{

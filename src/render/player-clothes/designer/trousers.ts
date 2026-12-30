@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
+import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
 import {yarn} from '../geometry.ts'
 import {sewn} from '../sewing.ts'
 import {clothShell,cord,panel,plain,type Rows,type Spot} from './surface.ts'

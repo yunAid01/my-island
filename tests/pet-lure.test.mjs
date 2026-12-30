@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {activeLure,bait,lureAssignments,trainPoint} from '../src/world/social/pet-lure.ts'
-import {publicPose,readPose} from '../src/world/pair.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
 const pose=(role,x=0,game,tool='rod')=>({role,x,y:0,z:0,zone:'home',seed:0,yaw:0,wave:false,action:'',age:0,game,tool})
 const now=50000,own={slot:0,x:.5,y:0,z:0},other={slot:5,x:1,y:0,z:0},remote={slot:6,x:12,y:0,z:0},siru={slot:9,x:2,y:0,z:0}
 test('bait is an independent idle rod action, expires in 10s and rejects changed tool',()=>{

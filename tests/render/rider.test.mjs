@@ -1,11 +1,11 @@
 import {Box3,Raycaster,Scene} from 'three'
-import {ride} from '../../src/render/ride.ts'
+import {ride} from '../../src/render/vehicles/ride.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
-import {ids} from '../../src/world/terrain.ts'
-import {seats} from '../../src/world/riding.ts'
-import {mountPose,ridingLimbs,hinge} from '../../src/render/rider.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {seats} from '../../src/world/park/riding.ts'
+import {mountPose,ridingLimbs,hinge} from '../../src/render/people/rider.ts'
 test('pelvis, grips and boots stay on the rotated vehicle with independent body lean',()=>{
  for(const id of ids.slice(1))for(const index of [0,1]){
   const actor=new Group(),base=new Group()

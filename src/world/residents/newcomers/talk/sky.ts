@@ -1,4 +1,4 @@
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 // 몽실 포근한 구름머리 · 연이 연 날리는 소년 · 깃털 여유로운 멋쟁이 · 뭉게 늘 졸린 아저씨 · 샛별 반짝이는 노래꾼 · 종달 덜렁이 비행사
 export const sky:IsleBook={
  caught:['어머, 푹신하게 들켰네.','어? 연줄 끝에 너 있었어?','훗, 관객이 있을 줄 알았지.','음냐… 언제부터…','반짝! 찾았다!','착륙 지점에 사람 발견!'],

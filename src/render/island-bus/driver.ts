@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {hoop,railJoiner,turned} from '../island-rail/parts.ts'
-import {petModel} from '../pet-model.ts'
+import {petModel} from '../pets/pet-model.ts'
 
 // Paint of his own: the island's house paint opens a window in whatever stands
 // before a walker, and he often does.

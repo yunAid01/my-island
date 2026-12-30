@@ -1,6 +1,6 @@
 import {capes} from './capes.ts'
-import {groveScale,treeRadius,type TrunkKind} from '../tree-footprint.ts'
-import {span} from '../scale.ts'
+import {groveScale,treeRadius,type TrunkKind} from '../land/tree-footprint.ts'
+import {span} from '../land/scale.ts'
 
 // A few trees at the back and along the outer side of each home, so that the
 // middle of the plot and the view over the yard stay free for its owner.

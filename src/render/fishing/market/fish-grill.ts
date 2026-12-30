@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,shape,oval,box} from '../../toys.ts'
+import {group,shape,oval,box} from '../../pets/toys.ts'
 
 const tail=new T.ConeGeometry(1,1,3)
 export function grillFishModel(parent:T.Object3D,color=0xcf9d5a,roasted=true){

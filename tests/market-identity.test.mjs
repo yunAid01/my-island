@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../src/world/settlement.ts'
-import {marketOffers,marketTrade} from '../src/world/market-trade.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {marketOffers,marketTrade} from '../src/world/shops/market-trade.ts'
 test('markets trade disjoint products and retain flower ownership',()=>{
  const s=settlement(null);s.miles=1000
  assert.ok(marketOffers('produce',s).every(o=>/^(crop|seed)-/.test(o.id)))

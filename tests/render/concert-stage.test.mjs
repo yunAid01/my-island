@@ -1,14 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Scene,Vector3} from 'three'
-import {rise,span} from '../../src/world/harbor.ts'
-import {homeReserved} from '../../src/world/forage.ts'
-import {habitat} from '../../src/world/biome.ts'
-import {ground} from '../../src/world/journey.ts'
-import {route} from '../../src/world/footpath.ts'
-import {stageCenter,stageSeats,nearStage,stageBlocked} from '../../src/world/concert.ts'
-import {concertStage} from '../../src/render/concert-stage.ts'
-import {autoWalk} from '../../src/render/autowalk.ts'
+import {rise,span} from '../../src/world/harbor/harbor.ts'
+import {homeReserved} from '../../src/world/nature/forage.ts'
+import {habitat} from '../../src/world/land/biome.ts'
+import {ground} from '../../src/world/travel/journey.ts'
+import {route} from '../../src/world/land/footpath.ts'
+import {stageCenter,stageSeats,nearStage,stageBlocked} from '../../src/world/plaza/concert.ts'
+import {concertStage} from '../../src/render/plaza/concert-stage.ts'
+import {autoWalk} from '../../src/render/hud/autowalk.ts'
 
 test('the stage sits on dry ground with two reachable marks and protected speakers',()=>{
  const {x,z}=stageCenter

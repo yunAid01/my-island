@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {railSite,railDuration,railPose} from '../src/world/park-rail.ts'
-import {parkGoal,parkClear} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
+import {railSite,railDuration,railPose} from '../src/world/park/park-rail.ts'
+import {parkGoal,parkClear} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
 test('scenic train station is reachable; track footprint is protected',()=>{
  const goal=parkGoal(15)
  assert.equal(goal.x,railSite.x)

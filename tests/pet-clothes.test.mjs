@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {buyPetClothes,buyPetTrail,petClothes,petShort,petTrails,rubies,usePetTrail} from '../src/world/pet-clothes.ts'
-import {classicLook,outfitFor,rackOf,shopLook,validPetTrail,validPetWear,wearPetClothes} from '../src/world/pet-looks.ts'
-import {validPetRack} from '../src/world/new-town-save.js'
-import {emptyBag} from '../src/world/mine.ts'
-import {readPose,publicPose} from '../src/world/pair.ts'
+import {buyPetClothes,buyPetTrail,petClothes,petShort,petTrails,rubies,usePetTrail} from '../src/world/pets/pet-clothes.ts'
+import {classicLook,outfitFor,rackOf,shopLook,validPetTrail,validPetWear,wearPetClothes} from '../src/world/pets/pet-looks.ts'
+import {validPetRack} from '../src/world/plaza/new-town-save.js'
+import {emptyBag} from '../src/world/forge/mine.ts'
+import {readPose,publicPose} from '../src/world/talk/pair.ts'
 const purse=(rubies=0)=>({miles:9000,wood:99,stock:[99,99,99,99],mine:{...emptyBag(),ores:[0,0,0,0,0,rubies]}})
 test('ten sets a season for miles or a basket, six for rubies alone, no two alike',()=>{
  // The rail at home; the far islands' own sets are checked with the islands.

@@ -1,8 +1,8 @@
 import {fish,type Journal} from '../fishing/catalog/fishing.ts'
-import {fruitTrees} from '../provisions.ts'
+import {fruitTrees} from '../shops/provisions.ts'
 import {wholeRow} from '../timber/woods-save.js'
-import {crops,produceName,type Settlement} from '../settlement.ts'
-import {emptyForage} from '../forage.ts'
+import {crops,produceName,type Settlement} from '../land/settlement.ts'
+import {emptyForage} from '../nature/forage.ts'
 import {fits,stackLimit,type BarrelKind,type GiftLog,type Outgoing,type Parcel} from './gift-store.js'
 
 export type Good={id:string,name:string,held:number}

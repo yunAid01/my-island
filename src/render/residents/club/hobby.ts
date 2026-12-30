@@ -1,6 +1,6 @@
 import type * as T from 'three'
 import type {NewcomerId} from '../../../world/residents/club/people.ts'
-import {joiner} from '../../house-kit.ts'
+import {joiner} from '../../parts/house-kit.ts'
 import {heart,plate,ring} from '../../furniture-sets/kit.ts'
 
 // What fills the hobby corner of each new home, about 3 m wide and 1.7 deep.

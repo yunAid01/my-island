@@ -38,7 +38,7 @@ test('all ten pairs have more than one appropriate script at each relevant stage
 })
 test('world-scoped browser records survive controller replacement and avoid repeat eavesdropping',async()=>{
  const {residentConnections}=await import('../../../../src/render/residents/dialogue/resident-connections.ts')
- const {selectGuestStorage}=await import('../../../../src/render/island-storage.ts')
+ const {selectGuestStorage}=await import('../../../../src/render/online/island-storage.ts')
  const old=globalThis.localStorage,cache=new Map()
  globalThis.localStorage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)}
  try{
@@ -53,10 +53,10 @@ test('world-scoped browser records survive controller replacement and avoid repe
 })
 test('strangers stay polite, and the big book opens once a pair are friends',async()=>{
  const {residentConnections}=await import('../../../../src/render/residents/dialogue/resident-connections.ts')
- const {talkReady}=await import('../../../../src/render/travel-talk-now.ts')
+ const {talkReady}=await import('../../../../src/render/travel/travel-talk-now.ts')
  const {overheard}=await import('../../../../src/world/residents/dialogue/resident-chatter.ts')
  const {homeScenes}=await import('../../../../src/world/residents/dialogue/home-scenes.ts')
- const {readScene}=await import('../../../../src/world/travel-talk.ts')
+ const {readScene}=await import('../../../../src/world/talk/travel-talk.ts')
  await talkReady()
  const old=globalThis.localStorage,cache=new Map()
  globalThis.localStorage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)}

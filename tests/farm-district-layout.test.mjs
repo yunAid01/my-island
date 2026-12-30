@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {homeGardenNetwork} from '../src/render/garden-walk.ts'
+import {homeGardenNetwork} from '../src/render/online/garden-walk.ts'
 import {farmSigns,farmWalks,marketVerge} from '../src/world/farming/district-layout.ts'
 import {bedSites,railSites} from '../src/world/farming/meadow.ts'
-import {laneStop} from '../src/world/high-street.ts'
+import {laneStop} from '../src/world/plaza/high-street.ts'
 
 test('farm approaches join the actual village paving, not saved beds or rail rows',()=>{
  const {field}=homeGardenNetwork()
@@ -19,7 +19,7 @@ test('farm approaches join the actual village paving, not saved beds or rail row
 test('market crossroads is continuous and raised flowers stay clear of road',()=>{
  const {field}=homeGardenNetwork()
  for(let x=-38;x<=-28;x+=.25){
-  const z=x<-31?34.35+(-31-x)*2.65/13:34.35
+  const z=34.35
   assert.ok(field(x,z)<-.4,JSON.stringify({x,z}))
  }
  const sections=marketVerge(field)

@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fish,record,donate,release} from '../src/world/fishing.ts'
-import {tankCapacity,transferTank,validTank,validTankFor} from '../src/world/home-tank.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {fish,record,donate,release} from '../src/world/fishing/catalog/fishing.ts'
+import {tankCapacity,transferTank,validTank,validTankFor} from '../src/world/homes/home-tank.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
-import {openProfile} from '../src/render/profile.ts'
-import {publicPose,readPose} from '../src/world/pair.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
 const name=fish[0].name,other=fish[1].name
 const fresh=(role=0)=>({version:1,role,home:settlement(null),fish:{},gifts:[],tool:'rod',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}})
 const populate=(state,n=4)=>{for(let i=0;i<n;i++)record(state.fish,name,20+i);return state}

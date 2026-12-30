@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement,perform} from '../src/world/settlement.ts'
-import {craft,fieldPower,recipes} from '../src/world/workbench.ts'
-import {availableTool} from '../src/world/equipment.ts'
-import {trade} from '../src/world/port-shops.ts'
-import {openProfile} from '../src/render/profile.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
+import {craft,fieldPower,recipes} from '../src/world/forge/workbench.ts'
+import {availableTool} from '../src/world/forge/equipment.ts'
+import {trade} from '../src/world/shops/port-shops.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {validProfile} from '../server/profile-state.js'
 
 const stocked=()=>({...settlement(null),wood:9,miles:112})

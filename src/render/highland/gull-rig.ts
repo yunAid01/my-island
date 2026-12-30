@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {joiner,type Joiner} from '../house-kit.ts'
-import {group} from '../toys.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import {group} from '../pets/toys.ts'
 
 type Wing={side:number,shoulder:T.Group,tip:T.Group}
 // A softly beveled feather outline, not separate disconnected floating shapes.

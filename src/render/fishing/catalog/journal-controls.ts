@@ -1,6 +1,6 @@
-import { bagAtlas } from '../../bag-atlas.ts'
-import { toolShortcut } from '../../../world/bag.ts'
-import type { Settlement } from '../../../world/settlement.ts'
+import { bagAtlas } from '../../icons/bag-atlas.ts'
+import { toolShortcut } from '../../../world/wardrobe/bag.ts'
+import type { Settlement } from '../../../world/land/settlement.ts'
 export function journalControls(modal:HTMLDialogElement,study:{opened:()=>boolean},ocean:{opened:()=>boolean},inventory:()=>Settlement,bagKeys:()=>boolean){
  modal.setAttribute('aria-labelledby','bagOwner')
  modal.style.setProperty('--bag-sprites','url("'+bagAtlas+'")')

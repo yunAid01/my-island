@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {guestStyle} from '../../src/render/guest-style.ts'
-import {outfit} from '../../src/render/outfit.ts'
-import {clothes} from '../../src/world/player-clothes.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {guestStyle} from '../../src/render/people/guest-style.ts'
+import {outfit} from '../../src/render/wardrobe/outfit.ts'
+import {clothes} from '../../src/world/wardrobe/player-clothes.ts'
 import {dressPlayer,outfitSample} from '../../src/render/player-clothes.ts'
 
 function model(role){

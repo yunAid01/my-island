@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {buyVehicle,isVehicle,ownsVehicle,validGarage,vehicles} from '../src/world/garage.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {buyVehicle,isVehicle,ownsVehicle,validGarage,vehicles} from '../src/world/vehicles/garage.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 
 test('a free bike works on old saves and paid vehicles persist exactly once',()=>{
  const home=settlement(null)

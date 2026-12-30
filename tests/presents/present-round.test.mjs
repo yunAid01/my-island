@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {places} from '../../src/world/walk.ts'
-import {span} from '../../src/world/journey.ts'
+import {places} from '../../src/world/land/walk.ts'
+import {span} from '../../src/world/travel/journey.ts'
 import {assertHomeRoute} from '../support/home-walk-fixture.mjs'
 import {emptyRounds,presentCommand,presentCount,presentMiles,presentRest,receivePresent,validPresentCommand,validRounds,waitText} from '../../src/world/presents/present-round.js'
 

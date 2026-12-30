@@ -4,7 +4,7 @@ import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {huntCatalog,huntTransaction} from '../server/hunt-preview.js'
 import {pack,unpack} from '../server/village-rows.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 const {PGlite}=await import(pathToFileURL(resolve(process.argv[2]??'.local-only/db-pilot/node_modules/@electric-sql/pglite/dist/index.js')).href)
 const db=await PGlite.create(),key='a'.repeat(64),production='b'.repeat(64),bad='c'.repeat(64)
 const env={...process.env}

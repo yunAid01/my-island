@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {contact,whirlDelay,whirlFull} from '../../world/toy-hammer.ts'
+import {contact,whirlDelay,whirlFull} from '../../world/monsters/toy-hammer.ts'
 import {topOf} from './crush.ts'
 import {headHalf,windArc,type malletModel,type pangEffects} from './models.ts'
 

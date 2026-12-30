@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {trail} from '../../src/world/parade.ts'
-import {movePetTeams} from '../../src/render/pet-trails.ts'
+import {trail} from '../../src/world/park/parade.ts'
+import {movePetTeams} from '../../src/render/pets/pet-trails.ts'
 
 function team(n,side){
  const pets=Array.from({length:n},()=>({
@@ -77,7 +77,7 @@ test('idle companions greet and reply without changing trail, then movement and 
 })
 
 test('the actual Boksul and YongYong rigs give staggered paw gestures while staying on their original spots',async()=>{
- const {Scene}=await import('three'),{petModel}=await import('../../src/render/pet-model.ts')
+ const {Scene}=await import('three'),{petModel}=await import('../../src/render/pets/pet-model.ts')
  const scene=new Scene(),boksul=petModel(scene,'boksul'),dragon=petModel(scene,'dragon'),owner=new Group()
  const teams=[{pets:[boksul,dragon],follow:()=>[{x:1.1,y:0,z:0,yaw:0,distance:0},{x:2.5,y:0,z:0,yaw:0,distance:0}]}]
  const frame={key:'home/0',active:0,casting:false,dt:1/60,elapsed:1/60,t:0,floor:()=>0}

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {harvestAnimation} from '../../src/render/harvest.ts'
-import {retreats} from '../../src/world/retreat.ts'
+import {harvestAnimation} from '../../src/render/online/harvest.ts'
+import {retreats} from '../../src/world/travel/retreat.ts'
 test('each villa crop keeps its own appearance and lands in the basket in three beats',()=>{
  const set=new Group(),basket=new Group()
  basket.position.set(.36,.7,.2)

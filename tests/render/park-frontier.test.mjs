@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Box3} from 'three'
-import {parkFrontier} from '../../src/render/park-frontier.ts'
-import {landmarks} from '../../src/world/theme-park.ts'
+import {parkFrontier} from '../../src/render/park/park-frontier.ts'
+import {landmarks} from '../../src/world/park/theme-park.ts'
 
 test('each new ride has a distinct motion, four separate anchors, and reproducible party time',()=>{
  const scene=new Scene(),park=parkFrontier(scene)

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {petIdleClock,petSocialCues,socialDelay,socialPeriod} from '../src/world/pet-social.ts'
-import {dragonCare} from '../src/world/dragon-care.ts'
+import {petIdleClock,petSocialCues,socialDelay,socialPeriod} from '../src/world/pets/pet-social.ts'
+import {dragonCare} from '../src/world/pets/dragon-care.ts'
 const pos=(x,z=0,y=0)=>({x,y,z})
 const first={...pos(1.1),index:0,dragon:false},second={...pos(2.5),index:1,dragon:true}
 test('stationary time is bounded, resets on accepted movement, transitions and disallowed contexts',()=>{

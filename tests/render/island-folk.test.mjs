@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {islandFolk,folkFor} from '../../src/render/island-folk.ts'
+import {islandFolk,folkFor} from '../../src/render/people/island-folk.ts'
 
 const marks={
  lava:[['재리','folk-horn'],['홍옥','folk-hook'],['불티','folk-spikes'],['탄이','folk-scarf']],

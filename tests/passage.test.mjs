@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {passage} from '../src/world/passage.ts'
+import {passage} from '../src/world/park/passage.ts'
 test('twenty seconds at 30 and 90 fps, with covered transitions, banking and camera changes',()=>{
  for(const hz of [30,90]){
   const frames=Array.from({length:20*hz+1},(_,i)=>passage(i/hz))

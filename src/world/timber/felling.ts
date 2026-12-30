@@ -1,5 +1,5 @@
-import {changeFruit} from '../provisions.ts'
-import {perform,type Settlement} from '../settlement.ts'
+import {changeFruit} from '../shops/provisions.ts'
+import {perform,type Settlement} from '../land/settlement.ts'
 import {applesPerTree,appleRest,coconut} from '../farming/fruit-picking.ts'
 import {villageCount,type HomeTree} from './home-trees.ts'
 

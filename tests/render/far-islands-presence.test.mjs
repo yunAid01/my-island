@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {travelFrame} from '../../src/app/frame/travel-frame.ts'
-import {readPose,samePlace} from '../../src/world/pair.ts'
+import {readPose,samePlace} from '../../src/world/talk/pair.ts'
 
 test('private sightseeing still publishes a stationary away pose, never a stale home action',()=>{
  let away=true,packet,updates=0

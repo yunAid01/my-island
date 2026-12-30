@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import {buySeeds} from '../../src/world/farming/meadow.ts'
-import {perform} from '../../src/world/settlement.ts'
+import {perform} from '../../src/world/land/settlement.ts'
 import {joinAccountProfile,splitAccountProfile,accountWireSlot} from '../account-profile-fields.js'
 import {validActor,safe} from '../account-hunt/state.mjs'
 import {exact} from './state.mjs'

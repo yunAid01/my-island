@@ -1,6 +1,6 @@
 import type * as T from 'three'
-import {hop,hopSeconds,nearTubes,tubeAt,tubeSlot} from '../../world/waterpark-tubes.ts'
-import {waterparkReserved} from '../../world/waterpark.ts'
+import {hop,hopSeconds,nearTubes,tubeAt,tubeSlot} from '../../world/waterpark/waterpark-tubes.ts'
+import {waterparkReserved} from '../../world/waterpark/waterpark.ts'
 import {fitPet,setDown,type Pet} from '../island-wide/passengers.ts'
 import {takeTube} from './tubes.ts'
 

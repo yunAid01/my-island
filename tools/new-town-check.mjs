@@ -4,8 +4,8 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {town,townDoor} from '../src/world/new-town.ts'
-import {interior} from '../src/world/shop-interiors.ts'
+import {town,townDoor} from '../src/world/plaza/new-town.ts'
+import {interior} from '../src/world/shops/shop-interiors.ts'
 // The exchange, the mine and its shop, the pet shop: walk in, use the real buttons, look.
 // `node tools/new-town-check.mjs 1280` or `390` runs one screen size.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')

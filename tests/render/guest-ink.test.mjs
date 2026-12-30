@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {guestInk} from '../../src/render/guest-ink.ts'
+import {guestInk} from '../../src/render/people/guest-ink.ts'
 
 test('Hyoseon has a swept double lid, Hyerin has tall eyes, and both blink and greet',()=>{
  const previous=globalThis.Path2D

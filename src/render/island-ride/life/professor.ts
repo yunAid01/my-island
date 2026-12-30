@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {joiner} from '../../house-kit.ts'
+import {joiner} from '../../parts/house-kit.ts'
 import {neighborModel} from '../../residents/visual/neighbor-model.ts'
 
 const tweed=0x8a6a4a,cream=0xfff4da,wine=0xa83f4a,gold=0xd9a441

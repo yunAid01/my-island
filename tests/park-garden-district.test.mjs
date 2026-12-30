@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gardenLand,gardenBridge,gardenBeds,gardenSite,gardenPosts,gardenWalkable,gardenRoute} from '../src/world/park-garden-district.ts'
-import {parkClear,parkGoal,readPark} from '../src/world/theme-park.ts'
-import {parkEntryClear} from '../src/world/park-entry.ts'
-import {stride} from '../src/world/footpath.ts'
+import {gardenLand,gardenBridge,gardenBeds,gardenSite,gardenPosts,gardenWalkable,gardenRoute} from '../src/world/park/park-garden-district.ts'
+import {parkClear,parkGoal,readPark} from '../src/world/park/theme-park.ts'
+import {parkEntryClear} from '../src/world/park/park-entry.ts'
+import {stride} from '../src/world/land/footpath.ts'
 const walk=(x,z)=>parkClear(x,z)&&parkEntryClear(x,z,()=>true)
 test('eastward extension is genuinely walkable and linked to the existing park in both directions',()=>{
  const dock={x:0,z:13},goal=parkGoal(gardenSite.site)

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import type {FishingPose} from '../../../world/pair.ts'
-import {celebrate,missSeconds} from '../../../world/celebrate.ts'
+import type {FishingPose} from '../../../world/talk/pair.ts'
+import {celebrate,missSeconds} from '../../../world/quests/celebrate.ts'
 
 type Phase=FishingPose['phase']
 const ramp=T.MathUtils.smoothstep

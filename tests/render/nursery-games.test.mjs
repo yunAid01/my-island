@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {nursery} from '../../src/render/nursery.ts'
-import {yardCenter} from '../../src/world/boksul-yard.ts'
-import {courseAt} from '../../src/world/nursery-course.ts'
+import {nursery} from '../../src/render/homes/nursery.ts'
+import {yardCenter} from '../../src/world/homes/boksul-yard.ts'
+import {courseAt} from '../../src/world/homes/nursery-course.ts'
 test('three pupils ride, two play ball and a larger teacher joins them',()=>{
  const home=new Scene(),game=nursery(home)
  const near=new Vector3(yardCenter.x,0,yardCenter.z)

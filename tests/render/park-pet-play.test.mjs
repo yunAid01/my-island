@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {parkPetPlay} from '../../src/render/park-pet-play.ts'
-import {parkPetVisitors,petParkPose,petParkSlot} from '../../src/world/park-pet-play.ts'
+import {parkPetPlay} from '../../src/render/park/park-pet-play.ts'
+import {parkPetVisitors,petParkPose,petParkSlot} from '../../src/world/park/park-pet-play.ts'
 
 test('existing pet rigs play in separated toy lanes, never instantiate enrollment exclusions, hide far away',()=>{
  const scene=new Scene(),park=parkPetPlay(scene)

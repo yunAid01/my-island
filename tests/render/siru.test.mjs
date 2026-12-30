@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
 import {siruModel} from '../../src/render/residents/visual/siru.ts'
 import {visitScene} from '../../src/render/residents/home/cottage-visit.ts'
-import {friend} from '../../src/render/friends.ts'
+import {friend} from '../../src/render/people/friends.ts'
 import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
 import {residents} from '../../src/world/residents/roster/neighbors.ts'
 

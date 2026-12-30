@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {roundPosterior} from '../../posterior-head.ts'
+import {roundPosterior} from '../../people/posterior-head.ts'
 import {faceWide} from './trace.ts'
 
 // Jinju's cheeks finish in a broad, almost level chin.

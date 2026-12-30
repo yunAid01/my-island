@@ -1,4 +1,4 @@
-import {crops,duration,prices,rice,produceName,stage,type Settlement} from '../settlement.ts'
+import {crops,duration,prices,rice,produceName,stage,type Settlement} from '../land/settlement.ts'
 import {bedsPerField,fields} from '../farming/fields.ts'
 import {bedSites,meadows,type Task} from '../farming/meadow.ts'
 

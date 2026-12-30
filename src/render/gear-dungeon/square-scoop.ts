@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {box,batch,group,shape} from '../toys.ts'
+import {box,batch,group,shape} from '../pets/toys.ts'
 import {islandGear} from '../../world/gear-dungeon/gear.ts'
 import type {Specialty} from '../../world/gear-dungeon/specialty-craft.ts'
 export type ScoopShape='folded'|'spread'

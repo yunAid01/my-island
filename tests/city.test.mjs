@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {publicPose,readPose} from '../src/world/pair.ts'
-import {homeLots} from '../src/world/community.ts'
-import {ground} from '../src/world/journey.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
+import {homeLots} from '../src/world/talk/community.ts'
+import {ground} from '../src/world/travel/journey.ts'
 import {highlandLevel} from '../src/world/homestead/highland.ts'
-import {station,stationDoor,stationBlocked,nearStation,cityEntry,cityClear,cityStep,cityBuildings,trafficAt,railAt} from '../src/world/city.ts'
+import {station,stationDoor,stationBlocked,nearStation,cityEntry,cityClear,cityStep,cityBuildings,trafficAt,railAt} from '../src/world/city/city.ts'
 test('country station reserves the depot while its boarding approach is dry',()=>{
  assert.equal(ground('home',0,station.x,station.z),highlandLevel)
  assert.equal(ground('home',0,stationDoor.x,stationDoor.z),highlandLevel)
@@ -42,8 +42,8 @@ test('city is a transient public travel location, never an island save ID',()=>{
 })
 
 test('city and transit are never persistent spots; existing moon route still resumes',async()=>{
- const {readSpot,resumeOnMap,routeVersion}=await import('../src/world/resume.ts')
- const {landing}=await import('../src/world/journey.ts')
+ const {readSpot,resumeOnMap,routeVersion}=await import('../src/world/talk/resume.ts')
+ const {landing}=await import('../src/world/travel/journey.ts')
  const land=landing('moon',0)[0]
  const moon={zone:'moon',route:routeVersion,seed:0,x:land.x,z:land.z,yaw:0}
  assert.deepEqual(resumeOnMap(readSpot(moon),0),moon)
@@ -54,7 +54,7 @@ test('city and transit are never persistent spots; existing moon route still res
 })
 
 test('reopened district station allows boarding from the public approach and blocks its buildings',async()=>{
- const {stationService,canBoardCity}=await import('../src/world/city.ts')
+ const {stationService,canBoardCity}=await import('../src/world/city/city.ts')
  assert.equal(stationService,'open')
  assert.equal(canBoardCity(),true)
  for(const z of [-3.1,0,2.2])for(const x of [-3.3,0,3.3])

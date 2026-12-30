@@ -1,5 +1,5 @@
 import {expressGate,expressRail} from '../../world/homestead/west-express.ts'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 
 // Open diamond mesh between the canopy and portal, fixed to both deck curbs.
 // Keep the train and the station entrance visible through the steelwork.

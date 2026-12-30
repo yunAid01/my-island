@@ -7,9 +7,9 @@ import {createServer} from 'node:http'
 // controls as the game, but synthetic wallet only, no account/API access.
 const {outputFiles}=await build({stdin:{contents:`
  import {WebGLRenderer} from 'three'
- import {watercraftRide} from './src/render/watercraft-ride.ts'
- import {uiFeel} from './src/render/ui-feel.ts'
- import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {watercraftRide} from './src/render/boats/watercraft-ride.ts'
+ import {uiFeel} from './src/render/hud/ui-feel.ts'
+ import {selectGuestStorage} from './src/render/online/island-storage.ts'
  selectGuestStorage(0)
  const home={miles:3000}
  const renderer=new WebGLRenderer({antialias:true,preserveDrawingBuffer:true})

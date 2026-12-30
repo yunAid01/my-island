@@ -1,14 +1,14 @@
 import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
 import {Scene,Group,Vector3,Matrix4,Color,Raycaster} from 'three'
-import {landscape} from '../../src/render/land.ts'
-import {daylight} from '../../src/render/daylight.ts'
-import {breeze} from '../../src/render/breeze.ts'
-import {homeHeight} from '../../src/world/home.ts'
-import {rise,span} from '../../src/world/harbor.ts'
-import {homeCascade} from '../../src/render/home-cascade.ts'
+import {landscape} from '../../src/render/land/land.ts'
+import {daylight} from '../../src/render/sky/daylight.ts'
+import {breeze} from '../../src/render/sky/breeze.ts'
+import {homeHeight} from '../../src/world/homes/home.ts'
+import {rise,span} from '../../src/world/harbor/harbor.ts'
+import {homeCascade} from '../../src/render/sea/home-cascade.ts'
 import {highlandBlocked} from '../../src/world/homestead/highland.ts'
-import {walkingGround} from '../../src/world/journey.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
 
 test('wind cannot push meadow grass through the plunge pool',()=>{
  const scene=new Scene()

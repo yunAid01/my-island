@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {brass,cream,cut,darkOak,hoop,iron,oak,panes,red,steel,turned,vault,type Panes,railJoiner} from './parts.ts'
 import {axle,driveGear} from './running-gear.ts'
 import {gauge} from './track.ts'

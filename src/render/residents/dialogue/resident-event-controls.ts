@@ -1,5 +1,5 @@
 import {islandNow} from '../../../island-time.ts'
-import {islandStorage} from '../../island-storage.ts'
+import {islandStorage} from '../../online/island-storage.ts'
 import {residentEventState} from '../../../world/residents/dialogue/resident-events.ts'
 import type {Hobby} from '../../../world/residents/life/resident-life.ts'
 import {groupTeaEvent} from '../../../world/residents/dialogue/group-tea-event.ts'
@@ -27,16 +27,16 @@ export function residentEventControls(){
    if(actor===undefined)return
    const key=String(actor),initial=state.offer(key,id,hobby,islandNow())
    if(!initial)return
-   const box=document.createElement('details'),summary=document.createElement('summary')
+   const box=document.createElement('div'),title=document.createElement('strong')
    box.style.cssText='flex:1 0 100%;color:#573c30;background:#fff4d9;border:2px solid #e1bd81;border-radius:12px;padding:8px 12px;max-height:28vh;overflow:auto'
    const message=document.createElement('div'),choices=document.createElement('div')
-   message.setAttribute('aria-live','polite');message.style.cssText='margin:8px 0;font-size:15px;line-height:1.5;word-break:keep-all';summary.style.cssText='font-weight:700;cursor:pointer';choices.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
-   box.append(summary,message,choices);actions.append(box)
+   message.setAttribute('aria-live','polite');message.style.cssText='margin:8px 0;font-size:15px;line-height:1.5;word-break:keep-all';title.style.cssText='display:block;font-weight:700';choices.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
+   box.append(title,message,choices);actions.append(box)
    function draw(){
     const offer=state.offer(key,id,hobby,islandNow())
-    if(!offer){summary.textContent='다음 만남 기다리기';message.textContent='일단 물어봐바. 괜찮아, 내일 또 얘기하자!';choices.replaceChildren();return}
+    if(!offer){title.textContent='다음 만남 기다리기';message.textContent='일단 물어봐바. 괜찮아, 내일 또 얘기하자!';choices.replaceChildren();return}
     box.hidden=false
-    summary.textContent=offer.title+(offer.completed?' · 완료':'')
+    title.textContent=offer.title+(offer.completed?' · 완료':'')
     message.textContent=offer.line;choices.replaceChildren()
     for(const option of offer.choices){
      const button=document.createElement('button');button.type='button';button.textContent=option.label

@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {plaza,plazaBenches,plazaPlanters,compass} from '../../src/world/plaza.ts'
-import {plazaTree} from '../../src/world/walk.ts'
-import {plazaMaterial} from '../../src/render/plaza-material.ts'
-import {pathMaterial} from '../../src/render/stone-path.ts'
-import {surface} from '../../src/render/surface.ts'
-import {daylight} from '../../src/render/daylight.ts'
-import {grainTile} from '../../src/render/material-grain.ts'
-import {gardenWalk} from '../../src/render/garden-walk.ts'
+import {plaza,plazaBenches,plazaPlanters,compass} from '../../src/world/plaza/plaza.ts'
+import {plazaTree} from '../../src/world/land/walk.ts'
+import {plazaMaterial} from '../../src/render/plaza/plaza-material.ts'
+import {pathMaterial} from '../../src/render/stone-path/stone-path.ts'
+import {surface} from '../../src/render/parts/surface.ts'
+import {daylight} from '../../src/render/sky/daylight.ts'
+import {grainTile} from '../../src/render/parts/material-grain.ts'
+import {gardenWalk} from '../../src/render/online/garden-walk.ts'
 
 test('the first frame contains the furniture casting the baked shadows before distant buildings load',()=>{
  const scene=new T.Scene()

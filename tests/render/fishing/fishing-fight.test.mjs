@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,Vector3} from 'three'
-import {angling} from '../../../src/render/angling.ts'
+import {angling} from '../../../src/render/fishing/angling/angling.ts'
 
 function rig(){
  const scene=new Scene(),actor=new Group();scene.add(actor)
@@ -61,7 +61,7 @@ test('a diving fish leaves only its shadow and drags the line under',()=>{
 })
 test('the fight camera stands behind the angler and keeps the lane clear of the head',async()=>{
  const {PerspectiveCamera,Vector3:V}=await import('three')
- const {frameFight,watchFight,fightLane}=await import('../../../src/render/fishing-view.ts')
+ const {frameFight,watchFight,fightLane}=await import('../../../src/render/fishing/angling/fishing-view.ts')
  for(const aspect of [16/9,390/844])for(const yaw of [0,2.1]){
   const lens=new PerspectiveCamera(43,aspect,.1,360),shot={x:3,y:1,z:-2,yaw,water:.6,distance:4.75}
   lens.position.set(9,9,9);watchFight(shot);frameFight(lens,.016)
@@ -99,7 +99,7 @@ test('nothing about the hooked fish hints at its species until it is landed',()=
 })
 
 test('the shot takes the shoulder nothing stands behind, and clips what is left',async()=>{
- const T=await import('three'),{clearestStance,frameFight,watchFight}=await import('../../../src/render/fishing-view.ts')
+ const T=await import('three'),{clearestStance,frameFight,watchFight}=await import('../../../src/render/fishing/angling/fishing-view.ts')
  const lens=new T.PerspectiveCamera(43,16/9,.1,360),shot={x:0,y:0,z:0,yaw:0,water:0,distance:4.75}
  const wall=(x,z=-3.4,w=2.6)=>{const scene=new T.Scene(),m=new T.Mesh(new T.BoxGeometry(w,7,.4),new T.MeshBasicMaterial());m.position.set(x,3,z);scene.add(m);scene.updateMatrixWorld(true);return scene}
  assert.equal(clearestStance({...shot,scene:new T.Scene()},lens),1)
@@ -116,7 +116,7 @@ test('the shot takes the shoulder nothing stands behind, and clips what is left'
 })
 
 test('the pale fish swims right through the timing spots on screen',async()=>{
- const {PerspectiveCamera}=await import('three'),{frameFight,watchFight,fightLane}=await import('../../../src/render/fishing-view.ts')
+ const {PerspectiveCamera}=await import('three'),{frameFight,watchFight,fightLane}=await import('../../../src/render/fishing/angling/fishing-view.ts')
  for(const aspect of [16/9,390/844]){
   const {actor,rod,at,obj}=rig(),lens=new PerspectiveCamera(43,aspect,.1,360),{x,y,z}=actor.position
   watchFight();for(let i=0;i<90;i++)frameFight(lens,.05)

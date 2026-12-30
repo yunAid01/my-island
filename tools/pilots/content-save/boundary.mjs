@@ -6,7 +6,7 @@ import {startPrivate,localPrivate} from './local-private.mjs'
 import {mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
-import {fish} from '../../../src/world/fishing.ts'
+import {fish} from '../../../src/world/fishing/catalog/fishing.ts'
 let rpc,host
 const f=await passwordFixture(process.argv[2],{peerPilot:true,checkpointPilot:true,realtimePilot:true,quotaPilot:true,serverHintPilot:true,launchPilot:async(db,ids)=>{rpc=await startPrivate(db,ids)}})
 try{

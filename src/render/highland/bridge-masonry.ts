@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {archY,crossing} from '../../world/homestead/lighthouse.ts'
 import {highlandLevel} from '../../world/homestead/highland.ts'
-import {tideLine} from '../../world/marina.ts'
-import type {Joiner} from '../house-kit.ts'
+import {tideLine} from '../../world/harbor/marina.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 const {from,to,half,z}=crossing,long=to-from,wide=half+.42
 const feet=-9,bays=3,bay=long/bays,r=bay/2-1.15,spring=.6,tall=4.7
 export const masonrySize={width:512,height:256} as const

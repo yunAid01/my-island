@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {yardCenter,yardSpot,nearNursery,nurseryBlocked,nurseryReserved} from '../src/world/boksul-yard.ts'
-import {ground} from '../src/world/journey.ts'
-import {route} from '../src/world/footpath.ts'
-import {settle} from '../src/world/community.ts'
-import {nearYard} from '../src/world/yard.ts'
+import {yardCenter,yardSpot,nearNursery,nurseryBlocked,nurseryReserved} from '../src/world/homes/boksul-yard.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {settle} from '../src/world/talk/community.ts'
+import {nearYard} from '../src/world/homes/yard.ts'
 
 test('the kindergarten sits on flat land with a clear lawn, a solid fence and an open gate',()=>{
  const {x,z}=yardCenter

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {step, valid, places, coast} from '../src/world/walk.ts'
+import {step, valid, places, coast} from '../src/world/land/walk.ts'
 
 test('starting plaza and every gift are reachable from the plaza',()=>{
  const seen=new Set(['0,2']), queue=[[0,2]]

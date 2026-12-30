@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {guideVoice,guideSay,guideCheck} from '../src/world/park-voices.ts'
-import {parkAttendants} from '../src/world/park-social.ts'
+import {guideVoice,guideSay,guideCheck} from '../src/world/park/park-voices.ts'
+import {parkAttendants} from '../src/world/park/park-social.ts'
 
 const sites=[...parkAttendants.map(a=>a.site),16,17]
 test('every park guide has a name and a voice of their own',()=>{

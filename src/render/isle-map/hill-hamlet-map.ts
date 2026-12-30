@@ -1,5 +1,5 @@
 import {hamletLanes,hillHamletMode,hillHamletHomes,hillYard} from '../../world/residents/club/hill-hamlet.ts'
-import {memberWorld} from '../../world/house-lots.ts'
+import {memberWorld} from '../../world/homes/house-lots.ts'
 import type {Area} from './guides.ts'
 import type {projection} from './shared.ts'
 export function drawHillHamletMap(c:CanvasRenderingContext2D,{x,z,scale}:ReturnType<typeof projection>,occupied:Area[],label:(value:string,u:number,v:number)=>void,path:(points:readonly (readonly [number,number])[],ink:string,size:number)=>void){

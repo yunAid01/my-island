@@ -1,5 +1,5 @@
-import {buyFurniture,furnishings} from '../../furniture.ts'
-import type {Settlement} from '../../settlement.ts'
+import {buyFurniture,furnishings} from '../../furniture/furniture.ts'
+import type {Settlement} from '../../land/settlement.ts'
 // Use existing native items/IDs and prices. A bought piece also unlocks its tank style.
 export const aquariumAccessories=[4,1,57,59,60,62] as const
 export type AquariumAccessory=typeof aquariumAccessories[number]

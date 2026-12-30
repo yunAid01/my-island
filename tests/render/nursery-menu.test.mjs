@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {nurserySheet} from '../../src/render/nursery-menu.ts'
+import {nurserySheet} from '../../src/render/homes/nursery-menu.ts'
 test('the school sheet offers four illustrated games and exactly one button per pet',()=>{
  const html=nurserySheet(0,['boksul'])
  for(const key of ['sled','slide','gym','ball'])assert.ok(html.includes('data-watch="'+key+'"'))

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {warmShaders} from '../../render/warm-shaders.ts'
+import {warmShaders} from '../../render/draw/warm-shaders.ts'
 import type {MainPort} from './account-main-port.ts'
 type Stage={renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera,frame:()=>void,join:(account:MainPort)=>Promise<void>}
 // Shaders are ready before the island is shown. A review account also draws one

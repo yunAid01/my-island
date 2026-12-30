@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {playground} from '../../src/render/playground.ts'
-import {playNames} from '../../src/world/play.ts'
+import {playground} from '../../src/render/plaza/playground.ts'
+import {playNames} from '../../src/world/fair/play.ts'
 import {hammerPart} from '../../src/render/hammer-play/part.ts'
 await hammerPart
 test('each toy uses finite transforms, then clears without adding scene nodes',()=>{

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {islandCalendar,wishStatus,starlightAction,validStarlight} from '../src/world/life-calendar.js'
-import {settlement} from '../src/world/settlement.ts'
+import {islandCalendar,wishStatus,starlightAction,validStarlight} from '../src/world/quests/life-calendar.js'
+import {settlement} from '../src/world/land/settlement.ts'
 const time=s=>Date.parse(s+'+09:00')
 test('05:00 KST begins a shared island day; winter and next meteor night are stable',()=>{
  const early=islandCalendar(time('2026-12-25T04:59:00')),morning=islandCalendar(time('2026-12-25T05:00:00'))

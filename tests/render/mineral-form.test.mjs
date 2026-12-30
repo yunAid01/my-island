@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {joiner} from '../../src/render/house-kit.ts'
-import {mineralPiece,clearCrystalCluster} from '../../src/render/mineral-form.ts'
-import {ores} from '../../src/world/mine.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
+import {mineralPiece,clearCrystalCluster} from '../../src/render/forge/mineral-form.ts'
+import {ores} from '../../src/world/forge/mine.ts'
 test('minerals have deterministic distinct mesh silhouettes and finite bounded geometry',()=>{
  const signatures=[]
  for(let n=0;n<ores.length;n++){

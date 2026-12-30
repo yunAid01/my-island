@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {waterparkView,waterparkFrame} from '../../src/render/waterpark.ts'
-import {waterparkDeck,waterparkPools,waterparkGround} from '../../src/world/waterpark.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {waterparkView,waterparkFrame} from '../../src/render/waterpark/waterpark.ts'
+import {waterparkDeck,waterparkPools,waterparkGround} from '../../src/world/waterpark/waterpark.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 test('swimming articulates actual body, arms and legs; waterline keeps face visible',()=>{
  const scene=new Scene(),actor=friend(scene,false),p=waterparkPools[0]
  actor.root.position.set((p.left+p.right)/2,waterparkGround((p.left+p.right)/2,(p.front+p.back)/2),(p.front+p.back)/2)
@@ -32,7 +32,7 @@ test('waterpark geometry is anchored in world metres and swimmer FX hide on dry 
 
 // Directional wake crests must persist behind the swimmer in world coordinates.
 test('swimming wake persists behind the body, is bounded and clears after leaving water',async()=>{
- const {swimWake}=await import('../../src/render/swim-wake.ts'),{Matrix4}=await import('three')
+ const {swimWake}=await import('../../src/render/sea/swim-wake.ts'),{Matrix4}=await import('three')
  const fx=swimWake(new Group()),p=(x,z)=>({x,z,y:waterparkGround(x,z)})
  const matrix=new Matrix4(),center=new Vector3()
  const oldest=()=>{fx.ripples.getMatrixAt(0,matrix);return center.setFromMatrixPosition(matrix).clone()}

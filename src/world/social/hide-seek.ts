@@ -1,5 +1,5 @@
-import {isSeat,seatLimit} from '../house-lots.ts'
-import {withinReach} from '../play.ts'
+import {isSeat,seatLimit} from '../homes/house-lots.ts'
+import {withinReach} from '../fair/play.ts'
 import type {Player} from './pet-dash.ts'
 export type Invitation={kind:'seek',round:number}
 export type Search=Invitation&{go:number,team:number,found:number}

@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {crossing} from '../../../src/render/crossing.ts'
-import {passage} from '../../../src/world/passage.ts'
-import {ride} from '../../../src/render/ride.ts'
-import {routeFish} from '../../../src/render/route-fish.ts'
+import {crossing} from '../../../src/render/land/crossing.ts'
+import {passage} from '../../../src/world/park/passage.ts'
+import {ride} from '../../../src/render/vehicles/ride.ts'
+import {routeFish} from '../../../src/render/atlas/route-fish.ts'
 
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight)

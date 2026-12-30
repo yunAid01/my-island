@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {qualityController,qualitySettings,storedQuality,applyQuality} from '../../src/render/graphics-quality.ts'
+import {qualityController,qualitySettings,storedQuality,applyQuality} from '../../src/render/draw/graphics-quality.ts'
 const frames=(c,start,count,ms)=>{for(let i=1;i<=count;i++)c.sample(start+i*ms,true);return start+count*ms}
 test('auto reduces only sustained slow rendering and recovers with a long fast interval',()=>{
  const c=qualityController('auto')

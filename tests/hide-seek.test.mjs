@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readPose,publicPose} from '../src/world/pair.ts'
+import {readPose,publicPose} from '../src/world/talk/pair.ts'
 import {roundView,beginRound,tag,concealed} from '../src/world/social/hide-seek.ts'
 const player=(role,x,game)=>({role,x,y:0,z:0,yaw:0,zone:'home',seed:0,wave:false,age:0,action:'',game})
 const g={kind:'seek',round:50000},a=player(2,0,g)

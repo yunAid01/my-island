@@ -6,9 +6,9 @@ import {issueProfile} from '../server/profile-token.js'
 import {issueVisitor} from '../server/guest-ticket.js'
 import handler from '../api/resources.js'
 import {actualCatalog} from '../tools/pilots/shared-resources/actual-catalog.mjs'
-import {openProfile} from '../src/render/profile.ts'
-import {resourceSync,resourceSender} from '../src/render/resource-sync.ts'
-import {readSpot} from '../src/world/resume.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {resourceSync,resourceSender} from '../src/render/online/resource-sync.ts'
+import {readSpot} from '../src/world/talk/resume.ts'
 import {fixture,key,start} from './helpers/resource-preview-fixture.mjs'
 
 const tree=[...previewCatalogue.sites.values()].find(x=>x.region==='home'&&x.kind==='tree')

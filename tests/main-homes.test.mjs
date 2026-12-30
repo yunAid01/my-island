@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {avatars,validAvatar} from '../src/world/avatar.ts'
-import * as cast from '../src/world/neighbors.ts'
+import {avatars,validAvatar} from '../src/world/wardrobe/avatar.ts'
+import * as cast from '../src/world/residents/roster/neighbors.ts'
 
 test('saving up for new rooms survives a reload and an unaffordable upgrade charges nothing',async()=>{
- const {settlement,perform,upgradeCost}=await import('../src/world/settlement.ts')
+ const {settlement,perform,upgradeCost}=await import('../src/world/land/settlement.ts')
  let s=settlement(null)
  const action={type:'upgrade',i:1}
  for(const [i,[miles,wood]] of [[60,3],[980,21],[4200,60]].entries()){
@@ -48,9 +48,9 @@ test('Seoyeong carries a walking accessory instead of car keys',()=>{
  }
 })
 test('main homes stay apart from every neighbor, orchard, pond and one another',async()=>{
- const {homeLots}=await import('../src/world/community.ts')
- const {orchardSites}=await import('../src/world/orchard.ts')
- const {depthAt}=await import('../src/world/basins.ts')
+ const {homeLots}=await import('../src/world/talk/community.ts')
+ const {orchardSites}=await import('../src/world/farming/orchard.ts')
+ const {depthAt}=await import('../src/world/land/basins.ts')
  for(const [i,[x,z]] of homeLots.entries()){
   for(const [u,v] of homeLots.slice(i+1))assert.ok(Math.hypot(x-u,z-v)>=8)
   for(const [u,v] of orchardSites)assert.ok(Math.hypot(x-u,z-v)>4)
@@ -58,9 +58,9 @@ test('main homes stay apart from every neighbor, orchard, pond and one another',
  }
 })
 test('all four editable rooms have distinct addresses and reachable steps, including guest accounts',async()=>{
- const {mainHomes}=await import('../src/world/main-homes.ts')
- const {homeLots}=await import('../src/world/community.ts')
- const {mailNames}=await import('../src/world/mailbox.ts')
+ const {mainHomes}=await import('../src/world/homes/main-homes.ts')
+ const {homeLots}=await import('../src/world/talk/community.ts')
+ const {mailNames}=await import('../src/world/mail/mailbox.ts')
  const {assertHomeRoute}=await import('./support/home-walk-fixture.mjs')
  assert.equal(new Set(mainHomes.map(h=>h.x+' '+h.z)).size,4)
  for(const [role,home] of mainHomes.entries()){

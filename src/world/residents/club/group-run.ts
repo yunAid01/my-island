@@ -5,7 +5,7 @@ import {stroll} from '../life/resident-outings.ts'
 import {finish} from '../../slow-work.ts'
 import {groupRunApproach,loopPlan,groupRunGround} from './group-run-route.ts'
 export const runners=['beomjin','seoyeon','taeyoung'] as const
-export const groupRunSpacing=4.5
+export const groupRunSpacing=4.55
 export type GroupRunPhase='gather'|'run'|'pause'|'return'
 export type GroupRunAt={x:number,z:number,yaw:number,stop:number,kind:'run'|'walk'|'observe'|'stretch',speed:number,groupRun:GroupRunPhase}
 const pace=1.8,runPace=3,walkRamp=.12,exerciseSeconds=240

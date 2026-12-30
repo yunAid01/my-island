@@ -1,11 +1,11 @@
 import * as T from 'three'
 import {bottaCenter,bottaHomes} from '../../../world/residents/botta/botta-village.ts'
 import {lamps} from '../../grand-station/kit.ts'
-import {joiner,type Joiner} from '../../house-kit.ts'
-import {wallSign} from '../../shop-room.ts'
-import {group} from '../../toys.ts'
+import {joiner,type Joiner} from '../../parts/house-kit.ts'
+import {wallSign} from '../../shops/shop-room.ts'
+import {group} from '../../pets/toys.ts'
 import {parking} from './botta-car.ts'
-import {litGlass} from '../../window-glow.ts'
+import {litGlass} from '../../parts/window-glow.ts'
 
 // 보따 하우스: one two-storey home where four friends live together. One front
 // door, one flat roof, four bedroom windows in their own colours, and on top

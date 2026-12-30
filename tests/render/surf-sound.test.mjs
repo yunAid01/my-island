@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {surfSound} from '../../src/render/surf-sound.ts'
+import {surfSound} from '../../src/render/sea/surf-sound.ts'
 
 test('one surf loop swells, recedes and stops on leaving the shore, using the existing effects context',()=>{
  const sources=[],targets=[]

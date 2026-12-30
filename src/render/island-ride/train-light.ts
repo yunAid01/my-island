@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {kit} from '../city-kit.ts'
-import {carGap,carLength} from '../city-train.ts'
-import {lightsUp} from '../nightfall.ts'
+import {kit} from '../city/city-kit.ts'
+import {carGap,carLength} from '../city/city-train.ts'
+import {lightsUp} from '../sky/nightfall.ts'
 
 // After dark the train is a string of warm windows with its lamps lit ahead.
 export function cabinLight(train:T.Object3D,cars=3,open=1){

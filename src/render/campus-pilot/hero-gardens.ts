@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {campusGround,campusHall} from '../../world/campus-pilot/layout.ts'
-import {kit,soft} from '../city-kit.ts'
-import {finish,made} from '../city-finish.ts'
-import {atelierGeometry} from '../atelier.ts'
+import {kit,soft} from '../city/city-kit.ts'
+import {finish,made} from '../city/city-finish.ts'
+import {atelierGeometry} from '../atelier/atelier.ts'
 const cream=0xe5d9c4,soil=0x7c785a,leaf=0x749353
 // Physically retained terraces outside the existing 16.8m stair passage.
 // Match visible hillside height; each level has a foundation, stone coping,

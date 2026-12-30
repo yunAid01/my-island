@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {boarding,tripTime} from '../src/world/boarding.ts'
-import {passage} from '../src/world/passage.ts'
+import {boarding,tripTime} from '../src/world/park/boarding.ts'
+import {passage} from '../src/world/park/passage.ts'
 test('return includes empty pickup, boarding and landing within twenty seconds',()=>{
  for(let i=0;i<2;i++){
   for(let n=0;n<=30;n++)assert.equal(boarding(tripTime(n/10,true),i).sit,0)

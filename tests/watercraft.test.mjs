@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {watercraft,craftOrder,validWatercraft,ownsWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft,watercraftStart,steerWatercraft,waterBounds} from '../src/world/watercraft.js'
-import {watercraftSite,nearWatercraft} from '../src/world/watercraft-site.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {watercraft,craftOrder,validWatercraft,ownsWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft,watercraftStart,steerWatercraft,waterBounds} from '../src/world/boats/watercraft.js'
+import {watercraftSite,nearWatercraft} from '../src/world/boats/watercraft-site.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 test('free starter, sequential boat purchases, re-equipping and old browser save compatibility',()=>{
  let home=settlement(null);home.miles=3000
  assert.equal(equippedWatercraft(home),'raft');assert.ok(ownsWatercraft(home,'raft'))

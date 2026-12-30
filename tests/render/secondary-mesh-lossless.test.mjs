@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {decodeAtelierGroup} from '../../src/render/atelier-groups.ts'
-import {holiday} from '../../src/render/festive-data.ts'
-import {meadow} from '../../src/render/meadow-data.ts'
-import {solstice} from '../../src/render/plaza-data.ts'
-import {parkProps} from '../../src/render/park-props-data.ts'
+import {decodeAtelierGroup} from '../../src/render/atelier/atelier-groups.ts'
+import {holiday} from '../../src/render/plants/festive-data.ts'
+import {meadow} from '../../src/render/land/meadow-data.ts'
+import {solstice} from '../../src/render/plaza/plaza-data.ts'
+import {parkProps} from '../../src/render/park/park-props-data.ts'
 
 // Captured from original independently compressed decoded mesh byte records at 1b307c19.
 test('secondary grouped meshes match all original positions, normals, paint and indices byte-for-byte',()=>{

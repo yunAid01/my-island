@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {seaLevel,ship} from '../../world/cruise/route.ts'
 import {furrowWidth,trackAge,trackRows,type Furrow} from '../../world/cruise/track.ts'
-import {hullLines} from '../boat-form.ts'
-import {duskLevel} from '../window-glow.ts'
+import {hullLines} from '../boats/boat-form.ts'
+import {duskLevel} from '../parts/window-glow.ts'
 import {hullShape} from './liner.ts'
 
 // Where hull and sea meet. A collar of foam laps round every ship, two sheets

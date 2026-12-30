@@ -2,8 +2,8 @@ import {islandIds,islandGear,tiers,type Tier} from './gear.ts'
 import {fish,canCatch,catchRarity,Cast,type FishingWater} from '../fishing/catalog/fishing.ts'
 import {FishingChallenge} from '../fishing/encounter/fishing-challenge.ts'
 import {rodSpec,type Rod} from '../fishing/gear/fishing-rods.ts'
-import type {Region} from '../terrain.ts'
-import type {IslandId} from '../islands.ts'
+import type {Region} from '../land/terrain.ts'
+import type {IslandId} from '../land/islands.ts'
 export const craftKinds=['rod','float','axe','shovel','net','clothes','insect-net','scoop-net','pickaxe'] as const
 export type CraftKind=typeof craftKinds[number]
 export type Specialty={island:IslandId,kind:CraftKind,tier:Tier}

@@ -1,4 +1,4 @@
-import type {Floor} from '../parade.ts'
+import type {Floor} from '../park/parade.ts'
 import {still,type Act,type Owner} from './acts.ts'
 import {flight,leap,ramp,release,toyAt,type Chase,type Point,type Throw} from './fetch.ts'
 

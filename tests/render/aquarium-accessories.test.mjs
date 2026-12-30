@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {settlement} from '../../src/world/settlement.ts'
-import {furnishings} from '../../src/world/furniture.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
+import {furnishings} from '../../src/world/furniture/furniture.ts'
 import {aquariumPlace,aquariumPlacement,aquariumSites,buyAquariumAccessory} from '../../src/world/fishing/aquarium/aquarium-accessories.ts'
 import {aquariumAccessoryModels} from '../../src/render/harbor-town/aquarium-accessory-models.ts'
 

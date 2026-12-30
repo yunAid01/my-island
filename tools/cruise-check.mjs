@@ -4,9 +4,9 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {setWestStationLayout} from '../src/world/city.ts'
+import {setWestStationLayout} from '../src/world/city/city.ts'
 import {callAt,shipAt} from '../src/world/cruise/timetable.ts'
-import {interior} from '../src/world/shop-interiors.ts'
+import {interior} from '../src/world/shops/shop-interiors.ts'
 import {waitingAt} from '../src/world/cruise/ports.ts'
 // The ships round the island in the real game: choose at 언덕항구, wait on the
 // pier, sail, get off at 리스항구, wait there and sail home. Run `npm run build` first.
@@ -69,16 +69,23 @@ try{
  await skipTo(t=>callAt('hill',t).wait>0,1);await label('다음은 리스항구');await page.waitForTimeout(4500);await shot('leaving')
  await skipTo(t=>[0,1].some(i=>{const s=shipAt(i,t);return s.next==='front'&&s.port===undefined&&s.left<75&&s.left>70}),0);await page.waitForTimeout(700);await shot('sailing')
  console.log('at sea',JSON.stringify(await page.evaluate(()=>window.review.info())))
- await skipTo(t=>callAt('front',t).wait===0,1);await label('리스항구에 내리기');await shot('front')
- await page.click('#use');await page.waitForFunction(()=>!window.review.riding());await page.waitForTimeout(700);await shot('ashore')
+ // From outside: by button and by key, all the way round by dragging, and back.
+ const view=()=>page.locator('#cruiseView').textContent(),drag=async(dx,dy)=>{await page.mouse.move(width/2,height*.4);await page.mouse.down();await page.mouse.move(width/2+dx/2,height*.4+dy/2);await page.mouse.move(width/2+dx,height*.4+dy);await page.mouse.up();await page.waitForTimeout(700)}
+ assert.match(await view(),/배 밖에서 보기/);await page.click('#cruiseView');await page.waitForTimeout(3500);assert.match(await view(),/우리 섬 바라보기/);await shot('outside')
+ console.log('from outside',JSON.stringify(await page.evaluate(()=>window.review.info())))
+ await drag(-190,0);await shot('outside-left');await drag(190,0);await drag(190,-60);await shot('outside-right');await page.keyboard.press('r')
+ await page.keyboard.press('v');await page.waitForTimeout(2500);assert.match(await view(),/배 밖에서 보기/);await shot('inside-again');assert.ok(await page.evaluate(()=>window.review.riding()))
+ await page.keyboard.press('v')
+ await skipTo(t=>callAt('front',t).wait===0,1);await label('리스항구에 내리기');await page.waitForTimeout(2500);await shot('front');console.log('outside at the front harbour',JSON.stringify(await page.evaluate(()=>window.review.info())))
+ await page.click('#use');await page.waitForFunction(()=>!window.review.riding());await page.waitForTimeout(700);await shot('ashore');assert.ok(await page.locator('#cruiseView').isHidden())
  let p=await at();assert.ok(Math.hypot(p[0],p[2]-141)<2,'set down on the pier')
  await skipTo(t=>callAt('front',t).wait>20,0);await label('유람선 기다리기');await page.waitForTimeout(500);await shot('pier');await page.click('#use');await riding();await page.waitForTimeout(1500);await shot('waiting-front')
  assert.equal(waitingAt(pos(await at())),'front')
  // Changing one's mind sets one back on the pier.
  await label('그만 기다리기');await page.click('#use');await page.waitForFunction(()=>!window.review.riding());await label('유람선 기다리기');await page.click('#use');await riding()
  await skipTo(t=>callAt('front',t).wait===0,3);await shot('front-coming');await label('리스항구에 내리기');await page.waitForTimeout(900)
- await skipTo(t=>callAt('front',t).wait>0,1);await label('다음은 언덕항구');await page.waitForTimeout(5000);await shot('home-leg')
- await skipTo(t=>callAt('hill',t).wait===0,1);await label('언덕항구에 내리기');await page.click('#use');await page.waitForFunction(()=>!window.review.riding());await page.waitForTimeout(600)
+ await skipTo(t=>callAt('front',t).wait>0,1);await label('다음은 언덕항구');await page.waitForTimeout(5000);await shot('home-leg');await skipTo(t=>[0,1].some(i=>{const s=shipAt(i,t);return s.next==='hill'&&s.port===undefined&&s.left<45&&s.left>40}),0);await page.waitForTimeout(2500);await shot('outside-east');console.log('outside on the east side',JSON.stringify(await page.evaluate(()=>window.review.info())))
+ await skipTo(t=>callAt('hill',t).wait===0,1);await label('언덕항구에 내리기');await page.waitForTimeout(2500);await shot('outside-hill');await page.click('#use');await page.waitForFunction(()=>!window.review.riding());await page.waitForTimeout(600)
  p=await at();assert.ok(Math.hypot(p[0]-door.x,p[2]-door.z)<3,'back at the doors');await label('언덕항구 들어가기')
  assert.deepEqual(errors,[]);console.log('PASS '+width+' round the island with a stop at 리스항구')
 }catch(e){await lastShot?.();throw e}finally{await browser.close();server.close()}

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {chronicle,chronicleProgress} from '../src/world/island-chronicle.ts'
-import {clueFor,notebooks,readTale,summary} from '../src/world/island-tale.ts'
-import {islandAfterword} from '../src/world/island-afterword.ts'
+import {chronicle,chronicleProgress} from '../src/world/quests/island-chronicle.ts'
+import {clueFor,notebooks,readTale,summary} from '../src/world/quests/island-tale.ts'
+import {islandAfterword} from '../src/world/quests/island-afterword.ts'
 
 test('every resident gets a distinct epilogue encounter only after both-island chapter gate',()=>{
  const lines=new Set()

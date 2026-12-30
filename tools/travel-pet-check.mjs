@@ -5,11 +5,11 @@ import {mkdir,writeFile} from 'node:fs/promises'
 
 const {outputFiles}=await build({stdin:{contents:`
  import {WebGLRenderer} from 'three'
- import {cityTour} from './src/render/city-tour.ts'
- import {themePark} from './src/render/theme-park.ts'
- import {parkPetVisitors} from './src/world/park-pet-play.ts'
- import {settlement} from './src/world/settlement.ts'
- import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {cityTour} from './src/render/city/city-tour.ts'
+ import {themePark} from './src/render/theme-park/theme-park.ts'
+ import {parkPetVisitors} from './src/world/park/park-pet-play.ts'
+ import {settlement} from './src/world/land/settlement.ts'
+ import {selectGuestStorage} from './src/render/online/island-storage.ts'
  import {passInPage} from './tools/travel-pass.mjs'
  selectGuestStorage(0)
  const none=()=>{},purse=settlement(null),pets=()=>parkPetVisitors({role:0,daycare:['curl']})

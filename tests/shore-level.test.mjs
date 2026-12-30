@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {shoreLevel} from '../src/world/shore-level.ts'
+import {shoreLevel} from '../src/world/land/shore-level.ts'
 import {seaSeats,tower} from '../src/world/homestead/lighthouse.ts'
 import {lighthouse} from '../src/world/harbor-town/lighthouse.ts'
 import {hillFishingGoal} from '../src/world/homestead/hill-park.ts'

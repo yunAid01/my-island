@@ -1,6 +1,6 @@
 // Things that stand on an island: built the first time you come near, one mesh each, set down on the ground, hidden again far away.
 import * as THREE from 'three';
-import { joiner } from '../../../../src/render/house-kit.ts';
+import { joiner } from '../../../../src/render/parts/house-kit.ts';
 import { landing } from '../landing.js';
 import { shade } from '../shade.js';
 

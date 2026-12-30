@@ -1,4 +1,4 @@
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {coin,gold,windowFrame} from './parts.ts'
 
 // The back of the exchange is a quiet ledger office, not a second entrance.

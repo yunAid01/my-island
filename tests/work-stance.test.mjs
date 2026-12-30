@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {workStance,atWorkReach,frontWorkView,angleDelta} from '../src/world/work-stance.ts'
-import {waterTarget,pond} from '../src/world/waters.ts'
-import {harbor} from '../src/world/harbor.ts'
+import {workStance,atWorkReach,frontWorkView,angleDelta} from '../src/world/forge/work-stance.ts'
+import {waterTarget,pond} from '../src/world/waterpark/waters.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
 
 test('working from all four sides keeps a nearby stance and faces the contact point',()=>{
  const target={x:7,z:-4},reach=1.34

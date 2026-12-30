@@ -1,7 +1,7 @@
 // Local synthetic preview only. Uses the real profile client and existing
 // player wardrobe model; does not grant new clothing or change other fields.
 import {accountProfileClient,type AccountProfileState} from '../../../src/app/network/account-profile-client.ts'
-import {validWardrobe,clothes} from '../../../src/world/player-clothes.ts'
+import {validWardrobe,clothes} from '../../../src/world/wardrobe/player-clothes.ts'
 import {startAccountPreview} from '../../../src/app/session/account-preview-entry.ts'
 import type {AccountEntryTicket,AccountPreviewAdapter} from '../../../src/app/session/account-preview-session.ts'
 export async function open(ticket:AccountEntryTicket){

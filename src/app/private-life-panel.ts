@@ -1,6 +1,6 @@
-import {insects} from '../world/insects.ts'
-import {decorShop} from '../world/village-decor.ts'
-import {upgradeCost} from '../world/settlement.ts'
+import {insects} from '../world/nature/insects.ts'
+import {decorShop} from '../world/plaza/village-decor.ts'
+import {upgradeCost} from '../world/land/settlement.ts'
 import {toWorld} from '../world/homestead/isle-frame.ts'
 type Decor=[string]|[string,number,number,number]
 type Action=(string|number)[]

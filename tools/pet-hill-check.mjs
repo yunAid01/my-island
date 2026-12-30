@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {localIsland} from './four-worlds/browser.mjs'
-import {fourWorlds} from '../src/world/four-worlds.js'
+import {fourWorlds} from '../src/world/accounts/four-worlds.js'
 import {cycle,shift} from '../src/world/pet-home/school-run.ts'
 const me=4,bus=process.argv.includes('bus'),wait=ms=>new Promise(ok=>setTimeout(ok,ms)),shots=bus?[12,20,22.4,22.7,24,176,181,186]:[-8,4,9]
 const [world,{label,members}]=Object.entries(fourWorlds).find(([,w])=>w.members.length===5)

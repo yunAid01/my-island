@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {petModel,openSewingRoom} from '../../src/render/pet-model.ts'
+import {petModel,openSewingRoom} from '../../src/render/pets/pet-model.ts'
 import {siruModel} from '../../src/render/residents/visual/siru.ts'
-import {sewPetSuit} from '../../src/render/pet-sewing.ts'
-import {petClothes} from '../../src/world/pet-clothes.ts'
+import {sewPetSuit} from '../../src/render/pets/pet-sewing.ts'
+import {petClothes} from '../../src/world/pets/pet-clothes.ts'
 openSewingRoom(sewPetSuit)
 
 const visibleEars=pet=>pet.root.getObjectsByProperty('name','pet-ear').filter(o=>o.visible)

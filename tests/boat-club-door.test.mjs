@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {waterparkCabin,waterparkDeck,waterparkPools,waterparkGround,waterparkSwimming} from '../src/world/waterpark.ts'
-import {watercraftSite,nearBoatClubDoor,nearWatercraft,clubGateApproach,clubDock} from '../src/world/watercraft-site.ts'
-import {walkingGround} from '../src/world/journey.ts'
-import {bufferedRoute} from '../src/world/footpath.ts'
+import {waterparkCabin,waterparkDeck,waterparkPools,waterparkGround,waterparkSwimming} from '../src/world/waterpark/waterpark.ts'
+import {watercraftSite,nearBoatClubDoor,nearWatercraft,clubGateApproach,clubDock} from '../src/world/boats/watercraft-site.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {bufferedRoute} from '../src/world/land/footpath.ts'
 test('boat club facade is on its reserved dry deck and the door trigger is outside its solid body',()=>{
  const c=waterparkCabin
  for(const p of waterparkPools)assert.ok(c.left>=p.right||c.right<=p.left||c.back>=p.front||c.front<=p.back)

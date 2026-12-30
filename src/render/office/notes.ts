@@ -1,4 +1,4 @@
-import {add,button} from '../mail-dom.ts'
+import {add,button} from '../mail/mail-dom.ts'
 import type {OfficeContext} from './context.ts'
 
 // Island chat as cell notes: a small note by a cell when a line arrives, and

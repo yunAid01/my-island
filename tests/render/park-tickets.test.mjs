@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
-import {parkTickets} from '../../src/render/park-tickets.ts'
-import {court,ticketHall} from '../../src/world/park-tickets.ts'
+import {parkTickets} from '../../src/render/park/park-tickets.ts'
+import {court,ticketHall} from '../../src/world/park/park-tickets.ts'
 test('the ticket hall, ropes and staff stand inside the landing court',()=>{
  const s=new Scene(),tick=parkTickets(s);for(let i=0;i<200;i++)tick(i/60,{x:0,z:13},false)
  s.updateMatrixWorld(true)

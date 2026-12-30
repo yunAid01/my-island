@@ -1,14 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {depthAt} from '../src/world/basins.ts'
-import {settle} from '../src/world/community.ts'
-import {route} from '../src/world/footpath.ts'
-import {tourStops} from '../src/world/harbor-tour.ts'
-import {harbor,onPier} from '../src/world/harbor.ts'
-import {ground,landing} from '../src/world/journey.ts'
-import {retreatSites,retreatBlocked} from '../src/world/retreat-sites.ts'
-import {skylineSite,skylineReserved,skylineBlocked,clearLandmark} from '../src/world/skyline.ts'
-import {ids} from '../src/world/terrain.ts'
+import {depthAt} from '../src/world/land/basins.ts'
+import {settle} from '../src/world/talk/community.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {tourStops} from '../src/world/harbor/harbor-tour.ts'
+import {harbor,onPier} from '../src/world/harbor/harbor.ts'
+import {ground,landing} from '../src/world/travel/journey.ts'
+import {retreatSites,retreatBlocked} from '../src/world/travel/retreat-sites.ts'
+import {skylineSite,skylineReserved,skylineBlocked,clearLandmark} from '../src/world/sky/skyline.ts'
+import {ids} from '../src/world/land/terrain.ts'
 
 for(const id of ids.slice(1))test(id+' landmark stands on dry terrain and has a clear walking route from the pier',()=>{
  for(const seed of [0,4,42,98,0xffffffff]){

@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {settle} from '../src/world/community.ts'
-import {chapters,clueFor,hear,readTale,summary} from '../src/world/island-tale.ts'
-import {taleStore} from '../src/render/tale-store.ts'
+import {settle} from '../src/world/talk/community.ts'
+import {chapters,clueFor,hear,readTale,summary} from '../src/world/quests/island-tale.ts'
+import {taleStore} from '../src/render/quests/tale-store.ts'
 
 test('seven linked islands each have four named roles and two lines per resident',()=>{
  assert.deepEqual(chapters.map(c=>c.id),['moon','sky','desert','amazon','lava','ice','squirrel'])

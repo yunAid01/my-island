@@ -8,10 +8,10 @@ const [file,fn,name,far='14',up='3']=process.argv.slice(2)
 const {outputFiles}=await build({stdin:{contents:`
 import * as T from 'three'
 import * as made from './${file}'
-import {windowGlow} from './src/render/window-glow.ts'
+import {windowGlow} from './src/render/parts/window-glow.ts'
 const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setSize(1280,720);gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;document.body.style.margin=0;document.body.append(gl.domElement)
 const scene=new T.Scene(),home=new T.Group();scene.add(home);home.scale.set(2.8,2.8,2.8);let unit=home
-import {span,rise} from './src/world/harbor.ts'
+import {span,rise} from './src/world/harbor/harbor.ts'
 home.scale.set(span,rise,span)
 const view=made['${fn}'](home);view?.tick?.(12.4,{x:-9.5,z:-44},{})
 const sun=new T.DirectionalLight(0xffe8c8,3),sky=new T.HemisphereLight(0xfff9ee,0x8fae7a,1.7);sun.position.set(-9,17,13);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16});scene.add(sun,sky,sun.target)

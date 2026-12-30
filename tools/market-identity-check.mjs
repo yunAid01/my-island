@@ -5,10 +5,10 @@ import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {pinMenu} from './pinned-menu.mjs'
-import {fishMarketDoor} from '../src/world/fish-market.ts'
+import {fishMarketDoor} from '../src/world/fishing/market/fish-market.ts'
 import {produceDoor,orchardDoor} from '../src/world/farming/produce-market.ts'
-import {flowerDoor} from '../src/world/flower-shop.ts'
-import {fish} from '../src/world/fishing.ts'
+import {flowerDoor} from '../src/world/shops/flower-shop.ts'
+import {fish} from '../src/world/fishing/catalog/fishing.ts'
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=Math.PI;target.copy(a.position);reset()},home:()=>studio.state()}; renderer.setAnimationLoop(frame)`
 assert.ok(src.includes('renderer.setAnimationLoop(frame)'))

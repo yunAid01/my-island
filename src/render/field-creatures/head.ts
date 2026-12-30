@@ -1,7 +1,7 @@
 import type {Shape,Carve} from './profiles.ts'
-import {sides,ink,ivory,gold} from '../monster-species.ts'
-import {hide} from '../monster-hide.ts'
-import {vane} from '../monster-vane.ts'
+import {sides,ink,ivory,gold} from '../monsters/monster-species.ts'
+import {hide} from '../monsters/monster-hide.ts'
+import {vane} from '../monsters/monster-vane.ts'
 import {bird,beak} from './flight.ts'
 
 const crust=(k:string)=>k==='crab'||k==='hermit'

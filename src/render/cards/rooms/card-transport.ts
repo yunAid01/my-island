@@ -1,5 +1,5 @@
 import {cardRequest,type CardRoom,type OnlineCommand,type OnlineView} from '../../../world/cards/rooms/online-cards.ts'
-import {memberFetch} from '../../session-over.ts'
+import {memberFetch} from '../../hud/session-over.ts'
 import {overOf,petWait,turnOf} from '../../../world/cards/rooms/private-game.ts'
 
 // One table, two ways to reach it: friends' own devices through the server, or

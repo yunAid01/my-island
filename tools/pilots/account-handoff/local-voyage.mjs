@@ -3,7 +3,7 @@ import {accountCheckpointAuthority} from '../../../server/account-movement/check
 import {accountQuotaGuard} from '../../../server/account-movement/quota-guard.mjs'
 import {accountHuntPilot} from '../../../server/account-hunt/adapter.mjs'
 import {accountWireSlot,joinAccountProfile} from '../../../server/account-profile-fields.js'
-import {defeat} from '../../../src/world/monster-book.ts'
+import {defeat} from '../../../src/world/monsters/monster-book.ts'
 import {encounter} from './voyage-path.mjs'
 
 // Fixed encounter on a disposable SQL database. Never serve on a hosted route.

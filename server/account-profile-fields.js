@@ -1,4 +1,4 @@
-import {insectCount,legacyInsectCount} from '../src/world/insect-count.js'
+import {insectCount,legacyInsectCount} from '../src/world/nature/insect-count.js'
 import {validProfile} from './profile-state.js'
 const record=v=>!!v&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const has=(o,k)=>Object.hasOwn(o,k)

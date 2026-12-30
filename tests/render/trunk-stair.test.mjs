@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {firstTread} from '../../src/render/tree-monument.ts'
-import {height} from '../../src/world/terrain.ts'
-import {spanFor} from '../../src/world/scale.ts'
-import {rise} from '../../src/world/harbor.ts'
+import {firstTread} from '../../src/render/plants/tree-monument.ts'
+import {height} from '../../src/world/land/terrain.ts'
+import {spanFor} from '../../src/world/land/scale.ts'
+import {rise} from '../../src/world/harbor/harbor.ts'
 
 const span=spanFor('squirrel')
 test('다람쥐섬 나선 길은 언덕에 묻힌 판자 없이 땅 위에서 시작한다',()=>{

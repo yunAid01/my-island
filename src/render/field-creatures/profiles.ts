@@ -1,5 +1,5 @@
-import type {FieldSpecies} from '../../world/field-species.ts'
-import type {Sculpture} from '../monster-sculpt.ts'
+import type {FieldSpecies} from '../../world/monsters/field-species.ts'
+import type {Sculpture} from '../monsters/monster-sculpt.ts'
 
 // Half length and width, keel depth, shoulder and haunch heights,
 // elevation of the body and neck. The two ends taper independently.

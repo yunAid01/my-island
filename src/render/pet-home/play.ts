@@ -1,6 +1,6 @@
 import type * as T from 'three'
-import type {Floor} from '../../world/parade.ts'
-import {route} from '../../world/footpath.ts'
+import type {Floor} from '../../world/park/parade.ts'
+import {route} from '../../world/land/footpath.ts'
 import {still,type Act} from '../../world/pet-commands/acts.ts'
 import {breathe,idleAct,ready} from '../../world/pet-commands/idle-acts.ts'
 import {roomy,type Pet} from '../../world/pet-commands/idle-plan.ts'

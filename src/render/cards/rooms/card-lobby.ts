@@ -1,7 +1,7 @@
 import {leastSeats,mostSeats,onlineModes,onlineNames,type OnlineMode,type OnlineView} from '../../../world/cards/rooms/online-cards.ts'
 import {dailyWin} from '../../../world/cards/rooms/ledger.ts'
 import {stakes,type Stake} from '../../../world/cards/rooms/wager.ts'
-import {worldNames as mailNames} from '../../island-storage.ts'
+import {worldNames as mailNames} from '../../online/island-storage.ts'
 import type {CardPurse} from './card-purse.ts'
 import {lesson} from './lesson.ts'
 import {modeCover} from './mode-cover.ts'

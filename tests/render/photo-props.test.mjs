@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {photoTripod,photoFrame} from '../../src/render/photo-props.ts'
+import {photoTripod,photoFrame} from '../../src/render/icons/photo-props.ts'
 test('camera tripod and frame are grounded, visible in model bounds and real geometry',()=>{
  for(const root of [photoTripod(),photoFrame().root]){
   const box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3())

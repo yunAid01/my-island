@@ -3,9 +3,9 @@ import * as T from 'three'
 import { cost,type ProjectKind } from '../world/construction/catalog.ts'
 import { type Board } from '../world/construction/project.ts'
 import { type Seed,type Garden,type Weather } from '../world/construction/garden.ts'
-import { type FencePlan,type PathPlan,type BridgePlan } from '../world/custom-links.ts'
-import type { Region } from '../world/terrain.ts'
-import type { Settlement } from '../world/settlement.ts'
+import { type FencePlan,type PathPlan,type BridgePlan } from '../world/vehicles/custom-links.ts'
+import type { Region } from '../world/land/terrain.ts'
+import type { Settlement } from '../world/land/settlement.ts'
 import { type Site } from './local-content-state.ts'
 type Context={scene:T.Scene,notice:(s:string)=>void,home:T.Scene,host:HTMLElement,player:()=>T.Object3D,active:()=>0|1,region:()=>Region,seed:()=>number,available:()=>boolean,ground:(x:number,z:number)=>number|null,blocked:(x:number,z:number)=>boolean,purse:()=>Settlement,save:()=>boolean,reset:()=>void,now:()=>number,weather:()=>Weather,gardenOpen?:()=>boolean}
 type Parcel={site:Site,project:ProjectKind,yaw?:number}

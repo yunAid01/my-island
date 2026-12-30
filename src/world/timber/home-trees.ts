@@ -1,14 +1,14 @@
-import {groves} from '../home.ts'
-import {span} from '../scale.ts'
-import {grovePlanting,groveScale} from '../tree-footprint.ts'
+import {groves} from '../homes/home.ts'
+import {span} from '../land/scale.ts'
+import {grovePlanting,groveScale} from '../land/tree-footprint.ts'
 import {capeTrees} from '../homestead/cape-trees.ts'
 import {highlandTrees} from '../homestead/highland.ts'
 import {stationTreeMap,westStationLayout} from '../homestead/station-layout.ts'
 import {greenTrees} from '../homestead/harbor-green.ts'
 import {quayProps} from '../harbor-town/quay.ts'
-import {trees} from '../walk.ts'
-import {fruitTrees} from '../provisions.ts'
-import type {WoodKind} from '../island-trees.ts'
+import {trees} from '../land/walk.ts'
+import {fruitTrees} from '../shops/provisions.ts'
+import type {WoodKind} from '../land/island-trees.ts'
 
 // Every tree that stands by itself on 꾸익섬 can be felled, and every fruit tree
 // can be picked. The number is its place in this list for good: saves count the

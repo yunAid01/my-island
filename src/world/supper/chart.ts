@@ -1,6 +1,6 @@
 import {supperEnding,supperQuest,type Supper} from './quest.ts'
 import {opening,voyage,gates,dawn,stinger} from './zero-sea.ts'
-import type {Region} from '../terrain.ts'
+import type {Region} from '../land/terrain.ts'
 
 const scenes=[opening,...voyage,...gates]
 export function chartPage(s:Supper){

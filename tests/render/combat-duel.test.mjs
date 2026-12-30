@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {Group,Scene} from 'three'
 const node=()=>({style:{},className:'',textContent:'',hidden:false,setAttribute(){},append(){},remove(){},classList:{toggle(){}}})
 const page={createElement:node,createElementNS:node,getElementById:()=>node(),body:node()}
-const {friend}=await import('../../src/render/friends.ts')
+const {friend}=await import('../../src/render/people/friends.ts')
 const {impact}=await import('../../src/render/combat/impact.ts')
 await import('../../src/render/combat/stage.ts')
-const {fieldRig}=await import('../../src/render/monster.ts')
-const {fieldMonster}=await import('../../src/world/field-monsters.ts')
-const {wildHealth}=await import('../../src/render/wild-health.ts')
+const {fieldRig}=await import('../../src/render/monsters/monster.ts')
+const {fieldMonster}=await import('../../src/world/monsters/field-monsters.ts')
+const {wildHealth}=await import('../../src/render/wildlife/wild-health.ts')
 
 function field(armed){
  const scene=new Scene(),me=friend(scene,false),pal=friend(scene,true),foe=new Group(),rank=fieldMonster('lava',0),notices=[]

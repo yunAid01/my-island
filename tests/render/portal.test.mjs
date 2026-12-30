@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene} from 'three'
-import {retreatScenery} from '../../src/render/retreat-view.ts'
-import {retreatSites,retreatBlocked,nearRetreat} from '../../src/world/retreat-sites.ts'
-import {retreats,retreatState} from '../../src/world/retreat.ts'
-import {hollow} from '../../src/render/hollow.ts'
+import {retreatScenery} from '../../src/render/travel/retreat-view.ts'
+import {retreatSites,retreatBlocked,nearRetreat} from '../../src/world/travel/retreat-sites.ts'
+import {retreats,retreatState} from '../../src/world/travel/retreat.ts'
+import {hollow} from '../../src/render/monsters/hollow.ts'
 test('a monumental arch over each gate stays behind the approach and lights up nearby',()=>{
  for(const id of Object.keys(retreats)){
   const scene=new Scene(),sites=retreatSites(id,0),{x,z}=sites.arena

@@ -9,7 +9,7 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {guestPassword} from '../server/guest-ticket.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
 process.env.VERCEL_ENV='test'
@@ -37,8 +37,8 @@ function socket(ws){
   const m=JSON.parse(raw)
   if(m.event==='phx_join'){joined=m.topic;if(!topics.has(joined))topics.set(joined,new Set());topics.get(joined).add(ws)}
   if(m.event!=='broadcast'){ws.send(JSON.stringify({event:'phx_reply',topic:m.topic,ref:m.ref,payload:{status:'ok'}}));return}
-  // Building plots also introduce themselves this way when somebody arrives.
-  if(m.payload.event==='visit'&&!String(m.payload.payload.mail?.kind).startsWith('isle'))mails.push(m.payload.payload)
+  // Building plots and felled trees also introduce themselves this way when somebody arrives.
+  if(m.payload.event==='visit'&&!/^(?:isle|trees-)/.test(String(m.payload.payload.mail?.kind)))mails.push(m.payload.payload)
   for(const client of topics.get(m.topic)??[])if(client!==ws)try{client.send(raw)}catch{ /* closed */ }
  })
  ws.onClose(()=>topics.get(joined)?.delete(ws))

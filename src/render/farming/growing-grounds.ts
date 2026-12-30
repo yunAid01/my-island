@@ -3,9 +3,9 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {fields} from '../../world/farming/fields.ts'
 import {farmyards,fieldRail,fieldRails,orchardArch,orchardGates,orchardGround,orchardHedges} from '../../world/farming/growing-grounds.ts'
 import {finishBake} from '../highland/park/materials.ts'
-import {joiner,type Joiner} from '../house-kit.ts'
-import {wallSign} from '../shop-room.ts'
-import {group} from '../toys.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import {wallSign} from '../shops/shop-room.ts'
+import {group} from '../pets/toys.ts'
 
 const oak=0x9d653b,plank=0xc78a55,cream=0xfff0cf,leaf=[0x7fb560,0x75aa58] as const,{PI,cos,sin}=Math
 const fruit=[0xe8483f,0xf59a35,0xf2d04a,0x8a4fa0],board=['#fff1cc','#ae7a46','#704527']

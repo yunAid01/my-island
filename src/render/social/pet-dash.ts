@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {friend} from '../friends.ts'
+import type {friend} from '../people/friends.ts'
 
 // Reusable comic scoop: broad soft rectangular rim, woven mesh and wooden grip.
 const scoops=new WeakMap<T.Object3D,T.Group>()

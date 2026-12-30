@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Quaternion,Vector3} from 'three'
-import {parkRide} from '../../src/render/park-rides.ts'
+import {parkRide} from '../../src/render/park/park-rides.ts'
 
 const sample=(ride,t)=>{
  ride.tick(t)

@@ -1,7 +1,7 @@
 import {dungeon,type NodeId,type Response} from './routes.ts'
 import {runAction,type DungeonRun} from './run.ts'
-import type {IslandId} from '../islands.ts'
-import type {Level} from '../attack-marks.ts'
+import type {IslandId} from '../land/islands.ts'
+import type {Level} from '../monsters/attack-marks.ts'
 const riddles:Record<IslandId,readonly [Response,Response,Response]>={lava:['step','light','wait'],sky:['listen','step','light'],ice:['light','step','wait'],amazon:['step','wait','listen'],deep:['light','step','listen'],desert:['wait','step','listen'],squirrel:['step','listen','wait'],moon:['light','step','listen']}
 const hint:Record<Response,string>={step:'바닥의 표식이 길을 가리켜요.',light:'어두운 부분에 숨겨진 문양이 있어요.',listen:'작은 울림이 방향을 알려요.',wait:'잠시 멈추면 움직이는 문양이 맞춰져요.'}
 const puzzleIds:readonly NodeId[]=['sun','moon','secret']

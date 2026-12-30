@@ -1,7 +1,7 @@
 import {shopRow} from '../workshop/shop-row.ts'
 import {fruitPhoto} from '../trees/fruit-photo.ts'
 import {fruitTrees,orchardStart,orchardCost,treeStage} from '../../world/farming/orchard.ts'
-import type {Settlement} from '../../world/settlement.ts'
+import type {Settlement} from '../../world/land/settlement.ts'
 
 const button=(action:string,label:string,disabled=false)=>
  '<button data-job="orchard-'+action+'"'+(disabled?' disabled':'')+'>'+label+'</button>'

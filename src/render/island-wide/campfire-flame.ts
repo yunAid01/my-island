@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {duskLevel} from '../window-glow.ts'
+import {duskLevel} from '../parts/window-glow.ts'
 
 // Everything that burns shares one clock and one strength.
 export const fireClock={value:0},firePower={value:.2}

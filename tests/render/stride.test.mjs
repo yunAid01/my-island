@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Quaternion} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {wrapHeading,footTrack,pace,playerCycle} from '../../src/world/stride.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {wrapHeading,footTrack,pace,playerCycle} from '../../src/world/land/stride.ts'
 
 test('a foot in stance holds its world position, including slow analogue steps',()=>{
  for(const run of [0,.25,.6,1]){

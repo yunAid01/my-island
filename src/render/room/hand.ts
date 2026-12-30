@@ -1,6 +1,6 @@
 import * as T from 'three'
-import type {RoomPiece} from '../../world/furniture.ts'
-import {pieceKey} from '../../world/furniture.ts'
+import type {RoomPiece} from '../../world/furniture/furniture.ts'
+import {pieceKey} from '../../world/furniture/furniture.ts'
 
 export type HandView={camera:T.PerspectiveCamera,models:()=>ReadonlyMap<number,T.Group>}
 type Table={pieces:()=>RoomPiece[]|undefined,choose:(p?:RoomPiece)=>void,hold:(from:RoomPiece,to:RoomPiece,done:boolean)=>void}

@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import {batch,box,group,oval,shape} from '../../toys.ts'
+import {batch,box,group,oval,shape} from '../../pets/toys.ts'
 import {CylinderGeometry} from 'three'
 const glass=new CylinderGeometry(1,.9,1,18)
 // The golden mug from the drawing, foam heaped over the rim.

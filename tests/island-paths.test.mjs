@@ -1,14 +1,14 @@
-import {forgeSite,forgeBlocked} from '../src/world/forge-site.ts'
+import {forgeSite,forgeBlocked} from '../src/world/forge/forge-site.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {islandPaths} from '../src/world/island-paths.ts'
-import {ids} from '../src/world/terrain.ts'
-import {ground} from '../src/world/journey.ts'
-import {depthAt} from '../src/world/basins.ts'
-import {islandTrees,treeBlocked} from '../src/world/island-trees.ts'
-import {settle} from '../src/world/community.ts'
-import {skylineSite,skylineBlocked} from '../src/world/skyline.ts'
-import {retreatSites,retreatBlocked} from '../src/world/retreat-sites.ts'
+import {islandPaths} from '../src/world/land/island-paths.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {depthAt} from '../src/world/land/basins.ts'
+import {islandTrees,treeBlocked} from '../src/world/land/island-trees.ts'
+import {settle} from '../src/world/talk/community.ts'
+import {skylineSite,skylineBlocked} from '../src/world/sky/skyline.ts'
+import {retreatSites,retreatBlocked} from '../src/world/travel/retreat-sites.ts'
 
 test('all eight expedition trail networks join the pier, four cottages, retreat, forge, landmark and fishing bank',()=>{
  for(const id of ids.slice(1))for(const seed of [0,1,99,...(id==='sky'?[74,86,91]:id==='desert'?[67]:[])]){

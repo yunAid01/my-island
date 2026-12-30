@@ -1,6 +1,6 @@
 import {InstancedMesh,type Group} from 'three'
 import {furrow} from './farm-surfaces.ts'
-import {batch,box} from '../toys.ts'
+import {batch,box} from '../pets/toys.ts'
 import {tilledBed as till} from './soil-bed.ts'
 
 // One continuous bed for neighbouring plots: tilled earth, banked rows that run

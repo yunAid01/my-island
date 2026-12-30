@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {attendanceStatus,stampAttendance,claimAttendance,validAttendance} from '../src/world/attendance.js'
-import {settlement} from '../src/world/settlement.ts'
+import {attendanceStatus,stampAttendance,claimAttendance,validAttendance} from '../src/world/quests/attendance.js'
+import {settlement} from '../src/world/land/settlement.ts'
 const base=Date.parse('2026-12-25T05:00:00+09:00'),day=86400000
 test('cumulative attendance is counted once per island day, no skipped-day or rollback bonus',()=>{
  const s=settlement(null)

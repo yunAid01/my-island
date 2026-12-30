@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {gemStart,gemPlay,gemCost,gemCard,gemLegal,jokerStart,jokerPlay,jokerWinner,rank,jokerCard} from '../../../../src/world/cards/rules/fair-cards.ts'
-import {tableSession,validTable} from '../../../../src/world/fair-table.ts'
+import {tableSession,validTable} from '../../../../src/world/fair/fair-table.ts'
 test('gem purchases require actual stones, return cost to bank, and permanently discount their color',()=>{
  const g=gemStart()
  assert.equal(gemPlay(g,0,4),undefined)

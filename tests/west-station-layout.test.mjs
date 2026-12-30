@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {setWestStationLayout,station,stationDoor,stationBlocked,stationReserved,nearStation,stationTreeMap} from '../src/world/city.ts'
+import {setWestStationLayout,station,stationDoor,stationBlocked,stationReserved,nearStation,stationTreeMap} from '../src/world/city/city.ts'
 import {westStation,westStationDoor,westStationApproach,westStationConflicts} from '../src/world/homestead/west-station-geometry.js'
-import {walkingGround} from '../src/world/journey.ts'
-import {townBlocked,clearTownGround} from '../src/world/new-town.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {townBlocked,clearTownGround} from '../src/world/plaza/new-town.ts'
 import {mapGuides} from '../src/render/isle-map/guide-data.ts'
-import {canTill} from '../src/world/free-farm.ts'
-import {freeGround} from '../src/world/village-decor.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {canTill} from '../src/world/farming/free-farm.ts'
+import {freeGround} from '../src/world/plaza/village-decor.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 test('opt-in station shares map goal, physical boarding, original reserved footprint and safe fallbacks',()=>{
  try{
   setWestStationLayout(true)

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
-import {kingDragon} from '../../src/render/king-dragon.ts'
+import {kingDragon} from '../../src/render/monsters/king-dragon.ts'
 
 test('King Yongyong retains the original markings and anchors both riding hands and boots',()=>{
  const {root,seat,move}=kingDragon()

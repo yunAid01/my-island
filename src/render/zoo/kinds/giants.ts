@@ -1,5 +1,5 @@
-import {ball,both,limb,melt} from '../../soft-form.ts'
-import {mix} from '../../soft-parts.ts'
+import {ball,both,limb,melt} from '../../parts/soft-form.ts'
+import {mix} from '../../parts/soft-parts.ts'
 import {eyes,fourLegs,lining,turned,type Bone,type P3,type Part,type Plan} from '../plan.ts'
 
 const toes=(x:number,z:number,r:number,n:number,paint:number,cell:number):Part[]=>[1,-1].flatMap(s=>Array.from({length:n},(_,i)=>{const a=(i-(n-1)/2)*.62;return {form:ball(s*x+Math.sin(a)*r,.075,z+Math.cos(a)*r,.055,.07,.04),paint,cell,bind:'foot',plain:1 as const,near:true}}))

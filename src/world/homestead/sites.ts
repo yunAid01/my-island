@@ -1,5 +1,5 @@
 import {capes} from './capes.ts'
-import {span} from '../scale.ts'
+import {span} from '../land/scale.ts'
 import {hillHamletHomes} from '../residents/club/hill-footprint.js'
 
 // One big home for each of the four, by role: 윤꾸익, 박꾸익, 효선, 혜린.

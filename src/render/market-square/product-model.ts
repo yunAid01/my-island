@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {pickedProduce} from '../farming/crops.ts'
 import {flowerModel} from '../flowers/flower-models.ts'
-import {joiner} from '../house-kit.ts'
-import {isFlower} from '../../world/flower-decor.ts'
-import {fruitTrees} from '../../world/provisions.ts'
-import {marketOffers} from '../../world/market-trade.ts'
+import {joiner} from '../parts/house-kit.ts'
+import {isFlower} from '../../world/nature/flower-decor.ts'
+import {fruitTrees} from '../../world/shops/provisions.ts'
+import {marketOffers} from '../../world/shops/market-trade.ts'
 
 type Offer=ReturnType<typeof marketOffers>[number]
 export const productKey=(id:string)=>id.replace(/^crop-(buy|sell)-/,'crop-')

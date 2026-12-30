@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readAudioLevels,audioLevel,setAudioLevel,audioOutput,effectiveAudioLevel} from '../../src/render/audio-volume.ts'
+import {readAudioLevels,audioLevel,setAudioLevel,audioOutput,effectiveAudioLevel} from '../../src/render/hud/audio-volume.ts'
 
 test('legacy saves retain old loudness, bad values default, persisted volume is clamped',()=>{
  assert.deepEqual(readAudioLevels(()=>null),{master:100,music:100,sea:100,effects:100})

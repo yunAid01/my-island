@@ -1,8 +1,8 @@
 import {Color,MathUtils,Vector3} from 'three'
-import type {Joiner} from '../house-kit.ts'
-import {shoreRockGeometry,shoreRockShade} from '../shore-rock.ts'
-import {height} from '../../world/terrain.ts'
-import {span,rise} from '../../world/harbor.ts'
+import type {Joiner} from '../parts/house-kit.ts'
+import {shoreRockGeometry,shoreRockShade} from '../land/shore-rock.ts'
+import {height} from '../../world/land/terrain.ts'
+import {span,rise} from '../../world/harbor/harbor.ts'
 import {coastDescent,hillPier} from '../../world/homestead/hill-park.ts'
 export const coastBed=(x:number,z:number)=>height('home',x/span,z/span,0)*rise
 export type Rock={x:number,y:number,z:number,w:number,h:number,d:number,yaw:number,moss:boolean}

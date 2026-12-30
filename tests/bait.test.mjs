@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement,perform} from '../src/world/settlement.ts'
-import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../src/world/bait.ts'
-import {choose} from '../src/world/fishing.ts'
-import {ids} from '../src/world/terrain.ts'
-import {supplies} from '../src/world/bag.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
+import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../src/world/fishing/gear/bait.ts'
+import {choose} from '../src/world/fishing/catalog/fishing.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {supplies} from '../src/world/wardrobe/bag.ts'
 import {validProfile} from '../server/profile-state.js'
 
 test('legacy worms stay 5 miles and 8% rare; upgraded bait increases rare odds across all islands',()=>{

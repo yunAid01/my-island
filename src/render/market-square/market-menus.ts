@@ -1,5 +1,5 @@
-import {marketOffers,marketTrade,type MarketKind} from '../../world/market-trade.ts'
-import type {Settlement} from '../../world/settlement.ts'
+import {marketOffers,marketTrade,type MarketKind} from '../../world/shops/market-trade.ts'
+import type {Settlement} from '../../world/land/settlement.ts'
 import {productGroups} from './product-model.ts'
 import {productPhotos,productInspector} from './product-photos.ts'
 import {marketStyle} from './market-style.ts'

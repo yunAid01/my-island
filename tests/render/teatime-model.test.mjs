@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
-import {snackModel} from '../../src/render/snack-model.ts'
-import {atelierGeometry} from '../../src/render/atelier.ts'
+import {snackModel} from '../../src/render/plaza/snack-model.ts'
+import {atelierGeometry} from '../../src/render/atelier/atelier.ts'
 
 test('porcelain and gilding share the Blender profiles across glazes, including the lip and the open handle',()=>{
  const tea=snackModel('tea'),other=snackModel('tea')

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
-import {wildlife,wildlifeGeometry} from '../../src/render/wildlife.ts'
+import {wildlife,wildlifeGeometry} from '../../src/render/wildlife/wildlife.ts'
 
 function animal(kind){
  const root=new Group(),parts=[]

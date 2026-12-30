@@ -8,8 +8,8 @@ const {outputFiles}=await build({stdin:{contents:`
  import {busDriver} from './src/render/island-bus/driver.ts'
  import {riderSize} from './src/render/island-bus/fit.ts'
  import {busStop} from './src/render/island-bus/sign.ts'
- import {friend} from './src/render/friends.ts'
- import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {friend} from './src/render/people/friends.ts'
+ import {selectGuestStorage} from './src/render/online/island-storage.ts'
  import {driverSeat,riderSeat,busFloor} from './src/world/island-bus/seats.ts'
  selectGuestStorage(-1)
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),camera=new T.PerspectiveCamera(26,1.25,.1,60)

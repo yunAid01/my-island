@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {puppyAt,puppyLooks} from '../src/world/boksul-play.ts'
+import {puppyAt,puppyLooks} from '../src/world/talk/boksul-play.ts'
 
 test('the class races without crossing fences or each other and runs up to greet visitors',()=>{
  let hops=0

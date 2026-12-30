@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Vector3} from 'three'
-import {forms} from '../../src/render/forms.ts'
-import {companion} from '../../src/render/companion.ts'
-import {friend} from '../../src/render/friends.ts'
+import {forms} from '../../src/render/parts/forms.ts'
+import {companion} from '../../src/render/pets/companion.ts'
+import {friend} from '../../src/render/people/friends.ts'
 
 test('Blender geometry has closed finite triangles',()=>{
  for(const geometry of Object.values(forms)){

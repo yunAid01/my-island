@@ -6,7 +6,7 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {guestPassword} from '../server/guest-ticket.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 // Real login, profile and garden handlers over an in-memory store, with every
 // page joined by one pretend realtime socket. Nothing here reaches production.
 process.env.ISLAND_PASS=randomUUID()

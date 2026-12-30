@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {slope} from '../house-kit.ts'
-import {litGlass} from '../window-glow.ts'
-import type {Kit} from '../shop-room.ts'
+import {slope} from '../parts/house-kit.ts'
+import {litGlass} from '../parts/window-glow.ts'
+import type {Kit} from '../shops/shop-room.ts'
 
 // The one stone, blue and brass that the whole white harbour is made of.
 export const stone={white:0xfbf5e8,warm:0xf1e7d2,cool:0xe3e3dc,shade:0xc9c8bd,wet:0x8fa49c,deep:0x5f7d7b}

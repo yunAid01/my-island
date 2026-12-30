@@ -2,9 +2,9 @@ import {capeCoasts} from '../../world/homestead/capes.ts'
 import {boardwalkY,longCoasts,nearLongLane} from '../../world/homestead/long-shore.ts'
 import {nearHomeRoad,roadDeck} from '../../world/homestead/roads.ts'
 import {dice,type Spot} from '../../world/homestead/wild-shore.ts'
-import {coastGap} from '../../world/home.ts'
-import {span} from '../../world/harbor.ts'
-import {joiner} from '../house-kit.ts'
+import {coastGap} from '../../world/homes/home.ts'
+import {span} from '../../world/harbor/harbor.ts'
+import {joiner} from '../parts/house-kit.ts'
 import {coastBed,rock,type Rock} from './shore-stairs-rocks.ts'
 
 type Roll=()=>number

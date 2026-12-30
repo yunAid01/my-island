@@ -13,6 +13,6 @@ test('current source layout respects the checked-in 150-line ratchet',()=>{
  const sizes=sourceSizes(),budget=readBudget()
  assert.equal(budget.target,150)
  assert.ok(sizes.some(f=>f.path==='src/app/camera/island-camera.ts'))
- assert.ok(!sizes.some(f=>f.path==='src/render/atelier-data.ts'))
+ assert.ok(!sizes.some(f=>f.path==='src/render/atelier/atelier-data.ts'))
  assert.deepEqual(budgetViolations(sizes,budget),[])
 })

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Matrix4,Vector3} from 'three'
-import {restingRod,rodBlank,rodGuides,rodRings} from '../../src/render/rod-blank.ts'
+import {restingRod,rodBlank,rodGuides,rodRings} from '../../src/render/fishing/gear/rod-blank.ts'
 
 const right=new Vector3(1,0,0),sides=9
 const centre=(p,i)=>{const c=new Vector3();for(let k=0;k<sides;k++)c.add(new Vector3().fromBufferAttribute(p,i*sides+k));return c.divideScalar(sides)}

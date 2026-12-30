@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {waterparkDeck as d,waterparkGate as g,waterparkGoal as goal,waterparkPools,waterparkGround,waterparkSwimming,waterparkProps,waterparkLadder,nearWaterparkSlide,waterparkSlidePoint,waterparkSlideDuration,waterparkSlideEnd,waterparkRide} from '../src/world/waterpark.ts'
-import {bufferedRoute} from '../src/world/footpath.ts'
-import {walkingGround,advance} from '../src/world/journey.ts'
-import {freeGround} from '../src/world/village-decor.ts'
-import {height} from '../src/world/terrain.ts'
-import {span} from '../src/world/scale.ts'
-import {harbor} from '../src/world/harbor.ts'
+import {waterparkDeck as d,waterparkGate as g,waterparkGoal as goal,waterparkPools,waterparkGround,waterparkSwimming,waterparkProps,waterparkLadder,nearWaterparkSlide,waterparkSlidePoint,waterparkSlideDuration,waterparkSlideEnd,waterparkRide} from '../src/world/waterpark/waterpark.ts'
+import {bufferedRoute} from '../src/world/land/footpath.ts'
+import {walkingGround,advance} from '../src/world/travel/journey.ts'
+import {freeGround} from '../src/world/plaza/village-decor.ts'
+import {height} from '../src/world/land/terrain.ts'
+import {span} from '../src/world/land/scale.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
 test('new deck extends the original west lookout, on previously submerged terrain',()=>{
  for(let x=d.left+.6;x<d.right-.4;x+=1)for(let z=d.back+.5;z<d.front-.5;z+=1)assert.ok(height('home',x/span,z/span,0)*2.8<-1.3)
  const z=goal.z

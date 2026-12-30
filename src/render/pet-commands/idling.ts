@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import type {Floor} from '../../world/parade.ts'
+import type {Floor} from '../../world/park/parade.ts'
 import {idleAct} from '../../world/pet-commands/idle-acts.ts'
 import {patience,planPlay,span,type Other,type Part,type Pet} from '../../world/pet-commands/idle-plan.ts'
 import {idleProps} from './idle-props.ts'

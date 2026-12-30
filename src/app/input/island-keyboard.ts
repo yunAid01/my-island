@@ -1,29 +1,29 @@
 import type * as T from 'three'
-import {harbor} from '../../world/harbor.ts'
-import type {graphicsQuality} from '../../render/graphics-quality.ts'
-import type {watercraftRide} from '../../render/watercraft-ride.ts'
-import type {islandChat} from '../../render/chat.ts'
-import type {WalkInShops} from '../../render/walk-in-shops.ts'
-import type {interior} from '../../render/room.ts'
-import type {errands} from '../../render/errands.ts'
-import type {neighbors} from '../../render/neighbors.ts'
-import type {crew} from '../../render/crew.ts'
-import type {postOffice} from '../../render/post-office.ts'
-import type {retreatPanel} from '../../render/retreat-panel.ts'
+import {harbor} from '../../world/harbor/harbor.ts'
+import type {graphicsQuality} from '../../render/draw/graphics-quality.ts'
+import type {watercraftRide} from '../../render/boats/watercraft-ride.ts'
+import type {islandChat} from '../../render/talk/chat.ts'
+import type {WalkInShops} from '../../render/shops/walk-in-shops.ts'
+import type {interior} from '../../render/room/room.ts'
+import type {errands} from '../../render/talk/errands.ts'
+import type {neighbors} from '../../render/residents/neighbors.ts'
+import type {crew} from '../../render/people/crew.ts'
+import type {postOffice} from '../../render/shops/post-office.ts'
+import type {retreatPanel} from '../../render/travel/retreat-panel.ts'
 import type {isleMap} from '../../render/isle-map.ts'
-import type {lifeCalendar} from '../../render/life-calendar.ts'
-import type {harborGuide} from '../../render/harbor-guide.ts'
-import type {workshop} from '../../render/workshop.ts'
-import type {garage} from '../../render/garage.ts'
-import type {together} from '../../render/together.ts'
-import type {playMenu} from '../../render/play-menu.ts'
-import type {autoWalk} from '../../render/autowalk.ts'
-import type {atlas} from '../../render/atlas.ts'
-import type {hammerControls} from '../../render/toy-hammer.ts'
-import type {fishing} from '../../render/fishing.ts'
-import type {carpool} from '../../render/carpool.ts'
-import type {handTools} from '../../render/hand-tools.ts'
-import type {walkCamera} from '../../render/walk-camera.ts'
+import type {lifeCalendar} from '../../render/quests/life-calendar.ts'
+import type {harborGuide} from '../../render/talk/harbor-guide.ts'
+import type {workshop} from '../../render/workshop/workshop.ts'
+import type {garage} from '../../render/vehicles/garage.ts'
+import type {together} from '../../render/people/together.ts'
+import type {playMenu} from '../../render/hud/play-menu.ts'
+import type {autoWalk} from '../../render/hud/autowalk.ts'
+import type {atlas} from '../../render/atlas/atlas.ts'
+import type {hammerControls} from '../../render/pets/toy-hammer.ts'
+import type {fishing} from '../../render/fishing/angling/fishing.ts'
+import type {carpool} from '../../render/vehicles/carpool.ts'
+import type {handTools} from '../../render/forge/hand-tools.ts'
+import type {walkCamera} from '../../render/hud/walk-camera.ts'
 import type {movementInput} from '../movement-input.ts'
 
 /** `swing` marks what the weapon in hand does. F is for what is in the hand, Space for whoever or whatever stands nearby. */
@@ -111,6 +111,8 @@ export function islandKeyboard(read:()=>KeyboardContext){
    return
   }
   if(angler.key(e)||e.repeat)return
+  // On a ship round the island V changes the view; nobody drives there.
+  const view=e.code==='KeyV'&&document.getElementById('cruiseView');if(view&&!view.hidden){view.click();return}
   if(e.code==='KeyV'&&convoy.riding()){convoy.leave();return}
   if(e.code==='KeyV'&&!angler.busy()&&!fun.packet(clock.elapsedTime).action){rides.toggle();return}
   if(e.code==='KeyG'){belt.show();return}

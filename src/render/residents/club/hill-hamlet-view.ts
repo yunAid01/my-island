@@ -1,12 +1,12 @@
 import type * as T from 'three'
-import {cottage} from '../../village.ts'
-import {group} from '../../toys.ts'
-import {joiner} from '../../house-kit.ts'
-import {span,rise} from '../../../world/harbor.ts'
-import {districtLane} from '../../../world/harbor-district.ts'
+import {cottage} from '../../plaza/village.ts'
+import {group} from '../../pets/toys.ts'
+import {joiner} from '../../parts/house-kit.ts'
+import {span,rise} from '../../../world/harbor/harbor.ts'
+import {districtLane} from '../../../world/harbor/harbor-district.ts'
 import {highlandLevel} from '../../../world/homestead/highland.ts'
 import {hamletLanes,hillFarm,hillHamletMode,hillHamletHomes} from '../../../world/residents/club/hill-hamlet.ts'
-import {wallSign} from '../../shop-room.ts'
+import {wallSign} from '../../shops/shop-room.ts'
 export function hillTaeyoungHouse(home:T.Object3D){
  const h=hillHamletHomes[0],lot=group(home,h.x/span,highlandLevel/rise,h.z/span)
  lot.name='club-home-taeyoung';lot.scale.set(.38,.66,.38)

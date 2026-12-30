@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {group} from '../toys.ts'
-import {joiner,type Joiner} from '../house-kit.ts'
+import {group} from '../pets/toys.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
 
 export type Motion=(amount:number,t:number,dt:number)=>void
 export type Build=(model:T.Group,color:number)=>Motion

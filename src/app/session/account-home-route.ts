@@ -1,5 +1,5 @@
-import {bufferedRoute} from '../../world/footpath.ts'
-import {accountHousePass} from '../../world/account-home-navigation.ts'
+import {bufferedRoute} from '../../world/land/footpath.ts'
+import {accountHousePass} from '../../world/accounts/account-home-navigation.ts'
 import type {AccountWorld,worldHousePlan} from '../../world/residents/club/world-roster.ts'
 import type {Lease} from '../network/world-presence-client.ts'
 type Point={x:number,z:number}

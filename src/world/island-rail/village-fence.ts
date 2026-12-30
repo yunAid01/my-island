@@ -1,7 +1,7 @@
 import {ahead,along,railAt,railNear} from './line.ts'
 import {railCrossings} from './route.ts'
 import {nearStop} from './stops.ts'
-import {districtLane} from '../harbor-district.ts'
+import {districtLane} from '../harbor/harbor-district.ts'
 
 // Only the residential lawn east of the harbour station. On this eastbound
 // arc the village lies on the right/south side of the track.

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {atelierGeometry,atelierMesh,type Part} from '../../atelier.ts'
+import {atelierGeometry,atelierMesh,type Part} from '../../atelier/atelier.ts'
 import {rods} from '../../../world/fishing/gear/fishing-rods.ts'
 import {tackle} from '../../../world/fishing/gear/fishing-kit.js'
 import {baitKinds} from '../../../world/fishing/gear/bait.ts'

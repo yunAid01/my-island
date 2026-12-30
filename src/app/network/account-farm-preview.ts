@@ -1,4 +1,4 @@
-import {stage,type Settlement} from '../../world/settlement.ts'
+import {stage,type Settlement} from '../../world/land/settlement.ts'
 export type FarmOp='dig'|'plant'|'water'|'harvest'
 export type FarmCommand={op:FarmOp,index:number,revision:number,crop?:number}
 export type SupplyCommand={op:'supply',revision:number}&({item:'seed',crop:number}|{item:'can'|'shovel'})

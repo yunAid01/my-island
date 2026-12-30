@@ -1,8 +1,8 @@
 import * as T from 'three'
-import type {HousePlan} from '../../world/house-plan.ts'
-import type {RoomActivity} from '../../world/room-activities.ts'
-import type {Snack} from '../../world/snack.ts'
-import {tastingFocus} from '../snack-motion.ts'
+import type {HousePlan} from '../../world/homes/house-plan.ts'
+import type {RoomActivity} from '../../world/homes/room-activities.ts'
+import type {Snack} from '../../world/plaza/snack.ts'
+import {tastingFocus} from '../plaza/snack-motion.ts'
 
 // The editor sees the full cutaway. Walking and activity shots use the same
 // perspective lens so changing focus moves the viewer through real space.

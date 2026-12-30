@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {highlandCliffGuards,activeCliffGuards,highlandLevel,highlandOutside,northGuardConnectorPaths,northGuardBlocked,highlandBlocked} from '../src/world/homestead/highland.ts'
 import {descentRailGap,coastDescent,hillFishingGoal,parkReserved} from '../src/world/homestead/hill-park.ts'
-import {clearTownGround} from '../src/world/new-town.ts'
-import {freeGround,decorShop} from '../src/world/village-decor.ts'
+import {clearTownGround} from '../src/world/plaza/new-town.ts'
+import {freeGround,decorShop} from '../src/world/plaza/village-decor.ts'
 import {canTill} from '../src/world/farming/free-farm.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 test('north rail guard follows original contour and blocks each physical segment without blocking staircase access',()=>{
  const guards=highlandCliffGuards.filter(g=>g.north)
  assert.ok(guards.length>10&&guards.length<highlandCliffGuards.length)

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {travelDestination,canFollowDestination,travelArrivalPoint} from '../src/world/travel-companion.ts'
-import {lineOpen} from '../src/world/station-lines.ts'
-import {cityClear,cityEntry} from '../src/world/city.ts'
-import {parkClear} from '../src/world/theme-park.ts'
-import {parkEntryClear} from '../src/world/park-entry.ts'
+import {travelDestination,canFollowDestination,travelArrivalPoint} from '../src/world/travel/travel-companion.ts'
+import {lineOpen} from '../src/world/travel/station-lines.ts'
+import {cityClear,cityEntry} from '../src/world/city/city.ts'
+import {parkClear} from '../src/world/park/theme-park.ts'
+import {parkEntryClear} from '../src/world/park/park-entry.ts'
 test('crew can follow from home to a walking city or park, not to a moving journey',()=>{
  for(const place of ['city','park']){
   const peer={zone:'travel',[place]:true}

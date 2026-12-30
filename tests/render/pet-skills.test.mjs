@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Scene,Vector3} from 'three'
-import {rosters} from '../../src/world/pet-looks.ts'
-import {petTeams} from '../../src/render/pet-teams.ts'
-import {petSkills} from '../../src/render/pet-skills.ts'
+import {rosters} from '../../src/world/pets/pet-looks.ts'
+import {petTeams} from '../../src/render/pets/pet-teams.ts'
+import {petSkills} from '../../src/render/pets/pet-skills.ts'
 
 function lab(){
  const scene=new Scene(),actor=new Group()

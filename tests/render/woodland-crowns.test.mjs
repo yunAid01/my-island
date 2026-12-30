@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {woodlandGeometry} from '../../src/render/woodland.ts'
+import {woodlandGeometry} from '../../src/render/plants/woodland.ts'
 
 // Leafy crowns self-shade: the underside of a canopy sits in its own shadow,
 // the sunlit top is warmer and brighter. Compare faces pointing down and up.
@@ -29,8 +29,8 @@ test('each tree stays a single draw-sized mesh',()=>{
 
 test('every tree family rounds its crown with shared normals instead of flat facets',async()=>{
  const {Scene}=await import('three')
- const {woodland}=await import('../../src/render/woodland.ts')
- const {islandWood}=await import('../../src/render/island-wood.ts')
+ const {woodland}=await import('../../src/render/plants/woodland.ts')
+ const {islandWood}=await import('../../src/render/land/island-wood.ts')
  const scene=new Scene()
  woodland(scene)
  scene.traverse(o=>{if(o.isMesh)assert.equal(o.material.flatShading,false,o.name)})

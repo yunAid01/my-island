@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {homeRoads,roadBridges,roadDeck,presetHomeRoads,presetRoadSurface,nearPresetHomeRoad} from '../src/world/homestead/roads.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 
 test('all four interior roads are removed without cutting bridge decks',()=>{
  assert.equal(presetHomeRoads.length,4)

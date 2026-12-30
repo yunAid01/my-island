@@ -1,7 +1,7 @@
 // Short notes for the admin page: who is here, who came in, what went wrong.
 // A note never fails a game request and never holds one up for long.
 import {createHash} from 'node:crypto'
-import {fourWorlds} from '../../src/world/four-worlds.js'
+import {fourWorlds} from '../../src/world/accounts/four-worlds.js'
 import {adminRpc} from './store.js'
 import {frames,scrub} from './scrub.js'
 export const buildName=()=>(process.env.VERCEL_GIT_COMMIT_SHA??'').slice(0,7)||'local'

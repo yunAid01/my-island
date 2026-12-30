@@ -1,9 +1,9 @@
 import * as T from 'three'
 import type {Gesture} from '../../../world/residents/life/porch.ts'
 import type {neighborModel} from './neighbor-model.ts'
-import {group,shape,oval,box,batch} from '../../toys.ts'
+import {group,shape,oval,box,batch} from '../../pets/toys.ts'
 import {seoyoungCrown} from './seoyoung.ts'
-import {carve} from '../../carvings.ts'
+import {carve} from '../../parts/carvings.ts'
 
 type Sway=(time:number,lag:number,act:Gesture)=>void
 const following=new WeakMap<T.Group,Sway>()

@@ -1,4 +1,4 @@
-import {connect} from '../../src/render/live.ts'
+import {connect} from '../../src/render/online/live.ts'
 
 export const pose=role=>({role,zone:'home',seed:0,x:role,y:0,z:1,yaw:0,wave:false,action:'',age:0})
 export const chat=role=>({role,id:'wave',text:'다 같이 산책하자'})

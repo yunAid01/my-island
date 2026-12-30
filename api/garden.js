@@ -1,7 +1,7 @@
 import {gameIdentity} from '../server/world-access.js'
 import {withRow} from '../server/village-rows.js'
 import {worldPart,failed} from '../server/four-worlds/requests.js'
-import {seatsOf} from '../src/world/four-worlds.js'
+import {seatsOf} from '../src/world/accounts/four-worlds.js'
 import {saveKey} from '../server/profile-token.js'
 import {legacyGardenAllowed} from '../server/legacy-garden-drain.js'
 

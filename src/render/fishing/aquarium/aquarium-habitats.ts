@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {batch,box,group,oval,shape} from '../../toys.ts'
+import {batch,box,group,oval,shape} from '../../pets/toys.ts'
 
 const ink=0x163f56, brass=0xd7b579, teal=0x2d7e8b
 const shell=new T.MeshPhongMaterial({color:0x75dbe9,transparent:true,opacity:.082,depthWrite:false,side:T.DoubleSide,shininess:110})

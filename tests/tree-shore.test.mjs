@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {coastGap,groves,homeHeight,river} from '../src/world/home.ts'
-import {span} from '../src/world/scale.ts'
-import {homePath} from '../src/world/placement.ts'
-import {trees} from '../src/world/walk.ts'
-import {islandTrees,seaGap,woodKinds} from '../src/world/island-trees.ts'
+import {coastGap,groves,homeHeight,river} from '../src/world/homes/home.ts'
+import {span} from '../src/world/land/scale.ts'
+import {homePath} from '../src/world/plaza/placement.ts'
+import {trees} from '../src/world/land/walk.ts'
+import {islandTrees,seaGap,woodKinds} from '../src/world/land/island-trees.ts'
 
 test('home groves root in the lawn, never on the beach, in the surf or in the stream',()=>{
  for(const [x,z] of groves){

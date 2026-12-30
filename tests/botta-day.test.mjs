@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {bottaBlocked,bottaHomes,bottaLife,bottaMeetings,bottaReserved} from '../src/world/botta-village.ts'
-import {bottaTalk} from '../src/world/botta-talk.ts'
-import {overhearing,readScene,telling,topics} from '../src/world/travel-talk.ts'
+import {bottaTalk} from '../src/world/talk/botta-talk.ts'
+import {overhearing,readScene,telling,topics} from '../src/world/talk/travel-talk.ts'
 
 const noon={hour:'day',season:'겨울',weekend:false}
 const dice=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647

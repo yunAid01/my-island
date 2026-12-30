@@ -1,20 +1,20 @@
 import {fruitKinds,fruitRow,validWoods} from '../src/world/timber/woods-save.js'
-import {placeReach,worldReach} from '../src/world/home-bounds.js'
-import {validWhaleSightings} from '../src/world/whale-sightings.js'
-import {validAttendance} from '../src/world/attendance.js'
+import {placeReach,worldReach} from '../src/world/homes/home-bounds.js'
+import {validWhaleSightings} from '../src/world/nature/whale-sightings.js'
+import {validAttendance} from '../src/world/quests/attendance.js'
 import {validBuild} from '../src/world/build/save.js'
-import {validStarlight} from '../src/world/life-calendar.js'
-import {validQuests as quests} from '../src/world/quest-save.js'
+import {validStarlight} from '../src/world/quests/life-calendar.js'
+import {validQuests as quests} from '../src/world/quests/quest-save.js'
 import {validRoomStorage} from './room-storage-validation.js'
-import {validJourney} from '../src/world/lantern-save.js'
-import {validPost} from '../src/world/post.js'
-import {validForage,validInsects} from '../src/world/forage-save.js'
-import {validFreePlots} from '../src/world/free-farm-save.js'
-import {validTankJournal} from '../src/world/home-tank-save.js'
-import {extraFish} from '../src/world/fish-expansion.js';import {lavaNames} from '../src/world/fishing/catalog/lava-names.js'
-import {validTownFields} from '../src/world/new-town-save.js'
-import {validWatercraft} from '../src/world/watercraft.js'
-import {validFishingKit} from '../src/world/fishing-kit.js';import {flowerKinds} from '../src/world/flower-kinds.js';import {barrelKinds} from '../src/world/gifts/gift-store.js'
+import {validJourney} from '../src/world/homes/lantern-save.js'
+import {validPost} from '../src/world/mail/post.js'
+import {validForage,validInsects} from '../src/world/nature/forage-save.js'
+import {validFreePlots} from '../src/world/farming/free-farm-save.js'
+import {validTankJournal} from '../src/world/homes/home-tank-save.js'
+import {extraFish} from '../src/world/fishing/catalog/fish-expansion.js';import {lavaNames} from '../src/world/fishing/catalog/lava-names.js'
+import {validTownFields} from '../src/world/plaza/new-town-save.js'
+import {validWatercraft} from '../src/world/boats/watercraft.js'
+import {validFishingKit} from '../src/world/fishing/gear/fishing-kit.js';import {flowerKinds} from '../src/world/nature/flower-kinds.js';import {barrelKinds} from '../src/world/gifts/gift-store.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -35,7 +35,7 @@ const fields=(v,keys)=>record(v)&&Object.keys(v).length===keys.length&&keys.ever
 const natural=n=>Number.isSafeInteger(n)&&n>=0
 const fixed=(v,n,check=natural)=>Array.isArray(v)&&v.length===n&&Object.keys(v).length===n&&v.every(check)
 const unique=(v,n,check)=>Array.isArray(v)&&v.length<=n&&new Set(v).size===v.length&&fixed(v,v.length,check)
-// Keep the wire format in sync with src/world/yard.ts. The center lane stays clear.
+// Keep the wire format in sync with src/world/homes/yard.ts. The center lane stays clear.
 function yard(slots){
  const occupied=new Set()
  return fixed(slots,slots?.length===20?20:10,slot=>{
@@ -196,7 +196,7 @@ function journal(book){
    typeof e.donated==='boolean')&&[e.count,e.total,e.best].every(natural)&&
   e.best>0&&e.total>0&&e.total>=e.count&&(!e.donated||e.count<e.total))
 }
-// Keep the wire format in sync with src/world/hourly-quests.ts.
+// Keep the wire format in sync with src/world/quests/hourly-quests.ts.
 export function validProfile(value,role){
  const keys=['version','role','home','fish','gifts','tool','spot']
  if(!record(value))return false
@@ -218,7 +218,7 @@ export function validProfile(value,role){
   keys.push('quests')
  }
  if(Object.hasOwn(value,'wardrobe')){
-  // Clothing indices match the append-only catalog in src/world/player-clothes.ts.
+  // Clothing indices match the append-only catalog in src/world/wardrobe/player-clothes.ts.
   const w=value.wardrobe
   if(!(fields(w,['owned','wearing'])||fields(w,['owned','wearing','hat']))||!unique(w.owned,157,n=>natural(n)&&n<157)||
    (Object.hasOwn(w,'hat')&&!w.owned.includes(w.hat))||

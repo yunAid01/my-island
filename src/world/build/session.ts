@@ -1,5 +1,5 @@
-import type {Yard} from '../yard.ts'
-import type {Decor} from '../village-decor.ts'
+import type {Yard} from '../homes/yard.ts'
+import type {Decor} from '../plaza/village-decor.ts'
 import {kindOf,slotCode} from './kinds.ts'
 import {buildLimit} from './save.js'
 import {decode,encode,grid,type Piece} from './pieces.ts'

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fourWorlds} from '../src/world/four-worlds.js'
+import {fourWorlds} from '../src/world/accounts/four-worlds.js'
 import {validProfile} from '../server/profile-state.js'
 import {firstSave,startMiles} from '../server/four-worlds/save.js'
 import {documentId} from '../server/four-worlds/store.js'

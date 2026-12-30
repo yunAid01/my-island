@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {wardrobe,validLooks} from '../src/world/wardrobe.ts'
-import {readPose} from '../src/world/pair.ts'
+import {wardrobe,validLooks} from '../src/world/wardrobe/wardrobe.ts'
+import {readPose} from '../src/world/talk/pair.ts'
 
 test('both visitors agree on each outfit and retain personal choices after parting',()=>{
  const yun=[0,1,2,1,3],park=[1,0,0,2,1]

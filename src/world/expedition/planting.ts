@@ -1,10 +1,10 @@
-import type {IslandId} from '../islands.ts'
-import {seaGap,type IslandTree,type WoodKind} from '../island-trees.ts'
-import type {Sprig} from '../island-verge.ts'
-import {depthAt} from '../basins.ts'
-import {harbor} from '../harbor.ts'
-import {ground,walkingGround} from '../journey.ts'
-import {spanFor} from '../scale.ts'
+import type {IslandId} from '../land/islands.ts'
+import {seaGap,type IslandTree,type WoodKind} from '../land/island-trees.ts'
+import type {Sprig} from '../land/island-verge.ts'
+import {depthAt} from '../land/basins.ts'
+import {harbor} from '../harbor/harbor.ts'
+import {ground,walkingGround} from '../travel/journey.ts'
+import {spanFor} from '../land/scale.ts'
 import {coastAt,hasCoast} from './coast.ts'
 
 // Trees and low plants of the land added round the voyage islands. The first

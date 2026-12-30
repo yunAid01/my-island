@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Mesh,Scene,Vector3} from 'three'
-import {bareArm,curveShirts,softArm,softClothes,softTorso} from '../../src/render/soft-body.ts'
-import {tailored} from '../../src/render/tailoring.ts'
-import {friend} from '../../src/render/friends.ts'
+import {bareArm,curveShirts,softArm,softClothes,softTorso} from '../../src/render/parts/soft-body.ts'
+import {tailored} from '../../src/render/wardrobe/tailoring.ts'
+import {friend} from '../../src/render/people/friends.ts'
 
 const at=(x,y,z)=>softTorso(new Vector3(x,y,z))
 test('the torso loses its corners and square shoulders, and stays mirrored',()=>{

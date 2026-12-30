@@ -3,7 +3,7 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {pinMenu} from './pinned-menu.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-import {furnishings} from '../src/world/furniture.ts'
+import {furnishings} from '../src/world/furniture/furniture.ts'
 
 const html=await readFile('dist/index.html','utf8'),bundle=await readFile('private/game.txt','utf8')
 await mkdir('.local-only',{recursive:true})

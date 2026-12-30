@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {bonkMotion,bonkReach,bonkSeconds,bonkTarget,validBonk} from '../../../src/world/ride-bonk.ts'
-import {validRide} from '../../../src/world/ride-party.ts'
+import {bonkMotion,bonkReach,bonkSeconds,bonkTarget,validBonk} from '../../../src/world/park/ride-bonk.ts'
+import {validRide} from '../../../src/world/park/ride-party.ts'
 
 test('the toy hammer reaches the seat beside you, prefers the one you look at and never a far cabin',()=>{
  const me={x:0,y:0,z:0},left={role:1,x:-.72,y:0,z:0},front={role:2,x:0,y:0,z:1.8},far={role:3,x:0,y:0,z:bonkReach+.1}

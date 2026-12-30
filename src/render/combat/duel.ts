@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {dizzyLeft,fighting,heartRules,hurt,mend,newHearts} from '../../world/combat/hearts.ts'
 import {caught,newTemper,prowl,prowlPose,startle,temperRules,type Temper} from '../../world/combat/temper.ts'
-import {healthOf} from '../wild-health.ts'
+import {healthOf} from '../wildlife/wild-health.ts'
 import {heartBar} from './heart-bar.ts'
 import {impact,type Hunter} from './impact.ts'
 import {pounceMark} from './pounce-mark.ts'

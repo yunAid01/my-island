@@ -1,7 +1,7 @@
 import {canCatch,fish} from '../fishing/catalog/fishing.ts'
 import {type Specialty,type Weather} from './specialty-craft.ts'
 import {islandIds,tiers} from './gear.ts'
-import type {Region} from '../terrain.ts'
+import type {Region} from '../land/terrain.ts'
 type Context={region:Region,weather:Weather,hour:number}
 const climate={lava:'heat',sky:'wind',ice:'snow',amazon:'rain',deep:'clear',desert:'dust',squirrel:'clear',moon:'night'} as const
 const fit=(c:Specialty,x:Context,kind:string)=>c.kind===kind&&islandIds.includes(c.island)&&tiers.includes(c.tier)?c.tier/10*(x.region===c.island?1:.4)*(climate[c.island]===x.weather?1:.55):0

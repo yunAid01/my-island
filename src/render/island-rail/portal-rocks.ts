@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 
 // The boulders the tunnel mouth is bedded in: broad settled blocks like those
 // of the waterfall, laid in courses from the ground up, each on the one below,

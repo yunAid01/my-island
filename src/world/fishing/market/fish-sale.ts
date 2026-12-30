@@ -1,5 +1,5 @@
 import {fish,type Journal} from '../catalog/fishing.ts'
-import type {Settlement} from '../../settlement.ts'
+import type {Settlement} from '../../land/settlement.ts'
 
 type Fish=typeof fish[number]
 export function fishPrice(species:Fish){

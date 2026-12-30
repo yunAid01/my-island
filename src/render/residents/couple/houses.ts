@@ -1,8 +1,8 @@
 import type * as T from 'three'
 import {heart,plate,ring} from '../../furniture-sets/kit.ts'
 import {archWindow,lamps} from '../../grand-station/kit.ts'
-import {slope,type Joiner} from '../../house-kit.ts'
-import {wallSign} from '../../shop-room.ts'
+import {slope,type Joiner} from '../../parts/house-kit.ts'
+import {wallSign} from '../../shops/shop-room.ts'
 import {door,glass} from '../club/houses.ts'
 
 type House=(k:Joiner,g:T.Group)=>void

@@ -1,6 +1,6 @@
-import {rise,span} from '../../../world/harbor.ts'
+import {rise,span} from '../../../world/harbor/harbor.ts'
 import {fishMarketSite,heldFish} from '../../../world/fishing/market/fish-market.ts'
-import {group} from '../../toys.ts'
+import {group} from '../../pets/toys.ts'
 import {grillFishModel} from './fish-grill.ts'
 import type * as T from 'three'
 

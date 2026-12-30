@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {waterTarget,maxCastDrop,castWithinDrop} from '../../../../src/world/waters.ts'
-import {ground} from '../../../../src/world/journey.ts'
+import {waterTarget,maxCastDrop,castWithinDrop} from '../../../../src/world/waterpark/waters.ts'
+import {ground} from '../../../../src/world/travel/journey.ts'
 import {hillFishingGoal} from '../../../../src/world/homestead/hill-park.ts'
-import {harbor} from '../../../../src/world/harbor.ts'
-import {pond} from '../../../../src/world/waters.ts'
+import {harbor} from '../../../../src/world/harbor/harbor.ts'
+import {pond} from '../../../../src/world/waterpark/waters.ts'
 import {castShortcut} from '../../../../src/world/fishing/gear/cast-quick.ts'
-import {tideLine} from '../../../../src/world/marina.ts'
-import {ids} from '../../../../src/world/terrain.ts'
+import {tideLine} from '../../../../src/world/harbor/marina.ts'
+import {ids} from '../../../../src/world/land/terrain.ts'
 
 test('high cliff rejects casting at nearby ocean while the actual downhill pier remains usable',()=>{
  // The west lawn used to find water with an 8.25m horizontal cast,

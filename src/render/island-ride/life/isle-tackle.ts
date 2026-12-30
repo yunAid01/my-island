@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {joiner,type Joiner} from '../../house-kit.ts'
-import {atelierMesh,type Part} from '../../atelier.ts'
+import {joiner,type Joiner} from '../../parts/house-kit.ts'
+import {atelierMesh,type Part} from '../../atelier/atelier.ts'
 import {rodLooks,visiting} from '../../fishing/gear/fishing-gear-look.ts'
 import {rods} from '../../../world/fishing/gear/fishing-rods.ts'
 import {starterGear,type Gear} from '../../../world/fishing/gear/fishing-gear.ts'

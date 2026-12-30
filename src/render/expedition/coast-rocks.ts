@@ -1,8 +1,8 @@
 import * as T from 'three'
-import type {IslandId} from '../../world/islands.ts'
+import type {IslandId} from '../../world/land/islands.ts'
 import {coastRocks} from '../../world/expedition/coast-rocks.ts'
-import {boulderGeometry} from '../island-boulder.ts'
-import {sceneryBatch} from '../scenery-pass.ts'
+import {boulderGeometry} from '../land/island-boulder.ts'
+import {sceneryBatch} from '../draw/scenery-pass.ts'
 
 const tones:Partial<Record<IslandId,readonly number[]>>={
  lava:[0x4f3a48,0x634650,0x3f303f],ice:[0xd8f1ff,0xa9dcf7,0xf4fcff],amazon:[0x8f8568,0xa3977a,0x7b7a5c],

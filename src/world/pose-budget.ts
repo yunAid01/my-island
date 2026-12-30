@@ -1,5 +1,5 @@
-import type {Pose} from './pair.ts'
-import {isWeapon} from './equipment.ts'
+import type {Pose} from './talk/pair.ts'
+import {isWeapon} from './forge/equipment.ts'
 import type {WalkForecast} from './social/walk-forecast.ts'
 // Only continuously interpolated values are quantized in the *comparison*,
 // not the actual position packets. Preserve start/end of actions immediately.

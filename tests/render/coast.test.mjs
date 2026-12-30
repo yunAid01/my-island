@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {landscape} from '../../src/render/land.ts'
+import {landscape} from '../../src/render/land/land.ts'
 test('coastal water reaches well outside the rotating camera',()=>{
  const root=new Group()
  landscape(root,'home',0)

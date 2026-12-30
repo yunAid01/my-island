@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {animalFigure} from '../animal-crew.ts'
-import {group} from '../toys.ts'
+import {animalFigure} from '../people/animal-crew.ts'
+import {group} from '../pets/toys.ts'
 import {tower} from '../../world/homestead/lighthouse.ts'
 import {beakLetter,flap,flightWings} from './gull-rig.ts'
 

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {hammerSound,loudness} from '../../../src/render/hammer-play/sound.ts'
-import {setMenuSound} from '../../../src/render/ui-feel.ts'
+import {setMenuSound} from '../../../src/render/hud/ui-feel.ts'
 
 function speaker(){
  const tones=[],gains=[]

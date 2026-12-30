@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {phenomenon} from '../src/world/community.ts'
-import {ids} from '../src/world/terrain.ts'
-import {spanFor} from '../src/world/scale.ts'
+import {phenomenon} from '../src/world/talk/community.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {spanFor} from '../src/world/land/scale.ts'
 
 test('there are long, irregular breaks between events and a separate rhythm on every island',()=>{
  const rhythms=new Set()

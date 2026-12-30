@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {travelPetPose} from '../src/world/travel-pet-follow.ts'
-import {cityClear,cityEntry} from '../src/world/city.ts'
-import {parkClear} from '../src/world/theme-park.ts'
+import {travelPetPose} from '../src/world/pets/travel-pet-follow.ts'
+import {cityClear,cityEntry} from '../src/world/city/city.ts'
+import {parkClear} from '../src/world/park/theme-park.ts'
 test('travel pets have distinct slots and stay within the owner formation',()=>{
  const owner={x:0,z:0,yaw:0},all=Array.from({length:4},(_,slot)=>travelPetPose(owner,slot,.05,()=>true))
  assert.ok(all.every(p=>p.z<0&&Math.hypot(p.x,p.z)<4))

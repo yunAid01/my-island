@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {BarrelKind} from '../../world/gifts/gift-store.js'
-import {previewStage} from '../preview-stage.ts'
+import {previewStage} from '../draw/preview-stage.ts'
 import {barrelModel} from './barrel-models.ts'
 
 // Shop pictures of the barrels are taken from the real models, once each.

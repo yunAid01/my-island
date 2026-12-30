@@ -3,16 +3,16 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {browserFixture,enterIsland} from './browser-check/fixture.mjs'
-import {notebooks} from '../src/world/island-tale.ts'
+import {notebooks} from '../src/world/quests/island-tale.ts'
 
 const out='.local-only/supper'
 await mkdir(out,{recursive:true})
 const {outputFiles}=await build({stdin:{contents:`
-import {taleBook} from './src/render/tale-book.ts'
-import {clueFor} from './src/world/island-tale.ts'
-import {landmarkEpisodes} from './src/world/landmark-episodes.ts'
-import {landmarkOffer} from './src/render/landmark-interaction.ts'
-import {landmarkApproach} from './src/world/landmark-episodes.ts'
+import {taleBook} from './src/render/quests/tale-book.ts'
+import {clueFor} from './src/world/quests/island-tale.ts'
+import {landmarkEpisodes} from './src/world/quests/landmark-episodes.ts'
+import {landmarkOffer} from './src/render/quests/landmark-interaction.ts'
+import {landmarkApproach} from './src/world/quests/landmark-episodes.ts'
 let place='home'
 const book=taleBook(()=>0,()=>{}, {profile:null,where:()=>place})
 window.hear=(id,n)=>{place=id; book.talk(clueFor(id,n))}

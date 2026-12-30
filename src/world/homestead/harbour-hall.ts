@@ -1,5 +1,5 @@
-import {hillPort} from '../port-names.ts'
-import type {Interior} from '../shop-interiors.ts'
+import {hillPort} from '../shops/port-names.ts'
+import type {Interior} from '../shops/shop-interiors.ts'
 
 // The hall inside 언덕항구: a counter in the middle of the back wall and a gate
 // to the ships on either side of it.

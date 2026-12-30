@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {notebooks} from '../src/world/island-tale.ts'
+import {notebooks} from '../src/world/quests/island-tale.ts'
 import {readChoices} from '../src/world/supper/quest.ts'
 import {chartPage,playChart} from '../src/world/supper/chart.ts'
 

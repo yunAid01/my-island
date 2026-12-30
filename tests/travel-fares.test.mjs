@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {board,cityHomeward,homeward,outbound,quote} from '../src/world/travel-fares.ts'
-import {ids} from '../src/world/terrain.ts'
+import {board,cityHomeward,homeward,outbound,quote} from '../src/world/travel/travel-fares.ts'
+import {ids} from '../src/world/land/terrain.ts'
 test('every island and the city has a fare and the way home is cheaper',()=>{
  for(const id of [...ids.filter(i=>i!=='home'),'city'])assert.ok(outbound[id]>homeward,id)
 })

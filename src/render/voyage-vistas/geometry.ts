@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Region} from '../../world/terrain.ts'
+import type {Region} from '../../world/land/terrain.ts'
 
 export type Route=Exclude<Region,'home'>
 export type XY=[number,number]

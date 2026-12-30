@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {box,oval,shape,group,batch} from '../toys.ts'
-import type {IslandId} from '../../world/islands.ts'
+import {box,oval,shape,group,batch} from '../pets/toys.ts'
+import type {IslandId} from '../../world/land/islands.ts'
 import {islandGear} from '../../world/gear-dungeon/gear.ts'
 const rock=new T.DodecahedronGeometry(1,0),crystal=new T.IcosahedronGeometry(1,0),cyl=new T.CylinderGeometry(.5,.5,1,10),ring=new T.TorusGeometry(.5,.08,7,20)
 export function terrainProp(parent:T.Object3D,id:IslandId,x:number,y:number,z:number,scale=1){

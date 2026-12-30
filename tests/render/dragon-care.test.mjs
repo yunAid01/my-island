@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {plazaDragon} from '../../src/render/plaza-dragon.ts'
-import {contactShade} from '../../src/render/daylight.ts'
+import {plazaDragon} from '../../src/render/plaza/plaza-dragon.ts'
+import {contactShade} from '../../src/render/sky/daylight.ts'
 
 const part=(pet,name)=>pet.root.getObjectByName(name)
 

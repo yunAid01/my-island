@@ -1,11 +1,11 @@
-import type {Pose} from '../../world/pair.ts'
-import {cityClear} from '../../world/city.ts'
+import type {Pose} from '../../world/talk/pair.ts'
+import {cityClear} from '../../world/city/city.ts'
 import {peerMotion} from '../../world/social/peer-motion.ts'
-import {travelPetVisitors} from '../../world/travel-pet-visitors.ts'
-import {selectedWorld} from '../island-storage.ts'
-import type {friend} from '../friends.ts'
-import {applyAvatar} from '../player-avatar.ts'
-import {lookOf} from '../../world/hair.ts'
+import {travelPetVisitors} from '../../world/pets/travel-pet-visitors.ts'
+import {selectedWorld} from '../online/island-storage.ts'
+import type {friend} from '../people/friends.ts'
+import {applyAvatar} from '../people/player-avatar.ts'
+import {lookOf} from '../../world/wardrobe/hair.ts'
 import {dressPlayer} from '../player-clothes.ts'
 
 export function cityPeerVisitors(person:(role:number)=>ReturnType<typeof friend>){

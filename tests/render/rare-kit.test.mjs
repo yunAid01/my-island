@@ -1,12 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Scene} from 'three'
-import {carriedTools} from '../../src/render/carried-tools.ts'
-import {forgeRecipe,forgeRare,selectRare} from '../../src/world/rare-weapons.ts'
-import {toolGuide} from '../../src/render/equip-menu.ts'
+import {carriedTools} from '../../src/render/forge/carried-tools.ts'
+import {forgeRecipe,forgeRare,selectRare} from '../../src/world/forge/rare-weapons.ts'
+import {toolGuide} from '../../src/render/forge/equip-menu.ts'
 import {supplyForge} from '../fixtures/forge-stock.mjs'
-import {settlement} from '../../src/world/settlement.ts'
-import {hollow} from '../../src/render/hollow.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
+import {hollow} from '../../src/render/monsters/hollow.ts'
 test('equipping another relic of the same class swaps the held mesh and can be undone',()=>{
  const gear=carriedTools(new Group())
  for(const id of ['lava','moon','lava',undefined]){

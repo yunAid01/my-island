@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
-import {armForm,owlBody} from '../../src/render/city-residents.ts'
+import {armForm,owlBody} from '../../src/render/city/city-residents.ts'
 
 test('a resident arm is one swept limb from shoulder to mitten',()=>{
  const g=armForm(.38),b=new Box3().setFromBufferAttribute(g.attributes.position)
@@ -19,7 +19,7 @@ test('the owl body narrows from the belly to the neck',()=>{
 })
 test('every resident head sits on its body with no air gap',async()=>{
  const {Scene,Box3}=await import('three')
- const {cityResidents}=await import('../../src/render/city-residents.ts')
+ const {cityResidents}=await import('../../src/render/city/city-residents.ts')
  const scene=new Scene();cityResidents(scene);scene.updateMatrixWorld(true)
  for(const root of scene.children){
   const [body,head]=[root.children[0],root.children[1]]

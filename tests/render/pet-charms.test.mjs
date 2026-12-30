@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {petTeams} from '../../src/render/pet-teams.ts'
-import {openProfile} from '../../src/render/profile.ts'
-import {travelPetFollowers} from '../../src/render/travel-pet-follow.ts'
-import {travelPetVisitors} from '../../src/world/travel-pet-visitors.ts'
-import {publicPose,readPose} from '../../src/world/pair.ts'
+import {petTeams} from '../../src/render/pets/pet-teams.ts'
+import {openProfile} from '../../src/render/online/profile.ts'
+import {travelPetFollowers} from '../../src/render/travel/travel-pet-follow.ts'
+import {travelPetVisitors} from '../../src/world/pets/travel-pet-visitors.ts'
+import {publicPose,readPose} from '../../src/world/talk/pair.ts'
 const pose=role=>({role,zone:'home',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0})
 const shown=(root)=>{let found=false;root.traverseVisible(o=>{if(o.name==='pet-charm')found=true});return found}
 test('owned jewelry attaches to animated rigs, restores and syncs only visible cosmetics to all four roles',async()=>{

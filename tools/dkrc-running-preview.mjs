@@ -8,14 +8,14 @@ await mkdir(out,{recursive:true})
 // isolated WebGL stage, no full game bundle/account/API or external requests.
 const js=await build({bundle:true,write:false,format:'iife',platform:'browser',stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
 import * as T from 'three'
-import {selectGuestStorage} from './src/render/island-storage.ts'
+import {selectGuestStorage} from './src/render/online/island-storage.ts'
 import {newcomers} from './src/render/residents/club/newcomers.ts'
 import {openHill} from './src/render/highland/index.ts'
 import {clubAt,clubStay} from './src/world/residents/club/days.ts'
 import {groupRunTiming,runners} from './src/world/residents/club/group-run.ts'
-import {dkrcHandheldBannerMaterial} from './src/render/dkrc-banner.ts'
-import {dkrcMonoTexture} from './src/render/dkrc-mono-texture.ts'
-import {span,rise} from './src/world/harbor.ts'
+import {dkrcHandheldBannerMaterial} from './src/render/plaza/dkrc-banner.ts'
+import {dkrcMonoTexture} from './src/render/plaza/dkrc-mono-texture.ts'
+import {span,rise} from './src/world/harbor/harbor.ts'
 selectGuestStorage(-1)
 const scene=new T.Scene(),home=new T.Group();home.scale.set(span,rise,span);scene.add(home)
 scene.background=new T.Color(0xb9dde2)

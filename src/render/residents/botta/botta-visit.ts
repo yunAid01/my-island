@@ -1,7 +1,7 @@
 import {bottaHomes,conversationBeat} from '../../../world/residents/botta/botta-village.ts'
 import {mountLivingClues} from '../dialogue/living-controls.ts'
-import type {Topic} from '../../../world/botta-talk.ts'
-import {finishLine,speakLine} from '../../talk-text.ts'
+import type {Topic} from '../../../world/talk/botta-talk.ts'
+import {finishLine,speakLine} from '../../talk/talk-text.ts'
 export type Host=typeof bottaHomes[number]
 type Page={host:Host,text:string,pair?:boolean}
 // Their card reads like a letter: every line can be turned back to, a question

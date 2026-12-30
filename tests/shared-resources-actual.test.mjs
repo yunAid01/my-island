@@ -6,9 +6,9 @@ import {join} from 'node:path'
 import {actualCatalog} from '../tools/pilots/shared-resources/actual-catalog.mjs'
 import {actualResourceStore} from '../tools/pilots/shared-resources/actual-store.mjs'
 import {issueWorldSession} from '../server/world-membership.js'
-import {forageSites,logBook} from '../src/world/forage.ts'
-import {trees} from '../src/world/walk.ts'
-import {span} from '../src/world/scale.ts'
+import {forageSites,logBook} from '../src/world/nature/forage.ts'
+import {trees} from '../src/world/land/walk.ts'
+import {span} from '../src/world/land/scale.ts'
 
 const key='a'.repeat(64),now=1700000000000,group='gang-park-park-min'
 const sites=actualCatalog()

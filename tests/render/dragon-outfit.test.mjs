@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene} from 'three'
-import {plazaDragon} from '../../src/render/plaza-dragon.ts'
+import {plazaDragon} from '../../src/render/plaza/plaza-dragon.ts'
 
 function visible(pet){
  const parts=[]

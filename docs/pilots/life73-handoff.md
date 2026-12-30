@@ -4,7 +4,7 @@
 
 ## 충돌과 저장 경계
 
-- `src/main.ts`, `src/render/{island-wood,woodland,workshop,workshop/contracts,errands}.ts`에서 #73의 단일 숲·나무 상호작용과 300ms 전투를 유지했다. 이전 벌목·전투 보상을 이중 호출하지 않는다. #64 전용 전리품과 여러 모델은 실계정 경로에 연결되지 않았다. `server/account-movement/peer-ground-runtime.mjs`, `server/common-farm-runtime.js`는 각 생성기로 다시 만들었다.
+- `src/main.ts`, `src/render/land/island-wood.ts, src/render/plants/woodland.ts, src/render/workshop/{workshop,contracts}.ts, src/render/talk/errands.ts`에서 #73의 단일 숲·나무 상호작용과 300ms 전투를 유지했다. 이전 벌목·전투 보상을 이중 호출하지 않는다. #64 전용 전리품과 여러 모델은 실계정 경로에 연결되지 않았다. `server/account-movement/peer-ground-runtime.mjs`, `server/common-farm-runtime.js`는 각 생성기로 다시 만들었다.
 - 어종 302개, 곤충 6/24칸, 과일과 과수원 씨앗 3/8칸, 과수원 나무 6/12칸, 펫 옷 58–60, 의상 130–153, 외섬 기록을 유지한다. 계정 자산과 구역별 home.woods·나무·집·배치를 섞지 않는다. 176m 배치와 기존 build 문자열도 저장 왕복 대상이다. 새 ID를 거부하는 과거 서버로 되돌리기 전에 쓰기를 차단하고 양쪽 형식을 읽는 빌드를 검증한다. 필드 삭제·좌표 일괄 이동·빈 저장 대체 금지.
 - 생활공방의 구매·배치·증축·수조·곤충·식물은 서버 명령과 두 버전 번호로 처리한다. 로그인 세션의 소유자와 구역을 재검사한다. 사진은 전용 경로에서 세션별로 분리한다. 계정과 구역당 12장, 원본 JPEG 합계 최대 2,303,784바이트다. 기존 프로필 48KiB 요청 제한은 그대로 둔다.
 

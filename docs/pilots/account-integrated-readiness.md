@@ -60,7 +60,7 @@
 ## 기준 구현과 검수 경로
 
 - 이동: `server/account-movement`, `src/app/session/account-batch-render-motion.ts`,
-  `src/world/account-home-movement.ts`, `tools/pilots/account-batch-renderer`,
+  `src/world/accounts/account-home-movement.ts`, `tools/pilots/account-batch-renderer`,
   `tools/pilots/account-batched-movement`
 - 공동밭: `server/account-farm`, `tools/pilots/account-farm-browser`
 - 개인밭: `server/account-personal-farm`, `tools/pilots/account-personal-farm`

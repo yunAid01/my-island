@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
-import {catalog} from '../../../src/world/bag.ts'
-import {fish} from '../../../src/world/fishing.ts'
-import {fishStage,sideView} from '../../../src/render/fish-stage.ts'
+import {catalog} from '../../../src/world/wardrobe/bag.ts'
+import {fish} from '../../../src/world/fishing/catalog/fishing.ts'
+import {fishStage,sideView} from '../../../src/render/fishing/catalog/fish-stage.ts'
 
 test('catalog portraits fit the actual silhouette of every specimen in the preview frame',()=>{
  const stage=fishStage(),seen=new Set()

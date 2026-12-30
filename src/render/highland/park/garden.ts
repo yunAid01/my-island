@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {parkBeds,parkFountain,parkTrees,parkTopiary} from '../../../world/homestead/hill-park.ts'
 import {lathe} from '../../grand-station/kit.ts'
-import type {Joiner} from '../../house-kit.ts'
-import {group} from '../../toys.ts'
+import type {Joiner} from '../../parts/house-kit.ts'
+import {group} from '../../pets/toys.ts'
 import {waterMaterial} from '../../waterpark/parts.ts'
 
 const {PI,cos,sin}=Math

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {batch,box,group,shape} from '../toys.ts'
-import {idleTubes,tubeAt,tubeSlots} from '../../world/waterpark-tubes.ts'
+import {batch,box,group,shape} from '../pets/toys.ts'
+import {idleTubes,tubeAt,tubeSlots} from '../../world/waterpark/waterpark-tubes.ts'
 import {aqua,coral,cream,navy,teal} from './parts.ts'
 
 const ring=new T.TorusGeometry(.5,.17,10,28).rotateX(Math.PI/2),tints=[coral,0xffc95c,0x5bbcd6,0xf59ab5,teal]

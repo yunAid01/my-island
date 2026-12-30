@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {onlineVisitors} from '../../src/render/online-visitors.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {onlineVisitors} from '../../src/render/people/online-visitors.ts'
 
 test('remote owners and visitors change independently and return from a trip wearing their chosen clothes',()=>{
  for(const role of [0,3]){

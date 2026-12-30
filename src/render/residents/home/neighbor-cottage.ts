@@ -1,13 +1,13 @@
-import {atelierMesh} from '../../atelier.ts'
+import {atelierMesh} from '../../atelier/atelier.ts'
 import * as T from 'three'
-import {memberName,memberWorld} from '../../../world/house-lots.ts'
+import {memberName,memberWorld} from '../../../world/homes/house-lots.ts'
 import {homeAngle} from '../../../world/homestead/sites.ts'
-import {homeLots} from '../../../world/community.ts'
+import {homeLots} from '../../../world/talk/community.ts'
 import {mainRole,residents} from '../../../world/residents/roster/neighbors.ts'
-import {mainHomes} from '../../../world/main-homes.ts'
-import {box,group,oval,shape} from '../../toys.ts'
-import {carve} from '../../carvings.ts'
-import {cottage} from '../../village.ts'
+import {mainHomes} from '../../../world/homes/main-homes.ts'
+import {box,group,oval,shape} from '../../pets/toys.ts'
+import {carve} from '../../parts/carvings.ts'
+import {cottage} from '../../plaza/village.ts'
 
 const roofById=new Map([
  ['kang',0x429858],['park-pup',0xde4135],['min',0x56afb8]

@@ -1,7 +1,7 @@
-import type {IslandId} from '../islands.ts'
-import {harbor} from '../harbor.ts'
-import {spanFor} from '../scale.ts'
-import {expeditionHeight} from '../expedition-expansion.ts'
+import type {IslandId} from '../land/islands.ts'
+import {harbor} from '../harbor/harbor.ts'
+import {spanFor} from '../land/scale.ts'
+import {expeditionHeight} from '../travel/expedition-expansion.ts'
 import {coastAt,hasCoast} from './coast.ts'
 
 export type CoastRock={x:number,y:number,z:number,size:number,tall:number,turn:number}

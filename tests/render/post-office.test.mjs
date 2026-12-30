@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {postOffice} from '../../src/render/post-office.ts'
+import {postOffice} from '../../src/render/shops/post-office.ts'
 
 import {ui} from './post-office-fixture.mjs'
 const flush=()=>new Promise(resolve=>setImmediate(resolve))
@@ -86,7 +86,7 @@ test('solo play still uses two local seats and shows no online controls',async t
 })
 
 test('the public walk menu always has four destinations, and only an owner gets both private routes',async t=>{
- const {mailWalk}=await import('../../src/render/mail-walk.ts')
+ const {mailWalk}=await import('../../src/render/mail/mail-walk.ts')
  const d=ui(t)
  const walks=[]
  let who=3,p={x:0,z:0}
@@ -115,7 +115,7 @@ test('the public walk menu always has four destinations, and only an owner gets 
 })
 
 test('solo mail directions keep both original choices, with no third or fourth mailbox',async t=>{
- const {mailWalk}=await import('../../src/render/mail-walk.ts')
+ const {mailWalk}=await import('../../src/render/mail/mail-walk.ts')
  const d=ui(t),walks=[]
  let p={x:0,z:0}
  const mailbox=mailWalk({active:()=>1,post:{show:box=>walks.push(box)},

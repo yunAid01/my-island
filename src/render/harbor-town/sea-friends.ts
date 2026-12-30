@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {joiner} from '../house-kit.ts'
-import {group} from '../toys.ts'
+import {joiner} from '../parts/house-kit.ts'
+import {group} from '../pets/toys.ts'
 import {lathe} from '../plaza-gardens/plants.ts'
 
 // Small animals of the aquarium hall: each has a body and a way to move.

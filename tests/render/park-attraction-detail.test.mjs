@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
-import {hauntedExterior,hauntedInterior} from '../../src/render/park-haunted.ts'
-import {scenicRail} from '../../src/render/park-rail.ts'
-import {hauntedSite,hauntedBlocked} from '../../src/world/park-haunt.ts'
-import {railSite,railDuration,railBlocked} from '../../src/world/park-rail.ts'
-import {parkAttendants} from '../../src/world/park-social.ts'
-import {length,rail} from '../../src/world/star-run.ts'
-import {parkClear,parkGoal} from '../../src/world/theme-park.ts'
-import {route} from '../../src/world/footpath.ts'
+import {hauntedExterior,hauntedInterior} from '../../src/render/park/park-haunted.ts'
+import {scenicRail} from '../../src/render/park/park-rail.ts'
+import {hauntedSite,hauntedBlocked} from '../../src/world/park/park-haunt.ts'
+import {railSite,railDuration,railBlocked} from '../../src/world/park/park-rail.ts'
+import {parkAttendants} from '../../src/world/park/park-social.ts'
+import {length,rail} from '../../src/world/monsters/star-run.ts'
+import {parkClear,parkGoal} from '../../src/world/park/theme-park.ts'
+import {route} from '../../src/world/land/footpath.ts'
 
 test('moon manor has fitted ornament in one painted assembly and stays inside its blocked plot',()=>{
  const scene=new Scene(),house=hauntedExterior(scene),mesh=house.getObjectByName('haunt-moon-manor')

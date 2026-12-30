@@ -1,6 +1,6 @@
 // Wheels made for the islands: a scooter and a striped cart from the campus, a bubble car from the city, and its patrol car.
 import * as THREE from 'three';
-import { landVehicle } from '../../../../src/render/land-vehicles.ts';
+import { landVehicle } from '../../../../src/render/vehicles/land-vehicles.ts';
 import { shade } from '../shade.js';
 import { carve } from './props.js';
 

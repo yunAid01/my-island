@@ -8,11 +8,11 @@ import {issueProfile} from '../../server/profile-token.js'
 import {issueVisitor} from '../../server/guest-ticket.js'
 import {pack,unpack} from '../../server/village-rows.js'
 import {validProfile} from '../../server/profile-state.js'
-import {huntSync} from '../../src/render/hunt-sync.ts'
-import {huntOverlay} from '../../src/render/hunt-overlay.ts'
-import {wildHealth} from '../../src/render/wild-health.ts'
-import {openProfile} from '../../src/render/profile.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {huntSync} from '../../src/render/monsters/hunt-sync.ts'
+import {huntOverlay} from '../../src/render/monsters/hunt-overlay.ts'
+import {wildHealth} from '../../src/render/wildlife/wild-health.ts'
+import {openProfile} from '../../src/render/online/profile.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 
 const key=randomBytes(32).toString('hex')
 Object.assign(process.env,{VERCEL_ENV:'preview',ISLAND_HUNT_PREVIEW:'1',ISLAND_SAVE_PREVIEW_KEY:key,ISLAND_SAVE_KEY:randomBytes(32).toString('hex'),ISLAND_PASS:'synthetic-api-hunt-only',ISLAND_GUEST_PASS:'synthetic-guest-hunt-only'})

@@ -1,4 +1,4 @@
-import type {IsleId} from '../../station-lines.ts'
+import type {IsleId} from '../../travel/station-lines.ts'
 import {moreQuests} from './more-quests.ts'
 
 export type Deed='fish'|'rare'|'foe'|'boss'|'visit'|'eat'|'lap'|'dash'|'memory'|'subway'|'drive'|'deliver'|'taxi'|'chase'|'buy'|'bus'

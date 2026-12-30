@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {height,ids} from '../src/world/terrain.ts'
-import {places,trees} from '../src/world/walk.ts'
+import {height,ids} from '../src/world/land/terrain.ts'
+import {places,trees} from '../src/world/land/walk.ts'
 test('the home plateau hosts the entire existing walk',()=>{
  for(const [x,z] of [...places,...trees,[-4,-4],[4,-4]])assert.equal(height('home',x,z,0),0)
 })

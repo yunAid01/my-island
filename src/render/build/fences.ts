@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {railJoiner,turned,cut} from '../island-rail/parts.ts'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 
 // Low pieces for the home islands. Every post runs on below the lawn, so a
 // fence down a bank still stands in the earth.

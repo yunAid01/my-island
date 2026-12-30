@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {snackModel} from '../../src/render/snack-model.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {snackModel} from '../../src/render/plaza/snack-model.ts'
 
 const kinds=['apple','orange','peach']
 test('each fruit has a different profile and a real indentation at the bite',()=>{

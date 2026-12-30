@@ -1,13 +1,13 @@
 import type {campusVisit as Campus} from '../render/campus-pilot/visit.ts'
-import type {cityTour as Tour,CityOptions} from '../render/city-tour.ts'
-import {canBoardCity,stationClosedMessage} from '../world/city.ts'
+import type {cityTour as Tour,CityOptions} from '../render/city/city-tour.ts'
+import {canBoardCity,stationClosedMessage} from '../world/city/city.ts'
 import {laterRoom} from './later-room.ts'
-import {stationDestinationPicker} from '../render/station-destination-picker.ts'
+import {stationDestinationPicker} from '../render/city/station-destination-picker.ts'
 
 // 미래도시 is a whole second place, so it arrives after the island. Until then
 // it answers like a city nobody is visiting, and no ticket is sold for it.
 export function cityVisit(options:CityOptions,notice:(text:string)=>void){
- const room=laterRoom<ReturnType<typeof Tour>>(()=>import('../render/city-tour.ts').then(m=>m.cityTour(options)),notice),city=room.ready
+ const room=laterRoom<ReturnType<typeof Tour>>(()=>import('../render/city/city-tour.ts').then(m=>m.cityTour(options)),notice),city=room.ready
  let picker:ReturnType<typeof stationDestinationPicker>|undefined,campus:ReturnType<typeof Campus>|undefined
  const campusAllowed=()=>!options.online&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)
  return {

@@ -1,7 +1,7 @@
 import {readAccountRoom} from './account-house-observation.ts'
 import type {AccountEntryTicket} from './account-preview-session.ts'
 import type {MainPort} from './account-main-port.ts'
-import {roomFinishLimits} from '../../world/room-finish-save.js'
+import {roomFinishLimits} from '../../world/homes/room-finish-save.js'
 
 type House=NonNullable<ReturnType<typeof readAccountRoom>>
 type Join=Parameters<MainPort['join']>

@@ -1,5 +1,5 @@
 // Stable prop IDs keep the same cottage, wardrobe and promenade models.
-import {bottaSite} from '../../harbor-district.ts'
+import {bottaSite} from '../../harbor/harbor-district.ts'
 export const bottaCenter=bottaSite
 const hosts=[
  {id:'chicken',partner:'toast',name:'조현덕',role:'보따 편집자',place:'바삭바삭 치킨집',roof:0xd95837,accent:0xffbd39,

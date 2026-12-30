@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ground,landing} from '../src/world/journey.ts'
-import {ids} from '../src/world/terrain.ts'
-import {onPier,harbor} from '../src/world/harbor.ts'
+import {ground,landing} from '../src/world/travel/journey.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {onPier,harbor} from '../src/world/harbor/harbor.ts'
 
 test('four boarding and landing spots never overlap and all remain on the deck',()=>{
  for(const id of ids)for(const seed of [0,1,4,22,99]){

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Group,Scene,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {petTeams} from '../../src/render/pet-teams.ts'
-import {movePetTeams} from '../../src/render/pet-trails.ts'
-import {dances,danceStep} from '../../src/world/dance.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {petTeams} from '../../src/render/pets/pet-teams.ts'
+import {movePetTeams} from '../../src/render/pets/pet-trails.ts'
+import {dances,danceStep} from '../../src/world/quests/dance.ts'
 
 test('performers keep their roots and land the supporting shoe on all three scores',()=>{
  const p=new Vector3()

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {huntOverlay} from '../../src/render/hunt-overlay.ts'
-import {wildHealth} from '../../src/render/wild-health.ts'
+import {huntOverlay} from '../../src/render/monsters/hunt-overlay.ts'
+import {wildHealth} from '../../src/render/wildlife/wild-health.ts'
 import {fixture,maximum,position,region,seed,slot,strike} from '../support/shared-hunt-fixture.mjs'
 test('공동 사냥에서 본인이 성공시킨 마지막 일격만 도감에 기록한다',async()=>{
  const x=fixture(),players=await Promise.all([0,1].map(x.open)),marks=[]

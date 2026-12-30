@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {viewYaw,walkingAxes,flutter} from '../src/world/view.ts'
-import {ids} from '../src/world/terrain.ts'
-import {advance,landing} from '../src/world/journey.ts'
-import {harbor} from '../src/world/harbor.ts'
+import {viewYaw,walkingAxes,flutter} from '../src/world/land/view.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {advance,landing} from '../src/world/travel/journey.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
 test('arrow and WASD movement stays on the pier axis with an angled camera',()=>{
  assert.ok(viewYaw>.35)
  for(const id of ids)for(const key of ['ArrowUp','KeyW']){
@@ -29,7 +29,7 @@ test('flag hoist stays pinned and every free edge moves',()=>{
 })
 
 test('manual orbit is bounded and resets to the original perspective',async()=>{
- const {adjustOrbit}=await import('../src/world/view.ts')
+ const {adjustOrbit}=await import('../src/world/land/view.ts')
  const a=adjustOrbit({yaw:0,pitch:0},24,-23)
  assert.ok(a.yaw>0&&a.pitch<0)
  const b=adjustOrbit(a,5000,-5000)

@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Group} from 'three'
-import {fleet} from '../../src/render/fleet.ts'
-import {berths,draft,tideLine,heave} from '../../src/world/marina.ts'
-import {pier,setDepartureRail} from '../../src/render/pier.ts'
-import {ids} from '../../src/world/terrain.ts'
-import {span,rise,harbor} from '../../src/world/harbor.ts'
-import {ground} from '../../src/world/journey.ts'
+import {fleet} from '../../src/render/shops/fleet.ts'
+import {berths,draft,tideLine,heave} from '../../src/world/harbor/marina.ts'
+import {pier,setDepartureRail} from '../../src/render/sea/pier.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {span,rise,harbor} from '../../src/world/harbor/harbor.ts'
+import {ground} from '../../src/world/travel/journey.ts'
 
 test('eight full-size rides sit on separate berths and the same objects sail and return',()=>{
  const home=new Scene(),scene=new Scene()

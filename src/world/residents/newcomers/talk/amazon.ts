@@ -1,4 +1,4 @@
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 // 망고 새침한 멋쟁이 · 덩굴 온화한 꽃길 지기 · 개굴 뛰기 좋아하는 아이 · 토란 잎 우산 꼬마 · 부리 목청 큰 소식꾼 · 이슬 식물 박사
 export const amazon:IsleBook={
  caught:['흥, 다 들었으면 박수는?','어머, 살며시 왔구나.','개굴! 깜짝이야!','우산 밑에 들어올래?','속보! 엿듣는 사람 발견!','아, 관찰당하고 있었네요.'],

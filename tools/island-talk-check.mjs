@@ -5,16 +5,16 @@ import {mkdir,readFile} from 'node:fs/promises'
 // Visits travel islands, overhears friends and talks to one neighbour twice.
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {landscape} from './src/render/land.ts'
- import {fishingPool} from './src/render/pond.ts'
- import {landmarks} from './src/render/landmarks.ts'
- import {expeditionScale} from './src/world/scale.ts'
- import {community,local} from './src/render/community.ts'
- import {errands} from './src/render/errands.ts'
- import {talkReady} from './src/render/travel-talk-now.ts'
- import {islandLife} from './src/world/island-life.ts'
- import {span,rise,ground} from './src/world/journey.ts'
- import {uiFeel} from './src/render/ui-feel.ts'
+ import {landscape} from './src/render/land/land.ts'
+ import {fishingPool} from './src/render/sea/pond.ts'
+ import {landmarks} from './src/render/quests/landmarks.ts'
+ import {expeditionScale} from './src/world/land/scale.ts'
+ import {community,local} from './src/render/talk/community.ts'
+ import {errands} from './src/render/talk/errands.ts'
+ import {talkReady} from './src/render/travel/travel-talk-now.ts'
+ import {islandLife} from './src/world/quests/island-life.ts'
+ import {span,rise,ground} from './src/world/travel/journey.ts'
+ import {uiFeel} from './src/render/hud/ui-feel.ts'
  uiFeel?.()
  const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setSize(innerWidth,innerHeight);gl.shadowMap.enabled=true;gl.domElement.style.cssText='position:fixed;inset:0';document.body.append(gl.domElement)
  const lens=new T.PerspectiveCamera(40,innerWidth/innerHeight,.1,260),home={gear:[0,0,0],miles:0}

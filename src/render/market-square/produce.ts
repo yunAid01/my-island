@@ -1,7 +1,7 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {lathe} from '../grand-station/kit.ts'
-import {wallSign} from '../shop-room.ts'
+import {wallSign} from '../shops/shop-room.ts'
 import {bed,marketHall} from './hall.ts'
 
 const green=0x4f9b51,wood=0xb57f4b,leaf=0x5aa84f

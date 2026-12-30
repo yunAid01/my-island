@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {highlandLevel,northGuardConnectorPaths} from '../../world/homestead/highland.ts'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {coastBed} from './shore-stairs-rocks.ts'
 import {dkrcFlagWidth,dkrcFlagHeight,dkrcFreeClothMaterial,freeFlagPoint,homeFlagTime} from './dkrc-free-cloth.ts'
 export {dkrcFlagWidth,dkrcFlagHeight} from './dkrc-free-cloth.ts'

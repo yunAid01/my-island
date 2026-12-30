@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
-import {openProfile} from '../src/render/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {onFloor,petSpots} from '../src/world/pet-home/spot.ts'
 import {cycle,shift} from '../src/world/pet-home/school-run.ts'
 const owner=Number(process.argv[2]??2),friend=Number(process.argv[3]??0),wait=ms=>new Promise(ok=>setTimeout(ok,ms))

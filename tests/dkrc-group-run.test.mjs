@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {setWestStationLayout} from '../src/world/city/city.ts'
 import {clubAt,clubStay} from '../src/world/residents/club/days.ts'
 import {clubTalk} from '../src/world/residents/club/talk.ts'
 import {hillRunTalk} from '../src/world/residents/club/dkrc-talk.ts'
@@ -7,8 +8,9 @@ import {groupRunTiming,groupRunSpacing,runners} from '../src/world/residents/clu
 import {groupRunGround,runningLoop} from '../src/world/residents/club/group-run-route.ts'
 import {selectHillHamlet,hillResidentVisible} from '../src/world/residents/club/hill-hamlet.ts'
 const staying=3*clubStay,distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
-test('four-mode group run assembles sequentially, follows the same public rounded loop and returns to the ordinary routine continuously',()=>{
- selectHillHamlet(4)
+// The live game always plays with the station by the hill; the run once stopped there unseen.
+for(const west of [true,false])test((west?'west station: ':'old station: ')+'four-mode group run assembles sequentially, follows the same public rounded loop and returns to the ordinary routine continuously',()=>{
+ selectHillHamlet(4);setWestStationLayout(west)
  try{
   const timing=groupRunTiming(staying),loop=runningLoop();assert.ok(timing&&loop)
   assert.ok(timing.total>70&&timing.total<110);assert.equal(timing.period,staying+240)
@@ -33,7 +35,7 @@ test('four-mode group run assembles sequentially, follows the same public rounde
    const a=clubAt(id,t),rejoin=clubAt(id,t+timing.period*20)
    assert.equal(a.groupRun,rejoin.groupRun);assert.ok(distance(a,rejoin)<1e-7)
   }
- }finally{selectHillHamlet(0)}
+ }finally{selectHillHamlet(0);setWestStationLayout(false)}
 })
 test('normal and 5 mode keep ordinary life and reserve Tae-young without NPC duplication',()=>{
  for(const mode of [0,5]){selectHillHamlet(mode);for(const id of runners)assert.equal(clubAt(id,620).groupRun,undefined)}

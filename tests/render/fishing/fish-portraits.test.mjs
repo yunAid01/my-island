@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {fish} from '../../../src/world/fishing.ts'
-import {trophy} from '../../../src/render/trophy.ts'
+import {fish} from '../../../src/world/fishing/catalog/fishing.ts'
+import {trophy} from '../../../src/render/shops/trophy.ts'
 
 test('all catches have distinct family-scaled silhouettes, individual markings and finite swimming poses',()=>{
  const root=new Group(),pose=trophy(root)

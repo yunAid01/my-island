@@ -1,9 +1,9 @@
 import * as T from 'three'
 import {roadDeck} from '../../world/homestead/roads.ts'
-import {districtLane} from '../../world/harbor-district.ts'
+import {districtLane} from '../../world/harbor/harbor-district.ts'
 import {railNear} from '../../world/island-rail/line.ts'
-import {terrainMesh} from '../garden-terrain-sample.ts'
-import {kerbGeometry,kerbs,layPath,limestone,pathField,pathMaterial,type Field,type Spot,type Walk} from '../stone-path.ts'
+import {terrainMesh} from '../land/garden-terrain-sample.ts'
+import {kerbGeometry,kerbs,layPath,limestone,pathField,pathMaterial,type Field,type Spot,type Walk} from '../stone-path/stone-path.ts'
 
 const material=pathMaterial(),stone=new T.MeshStandardMaterial({roughness:.86}),kerb=kerbGeometry()
 const open=(x:number,z:number)=>roadDeck(x,z)===undefined&&(railNear(x,z)?.d??9)>2.5

@@ -7,7 +7,7 @@ import {chromium} from 'playwright'
 import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 // The fifth present on a phone and on a PC: the miles arrive once, the next
 // five stay away for eight hours by the server's clock and then come back.
 process.env.ISLAND_PASS=randomUUID()

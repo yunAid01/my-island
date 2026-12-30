@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {clothes,changeClothes,validWardrobe,validOutfit,wardrobe} from '../src/world/player-clothes.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {openProfile} from '../src/render/profile.ts'
+import {clothes,changeClothes,validWardrobe,validOutfit,wardrobe} from '../src/world/wardrobe/player-clothes.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {validProfile} from '../server/profile-state.js'
 
 test('the two offline players pay separately for permanent outfits and can freely change back',()=>{

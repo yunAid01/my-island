@@ -1,4 +1,4 @@
-import type {FriendAvatar} from '../../avatar.ts'
+import type {FriendAvatar} from '../../wardrobe/avatar.ts'
 
 export type Neighbor={
  slot:number,id:string,name:string,bio:string,hair:'long'|'curl'|'bun'|'pony'|'braid'|'bob'|'bangs'|'short',

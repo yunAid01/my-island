@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {livePins,mainHomeGuide} from '../../src/render/isle-map.ts'
-import {mainHomes} from '../../src/world/main-homes.ts'
+import {mainHomes} from '../../src/world/homes/main-homes.ts'
 const actor=(x,z)=>({root:{position:{x,z},visible:true}})
 const players=[actor(1,2),actor(3,4)]
 const ctx={players,active:()=>1,region:()=>'home',seed:()=>0}

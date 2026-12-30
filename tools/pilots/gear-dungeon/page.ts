@@ -1,7 +1,7 @@
 import {gearKinds,islandIds,kindNames,tiers,islandGear,gearSpec,gearAction,type GearBook,type GearChoice,type GearKind,type Tier} from '../../../src/world/gear-dungeon/gear.ts'
 import {createRun,runAction,requiredClues,type DungeonRun} from '../../../src/world/gear-dungeon/run.ts'
 import {dungeon,type Response} from '../../../src/world/gear-dungeon/routes.ts'
-import type {IslandId} from '../../../src/world/islands.ts'
+import type {IslandId} from '../../../src/world/land/islands.ts'
 import {stage} from './scene.ts'
 const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as T
 const select=(id:string)=>get<HTMLSelectElement>(id)

@@ -2,8 +2,8 @@ import {fireSite,campfireBlocked} from './campfire.ts'
 import {wideBlocked} from './reserved.ts'
 import {wanderPass,along,gap,type Point,type Path} from '../residents/life/resident-ground.ts'
 import {journey} from '../residents/life/resident-journeys.ts'
-import {bufferedRoute} from '../footpath.ts'
-import {walkingGround} from '../journey.ts'
+import {bufferedRoute} from '../land/footpath.ts'
+import {walkingGround} from '../travel/journey.ts'
 const safe=(x:number,z:number)=>wanderPass(x,z)&&!wideBlocked(x,z)&&!campfireBlocked(x,z)
 // Leave the middle lane open, the bench footprints intact and room between
 // the standing neighbours. Use the real island pass rule, not invented terrain.

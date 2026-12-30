@@ -1,15 +1,15 @@
-import type {islandForest} from '../island-forest.ts'
+import type {islandForest} from '../land/island-forest.ts'
 import type {homeStand} from '../timber/stand.ts'
 import type {Wire} from '../build/share.ts'
-import {type Region} from '../../world/terrain.ts'
+import {type Region} from '../../world/land/terrain.ts'
 import type * as T from 'three'
 import {type sharedGarden} from '../farming/garden-sync.ts'
-import type {Walk} from '../autowalk.ts'
-import type {settlement} from '../../world/settlement.ts'
+import type {Walk} from '../hud/autowalk.ts'
+import type {settlement} from '../../world/land/settlement.ts'
 export type Host={
  forest:ReturnType<typeof islandForest>,
- garden:ReturnType<typeof sharedGarden>|null,resources?:import('../resource-sync.ts').SharedResources|null,
- profile:import('../profile.ts').Profile|null,localTransport?:boolean,
+ garden:ReturnType<typeof sharedGarden>|null,resources?:import('../online/resource-sync.ts').SharedResources|null,
+ profile:import('../online/profile.ts').Profile|null,localTransport?:boolean,
  region:()=>Region,variant:()=>number,
  people:()=>readonly {x:number,z:number}[],home:T.Scene,woods:ReturnType<typeof homeStand>,wire?:Wire|null,active:()=>number,player:()=>T.Group,
  timedUpgrade?:(i:number)=>boolean|undefined,upgradeRemaining?:(i:number)=>number|undefined,onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,

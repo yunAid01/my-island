@@ -4,9 +4,9 @@ import * as T from 'three'
 import {tunnelMouth} from '../../src/render/island-rail/portal.ts'
 import {mouthBlocked,mouths,nearMouth} from '../../src/world/island-rail/mouth.ts'
 import {railScale} from '../../src/world/island-rail/size.ts'
-import {homeHeight,railLevel} from '../../src/world/home.ts'
-import {rise,span} from '../../src/world/harbor.ts'
-import {freeGround} from '../../src/world/village-decor.ts'
+import {homeHeight,railLevel} from '../../src/world/homes/home.ts'
+import {rise,span} from '../../src/world/harbor/harbor.ts'
+import {freeGround} from '../../src/world/plaza/village-decor.ts'
 
 test('no earth of the bank stands in the dark of either arch',()=>{
  for(const m of mouths)for(let u=-1.6;u<=1.6;u+=.2)for(let v=-.74;v<=.4;v+=.19){

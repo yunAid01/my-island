@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import {atelierMesh} from '../../../src/render/atelier.ts'
+import {atelierMesh} from '../../../src/render/atelier/atelier.ts'
 import {fruitTree,fruitTreeCount} from '../../../src/render/trees/fruits.ts'
-import {fruitTrees} from '../../../src/world/provisions.ts'
-import {orchardView} from '../../../src/render/orchard-view.ts'
+import {fruitTrees} from '../../../src/world/shops/provisions.ts'
+import {orchardView} from '../../../src/render/farming/orchard-view.ts'
 
 function validate(geo,max){
  const {position:p,normal:n,color,plantPart}=geo.attributes

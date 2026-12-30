@@ -1,4 +1,4 @@
-import {campusClock,koreanDate,skyState,type CampusWeather} from '../world/campus-time.ts'
+import {campusClock,koreanDate,skyState,type CampusWeather} from '../world/sky/campus-time.ts'
 
 const elapsed=()=>performance.now()
 const clock=campusClock(elapsed,Date.now)

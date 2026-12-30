@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {dailyQuest,validDaily} from '../src/world/daily.ts'
-import {conversation} from '../src/world/conversation.ts'
-import {settlement,perform} from '../src/world/settlement.ts'
-import {residents} from '../src/world/neighbors.ts'
-import {openProfile} from '../src/render/profile.ts'
+import {dailyQuest,validDaily} from '../src/world/quests/daily.ts'
+import {conversation} from '../src/world/residents/dialogue/conversation.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
+import {residents} from '../src/world/residents/roster/neighbors.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {validProfile} from '../server/profile-state.js'
 
 const end=Date.parse('2026-12-21T23:59:59+09:00')
@@ -76,7 +76,7 @@ test('dialogue shuffles complete stories, keeps the first outfit greeting and av
 })
 
 test('quest controls reject duplicate clicks and restore the right offline player on a shared device',async()=>{
- const {questBook}=await import('../src/render/quest-book.ts')
+ const {questBook}=await import('../src/render/quests/quest-book.ts')
  const cache=new Map(),old=globalThis.localStorage
  const home=settlement(null)
  let active=0,writes=0

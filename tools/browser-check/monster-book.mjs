@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-import {defeat} from '../../src/world/monster-book.ts'
+import {defeat} from '../../src/world/monsters/monster-book.ts'
 
 // Seed only the solo browser's disposable inventory, before entering the game.
 export async function seedBestiary(page){

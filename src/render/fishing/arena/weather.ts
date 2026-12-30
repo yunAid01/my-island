@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Region} from '../../../world/terrain.ts'
+import type {Region} from '../../../world/land/terrain.ts'
 
 // The island's own weather, seen from the landing: showers, snow, leaves and
 // embers. One draw, and nothing at all where the sky is clear.

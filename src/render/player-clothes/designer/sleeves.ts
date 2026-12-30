@@ -1,8 +1,8 @@
 import * as T from 'three'
-import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
+import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
 import {yarn} from '../geometry.ts'
 import {sewn} from '../sewing.ts'
-import {bend,softSleeve} from '../../soft-body.ts'
+import {bend,softSleeve} from '../../parts/soft-body.ts'
 import {sleeveCut} from './second-drop.ts'
 
 // Sleeves with a cut of their own (short, puffed, striped). One geometry in

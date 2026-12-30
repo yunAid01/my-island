@@ -1,4 +1,4 @@
-import {coin} from '../../town-coin.ts'
+import {coin} from '../../plaza/town-coin.ts'
 export const css=`
 #workOrder#workOrder{width:min(94vw,820px);max-width:94vw;height:min(92dvh,610px);max-height:92dvh;box-sizing:border-box;padding:16px 18px;border:0;border-radius:22px;background:#fffaea;color:#5d4233;overflow:hidden;word-break:keep-all}
 #workOrder[open]{display:flex;flex-direction:column;gap:11px}

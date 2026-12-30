@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {beforeTurnstile,buyPass,court,dayPass,farewell,hasPass,nearPassGuide,nearTicketWindow,passGuide,sellerLine,ticketGreeting,ticketWindow,turnstile} from '../src/world/park-tickets.ts'
-import {parkClear,parkGoal,readPark} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
+import {beforeTurnstile,buyPass,court,dayPass,farewell,hasPass,nearPassGuide,nearTicketWindow,passGuide,sellerLine,ticketGreeting,ticketWindow,turnstile} from '../src/world/park/park-tickets.ts'
+import {parkClear,parkGoal,readPark} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
 const noon=Date.UTC(2026,11,25,3)
 const fresh=()=>readPark(null)
 

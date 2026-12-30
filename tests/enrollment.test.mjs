@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {validEnrollment,playAt} from '../src/world/enrollment.ts'
-import {rosters} from '../src/world/pet-looks.ts'
+import {validEnrollment,playAt} from '../src/world/accounts/enrollment.ts'
+import {rosters} from '../src/world/pets/pet-looks.ts'
 
 test('daycare rejects duplicates, outsiders, sparse arrays and invalid seats',()=>{
  for(const role of [0,1,2,3]){

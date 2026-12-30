@@ -1,12 +1,12 @@
 import * as T from 'three'
-import {station,stationDoor} from '../../world/city.ts'
-import {walkingGround} from '../../world/journey.ts'
+import {station,stationDoor} from '../../world/city/city.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
 import {doorAt,entry,strideAt} from '../../world/homestead/harbour-doors.ts'
 import {smooth} from '../../world/smooth.ts'
 import {doorway} from '../grand-station/doors.ts'
-import {curtain} from '../curtain.ts'
+import {curtain} from '../draw/curtain.ts'
 import type {trainRide} from '../island-wide/ride.ts'
-import type {friend} from '../friends.ts'
+import type {friend} from '../people/friends.ts'
 
 type Trip=Parameters<ReturnType<typeof trainRide>['carry']>[0]
 const {lerp}=T.MathUtils,{wait,cover,end}=entry,outside=4.1,inside=.9

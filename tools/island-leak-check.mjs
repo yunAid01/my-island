@@ -1,7 +1,7 @@
 // Looks at all the islands from the atlas, round after round. What the graphics
 // card holds may grow while things are first seen, but not from round to round.
 import assert from 'node:assert/strict'
-import {openProfile} from '../src/render/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {pack} from '../server/village-rows.js'
 import {watchFrames} from './frame-cost/watch.mjs'
 const {open,rows,errors,close}=await import('./seats-harness.mjs')

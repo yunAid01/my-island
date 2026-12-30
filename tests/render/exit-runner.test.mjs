@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {Box3,Scene,Raycaster,Vector3} from 'three'
 import {cottageShell} from '../../src/render/residents/home/cottage-shell.ts'
 import {cottageSize} from '../../src/world/residents/home/cottage-plan.ts'
-import {roomLayout} from '../../src/render/room-layout.ts'
-import {housePlan} from '../../src/world/house-plan.ts'
-import {exitRunner} from '../../src/render/exit-runner.ts'
-import {interior,interiorKeys,entrance,atDoor} from '../../src/world/shop-interiors.ts'
+import {roomLayout} from '../../src/render/room/room-layout.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
+import {exitRunner} from '../../src/render/draw/exit-runner.ts'
+import {interior,interiorKeys,entrance,atDoor} from '../../src/world/shops/shop-interiors.ts'
 
 function check(root,front){
  root.updateMatrixWorld(true)

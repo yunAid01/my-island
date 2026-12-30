@@ -5,8 +5,8 @@
 // Four of them are sent as messages, so that one page is all this computer draws.
 import {watchFrames} from './watch.mjs'
 import {localIsland} from '../four-worlds/browser.mjs'
-import {mainHomes} from '../../src/world/main-homes.ts'
-import {fourWorlds} from '../../src/world/four-worlds.js'
+import {mainHomes} from '../../src/world/homes/main-homes.ts'
+import {fourWorlds} from '../../src/world/accounts/four-worlds.js'
 const phone=!process.argv.includes('pc'),size=phone?{width:390,height:844}:{width:1280,height:720},wait=ms=>new Promise(ok=>setTimeout(ok,ms))
 const door=mainHomes[2].door,[ax,az]=(process.env.AT??[door.x,door.z+3].join()).split(',').map(Number)
 const [world,{label:name,members}]=Object.entries(fourWorlds).find(([,w])=>w.members.length===5),me=2

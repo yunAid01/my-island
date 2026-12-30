@@ -4,11 +4,11 @@ import * as T from 'three'
 import {lighthouseShaft} from '../../src/render/highland/lighthouse-masonry.ts'
 import {lighthouseLantern} from '../../src/render/highland/lighthouse-lantern.ts'
 import {lighthouse} from '../../src/render/highland/lighthouse.ts'
-import {joiner} from '../../src/render/house-kit.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
 import {seaSeats,tower} from '../../src/world/homestead/lighthouse.ts'
 import {highlandLevel} from '../../src/world/homestead/highland.ts'
-import {span,rise} from '../../src/world/harbor.ts'
-import {duskLevel} from '../../src/render/window-glow.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
+import {duskLevel} from '../../src/render/parts/window-glow.ts'
 
 test('dressed stone stays inside the old shaft radius and has outward facing bevels',()=>{
  const k=joiner(953);lighthouseShaft(k)

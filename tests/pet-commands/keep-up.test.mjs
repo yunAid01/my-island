@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {commandStage} from '../../src/render/pet-commands/stage.ts'
-import {trail} from '../../src/world/parade.ts'
-import {travelPetPose} from '../../src/world/travel-pet-follow.ts'
+import {trail} from '../../src/world/park/parade.ts'
+import {travelPetPose} from '../../src/world/pets/travel-pet-follow.ts'
 import {advance} from '../../src/world/pet-commands/fetch.ts'
 import {fetchAct} from '../../src/world/pet-commands/fetch-acts.ts'
-import {vehicles} from '../../src/world/garage.ts'
+import {vehicles} from '../../src/world/vehicles/garage.ts'
 
 const dt=1/60,flat=()=>0,gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 test('when one pet shows its trick, the others who were playing are not left frozen',()=>{

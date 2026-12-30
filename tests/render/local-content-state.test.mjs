@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {localSite,localSiteAt,rotatedFootprint,capePermission,wallet,changeWallet,withinSite} from '../../src/app/local-content-state.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 import {cost} from '../../src/world/construction/catalog.ts'
-import {walkingGround} from '../../src/world/journey.ts'
-import {homePath,drySoil} from '../../src/world/placement.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
+import {homePath,drySoil} from '../../src/world/plaza/placement.ts'
 test('real offline settlement materials decrement and refund exactly, nothing minted when insufficient',()=>{
  const s=settlement(null);s.wood=15
  assert.equal(changeWallet(s,cost(4,0,0,15),-1),true);assert.deepEqual(wallet(s),cost(11,0,0,115))

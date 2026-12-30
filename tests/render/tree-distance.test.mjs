@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {woodland} from '../../src/render/woodland.ts'
-import {sceneryPass} from '../../src/render/scenery-pass.ts'
-import {rise,span} from '../../src/world/harbor.ts'
+import {woodland} from '../../src/render/plants/woodland.ts'
+import {sceneryPass} from '../../src/render/draw/scenery-pass.ts'
+import {rise,span} from '../../src/world/harbor/harbor.ts'
 
 test('the atlas keeps every tree with a lighter silhouette and restores the walking view',()=>{
  const scene=new T.Scene(),home=new T.Scene()

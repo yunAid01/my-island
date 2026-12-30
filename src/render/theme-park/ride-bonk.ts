@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {group,box,oval,batch} from '../toys.ts'
-import {bonkMotion,bonkRest,bonkRides,bonkSeconds,bonkTarget,type RideBonk} from '../../world/ride-bonk.ts'
-import {enabled} from '../toy-hammer.ts'
-import type {friend} from '../friends.ts'
-import type {parkPanel} from '../park-panel.ts'
+import {group,box,oval,batch} from '../pets/toys.ts'
+import {bonkMotion,bonkRest,bonkRides,bonkSeconds,bonkTarget,type RideBonk} from '../../world/park/ride-bonk.ts'
+import {enabled} from '../pets/toy-hammer.ts'
+import type {friend} from '../people/friends.ts'
+import type {parkPanel} from '../park/park-panel.ts'
 
 type Actor=ReturnType<typeof friend>
 export type Aboard={role:number,actor:Actor}

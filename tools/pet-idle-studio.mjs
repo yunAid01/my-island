@@ -7,8 +7,8 @@ const {outputFiles}=await build({stdin:{contents:`
  import {commandStage} from './src/render/pet-commands/stage.ts'
  import {idleProps} from './src/render/pet-commands/idle-props.ts'
  import {idleAct} from './src/world/pet-commands/idle-acts.ts'
- import {companionModel} from './src/render/travel-pet-follow.ts'
- import {contactShade} from './src/render/daylight.ts'
+ import {companionModel} from './src/render/travel/travel-pet-follow.ts'
+ import {contactShade} from './src/render/sky/daylight.ts'
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),camera=new T.PerspectiveCamera(20,1.5,.1,60)
  renderer.setSize(480,320);document.body.append(renderer.domElement);renderer.shadowMap.enabled=true
  scene.background=new T.Color(0x9fc777);camera.position.set(1.5,6,9.5);camera.lookAt(0,.45,0)

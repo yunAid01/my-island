@@ -34,7 +34,7 @@ def write_groups(file, assets, export_name, mode):
         entries.append(f' get {json.dumps(key)}(){{return {expression}}}')
     encoded=base64.b64encode(compact_deflate(payload)).decode()
     file.write_text('// Generated: lossless original studio records.\n'
-                    +"import {groupedText} from './grouped-studio-text.ts'\n"
+                    +"import {groupedText} from '../atelier/grouped-studio-text.ts'\n"
                     +f'const restore=groupedText("{encoded}","{mode}")\n'
                     +f'export const {export_name}={{\n'+',\n'.join(entries)
                     +'\n} as const\n',encoding='utf8')

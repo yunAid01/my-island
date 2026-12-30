@@ -1,15 +1,15 @@
 import * as T from 'three'
 import {highlandLevel} from '../../world/homestead/highland.ts'
 import {archY,crossing,islet,tower} from '../../world/homestead/lighthouse.ts'
-import {rise,span} from '../../world/harbor.ts'
-import {atelierMesh} from '../atelier.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
+import {atelierMesh} from '../atelier/atelier.ts'
 import {lamps} from '../grand-station/kit.ts'
-import {joiner,type Joiner} from '../house-kit.ts'
-import {poolMaterial} from '../nightfall.ts'
-import {duskLevel} from '../window-glow.ts'
-import {batch,group} from '../toys.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import {poolMaterial} from '../sky/nightfall.ts'
+import {duskLevel} from '../parts/window-glow.ts'
+import {batch,group} from '../pets/toys.ts'
 import {bridgeBody,bridgeArchTrim} from './bridge-masonry.ts'
-import {shoreRockGeometry,shoreRockShade} from '../shore-rock.ts'
+import {shoreRockGeometry,shoreRockShade} from '../land/shore-rock.ts'
 
 // A stone bridge on three tall arches walks out over the water to the light.
 const warm=0xd9c9ad,deep=0xbfae95,cap=0xfff6e4,red=0xd8332f,iron=0x4c5a66,brass=0xeab54c

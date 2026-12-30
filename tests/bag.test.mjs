@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../src/world/settlement.ts'
-import {donate,record,release,fish} from '../src/world/fishing.ts'
-import {supplies,toolShortcut,catalog,findCatch} from '../src/world/bag.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {donate,record,release,fish} from '../src/world/fishing/catalog/fishing.ts'
+import {supplies,toolShortcut,catalog,findCatch} from '../src/world/wardrobe/bag.ts'
 
 test('bag items reflect gameplay, local market prices and the most valuable real port',()=>{
  const home=settlement(null)

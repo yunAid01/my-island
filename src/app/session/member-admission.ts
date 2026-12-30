@@ -1,7 +1,7 @@
-import {selectGuestStorage} from '../../render/island-storage.ts'
-import {memberAt} from '../../world/house-lots.ts'
-import {seatsOf,type FourWorldId} from '../../world/four-worlds.js'
-import {startProfile} from '../../render/profile.ts'
+import {selectGuestStorage} from '../../render/online/island-storage.ts'
+import {memberAt} from '../../world/homes/house-lots.ts'
+import {seatsOf,type FourWorldId} from '../../world/accounts/four-worlds.js'
+import {startProfile} from '../../render/online/profile.ts'
 
 // Every seat of the four worlds signs in the same way: one personal token, one
 // room name. Consume the entrance data once, before the island is built.

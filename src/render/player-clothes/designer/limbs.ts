@@ -1,7 +1,7 @@
 import * as T from 'three'
-import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
-import {tailored} from '../../tailoring.ts'
-import {bareArm,softArm} from '../../soft-body.ts'
+import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
+import {tailored} from '../../wardrobe/tailoring.ts'
+import {bareArm,softArm} from '../../parts/soft-body.ts'
 import {sewTrousers} from './trousers.ts'
 import {sewSleeve,hasSleeve} from './sleeves.ts'
 const skin=0xffe4bd

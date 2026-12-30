@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {enamel,enamelGroups} from '../../src/render/atelier-data.ts'
-import {createGroupDecoder,decodeBase85} from '../../src/render/atelier-groups.ts'
+import {enamel,enamelGroups} from '../../src/render/atelier/atelier-data.ts'
+import {createGroupDecoder,decodeBase85} from '../../src/render/atelier/atelier-groups.ts'
 
 test('Python base85 partial and complete blocks decode exactly',()=>{
  assert.deepEqual(decodeBase85('0RjU'),new Uint8Array([1,2,3]))

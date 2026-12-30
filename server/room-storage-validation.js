@@ -1,5 +1,5 @@
-import {furnitureKinds,validFurnitureRooms} from '../src/world/furniture-stock.js'
-import {validRoomFinishes} from '../src/world/room-finish-save.js'
+import {furnitureKinds,validFurnitureRooms} from '../src/world/furniture/furniture-stock.js'
+import {validRoomFinishes} from '../src/world/homes/room-finish-save.js'
 const index=i=>Number.isSafeInteger(i)&&i>=0&&i<furnitureKinds
 // Preserve the exact existing inventory/count and row keys; only the optional
 // new finishes record depends on the owner's own unlocked room count.

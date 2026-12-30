@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Matrix4,Scene,Vector3} from 'three'
-import {skewers,startGrill,flipGrill} from '../../src/world/barbecue.ts'
-import {barbecuePark} from '../../src/render/barbecue-park.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {skewers,startGrill,flipGrill} from '../../src/world/plaza/barbecue.ts'
+import {barbecuePark} from '../../src/render/plaza/barbecue-park.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 
 function picnic(){
  const home=new Scene()

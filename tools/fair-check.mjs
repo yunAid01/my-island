@@ -7,8 +7,8 @@ import {join} from 'node:path'
 // A local relay replaces transport, and a test clock advances bot and turn delays.
 export async function checkFair(browser,output='.'){
  const {outputFiles}=await build({stdin:{contents:`
-  import {fairTable} from './src/render/fair-table.ts'
-  import {readPose,publicPose} from './src/world/pair.ts'
+  import {fairTable} from './src/render/fair/fair-table.ts'
+  import {readPose,publicPose} from './src/world/talk/pair.ts'
   window.sit=role=>{
    let clock=Date.now()
    Date.now=()=>clock

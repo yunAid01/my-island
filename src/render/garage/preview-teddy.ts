@@ -1,6 +1,6 @@
 import {T,group,strut,solid,finishRig,warm,ink,wood,brass,type PreviewRig} from './preview-geometry.ts'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {shape} from '../toys.ts'
+import {shape} from '../pets/toys.ts'
 import {teddyPack} from './teddy-pack.ts'
 import type {PreviewVehicle} from '../../world/garage-preview/catalog.ts'
 const sides=[-1,1] as const

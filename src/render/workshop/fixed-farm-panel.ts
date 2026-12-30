@@ -1,9 +1,9 @@
 import {islandNow} from '../../island-time.ts'
 import {plotCenters} from '../../world/farming/fields.ts'
-import {stage,produceName,type Settlement} from '../../world/settlement.ts'
+import {stage,produceName,type Settlement} from '../../world/land/settlement.ts'
 import {commonFarmMotion,farmContact} from '../../world/farming/farm-motion.ts'
-import {atWorkReach} from '../../world/work-stance.ts'
-import {worldNames} from '../island-storage.ts'
+import {atWorkReach} from '../../world/forge/work-stance.ts'
+import {worldNames} from '../online/island-storage.ts'
 import type {Host} from './contracts.ts'
 type Op='dig'|'plant'|'water'|'harvest'
 type Plots=Settlement['plots']

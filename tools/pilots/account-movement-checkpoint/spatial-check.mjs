@@ -4,7 +4,7 @@ import {accountCheckpointAuthority} from '../../../server/account-movement/check
 import {accountFarmPilot} from '../../../server/account-farm/adapter.mjs'
 import {joinAccountProfile,accountWireSlot} from '../../../server/account-profile-fields.js'
 import {pass} from '../../../server/account-movement/ground.mjs'
-import {bufferedRoute} from '../../../src/world/footpath.ts'
+import {bufferedRoute} from '../../../src/world/land/footpath.ts'
 import {plotCenters} from '../../../src/world/farming/fields.ts'
 const fixture=await passwordFixture(process.argv[2],{checkpointPilot:true,farmPilot:true})
 let now=Date.now(),ticket

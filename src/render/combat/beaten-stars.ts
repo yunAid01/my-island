@@ -1,6 +1,6 @@
 import {MathUtils,type Object3D} from 'three'
-import {carve} from '../carvings.ts'
-import {group} from '../toys.ts'
+import {carve} from '../parts/carvings.ts'
+import {group} from '../pets/toys.ts'
 
 const {smoothstep:smooth}=MathUtils
 /** Rises to one at the peak and is back at nothing at the end. */

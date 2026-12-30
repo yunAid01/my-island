@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Raycaster,Scene,Vector3} from 'three'
-import {gardenWalk} from '../../src/render/garden-walk.ts'
-import {concertSite,districtLanes} from '../../src/world/harbor-district.ts'
-import {inPlaza} from '../../src/world/plaza.ts'
-import {marketLane} from '../../src/world/high-street.ts'
-import {harbor,span,rise} from '../../src/world/harbor.ts'
-import {boksulYard} from '../../src/render/boksul-yard.ts'
-import {yardCenter,nurseryLayout} from '../../src/world/boksul-yard.ts'
+import {gardenWalk} from '../../src/render/online/garden-walk.ts'
+import {concertSite,districtLanes} from '../../src/world/harbor/harbor-district.ts'
+import {inPlaza} from '../../src/world/plaza/plaza.ts'
+import {marketLane} from '../../src/world/plaza/high-street.ts'
+import {harbor,span,rise} from '../../src/world/harbor/harbor.ts'
+import {boksulYard} from '../../src/render/homes/boksul-yard.ts'
+import {yardCenter,nurseryLayout} from '../../src/world/homes/boksul-yard.ts'
 
 test('home paving is one sandstone network from the cottages to the shops and the pier',()=>{
  const home=new Scene()

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {openProfile,walkSaveMs} from '../src/render/profile.ts'
+import {openProfile,walkSaveMs} from '../src/render/online/profile.ts'
 import {resumeCapture} from '../src/app/session/resume-capture.ts'
-import {nearestSafe} from '../src/world/safe-spot.ts'
+import {nearestSafe} from '../src/world/land/safe-spot.ts'
 import {seesPeer,poseInterval,apartInterval} from '../src/world/pose-budget.ts'
 
 function rig(){
@@ -60,7 +60,7 @@ test('another island is saved at once and the device copy survives a crash',asyn
  const r=rig(),p=await r.open(),player=actor()
  await p.flush();player.position.x=.7;capture(p,player)()
  const back=await r.open();assert.equal(back.state.spot.x,.7)
- const {landing}=await import('../src/world/journey.ts'),dock=landing('ice',0)[0]
+ const {landing}=await import('../src/world/travel/journey.ts'),dock=landing('ice',0)[0]
  player.position.x=dock.x;player.position.z=dock.z
  capture(p,player,{zone:()=>'ice'})();assert.ok(p.due());assert.equal(p.state.spot.zone,'ice')
 })

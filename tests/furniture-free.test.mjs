@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {canPlace,furnishings,furnitureBlocks,nearestPiece,roomPieces,roomStep,withinRoom} from '../src/world/furniture.ts'
-import {validFurnitureRooms} from '../src/world/furniture-stock.js'
-import {packRoom,readVisit,unpackRoom} from '../src/world/house-visit.ts'
-import {roomDecor} from '../src/world/room-decor.ts'
-import {housePlan} from '../src/world/house-plan.ts'
+import {canPlace,furnishings,furnitureBlocks,nearestPiece,roomPieces,roomStep,withinRoom} from '../src/world/furniture/furniture.ts'
+import {validFurnitureRooms} from '../src/world/furniture/furniture-stock.js'
+import {packRoom,readVisit,unpackRoom} from '../src/world/homes/house-visit.ts'
+import {roomDecor} from '../src/world/homes/room-decor.ts'
+import {housePlan} from '../src/world/homes/house-plan.ts'
 
 const plan=housePlan(3)
 test('quarter turns block exactly the ground they always did',()=>{

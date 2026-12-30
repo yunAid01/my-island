@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {walkingHosts} from '../../botta.ts'
-import {previewStage} from '../../preview-stage.ts'
+import {walkingHosts} from '../../residents/botta/botta.ts'
+import {previewStage} from '../../draw/preview-stage.ts'
 import type {Teacher} from '../../../world/cards/rooms/card-guide.ts'
 
 // The two teachers are the same people who walk around the park, photographed

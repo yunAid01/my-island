@@ -1,5 +1,5 @@
-import {ids,type Region} from '../../terrain.ts'
-import {islands} from '../../islands.ts'
+import {ids,type Region} from '../../land/terrain.ts'
+import {islands} from '../../land/islands.ts'
 import {rareChance} from '../gear/bait.ts'
 import {habitatFish,habitatFishAvailable,type FishContext} from './fish-diversity.js'
 import {lavaFish,lavaFishSpec} from './lava-fish.ts'

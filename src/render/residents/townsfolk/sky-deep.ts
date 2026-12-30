@@ -1,5 +1,5 @@
 import {shade,soft,type Newcomer} from '../newcomers/kit.ts'
-import {skin} from '../../folk-spec.ts'
+import {skin} from '../../people/folk-spec.ts'
 const cloud=0xf6f8fc,butter=0xf6d568,navy=0x34457c,straw=0xe9c77c
 // The four who have always lived in the sky and under the sea. Names, houses
 // and voices are the old ones; these are the people they belong to.

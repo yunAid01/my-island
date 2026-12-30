@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto'
 import {initial,validState,commandOK,propose} from '../server/account-farm/state.mjs'
 import {initialAccountProfile} from '../server/account-profile-fields.js'
 import {plotCenters} from '../src/world/farming/fields.ts'
-import {duration} from '../src/world/settlement.ts'
+import {duration} from '../src/world/land/settlement.ts'
 import {emptyFixedGarden,validFixedGarden} from '../src/world/farming/fixed-canonical.ts'
 const now=1_000_000,[x,z]=plotCenters[0],pose={region:'home',seed:0,x,z:z+1.34}
 test('canonical account farm capacities do not alias fifth seat or legacy ledgers',()=>{

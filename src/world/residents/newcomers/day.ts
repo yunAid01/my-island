@@ -1,8 +1,8 @@
-import type {Region} from '../../terrain.ts'
-import {gap,mix,timetable,type Point} from '../../day-plan.ts'
-import type {Pastime} from '../../island-life-data.ts'
-import {islandLife} from '../../island-life.ts'
-import {islandPaths} from '../../island-paths.ts'
+import type {Region} from '../../land/terrain.ts'
+import {gap,mix,timetable,type Point} from '../../quests/day-plan.ts'
+import type {Pastime} from '../../quests/island-life-data.ts'
+import {islandLife} from '../../quests/island-life.ts'
+import {islandPaths} from '../../land/island-paths.ts'
 
 // How the six newcomers of an island spend their time. They have no houses:
 // they live out on the clearings the first four leave free, by the same

@@ -1,6 +1,6 @@
 import {capeAt,firstCape} from '../homestead/capes.ts'
 import {hillLot,onPlot} from '../build/plots.ts'
-import type {Region} from '../terrain.ts'
+import type {Region} from '../land/terrain.ts'
 import {awayLimit,isletLimit,regionLimit,type FreePlot} from './free-farm-save.js'
 
 // Everybody's own ground holds a real farm: the home islets, and the yard on

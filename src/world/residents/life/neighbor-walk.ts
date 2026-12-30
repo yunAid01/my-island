@@ -1,4 +1,4 @@
-import {ground} from '../../journey.ts'
+import {ground} from '../../travel/journey.ts'
 
 // Everyone spends the day round the big square, where the four players meet,
 // and goes home to the harbour or an island of their own.

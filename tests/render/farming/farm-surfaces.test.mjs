@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {furrow} from '../../../src/render/farm-surfaces.ts'
-import {bed} from '../../../src/render/crops.ts'
+import {furrow} from '../../../src/render/farming/farm-surfaces.ts'
+import {bed} from '../../../src/render/farming/crops.ts'
 test('planted furrows have recessed seed sites, invariant seam profiles and a bounded shared mesh',()=>{
  const root=new Group()
  const a=furrow(root,0x995c39,0,0,0,.77,.115,2.24)

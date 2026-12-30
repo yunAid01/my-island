@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {previewStage,resetPreviewRenderer} from '../../src/render/preview-stage.ts'
+import {previewStage,resetPreviewRenderer} from '../../src/render/draw/preview-stage.ts'
 
 function fakeHost(){
  const children=[]

@@ -8,18 +8,18 @@ import {onHarbourWalk} from '../../world/homestead/harbour-walks.ts'
 import {harbourWalks} from '../hill-harbour/walks.ts'
 import {hillBays} from '../../world/island-bus/station-bay.ts'
 import {dkrcFlags} from './dkrc-flags.ts'
-import {terrainMesh} from '../garden-terrain-sample.ts'
+import {terrainMesh} from '../land/garden-terrain-sample.ts'
 import {browGuards,northCliffConnectors,guardFoot} from './cliff-connectors.ts'
 import {hillPicnic,shoreDescent} from './picnic.ts'
-import {districtLane} from '../../world/harbor-district.ts'
-import {stationReserved} from '../../world/city.ts'
-import {rise,span} from '../../world/harbor.ts'
-import {atelierMesh} from '../atelier.ts'
+import {districtLane} from '../../world/harbor/harbor-district.ts'
+import {stationReserved} from '../../world/city/city.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
+import {atelierMesh} from '../atelier/atelier.ts'
 import {lamps} from '../grand-station/kit.ts'
-import {joiner,type Joiner} from '../house-kit.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
 import {hillFlight} from './hill-steps.ts'
 import {slopeRoad} from './slope.ts'
-import {batch,group} from '../toys.ts'
+import {batch,group} from '../pets/toys.ts'
 import {finishBake} from './park/materials.ts'
 import {brickLane,laneSlabs} from './park/paving.ts'
 import {onParkTrack} from './park/track.ts'
@@ -77,7 +77,7 @@ export function openHill(home:T.Object3D,preview?:HillPreview,tide={value:0}){
  const sample=terrainMesh(false)
  railStairs(k);hillFlight(k,root);trail(slabs,preview?.lanes);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);browGuards(k,sample);slopeRoad(k,slabs,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k,root,tide)
  const spots:[number,number,number][]=[]
- for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[53,-88],[49.6,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
+ for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[54.8,-88],[54.8,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)
  root.add(k.bake('hill-stone'),finishBake(slabs,'hill-lane-stone','stone',1.15));greenery(root,preview?.reserved,sample)
 }

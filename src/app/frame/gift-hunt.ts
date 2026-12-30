@@ -1,5 +1,5 @@
 import type {Object3D,Vector3} from 'three'
-import {span} from '../../world/journey.ts'
+import {span} from '../../world/travel/journey.ts'
 
 // The parcels bob and turn on the lawn until someone walks up to one.
 export function giftHunt(gifts:readonly Object3D[],t:number,at:Vector3,found:(i:number)=>void){

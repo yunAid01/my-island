@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {dkrcMonoTexture} from '../../dkrc-mono-texture.ts'
-import {bend,softTorso} from '../../soft-body.ts'
-import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
+import {dkrcMonoTexture} from '../../plaza/dkrc-mono-texture.ts'
+import {bend,softTorso} from '../../parts/soft-body.ts'
+import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
 // Use the exact supplied silhouette: the mono asset's white coverage becomes
 // alpha. No black decal block, no new font, no back print or mirrored mapping.
 const width=.49,height=width*394/832

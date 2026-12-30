@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group} from 'three'
-import {ids} from '../../src/world/terrain.ts'
-import {monster} from '../../src/render/monster.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {monster} from '../../src/render/monsters/monster.ts'
 
 test('ground species plant a foot, flying species clear the floor, and each rig moves',()=>{
  for(const id of ids)for(const variant of [0,1]){

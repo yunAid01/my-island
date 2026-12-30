@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Quaternion} from 'three'
-import {friend} from '../../src/render/friends.ts'
+import {friend} from '../../src/render/people/friends.ts'
 
 test('riders turn and pedal without moving their ground anchor or losing contact',()=>{
  for(const park of [true,false]){

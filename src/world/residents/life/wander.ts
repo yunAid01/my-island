@@ -1,4 +1,4 @@
-import {routing} from '../../footpath.ts'
+import {routing} from '../../land/footpath.ts'
 import {finish,type Slow} from '../../slow-work.ts'
 import {journey,type Journey} from './resident-journeys.ts'
 import {residentCanRest,residentRailPass} from './resident-rail.ts'

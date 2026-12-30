@@ -8,14 +8,14 @@ import {chromium} from 'playwright'
 const steps=Number(process.argv[2]??60),seed=Number(process.argv[3]??7),dir='.local-only/crowd-batch';await mkdir(dir,{recursive:true})
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
-import {friend} from './src/render/friends.ts'
-import {petModel} from './src/render/pet-model.ts'
+import {friend} from './src/render/people/friends.ts'
+import {petModel} from './src/render/pets/pet-model.ts'
 import {dressPlayer} from './src/render/player-clothes.ts'
-import {clothes} from './src/world/player-clothes.ts'
-import {petClothes} from './src/world/pet-clothes.ts'
-import {daylight} from './src/render/daylight.ts'
+import {clothes} from './src/world/wardrobe/player-clothes.ts'
+import {petClothes} from './src/world/pets/pet-clothes.ts'
+import {daylight} from './src/render/sky/daylight.ts'
 import {crowdBatch} from './src/render/crowd-batch/index.ts'
-import {drawSavings} from './src/render/draw-savings.ts'
+import {drawSavings} from './src/render/draw/draw-savings.ts'
 const W=640,H=400,renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true}),scene=new T.Scene()
 renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;document.body.append(renderer.domElement)
 scene.background=new T.Color(0x96e3ec);const light=daylight(scene,1024);light.sun.shadow.autoUpdate=true

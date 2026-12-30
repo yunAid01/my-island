@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {hudPhotos,islandHud} from '../../src/render/island-hud.ts'
-import {menuPhotos,photoAt} from '../../src/render/menu-photo.ts'
+import {hudPhotos,islandHud} from '../../src/render/hud/island-hud.ts'
+import {menuPhotos,photoAt} from '../../src/render/icons/menu-photo.ts'
 
 test('the pocket controls each show their own photographed model even after labels change',()=>{
  const ids='tools satchel fish play wave leave zoom switch mapBtn openAtlas openIsleMap portGuide chatToggle residents quests openPost'.split(' ')

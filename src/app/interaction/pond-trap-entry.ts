@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {islandStorage} from '../../render/island-storage.ts'
+import {islandStorage} from '../../render/online/island-storage.ts'
 import {pondTrapModel} from '../../render/fishing/pond-trap-view.ts'
 import {emptyPondTraps,proposePondTrap,trapView,commonPond,trapCost,type PondTrapState,type TrapActor,type TrapProfile} from '../../world/fishing/pond-trap.ts'
 import {nearPond} from '../../world/fishing/pond-trap-site.ts'
-import {basins} from '../../world/basins.ts'
-import type {Region} from '../../world/terrain.ts'
+import {basins} from '../../world/land/basins.ts'
+import type {Region} from '../../world/land/terrain.ts'
 import type {Journal} from '../../world/fishing/catalog/fishing.ts'
 type Pending={owner:string,before:TrapProfile,after:TrapProfile,next:PondTrapState}
 type Envelope={state:PondTrapState,pending?:Pending}

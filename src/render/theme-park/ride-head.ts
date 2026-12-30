@@ -1,6 +1,6 @@
 import * as T from 'three'
-import type {parkPanel} from '../park-panel.ts'
-import {turnLook} from '../ride-eyes.ts'
+import type {parkPanel} from '../park/park-panel.ts'
+import {turnLook} from '../vehicles/ride-eyes.ts'
 
 type Rider={root:T.Object3D}
 const reach={yaw:1.75,pitch:.6},holdFor=1.1,glance=1.15,roomy=1.2

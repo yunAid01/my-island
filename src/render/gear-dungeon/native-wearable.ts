@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {box,shape,group,batch} from '../toys.ts'
+import {box,shape,group,batch} from '../pets/toys.ts'
 import {icon} from './motifs.ts'
 import {islandGear} from '../../world/gear-dungeon/gear.ts'
 import {nativeToolEffects} from '../../world/gear-dungeon/native-tools.ts'
 import {nativeEquippedSpecialty} from '../../app/local-specialty.ts'
 import type {Specialty,Weather} from '../../world/gear-dungeon/specialty-craft.ts'
-import type {Region} from '../../world/terrain.ts'
+import type {Region} from '../../world/land/terrain.ts'
 const disk=new T.CylinderGeometry(.5,.5,1,20),gem=new T.OctahedronGeometry(1)
 // Mount flush against the currently visible native garment, using its real mesh.
 // A missing garment hides the badge instead of leaving it floating in space.

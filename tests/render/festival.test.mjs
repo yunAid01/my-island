@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera,Vector3} from 'three'
-import {festivalLights} from '../../src/render/festival-lights.ts'
-import {stageCenter} from '../../src/world/concert.ts'
-import {concertStage} from '../../src/render/concert-stage.ts'
+import {festivalLights} from '../../src/render/plants/festival-lights.ts'
+import {stageCenter} from '../../src/world/plaza/concert.ts'
+import {concertStage} from '../../src/render/plaza/concert-stage.ts'
 
 test('plaza displays earned lanterns and celebrations settle back down',()=>{
  const scene=new Scene(),show=festivalLights(scene)

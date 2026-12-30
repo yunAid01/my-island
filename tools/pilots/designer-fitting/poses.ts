@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {friend} from '../../../src/render/friends.ts'
+import {friend} from '../../../src/render/people/friends.ts'
 import {dressPlayer} from '../../../src/render/player-clothes.ts'
-import {applyAvatar} from '../../../src/render/player-avatar.ts'
-import {daylight} from '../../../src/render/daylight.ts'
-import {clothes} from '../../../src/world/player-clothes.ts'
+import {applyAvatar} from '../../../src/render/people/player-avatar.ts'
+import {daylight} from '../../../src/render/sky/daylight.ts'
+import {clothes} from '../../../src/world/wardrobe/player-clothes.ts'
 // One row for each look, one column for each view or motion. ?ids=a,b&poses=front,sit&zoom=1
 import {drawnReady} from '../../../src/render/avatar/arrive.ts'
 await drawnReady

@@ -6,7 +6,7 @@ import {build} from 'esbuild'
 import {chromium} from 'playwright'
 import {openBoard,payFare,pickLine,needsLine} from './travel-pass.mjs'
 import {pinMenu} from './pinned-menu.mjs'
-import {cityRamps} from '../src/world/city-rides.ts'
+import {cityRamps} from '../src/world/city/city-rides.ts'
 needsLine('city')
 
 // The real game, from the island station to the city and home again: every kind

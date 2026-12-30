@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {openProfile} from '../src/render/profile.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 function rig(){
  const rows=new Map(),cache=new Map(),states=[]
  let online=true
@@ -128,7 +128,7 @@ test('a lost acknowledgement with no later edits also marks the local copy clean
 })
 
 test('five households preserve the retired slot and load five-slot saves',async()=>{
- const {residents}=await import('../src/world/neighbors.ts')
+ const {residents}=await import('../src/world/residents/roster/neighbors.ts')
  const r=rig(),desktop=await r.open(1)
  desktop.state.looks=[2,1,2,1,3]
  desktop.change();await desktop.flush()

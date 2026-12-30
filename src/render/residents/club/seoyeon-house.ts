@@ -1,9 +1,9 @@
 import * as T from 'three'
 import {heart,plate} from '../../furniture-sets/kit.ts'
 import {lamps} from '../../grand-station/kit.ts'
-import {slope,type Joiner} from '../../house-kit.ts'
-import {wallSign} from '../../shop-room.ts'
-import {litGlass} from '../../window-glow.ts'
+import {slope,type Joiner} from '../../parts/house-kit.ts'
+import {wallSign} from '../../shops/shop-room.ts'
+import {litGlass} from '../../parts/window-glow.ts'
 import {door,glass} from './houses.ts'
 
 // A bright blue house with a heart for a window and two more above the ridge,

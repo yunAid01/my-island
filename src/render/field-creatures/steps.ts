@@ -1,8 +1,8 @@
 import type * as T from 'three'
-import {casting} from '../monster-sculpt.ts'
-import {sides,ivory} from '../monster-species.ts'
+import {casting} from '../monsters/monster-sculpt.ts'
+import {sides,ivory} from '../monsters/monster-species.ts'
 import type {Shape} from './profiles.ts'
-import {vane} from '../monster-vane.ts'
+import {vane} from '../monsters/monster-vane.ts'
 
 export function steps(root:T.Group,m:Shape){
  const {kind:k,c,d,a,w,len,y:h}=m

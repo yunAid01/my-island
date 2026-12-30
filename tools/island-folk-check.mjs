@@ -6,7 +6,7 @@ import {mkdir} from 'node:fs/promises'
 // once in each everyday activity: node tools/island-folk-check.mjs
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {islandFolk} from './src/render/island-folk.ts'
+ import {islandFolk} from './src/render/people/island-folk.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xf4efe2)
  scene.add(new T.HemisphereLight(0xfffbf0,0xb9ad8e,2.2));const sun=new T.DirectionalLight(0xffeccc,2.4);sun.position.set(-5,9,10);scene.add(sun)
  const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0xe4dcc4}));floor.rotation.x=-Math.PI/2;scene.add(floor)

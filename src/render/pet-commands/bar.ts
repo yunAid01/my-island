@@ -1,5 +1,5 @@
 import {commandIds,petCommands,toyIds,toys,type PetCommand,type Toy} from '../../world/pet-commands/data.ts'
-import {islandStorage} from '../island-storage.ts'
+import {islandStorage} from '../online/island-storage.ts'
 
 const key='kkuik.pet-commands.open'
 const css=`
@@ -17,6 +17,8 @@ const css=`
 #petOrders .toys [data-order]{padding:9px 13px}
 #petOrders .toys [aria-pressed=true]{background:#ffdb81}
 #petOrders svg{width:21px;height:21px;fill:#d98152}
+/* The open menu needs this height; the orders would run off the top of a laptop screen. */
+@media(max-height:860px){#game.trayOpen #petOrders .orders{display:none}}
 @media(max-width:675px),(max-height:560px){#petOrders .orders{grid-template-columns:repeat(5,minmax(48px,auto));gap:5px;padding:6px}#petOrders .orders button{padding:4px 3px;font-size:12px}#game.trayOpen #petOrders{display:none}}
 `
 const paw='<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="6.5" cy="15" rx="3.4" ry="4.4"/><ellipse cx="12.4" cy="8" rx="3.5" ry="4.8"/><ellipse cx="19.6" cy="8" rx="3.5" ry="4.8"/><ellipse cx="25.5" cy="15" rx="3.4" ry="4.4"/><path d="M16 15c5 0 9 5 9 9 0 5-5 4-9 4s-9 1-9-4c0-4 4-9 9-9Z"/></svg>'

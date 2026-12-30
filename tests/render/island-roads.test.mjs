@@ -1,9 +1,9 @@
-import {spanFor,trailExtent} from '../../src/world/scale.ts'
+import {spanFor,trailExtent} from '../../src/world/land/scale.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {islandPaths} from '../../src/world/island-paths.ts'
-import {trailTexture,waymarks} from '../../src/render/island-roads.ts'
-import {surface} from '../../src/render/surface.ts'
+import {islandPaths} from '../../src/world/land/island-paths.ts'
+import {trailTexture,waymarks} from '../../src/render/land/island-roads.ts'
+import {surface} from '../../src/render/parts/surface.ts'
 import * as T from 'three'
 
 test('paving follows actual access routes and is freed when returning to the home island',()=>{
@@ -38,7 +38,7 @@ test('the quiet map layer keeps each cottage identifiable and both layers naviga
 })
 
 test('decorative pearl domes leave the deep village walking lanes and doorsteps unobstructed',async()=>{
- const {reef}=await import('../../src/render/reef.ts')
+ const {reef}=await import('../../src/render/sea/reef.ts')
  const span=spanFor('deep')
  const roads=islandPaths('deep',0),root=new T.Group()
  reef(root,0)

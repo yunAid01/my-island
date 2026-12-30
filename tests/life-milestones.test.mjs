@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {lifeMilestones} from '../src/world/life-milestones.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {lifeMilestones} from '../src/world/quests/life-milestones.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 test('milestones use real cumulative collection, harvest, donation, expedition and owned furniture records only',()=>{
  const home=settlement(null),fish={}
  let result=lifeMilestones(home,fish)

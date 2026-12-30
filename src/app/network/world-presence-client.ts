@@ -1,6 +1,6 @@
 /** Preview-only five-seat public transport. No legacy role, pairing or save access. */
 import {poseActionKey} from '../../world/pose-budget.ts'
-import type {Pose} from '../../world/pair.ts'
+import type {Pose} from '../../world/talk/pair.ts'
 
 export type PublicBody=Pick<Pose,'zone'|'seed'|'x'|'y'|'z'|'yaw'|'wave'|'action'|'age'> &
  Partial<Pick<Pose,'room'|'avatar'|'hair'|'wearing'|'hat'|'snack'|'crop'|'jump'|'fall'|'tool'|'vehicle'|'fishing'|'gear'|'relic'|'rail'|'tubes'|'dizzy'|'park'|'city'>>

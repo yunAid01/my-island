@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../../../../src/world/settlement.ts'
-import {changeTackle,equippedTackle,tackle,validFishingKit} from '../../../../src/world/fishing-kit.js'
-import {buyRod} from '../../../../src/world/fishing-rods.ts'
-import {gearCode,gearOf,readGear,starterGear,validGear} from '../../../../src/world/fishing-gear.ts'
-import {FishingChallenge} from '../../../../src/world/fishing-challenge.ts'
-import {publicPose,readPose} from '../../../../src/world/pair.ts'
+import {settlement} from '../../../../src/world/land/settlement.ts'
+import {changeTackle,equippedTackle,tackle,validFishingKit} from '../../../../src/world/fishing/gear/fishing-kit.js'
+import {buyRod} from '../../../../src/world/fishing/gear/fishing-rods.ts'
+import {gearCode,gearOf,readGear,starterGear,validGear} from '../../../../src/world/fishing/gear/fishing-gear.ts'
+import {FishingChallenge} from '../../../../src/world/fishing/encounter/fishing-challenge.ts'
+import {publicPose,readPose} from '../../../../src/world/talk/pair.ts'
 test('lines are bought like other tackle, and saves from before lines or nets stay valid',()=>{
  const home=settlement(null);home.miles=5000
  const rack={owned:[],equipped:'basic'}

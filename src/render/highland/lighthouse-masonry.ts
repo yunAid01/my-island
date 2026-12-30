@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {lathe} from '../grand-station/kit.ts'
 
 // Slightly staggered dressed red masonry, not a repeated brick decal.

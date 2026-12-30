@@ -3,7 +3,7 @@ import type {AccountMovementPort} from '../network/account-authoritative-movemen
 import type {BatchMovementPort} from '../network/account-batched-movement.ts'
 import type {FarmPort} from '../network/account-farm-preview.ts'
 import type {ResourcePort} from '../network/account-resource-preview.ts'
-import {validAvatar,type Avatar} from '../../world/avatar.ts'
+import {validAvatar,type Avatar} from '../../world/wardrobe/avatar.ts'
 
 const capacities={dkrc:5,janghowon:4,healing:4,boksul:2} as const
 export const accountSceneCapacity=(world:string)=>Object.hasOwn(capacities,world)?capacities[world as keyof typeof capacities]:0

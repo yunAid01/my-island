@@ -10,10 +10,10 @@ import {excursionPass} from '../../../../src/world/residents/life/resident-groun
 import {residentCanRest} from '../../../../src/world/residents/life/resident-rail.ts'
 import {setRailClock,trainBlocks} from '../../../../src/world/island-rail/footing.ts'
 import {friendHomes,clubDoor} from '../../../../src/world/residents/club/homes.ts'
-import {ground} from '../../../../src/world/journey.ts'
+import {ground} from '../../../../src/world/travel/journey.ts'
 import {jetty} from '../../../../src/world/homestead/harbor-green.ts'
-import {route} from '../../../../src/world/footpath.ts'
-import {townBlocked} from '../../../../src/world/new-town.ts'
+import {route} from '../../../../src/world/land/footpath.ts'
+import {townBlocked} from '../../../../src/world/plaza/new-town.ts'
 test('tea with 지원 and 예진 swaps only their arms, never the whole body',()=>{
  for(const id of ['jiwon','yejin']){
   const rig=heroModel(new Scene(),id),sip=hostSip(rig)

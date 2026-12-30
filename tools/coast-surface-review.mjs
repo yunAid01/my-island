@@ -8,10 +8,10 @@ const label=process.argv[2]||'candidate',baseline=process.argv[3]
 if(!/^[a-zA-Z0-9_-]+$/.test(label)||(baseline&&!/^[a-zA-Z0-9_-]+$/.test(baseline)))throw Error('Invalid label')
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
 import * as T from 'three'
-import {landscape} from './src/render/land.ts'
-import {daylight} from './src/render/daylight.ts'
-import {coast} from './src/world/home.ts'
-import {height} from './src/world/terrain.ts'
+import {landscape} from './src/render/land/land.ts'
+import {daylight} from './src/render/sky/daylight.ts'
+import {coast} from './src/world/homes/home.ts'
+import {height} from './src/world/land/terrain.ts'
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.setSize(innerWidth,innerHeight)
 document.body.appendChild(renderer.domElement)

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {byteView,decodeMesh,readUint16Array} from '../binary-mesh.ts'
-import {kit,signBoard} from '../city-kit.ts'
+import {byteView,decodeMesh,readUint16Array} from '../atelier/binary-mesh.ts'
+import {kit,signBoard} from '../city/city-kit.ts'
 import {campusHall} from '../../world/campus-pilot/layout.ts'
 import {campusHallData} from './hall-data.ts'
 let cached:T.BufferGeometry|undefined

@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {islandVerge3d} from '../../src/render/island-verge.ts'
-import {vergePlant} from '../../src/render/verge-plants.ts'
-import {footing} from '../../src/render/footing.ts'
-import {basalt,boulderGeometry,lunarHalt,pyramid} from '../../src/render/island-monuments.ts'
-import {span} from '../../src/world/harbor.ts'
-import {spanFor} from '../../src/world/scale.ts'
-import {ground} from '../../src/world/journey.ts'
-import {islandVerge} from '../../src/world/island-verge.ts'
+import {islandVerge3d} from '../../src/render/land/island-verge.ts'
+import {vergePlant} from '../../src/render/land/verge-plants.ts'
+import {footing} from '../../src/render/land/footing.ts'
+import {basalt,boulderGeometry,lunarHalt,pyramid} from '../../src/render/land/island-monuments.ts'
+import {span} from '../../src/world/harbor/harbor.ts'
+import {spanFor} from '../../src/world/land/scale.ts'
+import {ground} from '../../src/world/travel/journey.ts'
+import {islandVerge} from '../../src/world/land/island-verge.ts'
 
 const islands=['lava','sky','ice','amazon','deep','desert','squirrel','moon']
 test('each island grows five plants of its own within the small-prop budget',()=>{

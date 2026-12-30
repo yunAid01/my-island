@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group} from 'three'
-import {travelPetFollowers} from '../../src/render/travel-pet-follow.ts'
-import {parkPetVisitors} from '../../src/world/park-pet-play.ts'
+import {travelPetFollowers} from '../../src/render/travel/travel-pet-follow.ts'
+import {parkPetVisitors} from '../../src/world/park/park-pet-play.ts'
 
 test('travel actors preserve owned outfits, exclude daycare, board and return to land without duplicate rigs',()=>{
  const scene=new Scene(),deck=new Group(),owner=new Group(),other=new Group()

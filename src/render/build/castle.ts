@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {railJoiner,turned,cut} from '../island-rail/parts.ts'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 
 // Castle pieces. Wall ends are round, so any two meet cleanly at any angle. The
 // footing is a model of its own, laid only where a piece stands on the ground.

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {requireLocalGame,mirrorWindmill} from '../src/app/session/account-main-port.ts'
-import {selectGuestStorage,selectLocalAccount,seatRole,storageKey,legacyHouseRole,islandStorage} from '../src/render/island-storage.ts'
-import {isRole} from '../src/world/pair.ts'
+import {selectGuestStorage,selectLocalAccount,seatRole,storageKey,legacyHouseRole,islandStorage} from '../src/render/online/island-storage.ts'
+import {isRole} from '../src/world/talk/pair.ts'
 
 test('loopback admission preserves the fifth seat, never extends legacy authorization or storage',t=>{
  const port={role:4,capacity:5,worldId:'dkrc',profile:{ready:()=>true},live:{ready:()=>true}}

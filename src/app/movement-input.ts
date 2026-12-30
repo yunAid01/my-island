@@ -1,4 +1,4 @@
-import {walkingAxes} from '../world/view.ts'
+import {walkingAxes} from '../world/land/view.ts'
 
 // Movement state only. The caller decides which keyboard events reach this controller.
 export function movementInput(pad:HTMLElement,knob:HTMLElement,host:Pick<Window,'onblur'>){

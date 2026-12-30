@@ -1,6 +1,6 @@
 import {islandNow} from '../island-time.ts'
-import {islandStorage} from '../render/island-storage.ts'
-import {memberFetch} from '../render/session-over.ts'
+import {islandStorage} from '../render/online/island-storage.ts'
+import {memberFetch} from '../render/hud/session-over.ts'
 import {emptyRounds,presentCommand,validRounds,type PresentCommand,type PresentReply} from '../world/presents/present-round.js'
 
 const cache='kkuik.presents.v1'

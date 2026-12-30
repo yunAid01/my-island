@@ -1,11 +1,11 @@
 import * as T from 'three'
 import {fish} from '../../../world/fishing/catalog/fishing.ts'
 import type {TankDesign} from '../../../world/fishing/aquarium/aquarium-design.ts'
-import {trophy} from '../../trophy.ts'
+import {trophy} from '../../shops/trophy.ts'
 import {waterColumn,tunnel,reefGarden} from './aquarium-reef.ts'
 import {whaleShark} from './aquarium-whale.ts'
 import {oceanDecor} from './aquarium-decor.ts'
-import {group} from '../../toys.ts'
+import {group} from '../../pets/toys.ts'
 import {extendOceanTunnel,wetHabitats} from './aquarium-habitats.ts'
 type Specimen=typeof fish[number]
 // Each pod follows its own course. Its swimmers share a single moving

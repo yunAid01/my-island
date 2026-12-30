@@ -30,7 +30,7 @@ test('entrance reveal widens smoothly only while in tunnel and restores exact ro
  assert.ok(inside.fov>original.fov&&inside.eye.y<normalEye.y&&inside.aim.y>normalAim.y&&inside.aim.z<0)
 })
 import {aquariumRoom} from '../../src/render/harbor-town/aquarium-room.ts'
-import {joinLateAnimals} from '../../src/render/town-animals.ts'
+import {joinLateAnimals} from '../../src/render/plaza/town-animals.ts'
 test('actual aquarium room entry and tick uses the donated-only exhibit and threshold',()=>{
  joinLateAnimals();let stock=[],z=4;const room=aquariumRoom({stock:()=>stock,level:()=>0,open(){},tour(){},bugs:()=>[],hall(){}},()=>z)
  room.tick(0,{x:0,z});assert.equal(room.reveal(0,z),0)

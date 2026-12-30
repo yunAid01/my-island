@@ -3,7 +3,7 @@
 export const fifthHillLot={x:-24,z:-125,door:{x:-24,z:-120.09},bounds:{left:-34.8,right:-7,back:-134,front:-111}} as const
 export const parkLanes=[
  [[39.4,-72.8],[34,-85],[27,-94],[16,-104],[16,-130],[16,-138]],
- [[16,-104],[8,-106],[-5,-111],[-30,-111]],
+ [[16,-111],[-30,-111]],
  [[-24,-111],[-24,-107]]
 ] as const
 export const coastDescent={x:16,half:1.9,top:-138,end:-159.8,topY:6.9,bottomY:-.95} as const

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fireSite,fireSeats,campfireBlocked,fireYaw} from '../../world/homestead/campfire.ts'
-import {walkingGround} from '../../world/journey.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
 import type {Actor} from '../highland/rest.ts'
 const playerSeats=[0,2,4,6] as const
 const level=new T.Quaternion(),bench=.535,hip=.4

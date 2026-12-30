@@ -1,4 +1,4 @@
-import {interiorClear} from '../shop-interiors.ts'
+import {interiorClear} from '../shops/shop-interiors.ts'
 export type GardenInteriorPoint={x:number,z:number}
 export function gardenInteriorCanPlace(x:number,z:number,stock:readonly GardenInteriorPoint[]){
  if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>14||Math.abs(z)>15||Math.abs(x)<=2.8||Math.abs(Math.abs(x)-7.9)<1.05||Math.abs(z-10.3)<.9)return false

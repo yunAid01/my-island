@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Floor} from '../../world/parade.ts'
+import type {Floor} from '../../world/park/parade.ts'
 import type {Owner} from '../../world/pet-commands/acts.ts'
 import type {Toss} from '../../world/pet-commands/data.ts'
 import {fetchAct} from '../../world/pet-commands/fetch-acts.ts'

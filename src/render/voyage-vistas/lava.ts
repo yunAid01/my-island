@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {spray,ribbon,lavaFlow} from '../vfx.ts'
+import {spray,ribbon,lavaFlow} from '../draw/vfx.ts'
 import {sin,cos,PI,signs,honey,wood,umber,red,taper,platform,arch,lantern,wheel,liquid,merged,type XY,type Part,type Builder,type Stop} from './geometry.ts'
 
 function lavaRock(p:Part){

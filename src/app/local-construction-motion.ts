@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {box,group} from '../render/toys.ts'
+import {box,group} from '../render/pets/toys.ts'
 const wood=0x8a6347,brass=0xc28f43,cream=0xe4c996,stone=0x9c9c89
 // A small grounded gantry lifts a strapped crate. The cable length and end
 // position follow the load, so nothing detaches during the repeated work cycle.

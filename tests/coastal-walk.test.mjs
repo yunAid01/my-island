@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {valid,coast} from '../src/world/walk.ts'
-import {height} from '../src/world/terrain.ts'
+import {valid,coast} from '../src/world/land/walk.ts'
+import {height} from '../src/world/land/terrain.ts'
 test('a continuous route reaches the southern beach beside the shortened pier',()=>{
  const beach=coast(Math.PI/2)-.66
  assert.ok(beach>14&&beach<16)

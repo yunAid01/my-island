@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {CityJobs,chickenShop,coinSpots,hospitalBay,jobDoors,patientSpots,robotCorners,robotWays,smokeSpots,sprayReach} from '../src/world/city-jobs.ts'
-import {cityCarClear,cityRides} from '../src/world/city-rides.ts'
-import {cityClear} from '../src/world/city.ts'
-import {CityPlay} from '../src/world/city-play.ts'
+import {CityJobs,chickenShop,coinSpots,hospitalBay,jobDoors,patientSpots,robotCorners,robotWays,smokeSpots,sprayReach} from '../src/world/city/city-jobs.ts'
+import {cityCarClear,cityRides} from '../src/world/city/city-rides.ts'
+import {cityClear} from '../src/world/city/city.ts'
+import {CityPlay} from '../src/world/city/city-play.ts'
 const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 // Where a vehicle's body can get to from its bay, on a coarse grid of headings.
 function reach(ride){

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {box,oval,shape,group} from '../toys.ts'
-import {waterparkDeck as deck} from '../../world/waterpark.ts'
+import {box,oval,shape,group} from '../pets/toys.ts'
+import {waterparkDeck as deck} from '../../world/waterpark/waterpark.ts'
 // Colours, water and the furniture that both halves of the park share.
 export const cream=0xf4e5c4,wood=0xa86e48,teal=0x348d8a,navy=0x315966,coral=0xe77968,aqua=0x88dbd1
 const round=new T.CylinderGeometry(1,1,1,14)

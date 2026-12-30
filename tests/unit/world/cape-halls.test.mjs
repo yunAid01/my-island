@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {hallBenches,hallCourts,hallLamps,hallRails,hallTubs,streetSign,studioLot} from '../../../src/world/harbor-town/cape-halls.ts'
-import {homeHeight} from '../../../src/world/home.ts'
+import {homeHeight} from '../../../src/world/homes/home.ts'
 import {longLanes,nearLongLane} from '../../../src/world/homestead/long-shore.ts'
-import {town,townBlocked,townDoor} from '../../../src/world/new-town.ts'
-import {span} from '../../../src/world/scale.ts'
+import {town,townBlocked,townDoor} from '../../../src/world/plaza/new-town.ts'
+import {span} from '../../../src/world/land/scale.ts'
 import {homeTrees} from '../../../src/world/timber/home-trees.ts'
 
 const level=(x,z)=>Math.abs(homeHeight(x/span,z/span))<.05

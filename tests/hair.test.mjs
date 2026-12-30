@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {hairColors,hairStyles,lookOf,readLook,validHair} from '../src/world/hair.ts'
-import {publicPose,readPose} from '../src/world/pair.ts'
+import {hairColors,hairStyles,lookOf,readLook,validHair} from '../src/world/wardrobe/hair.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
 const base={role:2,zone:'home',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0}
 test('a cut is one known style and one known dye; the drawn hair is not a cut',()=>{
  for(const style of Object.keys(hairStyles))for(const color of Object.keys(hairColors))assert.equal(validHair(style+'-'+color),style+color!=='ownown')

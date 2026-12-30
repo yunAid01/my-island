@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,Box3} from 'three'
-import {bugModel,bugGarden} from '../../src/render/insect-model.ts'
-import {insects,catchBug,donateBug} from '../../src/world/insects.ts'
-import {settlement} from '../../src/world/settlement.ts'
-import {joinLateAnimals} from '../../src/render/town-animals.ts'
+import {bugModel,bugGarden} from '../../src/render/wildlife/insect-model.ts'
+import {insects,catchBug,donateBug} from '../../src/world/nature/insects.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
+import {joinLateAnimals} from '../../src/render/plaza/town-animals.ts'
 import {insectRoomScene} from '../../src/render/plaza-gardens/insect-room.ts'
-import {angling} from '../../src/render/angling.ts'
+import {angling} from '../../src/render/fishing/angling/angling.ts'
 
 test('six original insect rigs flap paired wings about the thorax and reuse geometry',()=>{
  for(const [i] of insects.entries()){

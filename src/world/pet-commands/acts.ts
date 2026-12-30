@@ -1,5 +1,5 @@
-import {danceStep,type DanceStep} from '../dance.ts'
-import type {Floor} from '../parade.ts'
+import {danceStep,type DanceStep} from '../quests/dance.ts'
+import type {Floor} from '../park/parade.ts'
 import {petCommands,type PetCommand} from './data.ts'
 
 type Point={x:number,z:number}

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {whaleCatalog,chooseWhale,recordWhale,validWhaleSightings} from '../src/world/whale-sightings.js'
-import {whaleSightingSite} from '../src/world/whale-site.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {whaleCatalog,chooseWhale,recordWhale,validWhaleSightings} from '../src/world/nature/whale-sightings.js'
+import {whaleSightingSite} from '../src/world/nature/whale-site.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
-import {harbor} from '../src/world/harbor.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
 const profile=home=>({version:1,role:0,home,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}})
 test('each island has precisely one context-specific whale observation, not a pond or generic catch',()=>{
  assert.equal(new Set(whaleCatalog.map(x=>x.region)).size,9)

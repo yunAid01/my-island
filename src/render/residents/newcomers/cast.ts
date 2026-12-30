@@ -1,4 +1,4 @@
-import type {Region} from '../../../world/terrain.ts'
+import type {Region} from '../../../world/land/terrain.ts'
 import type {Newcomer} from './kit.ts'
 import {lava,ice} from './cast-lava-ice.ts'
 import {desert,amazon} from './cast-desert-amazon.ts'

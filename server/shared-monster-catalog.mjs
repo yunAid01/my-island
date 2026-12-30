@@ -1,8 +1,8 @@
-import {ids} from '../src/world/terrain.ts'
-import {fieldSpawns} from '../src/world/field-spawns.ts'
-import {fieldMonster,fieldFooting} from '../src/world/field-monsters.ts'
-import {ground} from '../src/world/journey.ts'
-import {settle} from '../src/world/community.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {fieldSpawns} from '../src/world/monsters/field-spawns.ts'
+import {fieldMonster,fieldFooting} from '../src/world/monsters/field-monsters.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {settle} from '../src/world/talk/community.ts'
 
 // Exact field spawn indices and patrol geometry as the in-game scene.
 // Route v2 is canonical seed 0. Reject legacy route coordinates rather

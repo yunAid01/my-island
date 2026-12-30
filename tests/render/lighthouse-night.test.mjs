@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {seascape} from '../../src/render/highland/seascape.ts'
-import {duskLevel,windowGlow} from '../../src/render/window-glow.ts'
+import {duskLevel,windowGlow} from '../../src/render/parts/window-glow.ts'
 
 test('lookout darkness and reflection are confined to the existing local seascape and clear on exit',t=>{
  const old=duskLevel.value;t.after(()=>windowGlow(old))

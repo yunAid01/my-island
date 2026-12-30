@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../../src/world/terrain.ts'
-import {harbor} from '../../src/world/harbor.ts'
-import {settle} from '../../src/world/community.ts'
-import {ground} from '../../src/world/journey.ts'
-import {route} from '../../src/world/footpath.ts'
-import {tourStops} from '../../src/world/harbor-tour.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {harbor} from '../../src/world/harbor/harbor.ts'
+import {settle} from '../../src/world/talk/community.ts'
+import {ground} from '../../src/world/travel/journey.ts'
+import {route} from '../../src/world/land/footpath.ts'
+import {tourStops} from '../../src/world/harbor/harbor-tour.ts'
 
 test('all nine port walks visit three passable destinations on foot',()=>{
  for(const id of ids)for(const seed of [0,4]){

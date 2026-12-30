@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {textured} from '../material-grain.ts'
-import {ball,block,both,hoop,limb,melt,sculpt,type Paint} from '../soft-form.ts'
-import type {PetRig} from '../pet-model.ts'
+import {textured} from '../parts/material-grain.ts'
+import {ball,block,both,hoop,limb,melt,sculpt,type Paint} from '../parts/soft-form.ts'
+import type {PetRig} from '../pets/pet-model.ts'
 
 // The kindergarten satchel: a yellow puppy with floppy ears, worn on the back.
 // Its own origin is the middle of the side that lies against the pet.

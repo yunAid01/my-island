@@ -1,10 +1,10 @@
 import {accountBatchRenderMotion} from './account-batch-render-motion.ts'
-import type {Profile} from '../../render/profile.ts'
+import type {Profile} from '../../render/online/profile.ts'
 import {movementSlotMs,type BatchMovementPort} from '../network/account-batched-movement.ts'
 import type {PublicBody} from '../network/world-presence-client.ts'
 import type {AccountEntryTicket} from './account-preview-session.ts'
 import {localHunt} from './account-main-hunt.ts'
-import {outbound} from '../../world/travel-fares.ts'
+import {outbound} from '../../world/travel/travel-fares.ts'
 
 type Motion=Awaited<ReturnType<typeof accountBatchRenderMotion>>
 type Input={x:number,z:number}

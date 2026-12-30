@@ -1,8 +1,8 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {lathe} from '../grand-station/kit.ts'
 import {tower} from '../../world/homestead/lighthouse.ts'
-import {duskLevel} from '../window-glow.ts'
+import {duskLevel} from '../parts/window-glow.ts'
 import {glowing} from '../plaza-gardens/room-kit.ts'
 
 const H=tower.height,cream=0xfff5e4,coral=0xd24438,brass=0xdca744,navy=0x34485c

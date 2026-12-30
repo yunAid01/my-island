@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {workStance} from '../../src/world/work-stance.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {workStance} from '../../src/world/forge/work-stance.ts'
 test('farm animation contacts the same crop from every side, on either character',()=>{
  const target={x:7,z:-4},center=new Vector3(target.x,.18,target.z)
  for(const park of [false,true]){

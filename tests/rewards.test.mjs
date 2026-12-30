@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement,perform} from '../src/world/settlement.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
 test('old saves gain no free bait, each cast uses exactly one',()=>{
  const old=settlement(null)
  delete old.worms

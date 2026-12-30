@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {flowerShop} from '../../world/flower-shop.ts'
-import {slope,type Joiner} from '../house-kit.ts'
+import {flowerShop} from '../../world/shops/flower-shop.ts'
+import {slope,type Joiner} from '../parts/house-kit.ts'
 import {arch,archWindow,lamps} from '../grand-station/kit.ts'
 import {placed} from '../market-square/index.ts'
-import {wallSign} from '../shop-room.ts'
-import {litGlass} from '../window-glow.ts'
+import {wallSign} from '../shops/shop-room.ts'
+import {litGlass} from '../parts/window-glow.ts'
 import {daisy,rose,tulip} from './flower-models.ts'
 
 const mint=0x8fcdbb,white=0xfff8ec,pink=0xf3a0b4,leaf=0x5fae55,heads=[0xf0607f,0xffc83d,white,0xa98be8,0xff9fb5]

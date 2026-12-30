@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,OrthographicCamera,Vector3} from 'three'
-import {landmarkView} from '../../src/render/landmark-view.ts'
+import {landmarkView} from '../../src/render/quests/landmark-view.ts'
 
 test('the front of the landmark, its high ornament and the walker fit in both views',()=>{
  for(const [w,h] of [[390,844],[1280,800],[768,1024]]){

@@ -1,10 +1,10 @@
-import {worldReach} from '../../src/world/home-bounds.js'
+import {worldReach} from '../../src/world/homes/home-bounds.js'
 import {createHmac} from 'node:crypto'
-import {canStrike,isWeapon} from '../../src/world/equipment.ts'
-import {fieldPower,validForged} from '../../src/world/workbench.ts'
-import {validRack} from '../../src/world/rare-weapons.ts'
-import {walkingGround} from '../../src/world/journey.ts'
-import {monsterMileage} from '../../src/world/mileage.ts'
+import {canStrike,isWeapon} from '../../src/world/forge/equipment.ts'
+import {fieldPower,validForged} from '../../src/world/forge/workbench.ts'
+import {validRack} from '../../src/world/forge/rare-weapons.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
+import {monsterMileage} from '../../src/world/shops/mileage.ts'
 import {locatedMonster,monsterCatalog} from '../shared-monster-catalog.mjs'
 
 export const capacities=Object.freeze({dkrc:5,janghowon:4,healing:4,boksul:2})

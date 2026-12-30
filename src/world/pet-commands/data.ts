@@ -1,4 +1,4 @@
-import {worldReach} from '../home-bounds.js'
+import {worldReach} from '../homes/home-bounds.js'
 // The order is the order of the buttons. Phones exchange the ids, so an id
 // never changes its meaning; a page that does not know one ignores it.
 export const petCommands={

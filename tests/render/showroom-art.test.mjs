@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {showroomLook} from '../../src/render/showroom-art.ts'
+import {showroomLook} from '../../src/render/homes/showroom-art.ts'
 
 test('shop window lighting follows KST rather than the device timezone',()=>{
  for(const [time,phase] of [['05:59','night'],['06:00','dusk'],['08:00','day'],['16:00','dusk'],['19:00','night']]){

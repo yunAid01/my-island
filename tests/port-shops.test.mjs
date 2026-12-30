@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {ground} from '../src/world/journey.ts'
-import {stores,counter,trade,atCounter} from '../src/world/port-shops.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {stores,counter,trade,atCounter} from '../src/world/shops/port-shops.ts'
 test('every harbor has a reachable counter and unique souvenir',()=>{
  assert.equal(new Set(ids.map(id=>stores[id].gift)).size,ids.length)
  for(const id of ids)for(let seed=0;seed<100;seed++){

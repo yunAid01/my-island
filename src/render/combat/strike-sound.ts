@@ -1,4 +1,4 @@
-import {effectContext} from '../room-sound.ts'
+import {effectContext} from '../room/room-sound.ts'
 let grain:AudioBuffer|undefined
 function breath(ctx:AudioContext,from:number,to:number,loud:number,length:number,q:number){
  if(!grain||grain.sampleRate!==ctx.sampleRate){

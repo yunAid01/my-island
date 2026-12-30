@@ -1,4 +1,4 @@
-import type {ThemeUse} from '../theme-furniture.ts'
+import type {ThemeUse} from '../homes/theme-furniture.ts'
 import type {Build} from './kit.ts'
 import {forest} from './forest.ts'
 import {hanok} from './hanok.ts'

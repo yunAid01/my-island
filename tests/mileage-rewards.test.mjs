@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fish,record} from '../src/world/fishing.ts'
-import {fishPrice,sellFish} from '../src/world/fish-sale.ts'
-import {monsterMileage,monsterMileageRange,rollMileage,bonusMileage} from '../src/world/mileage.ts'
-import {settle} from '../src/world/community.ts'
-import {settlement,perform} from '../src/world/settlement.ts'
+import {fish,record} from '../src/world/fishing/catalog/fishing.ts'
+import {fishPrice,sellFish} from '../src/world/fishing/market/fish-sale.ts'
+import {monsterMileage,monsterMileageRange,rollMileage,bonusMileage} from '../src/world/shops/mileage.ts'
+import {settle} from '../src/world/talk/community.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
 
 test('monsters roll bounded rewards with strong encounters biased higher',()=>{
  for(const hp of [3,4,6,9,12]){

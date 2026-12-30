@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {settlement} from '../../../src/world/settlement.ts'
-import {plotCenters} from '../../../src/world/fields.ts'
-import {span,rise} from '../../../src/world/harbor.ts'
-import {settlementView} from '../../../src/render/settlement-view.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
+import {plotCenters} from '../../../src/world/farming/fields.ts'
+import {span,rise} from '../../../src/world/harbor/harbor.ts'
+import {settlementView} from '../../../src/render/homes/settlement-view.ts'
 
 test('three garden patches render the correct crop at every walking target',()=>{
  const home=new Scene()

@@ -1,9 +1,9 @@
 import type * as T from 'three'
-import type {Helper} from '../../world/plaza-gardens.ts'
-import {joiner} from '../house-kit.ts'
-import {group} from '../toys.ts'
-import {animalFigure,sculptAhead} from '../animal-crew.ts'
-import {breathe} from '../shop-goods.ts'
+import type {Helper} from '../../world/plaza/plaza-gardens.ts'
+import {joiner} from '../parts/house-kit.ts'
+import {group} from '../pets/toys.ts'
+import {animalFigure,sculptAhead} from '../people/animal-crew.ts'
+import {breathe} from '../shops/shop-goods.ts'
 import {crown,greens,lathe} from './plants.ts'
 
 // Everyone who works here wears something of the house on their head.

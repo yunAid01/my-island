@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import profile from '../api/profile.js'
 import {issueProfile} from '../server/profile-token.js'
 import {issueVisitor} from '../server/guest-ticket.js'
-import {openProfile} from '../src/render/profile.ts'
-import {stageOwnerRoom} from '../src/render/room-sync-pilot.ts'
-import {roomDefaults} from '../src/world/room-decor.ts'
-import {firstSpace} from '../src/world/furniture.ts'
-import {housePlan} from '../src/world/house-plan.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {stageOwnerRoom} from '../src/render/room/room-sync-pilot.ts'
+import {roomDefaults} from '../src/world/homes/room-decor.ts'
+import {firstSpace} from '../src/world/furniture/furniture.ts'
+import {housePlan} from '../src/world/homes/house-plan.ts'
 test('preview endpoint binds read consent to request identity; two visitors refresh only committed narrow revisions',async t=>{
  const old={...process.env}
  Object.assign(process.env,{VERCEL_ENV:'preview',ISLAND_ROOM_SYNC_PILOT:'1',ISLAND_PASS:'test-password-only',ISLAND_GUEST_PASS:'guest-test-password-only',ISLAND_SAVE_KEY:'a'.repeat(64),ISLAND_SAVE_PREVIEW_KEY:'b'.repeat(64)})

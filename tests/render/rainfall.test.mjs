@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {rainStrength,weatherClock} from '../../src/world/island-weather.ts'
-import {rainfall} from '../../src/render/snowfall.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {rainStrength,weatherClock} from '../../src/world/sky/island-weather.ts'
+import {rainfall} from '../../src/render/sky/snowfall.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 test('rain is an Amazon shower only and follows shared deterministic weather clock',()=>{
  for(const id of ids.filter(p=>p!=='amazon'))for(let t=0;t<150;t++)assert.equal(rainStrength(id,t),0)

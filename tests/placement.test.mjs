@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {habitat} from '../src/world/biome.ts'
-import {forageSites} from '../src/world/forage.ts'
-import {depthAt} from '../src/world/basins.ts'
-import {streetLamps} from '../src/world/high-street.ts'
-import {drySoil,homePath,habitatPlacement,habitatAnchor,dragonflyFlower} from '../src/world/placement.ts'
+import {habitat} from '../src/world/land/biome.ts'
+import {forageSites} from '../src/world/nature/forage.ts'
+import {depthAt} from '../src/world/land/basins.ts'
+import {streetLamps} from '../src/world/plaza/high-street.ts'
+import {drySoil,homePath,habitatPlacement,habitatAnchor,dragonflyFlower} from '../src/world/plaza/placement.ts'
 
 test('lamps keep their full base clear of the actual promenade and civic paths',()=>{
  for(const p of streetLamps){

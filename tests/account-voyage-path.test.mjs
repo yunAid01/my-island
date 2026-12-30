@@ -4,7 +4,7 @@ import {voyagePath,encounter,tripBudget} from '../tools/pilots/account-handoff/v
 import {plazaSpawn,dockSpawn,atDock} from '../server/account-movement/ground.mjs'
 import {applyBatch,batchLimit,batchSlotMs} from '../server/account-movement/batch-state.mjs'
 import {locatedMonster} from '../server/shared-monster-catalog.mjs'
-import {canStrike} from '../src/world/equipment.ts'
+import {canStrike} from '../src/world/forge/equipment.ts'
 
 test('all outbound routes use normal directions and stop in dock and sword range',()=>{
  const expenses=[],points=[]

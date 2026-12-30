@@ -1,5 +1,5 @@
 import {islandNow,islandWeather} from '../../../island-time.ts'
-import {islandStorage,selectedWorld} from '../../island-storage.ts'
+import {islandStorage,selectedWorld} from '../../online/island-storage.ts'
 import {contextAt,contextualLine} from '../../../world/residents/dialogue/context-talk.ts'
 import {livingOpportunity,type Activity} from '../../../world/residents/life/living-plan.ts'
 import {cast,isResident,type ResidentId} from '../../../world/residents/dialogue/living-cast.ts'

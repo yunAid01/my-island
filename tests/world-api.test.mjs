@@ -9,7 +9,7 @@ import garden from '../api/garden.js'
 import cards from '../api/cards.js'
 import worldApi from '../api/world.js'
 import {invitation} from '../server/world-membership.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 const gang='gang-park-park-min',hye='hyoseon-hyerin',key='c'.repeat(64)
 const pass='test-only-legacy-keep-safe'
 const state=(role,miles)=>({version:1,role:role%2,home:{...settlement(null),miles},fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}})

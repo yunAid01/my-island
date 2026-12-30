@@ -1,15 +1,15 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {span} from '../../src/world/scale.ts'
-import {rise} from '../../src/world/harbor.ts'
+import {span} from '../../src/world/land/scale.ts'
+import {rise} from '../../src/world/harbor/harbor.ts'
 import {communityArtCatalog} from '../../src/render/community-art/index.ts'
 import {tickConstruction} from '../../src/app/local-construction-motion.ts'
 import {projects,items} from '../../src/world/construction/catalog.ts'
 import {species} from '../../src/world/construction/garden.ts'
 import {worldMetreLayer,projectVisual,stageProject,stageItem,stagePlant,stageTool} from '../../src/app/local-content-visual.ts'
-import {planPath,planBridge,planFence} from '../../src/world/custom-links.ts'
-import {customLink,customFence} from '../../src/render/custom-links.ts'
+import {planPath,planBridge,planFence} from '../../src/world/vehicles/custom-links.ts'
+import {customLink,customFence} from '../../src/render/vehicles/custom-links.ts'
 function bounds(o){o.updateWorldMatrix(true,true);return new T.Box3().setFromObject(o)}
 function same(a,b,msg){assert.ok(Math.abs(a-b)<.0001,msg+' '+a+' vs '+b)}
 const site={x:11.4,z:6.7,y:1.25,w:8,d:8,id:'proof'}

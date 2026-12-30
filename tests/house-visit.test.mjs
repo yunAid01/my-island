@@ -2,10 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {room,pose} from './support/four-live-fixture.mjs'
 import {houseCalls} from '../src/app/network/house-calls.ts'
-import {packRoom,readVisit,unpackRoom} from '../src/world/house-visit.ts'
-import {roomDecor} from '../src/world/room-decor.ts'
-import {firstSpace} from '../src/world/furniture.ts'
-import {housePlan} from '../src/world/house-plan.ts'
+import {packRoom,readVisit,unpackRoom} from '../src/world/homes/house-visit.ts'
+import {roomDecor} from '../src/world/homes/room-decor.ts'
+import {firstSpace} from '../src/world/furniture/furniture.ts'
+import {housePlan} from '../src/world/homes/house-plan.ts'
 
 const piece=firstSpace(housePlan(1,0),[],0)
 const design={...roomDecor(null,0),wall:3,desk:2,pieces:[piece]}

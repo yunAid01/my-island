@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {habitatFish,fishHabitats} from '../../../src/world/fishing/catalog/fish-diversity.js'
-import {trophy} from '../../../src/render/trophy.ts'
+import {trophy} from '../../../src/render/shops/trophy.ts'
 import {livery} from '../../../src/render/fishing/catalog/fish-livery.ts'
 test('all 133 appended fish have intentional family/livery variations and representative actual 3D bodies',()=>{
  const codes=new Set()

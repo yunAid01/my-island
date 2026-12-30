@@ -8,9 +8,9 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import islands from '../api/islands.js'
-import {settlement} from '../src/world/settlement.ts'
-import {stationDoor} from '../src/world/city.ts'
-import {samePlace,readPose} from '../src/world/pair.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {stationDoor} from '../src/world/city/city.ts'
+import {samePlace,readPose} from '../src/world/talk/pair.ts'
 needsLine('dankook')
 
 process.env.VERCEL_ENV='test'

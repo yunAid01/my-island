@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {zooSite,flowerSite,zooBlocked,flowerBlocked,zooAnimals,flowerBeds} from '../src/world/park-zones.ts'
-import {parkClear,parkGoal} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
-import {parkTrees,nearTree} from '../src/world/park-timber.ts'
+import {zooSite,flowerSite,zooBlocked,flowerBlocked,zooAnimals,flowerBeds} from '../src/world/park/park-zones.ts'
+import {parkClear,parkGoal} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {parkTrees,nearTree} from '../src/world/park/park-timber.ts'
 test('the zoo paddock and the flower beds are solid, their viewing spots reachable from the dock',()=>{
  assert.equal(parkClear(zooSite.x,zooSite.z),false)
  for(const b of flowerBeds)assert.equal(parkClear(b.x,b.z),false)

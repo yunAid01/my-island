@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {availableTool,isTool} from '../src/world/equipment.ts'
+import {availableTool,isTool} from '../src/world/forge/equipment.ts'
 
 test('only available tools can be equipped, including after loading an old save',()=>{
  const stock={axe:false,can:false}

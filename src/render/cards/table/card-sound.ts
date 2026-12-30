@@ -1,4 +1,4 @@
-import {effectContext} from '../../room-sound.ts'
+import {effectContext} from '../../room/room-sound.ts'
 
 // Paper on cloth: a short filtered breath of noise, never a tune.
 let noise:AudioBuffer|undefined

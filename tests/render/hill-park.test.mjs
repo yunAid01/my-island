@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Mesh,Vector3} from 'three'
 import {hillPark} from '../../src/render/highland/park/index.ts'
-import {rise,span} from '../../src/world/harbor.ts'
+import {rise,span} from '../../src/world/harbor/harbor.ts'
 test('the park bakes into few light meshes that stand on the lawn',()=>{
  const home=new Group();home.scale.set(span,rise,span)
  const park=hillPark(home),root=home.getObjectByName('hill-park');home.updateMatrixWorld(true)

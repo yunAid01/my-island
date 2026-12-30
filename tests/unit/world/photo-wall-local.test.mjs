@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {houseSizes} from '../../../src/world/house-plan.ts'
+import {houseSizes} from '../../../src/world/homes/house-plan.ts'
 import {photoWallSite,addPhoto,emptyAlbum,setHomeFrame,removePhoto} from '../../../src/world/photo-album.ts'
-import {photoFrame} from '../../../src/render/photo-props.ts'
+import {photoFrame} from '../../../src/render/icons/photo-props.ts'
 test('wall photo frame is physically attached with cleat, above floor and out of walking/furniture space at every house size',()=>{
  for(const {width,depth} of houseSizes){
   const site=photoWallSite(width,depth),f=photoFrame('wall'),g=f.root

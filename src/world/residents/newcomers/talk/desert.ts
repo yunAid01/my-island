@@ -1,4 +1,4 @@
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 // 선인 무뚝뚝한 가시 · 혹이 느긋한 짐꾼 · 대추 인심 좋은 장수 · 하늬 바람의 춤꾼 · 신기 허풍 마술사 · 아지 항아리 쓴 꼬마
 export const desert:IsleBook={
  caught:['…듣고 있었군.','어… 언제부터… 뭐, 괜찮아.','어머, 듣는 건 공짜야!','바람이 네 발소리를 말해 줬어.','하하! 네가 숨은 것도 마술이었다!','앗, 항아리 속까지 들렸어?'],

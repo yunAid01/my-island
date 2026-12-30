@@ -1,4 +1,4 @@
-import type {IsleId} from '../../station-lines.ts'
+import type {IsleId} from '../../travel/station-lines.ts'
 
 export type FoeShape='papers'|'clock'|'coffee'|'golden'|'bookking'|'sweeper'|'signal'|'vending'|'penguin'|'crusher'|'pillow'|'printer'|'bun'|'toad'|'cone'|'kick'|'claw'|'lastbus'
 /** hp: hits to pop. pace: metres a second. size: metres tall. bold: comes at you; others run away or just hop about. */

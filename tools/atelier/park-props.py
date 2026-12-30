@@ -127,7 +127,7 @@ def encode(label,collection):
     return packed
 
 assets={name:encode(name,c) for name,c in sections.items()}
-file=here.parents[1]/'src/render/park-props-data.ts'
+file=here.parents[1]/'src/render/park/park-props-data.ts'
 write_grouped(file, assets, 'parkProps', 4)
 if '--' in sys.argv:
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(sys.argv[sys.argv.index('--')+1]).resolve()),compress=True)

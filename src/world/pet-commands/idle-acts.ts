@@ -1,4 +1,4 @@
-import type {DanceStep} from '../dance.ts'
+import type {DanceStep} from '../quests/dance.ts'
 import {still,type Act} from './acts.ts'
 import {gagAct} from './idle-gags.ts'
 import type {Part} from './idle-plan.ts'

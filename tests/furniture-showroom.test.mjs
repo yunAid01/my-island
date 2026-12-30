@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {showroomBounds,showroomClear,showroomDisplay,showroomEntry,showroomSlots,showroomTarget} from '../src/world/furniture-showroom.ts'
-import {furnishings,buyFurniture} from '../src/world/furniture.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {readPose,publicPose} from '../src/world/pair.ts'
-import {sameRoom} from '../src/world/indoor-presence.ts'
+import {showroomBounds,showroomClear,showroomDisplay,showroomEntry,showroomSlots,showroomTarget} from '../src/world/furniture/furniture-showroom.ts'
+import {furnishings,buyFurniture} from '../src/world/furniture/furniture.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {readPose,publicPose} from '../src/world/talk/pair.ts'
+import {sameRoom} from '../src/world/homes/indoor-presence.ts'
 
 test('a real aisle reaches six separate display stands and clerk, without walking through furniture',()=>{
  const now=Date.UTC(2026,11,25),stock=showroomDisplay(now)

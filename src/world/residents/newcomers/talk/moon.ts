@@ -1,4 +1,4 @@
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 // 초승 시 쓰는 친구 · 쿵이 돌진하는 헬멧 소년 · 은하 별 이야기꾼 · 방아 떡 치는 장사 · 꾸벅 늘 졸린 이불 · 별똥 성격 급한 아이
 export const moon:IsleBook={
  caught:['들켰네. 시 한 줄 값이야.','쿵! 어, 거기 있었어?','별들이 네가 왔다고 했어.','떡 냄새 맡고 왔구나!','음… 꿈인 줄 알았어…','빨리 말해! 얼마나 들었어!'],

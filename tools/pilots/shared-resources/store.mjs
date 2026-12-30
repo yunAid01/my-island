@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {catalog,fresh,valid,propose,redeem,ledger} from './rules.mjs'
-import {settlement} from '../../../src/world/settlement.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 // Synthetic fixtures only: no live database, authentication token or network.
 export const groups=Object.freeze({owners:2,guests:2,'gang-park-park-min':4,'hyoseon-hyerin':3})
 const fixtureSites=catalog([{region:'home',seed:0,kind:'flower',slot:10,x:5,z:8},

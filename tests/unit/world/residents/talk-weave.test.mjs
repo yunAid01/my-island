@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {homeCaught,homeClosers,homeGossip,homeMoments,homeReplies,homeStories} from '../../../../src/world/residents/dialogue/home-talk.ts'
 import {homeScenes} from '../../../../src/world/residents/dialogue/home-scenes.ts'
-import {isleTalk} from '../../../../src/world/isle-talk.ts'
-import {choose,overhearing,readScene,telling} from '../../../../src/world/travel-talk.ts'
-import {settle} from '../../../../src/world/community.ts'
+import {isleTalk} from '../../../../src/world/talk/isle-talk.ts'
+import {choose,overhearing,readScene,telling} from '../../../../src/world/talk/travel-talk.ts'
+import {settle} from '../../../../src/world/talk/community.ts'
 import {recentNews,tellNews} from '../../../../src/world/residents/dialogue/island-news.ts'
 
 const islands=Object.keys(isleTalk),noon={hour:'day',season:'봄',weekend:false}

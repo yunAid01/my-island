@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {previewCatalogue} from '../../server/resource-preview.js'
 import {pack,unpack} from '../../server/village-rows.js'
-import {settlement} from '../../src/world/settlement.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 export const key='1'.repeat(64),start=1700000000000
 const tree=[...previewCatalogue.sites.values()].find(x=>x.region==='home'&&x.kind==='tree')
 function profile(slot){

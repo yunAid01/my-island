@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {Neighbor} from '../../../world/residents/roster/neighbors.ts'
-import {grainTile} from '../../material-grain.ts'
+import {grainTile} from '../../parts/material-grain.ts'
 
 export const hairFinish=new T.MeshStandardMaterial({name:'Brushed hair',vertexColors:true,roughness:.62})
 hairFinish.customProgramCacheKey=()=>'resident-locks-v1'

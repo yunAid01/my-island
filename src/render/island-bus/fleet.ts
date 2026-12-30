@@ -7,7 +7,7 @@ import {busName,ends,signPlace,stationNames} from '../../world/island-bus/stand.
 import {busDriver,driverHop,type BusDriver} from './driver.ts'
 import {islandBus,type IslandBus} from './model.ts'
 import {terminal} from '../../world/island-bus/terminal.ts'
-import {walkingGround} from '../../world/journey.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
 import {busStop} from './sign.ts'
 import {busTerminal,clerkAt} from './terminal.ts'
 

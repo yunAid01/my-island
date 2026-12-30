@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3} from 'three'
-import {walker} from '../../src/render/walker.ts'
+import {walker} from '../../src/render/people/walker.ts'
 
 function visible(pet){
  const draws=[]

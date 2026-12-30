@@ -6,7 +6,7 @@ import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 import {commonFarm} from '../../../server/common-farm-transaction.js'
 import {unpack,pack} from '../../../server/village-rows.js'
-import {settlement} from '../../../src/world/settlement.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 
 let html=await readFile('web/index.html','utf8')
 for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){

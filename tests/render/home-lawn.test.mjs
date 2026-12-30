@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {surface} from '../../src/render/surface.ts'
+import {surface} from '../../src/render/parts/surface.ts'
 
 const compile=id=>{
  const {mat}=surface(id)

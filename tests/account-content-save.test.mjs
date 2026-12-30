@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {initialAccountProfile,splitAccountProfile,joinAccountProfile} from '../server/account-profile-fields.js'
 import {accountProfileTransaction} from '../server/account-profile-store.js'
-import {decorShop} from '../src/world/village-decor.ts'
+import {decorShop} from '../src/world/plaza/village-decor.ts'
 const member={accountId:'fixture-a',worldId:'one',role:2,nonce:'session-fixture'}
 const zeros=n=>Array(n).fill(0)
 function make(n){

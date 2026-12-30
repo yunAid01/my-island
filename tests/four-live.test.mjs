@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readPose,publicPose} from '../src/world/pair.ts'
-import {clothes} from '../src/world/player-clothes.ts'
-import {readChat} from '../src/world/chat.ts'
+import {readPose,publicPose} from '../src/world/talk/pair.ts'
+import {clothes} from '../src/world/wardrobe/player-clothes.ts'
+import {readChat} from '../src/world/talk/chat.ts'
 import {room,pose,chat} from './support/four-live-fixture.mjs'
 
 test('all four seats receive each other without accepting owner data from guests',()=>{

@@ -1,7 +1,7 @@
 import type {OnlineCommand,OnlineMode,OnlineView} from '../../../world/cards/rooms/online-cards.ts'
 import {onlineNames} from '../../../world/cards/rooms/online-cards.ts'
 import type {CardGesture} from '../../../world/cards/deck/card-gesture.ts'
-import type {Pose} from '../../../world/pair.ts'
+import type {Pose} from '../../../world/talk/pair.ts'
 import {jokerFace} from '../table/card-scenes.ts'
 import {boksulTarotRoom} from './boksul-tarot-room.ts'
 import {cardLobby} from './card-lobby.ts'

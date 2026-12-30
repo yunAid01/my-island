@@ -86,7 +86,7 @@ node view-check.mjs      # 브라우저: 오류, 장소 버튼, 걷기, 움직�
 
 ## 질감
 
-`viewer/grain.js`가 꾸익섬의 `src/render/material-grain.ts`와 `meadow-shading.ts`를 그대로 불러 쓴다. 나뭇결, 돌, 천, 잔디의 무늬와 세기가 꾸익섬과 같고, 꾸익섬에서 고치면 함께 바뀐다. 밝은 벽에는 나뭇결 대신 회벽 무늬를 쓴다. 색은 `tone.py`가 정한다.
+`viewer/grain.js`가 꾸익섬의 `src/render/parts/material-grain.ts`와 `meadow-shading.ts`를 그대로 불러 쓴다. 나뭇결, 돌, 천, 잔디의 무늬와 세기가 꾸익섬과 같고, 꾸익섬에서 고치면 함께 바뀐다. 밝은 벽에는 나뭇결 대신 회벽 무늬를 쓴다. 색은 `tone.py`가 정한다.
 
 ## 남은 일
 
@@ -96,7 +96,7 @@ node view-check.mjs      # 브라우저: 오류, 장소 버튼, 걷기, 움직�
 
 ## 동물
 
-- **사는 곳:** 몸·무늬·움직임은 `src/render/zoo/`, 하루 습관은 `src/world/zoo/habits.ts`. 꾸버랜드 섬(`viewer/zoo.js`)과 꾸익섬 놀이공원의 꾸버 동물원(`src/render/park-zoo.ts`)이 같은 동물을 쓴다. 모델 파일이 아니라 게임이 켜진 뒤 조각하므로 내려받는 모델은 늘지 않는다.
+- **사는 곳:** 몸·무늬·움직임은 `src/render/zoo/`, 하루 습관은 `src/world/zoo/habits.ts`. 꾸버랜드 섬(`viewer/zoo.js`)과 꾸익섬 놀이공원의 꾸버 동물원(`src/render/park/park-zoo.ts`)이 같은 동물을 쓴다. 모델 파일이 아니라 게임이 켜진 뒤 조각하므로 내려받는 모델은 늘지 않는다.
 - **모델의 `animal-*`:** 자리 표시로만 쓴다. `viewer/zoo.js`의 `census`가 읽고 화면에서 뺀다. 이름과 `HERDS`를 바꾸면 동물이 사라지므로 남겨 둔다.
 - **걸을 수 있는 땅:** `yards.py`가 `park.json`에서 `viewer/yards.js`를 만든다. 길·건물·물·울타리가 바뀌면 다시 돌린다.
 - **움직임 규칙:** 땅을 디딘 발은 미끄러지지 않는다(`feet.ts`). 가까운 동물만 움직이고(컴퓨터 85 m 안 24마리, 휴대폰 48 m 안 9마리), 나머지는 가벼운 몸으로 종류마다 한 번에 그린다.

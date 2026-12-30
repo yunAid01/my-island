@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {starRun} from '../../src/render/star-run.ts'
-import {coasterSight,parkSightCamera,viewObstruction} from '../../src/render/park-sight-camera.ts'
-import {parkGoal} from '../../src/world/theme-park.ts'
+import {starRun} from '../../src/render/monsters/star-run.ts'
+import {coasterSight,parkSightCamera,viewObstruction} from '../../src/render/park/park-sight-camera.ts'
+import {parkGoal} from '../../src/world/park/theme-park.ts'
 test('outer coaster leaves actual teacup camera unobstructed without hiding the coaster',()=>{
  const scene=new Scene()
  starRun(scene)

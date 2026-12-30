@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {joiner} from '../../src/render/house-kit.ts'
-import {cafeEnclosure} from '../../src/render/cafe-enclosure.ts'
-import {atStore,shops,storeBlocked} from '../../src/world/high-street.ts'
-import {entrance,interiorClear} from '../../src/world/shop-interiors.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
+import {cafeEnclosure} from '../../src/render/homes/cafe-enclosure.ts'
+import {atStore,shops,storeBlocked} from '../../src/world/plaza/high-street.ts'
+import {entrance,interiorClear} from '../../src/world/shops/shop-interiors.ts'
 
 test('cafe has a closed door, opaque lower side walls, real glazed upper windows and an unchanged accessible entrance',()=>{
  const root=new T.Group(),k=joiner(41)

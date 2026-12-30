@@ -1,7 +1,7 @@
 import {cost,type Cost,type Material} from '../world/construction/catalog.ts'
 import {capeAt,personalCapeContains} from '../world/homestead/capes.ts'
-import {bagOf} from '../world/mine.ts'
-import type {Settlement} from '../world/settlement.ts'
+import {bagOf} from '../world/forge/mine.ts'
+import type {Settlement} from '../world/land/settlement.ts'
 import type {Point} from '../world/construction/placement.ts'
 export type Site=Point&{id:string,y:number,w:number,d:number}
 export type Surface={floor:(x:number,z:number)=>number|null,blocked:(x:number,z:number)=>boolean}

@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Color,Group,Scene,Vector3} from 'three'
-import {landscape} from '../../src/render/land.ts'
-import {daylight,contactShade} from '../../src/render/daylight.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {landscape} from '../../src/render/land/land.ts'
+import {daylight,contactShade} from '../../src/render/sky/daylight.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 const kst=h=>Date.UTC(2026,11,21,h-9)
 test('real Korean time tints outdoor light, horizon and water even on the first frame',()=>{

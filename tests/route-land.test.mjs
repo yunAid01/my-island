@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {edge,profile,floorHeight} from '../src/world/route-land.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {edge,profile,floorHeight} from '../src/world/land/route-land.ts'
 
 test('eight distinct routes leave the travelling party and camera a clear corridor',()=>{
  const routes=new Set()

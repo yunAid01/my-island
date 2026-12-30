@@ -6,7 +6,7 @@ import {chromium} from 'playwright'
 import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 // Two friends at the waterpark put their pets on the river rings. Each sees both
 // teams drifting on their own screen, then calls the pets back.
 process.env.ISLAND_PASS=randomUUID()

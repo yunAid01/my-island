@@ -1,4 +1,4 @@
-import {span} from '../scale.ts'
+import {span} from '../land/scale.ts'
 import {smooth} from '../smooth.ts'
 import {wildShore,type Spot} from './wild-shore.ts'
 

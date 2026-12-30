@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bareArm} from '../soft-body.ts'
+import {bareArm} from '../parts/soft-body.ts'
 import {taeSandal,taeShorts,taeSkin} from '../residents/club/taeyoung.ts'
 import {sister} from '../../world/residents/sister/day.ts'
 import {jinjuShoe} from '../residents/sister/shoes.ts'

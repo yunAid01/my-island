@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import frozen from '../server/resource-catalog-v1.json' with {type:'json'}
-import {accountSharedTree as site} from '../src/world/account-resource-site.ts'
+import {accountSharedTree as site} from '../src/world/accounts/account-resource-site.ts'
 import {accountResourceClient,resourceView} from '../src/app/network/account-resource-preview.ts'
 const initial={id:site.id,worldId:'dkrc',worldRevision:0,assetRevision:1,generation:0,until:0,now:1000,wood:0,miles:130}
 test('one home orchard tree is a canonical frozen resource ID at the actual model coordinate',()=>{

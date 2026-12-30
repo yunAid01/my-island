@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {aquariumSites,type AquariumPlacement} from '../../world/fishing/aquarium/aquarium-accessories.ts'
-import {furnitureModel} from '../furniture.ts'
+import {furnitureModel} from '../furniture/furniture.ts'
 export function aquariumAccessoryModels(parent:T.Object3D,stock:()=>readonly AquariumPlacement[]){
  const root=new T.Group();root.name='aquarium-owner-accessories';parent.add(root)
  const cached=new Map<number,T.Group>();let previous=''

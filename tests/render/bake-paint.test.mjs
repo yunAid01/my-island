@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {bakePaint,paintPart} from '../../src/render/bake-paint.ts'
+import {bakePaint,paintPart} from '../../src/render/parts/bake-paint.ts'
 
 function legacy(root){
  const parts=[]

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {petTeams} from '../../src/render/pet-teams.ts'
-import {openProfile} from '../../src/render/profile.ts'
+import {petTeams} from '../../src/render/pets/pet-teams.ts'
+import {openProfile} from '../../src/render/online/profile.ts'
 const visible=(pet,name)=>{
  let found=false
  pet.root.traverseVisible(node=>{if(node.name===name)found=true})

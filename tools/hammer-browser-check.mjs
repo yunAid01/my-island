@@ -4,13 +4,13 @@ import {chromium} from 'playwright'
 import {mkdir} from 'node:fs/promises'
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {friend} from './src/render/friends.ts'
- import {playMenu} from './src/render/play-menu.ts'
- import {hammerControls,hammerSetting} from './src/render/toy-hammer.ts'
- import {publicPose,readPose} from './src/world/pair.ts'
+ import {friend} from './src/render/people/friends.ts'
+ import {playMenu} from './src/render/hud/play-menu.ts'
+ import {hammerControls,hammerSetting} from './src/render/pets/toy-hammer.ts'
+ import {publicPose,readPose} from './src/world/talk/pair.ts'
  import {hammerPart} from './src/render/hammer-play/part.ts'
  window.hammerPart=hammerPart
- import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {selectGuestStorage} from './src/render/online/island-storage.ts'
  window.setup=role=>{
   selectGuestStorage(role)
   const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),camera=new T.PerspectiveCamera(40,innerWidth/innerHeight,.1,60)

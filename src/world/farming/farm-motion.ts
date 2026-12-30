@@ -1,5 +1,5 @@
-import type {Pose} from '../pair.ts'
-import type {Settlement} from '../settlement.ts'
+import type {Pose} from '../talk/pair.ts'
+import type {Settlement} from '../land/settlement.ts'
 
 type Sample=Pick<Pose,'action'|'plot'|'age'|'garden'>
 type Plots=Settlement['plots']

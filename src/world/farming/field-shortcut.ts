@@ -1,5 +1,5 @@
-import type {Tool} from '../equipment.ts'
-import {crops,produceName,stage,type Action,type Settlement} from '../settlement.ts'
+import type {Tool} from '../forge/equipment.ts'
+import {crops,produceName,stage,type Action,type Settlement} from '../land/settlement.ts'
 
 type Suggestion={label:string,tab:0|1|2}|{label:string,action:Action}
 type Point={x:number,z:number}

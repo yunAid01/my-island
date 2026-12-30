@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {islandFolk} from '../../../src/render/island-folk.ts'
+import {islandFolk} from '../../../src/render/people/island-folk.ts'
 import {townsfolk} from '../../../src/render/residents/townsfolk/townsfolk.ts'
-import {ids} from '../../../src/world/terrain.ts'
-import {settle} from '../../../src/world/community.ts'
+import {ids} from '../../../src/world/land/terrain.ts'
+import {settle} from '../../../src/world/talk/community.ts'
 test('every island resident is a person of their own, under the name they always had',()=>{
  const isles=ids.filter(id=>id!=='home'),looks=new Set()
  for(const id of isles)for(let i=0;i<4;i++){

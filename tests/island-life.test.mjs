@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {islandLife,lifeCycle} from '../src/world/island-life.ts'
+import {islandLife,lifeCycle} from '../src/world/quests/island-life.ts'
 
 for(const id of ['lava','sky','ice','amazon','deep','desert','moon','squirrel'])test(id+' neighbours walk, meet and spend time their own way',()=>{
  const day=islandLife(id,0),again=islandLife(id,0),kinds=new Set(),pairs=new Set()

@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
-import {openSewingRoom,petModel,shopSet} from '../../src/render/pet-model.ts'
-import {sewPetSuit} from '../../src/render/pet-sewing.ts'
-import {petSparkles} from '../../src/render/pet-sparkle.ts'
-import {petClothes} from '../../src/world/pet-clothes.ts'
-import {kit} from '../../src/render/season-cuts.ts'
-import {motifs} from '../../src/render/season-motifs.ts'
-import {cutting} from '../../src/world/season-clothes.ts'
+import {openSewingRoom,petModel,shopSet} from '../../src/render/pets/pet-model.ts'
+import {sewPetSuit} from '../../src/render/pets/pet-sewing.ts'
+import {petSparkles} from '../../src/render/pets/pet-sparkle.ts'
+import {petClothes} from '../../src/world/pets/pet-clothes.ts'
+import {kit} from '../../src/render/wardrobe/season-cuts.ts'
+import {motifs} from '../../src/render/wardrobe/season-motifs.ts'
+import {cutting} from '../../src/world/wardrobe/season-clothes.ts'
 const find=(m,name)=>{const all=[];m.root.traverse(o=>{if(o.name===name)all.push(o)});return all}
 const early=petModel(new Scene(),'tiger')
 test('a pet asked to dress before the sewing room opens is dressed once it does',()=>{

@@ -1,5 +1,5 @@
-import {ball,both,limb,melt} from '../soft-form.ts'
-import {brow,cheeks,cloth,mix,nose,patch,pocket,sleeve,smile,trunk,type Plan} from '../animal-crew.ts'
+import {ball,both,limb,melt} from '../parts/soft-form.ts'
+import {brow,cheeks,cloth,mix,nose,patch,pocket,sleeve,smile,trunk,type Plan} from '../people/animal-crew.ts'
 
 // 해달이: a sea otter in a keeper's vest, with a scallop pinned to the chest.
 export function otter():Plan{

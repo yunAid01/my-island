@@ -2,8 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {botanicalSites,nearbyBotanical} from '../../src/app/local-botany-sources.ts'
 import {species,wildPlantVisible} from '../../src/world/construction/garden.ts'
-import {drySoil} from '../../src/world/placement.ts'
-import {walkingGround} from '../../src/world/journey.ts'
+import {drySoil} from '../../src/world/plaza/placement.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
 test('two actual dry terrain sources per island, with visible condition and near-distance checks',()=>{
  for(const id of ['lava','sky','ice','amazon','deep','desert','squirrel','moon']){
   const sites=botanicalSites(id,0);assert.equal(sites.length,2,id)

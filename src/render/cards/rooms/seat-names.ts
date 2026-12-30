@@ -1,6 +1,6 @@
 import type {LiveRoom} from './turn.ts'
 import type {Sitter} from '../table/card-seats.ts'
-import {worldNames as mailNames} from '../../island-storage.ts'
+import {worldNames as mailNames} from '../../online/island-storage.ts'
 
 // Empty chairs are taken by the island's pets, always in the same order.
 export const petSeats=[['boksul','복슬이'],['curl','곱슬이'],['tiger','아기 호랑이'],['wawa','와와']] as const

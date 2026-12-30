@@ -2,7 +2,7 @@
 // multi-document store; every decision below is made from the documents of a
 // single attempt, so a conflict simply replays the rule on fresh data.
 import {chainMost,huntCatalog,huntCommand} from '../hunt-preview.js'
-import {seatsOf} from '../../src/world/four-worlds.js'
+import {seatsOf} from '../../src/world/accounts/four-worlds.js'
 import {validProfile} from '../profile-state.js'
 export const respawnMs=50000,cooldownMs=300 // A swing takes 440 ms on screen; the rest is slack for an uneven connection.
 const name=m=>m.region+'/'+m.slot

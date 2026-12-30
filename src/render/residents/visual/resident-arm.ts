@@ -1,6 +1,6 @@
 import type {Group} from 'three'
-import {group} from '../../toys.ts'
-import {relaxedReach} from '../../player-arm-fit.ts'
+import {group} from '../../pets/toys.ts'
+import {relaxedReach} from '../../people/player-arm-fit.ts'
 import type {sculpture} from './resident-sculpture.ts'
 
 // A gentle bend at the elbow puts the palm in front of the hip. Bake both

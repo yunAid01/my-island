@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Scene} from 'three'
-import {monster,braceMonster} from '../../src/render/monster.ts'
-import {hollow} from '../../src/render/hollow.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {monster,braceMonster} from '../../src/render/monsters/monster.ts'
+import {hollow} from '../../src/render/monsters/hollow.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 test('the field supplies a bespoke third opponent, independent of the guard and flier',()=>{
  const bodies=new Set()

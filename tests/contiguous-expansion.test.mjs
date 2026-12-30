@@ -2,12 +2,12 @@ import {bridgeFloor} from '../src/world/expedition/ice-bridge.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {ids,height} from '../src/world/terrain.ts'
-import {spanFor} from '../src/world/scale.ts'
-import {ground,walkingGround,advance} from '../src/world/journey.ts'
-import {expeditionGrid,expeditionGridPoint,expeditionHeight,skyExpandedRadius,skyExpandedTop} from '../src/world/expedition-expansion.ts'
-import {peaks,rim} from '../src/world/sky.ts'
-import {mesa} from '../src/render/mesa.ts'
+import {ids,height} from '../src/world/land/terrain.ts'
+import {spanFor} from '../src/world/land/scale.ts'
+import {ground,walkingGround,advance} from '../src/world/travel/journey.ts'
+import {expeditionGrid,expeditionGridPoint,expeditionHeight,skyExpandedRadius,skyExpandedTop} from '../src/world/travel/expedition-expansion.ts'
+import {peaks,rim} from '../src/world/sky/sky.ts'
+import {mesa} from '../src/render/land/mesa.ts'
 const grid=121,step=.35
 
 test('all eight old island footprints stay unchanged; actual contiguous new walking area is roughly doubled',()=>{
@@ -78,7 +78,7 @@ test('actual player advance can enter the added coastline; the home remains unch
  for(let z=-20;z<20;z+=2)for(let x=-20;x<20;x+=2)
   assert.equal(walkingGround('home',0,x,z),ground('home',0,x,z,false,true))
 })
-import {expeditionOverviewExtent} from '../src/world/expedition-expansion.ts'
+import {expeditionOverviewExtent} from '../src/world/travel/expedition-expansion.ts'
 test('full expedition overview frames expanded shore at portrait and landscape aspect',()=>{
  for(const aspect of [390/844,1,16/9]){const h=expeditionOverviewExtent(aspect);assert.ok(h>=17.1*Math.SQRT2);assert.ok(h*aspect>=18.1*Math.SQRT2-.000001)}
 })

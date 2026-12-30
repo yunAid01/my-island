@@ -1,5 +1,5 @@
 import {shade,soft,type Newcomer} from './kit.ts'
-import {skin} from '../../folk-spec.ts'
+import {skin} from '../../people/folk-spec.ts'
 const cloud=0xf6f8fc,blue=0x8fc4ea,butter=0xf6d568,rose=0xf2a7b8,navy=0x3d4f86
 export const sky:readonly Newcomer[]=[
  {name:'몽실',build:{top:rose,bottom:0xe88fa5,shoe:0xc9687f,style:'dress',legs:'socks',pose:'free',girth:.96,tall:.88,head:[1.06,.95]},

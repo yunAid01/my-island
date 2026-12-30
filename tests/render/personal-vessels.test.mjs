@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {personalVessel} from '../../src/render/personal-vessels.ts'
-import {personalCraftOrder,personalBoats} from '../../src/world/personal-fleet.ts'
+import {personalVessel} from '../../src/render/boats/personal-vessels.ts'
+import {personalCraftOrder,personalBoats} from '../../src/world/boats/personal-fleet.ts'
 test('ten distinguishable craft geometries with seats and sufficient radius',()=>{
  const shapes=[]
  for(const id of personalCraftOrder){

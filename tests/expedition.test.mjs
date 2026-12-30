@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Expedition } from '../src/world/expedition.ts'
-import { islands } from '../src/world/islands.ts'
+import { Expedition } from '../src/world/travel/expedition.ts'
+import { islands } from '../src/world/land/islands.ts'
 
 const trip = new Expedition()
 test('both players see the same expedition across sessions', () => {

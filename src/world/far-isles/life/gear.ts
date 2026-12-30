@@ -1,4 +1,4 @@
-import type {IsleId} from '../../station-lines.ts'
+import type {IsleId} from '../../travel/station-lines.ts'
 import type {IslesLog} from './log.js'
 
 export type Slot='rod'|'float'|'reel'|'bait'

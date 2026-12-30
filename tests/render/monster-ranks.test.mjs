@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {monster,braceMonster} from '../../src/render/monster.ts'
-import {community} from '../../src/render/community.ts'
-import {fieldMonster} from '../../src/world/field-monsters.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {monster,braceMonster} from '../../src/render/monsters/monster.ts'
+import {community} from '../../src/render/talk/community.ts'
+import {fieldMonster} from '../../src/world/monsters/field-monsters.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 test('the actual island uses a separate sculpt for each of its four encounter types',()=>{
  const forms=new Set()

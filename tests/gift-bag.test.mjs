@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {goodsFor,packGift,receiveGifts,settleGift} from '../src/world/gifts/gift-bag.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {emptyForage} from '../src/world/forage.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {emptyForage} from '../src/world/nature/forage.ts'
 import {fish} from '../src/world/fishing/catalog/fishing.ts'
 import {validProfile} from '../server/profile-state.js'
 

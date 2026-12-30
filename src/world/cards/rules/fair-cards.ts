@@ -1,6 +1,6 @@
 // Original, nonmonetary games. Gem actions are public and replayable;
 // Joker deals are local only because the presence channel is public.
-import {seatLimit} from '../../house-lots.ts'
+import {seatLimit} from '../../homes/house-lots.ts'
 export const gemNames=['햇살','바다','숲','별빛'] as const
 export const gemGoal=10
 const zero=()=>[0,0,0,0]

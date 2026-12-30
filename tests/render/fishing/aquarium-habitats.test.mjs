@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {Scene,Box3} from 'three'
 import {extendOceanTunnel,wetHabitats,oceanPavilionTrim} from '../../../src/render/fishing/aquarium/aquarium-habitats.ts'
 import {tunnel} from '../../../src/render/fishing/aquarium/aquarium-reef.ts'
-import {oceanGallery} from '../../../src/render/aquarium-gallery.ts'
-import {tankDesign} from '../../../src/world/aquarium-design.ts'
-import {fish} from '../../../src/world/fishing.ts'
+import {oceanGallery} from '../../../src/render/fishing/aquarium/aquarium-gallery.ts'
+import {tankDesign} from '../../../src/world/fishing/aquarium/aquarium-design.ts'
+import {fish} from '../../../src/world/fishing/catalog/fishing.ts'
 
 test('underwater extension has transparent glass and dry floor aligned with old tunnel',()=>{
  const scene=new Scene(),arch=tunnel(scene),ext=extendOceanTunnel(arch)

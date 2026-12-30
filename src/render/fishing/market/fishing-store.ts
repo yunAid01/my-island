@@ -1,16 +1,16 @@
 import * as T from 'three'
-import {box,group,shape,batch} from '../../toys.ts'
-import {joiner} from '../../house-kit.ts'
+import {box,group,shape,batch} from '../../pets/toys.ts'
+import {joiner} from '../../parts/house-kit.ts'
 import {bigCatch,boatRoof} from './boat-roof.ts'
-import {litGlass} from '../../window-glow.ts'
-import {atelierMesh} from '../../atelier.ts'
-import {retailShelf,priceTag} from '../../retail-display.ts'
+import {litGlass} from '../../parts/window-glow.ts'
+import {atelierMesh} from '../../atelier/atelier.ts'
+import {retailShelf,priceTag} from '../../shops/retail-display.ts'
 import {fishingStoreSite} from '../../../world/fishing/market/fishing-store.ts'
-import {span,rise} from '../../../world/harbor.ts'
+import {span,rise} from '../../../world/harbor/harbor.ts'
 import {restingRod} from '../gear/rod-blank.ts'
 import {baitModel,floatModel,fullRod,netRim,reelModel,spoolModel} from '../gear/fishing-gear-look.ts'
 import {rods} from '../../../world/fishing/gear/fishing-rods.ts'
-import {wallSign} from '../../shop-room.ts'
+import {wallSign} from '../../shops/shop-room.ts'
 const teal=0x307b78,cream=0xffedc9,oak=0xa16a43,ink=0x30545a,brass=0xe5b867
 const cylinder=new T.CylinderGeometry(1,1,1,14)
 export function rodSample(parent:T.Group,index:number,x:number,y:number,z:number,reel=0){

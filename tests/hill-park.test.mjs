@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 import {parkBlocked,parkGoal,parkReserved} from '../src/world/homestead/hill-park.ts'
 import {parkSeatAt,parkSeats,seatFloor,swingAngle,swingFeet} from '../src/world/homestead/park-seats.ts'
 import {hillHamletFootprint} from '../src/world/residents/club/hill-footprint.js'
 import {runningLoop} from '../src/world/residents/club/group-run-route.ts'
 import {westStationReserved} from '../src/world/homestead/west-station-geometry.js'
-import {stationDoor} from '../src/world/city.ts'
+import {stationDoor} from '../src/world/city/city.ts'
 import {assertHomeRoute,pass} from './support/home-walk-fixture.mjs'
 
 test('the hill park keeps to its old lawn, clear of the hill homes, the station and the running loop',()=>{

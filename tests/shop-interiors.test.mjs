@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {interior,boutique,tailorRail,atDoor,interiors,interiorKeys,entrance,interiorClear,nearestStand,stepInterior,shopRoom,shopName} from '../src/world/shop-interiors.ts'
-import {validRoomKey} from '../src/world/indoor-presence.ts'
-import {clothes} from '../src/world/player-clothes.ts'
-import {vehicles} from '../src/world/garage.ts'
-import {craftOrder} from '../src/world/watercraft.js'
+import {interior,boutique,tailorRail,atDoor,interiors,interiorKeys,entrance,interiorClear,nearestStand,stepInterior,shopRoom,shopName} from '../src/world/shops/shop-interiors.ts'
+import {validRoomKey} from '../src/world/homes/indoor-presence.ts'
+import {clothes} from '../src/world/wardrobe/player-clothes.ts'
+import {vehicles} from '../src/world/vehicles/garage.ts'
+import {craftOrder} from '../src/world/boats/watercraft.js'
 
 // Walk the floor in small steps from the door, as a player would.
 function visited(key){

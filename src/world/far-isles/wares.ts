@@ -1,5 +1,5 @@
-import type {SeasonOutfit} from '../season-clothes.ts'
-import type {IsleId} from '../station-lines.ts'
+import type {SeasonOutfit} from '../wardrobe/season-clothes.ts'
+import type {IsleId} from '../travel/station-lines.ts'
 
 // What only the far islands sell. Append-only: a wardrobe keeps the number.
 // id | name | note | cloth,trim,accent,second | hat | clothes | miles

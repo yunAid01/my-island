@@ -1,5 +1,5 @@
-import {add,button} from '../mail-dom.ts'
-import {hushRooms} from '../room-sound.ts'
+import {add,button} from '../mail/mail-dom.ts'
+import {hushRooms} from '../room/room-sound.ts'
 import type {OfficeContext} from './context.ts'
 import {tabDisguise} from './disguise.ts'
 import {grid,type Page} from './grid.ts'

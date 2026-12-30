@@ -1,9 +1,9 @@
-import {tileGeometry} from '../draw-savings.ts'
+import {tileGeometry} from '../draw/draw-savings.ts'
 import type * as T from 'three'
-import {joiner} from '../house-kit.ts'
-import type {Kit} from '../shop-room.ts'
+import {joiner} from '../parts/house-kit.ts'
+import type {Kit} from '../shops/shop-room.ts'
 import {harborBoatShop} from '../../world/harbor-town/boat-shop.ts'
-import {wallSign} from '../shop-room.ts'
+import {wallSign} from '../shops/shop-room.ts'
 import {belvedere,domeHouses} from '../../world/harbor-town/quay.ts'
 import {archTrim,blue,brass,dome,rope,stone,timber,turned,type Lamps} from './masonry.ts'
 

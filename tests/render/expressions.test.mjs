@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {walker} from '../../src/render/walker.ts'
-import {companion} from '../../src/render/companion.ts'
+import {walker} from '../../src/render/people/walker.ts'
+import {companion} from '../../src/render/pets/companion.ts'
 
 test('the four walkers and plaza dog use continuous rounded faces with a rear UV seam',()=>{
  const scene=new Scene()

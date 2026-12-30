@@ -1,4 +1,4 @@
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 // 보글 거품 꼬마 · 문문 의심 많은 살림꾼 · 진주 우아한 아가씨 · 닻별 든든한 선원 · 느릿 거북 할아범 · 집게 큰소리치는 겁쟁이
 export const deep:IsleBook={
  caught:['뽀글! 들켰다!','잠깐, 너 지금 뭐 들었어?','어머, 물결인 줄 알았어요.','어이! 승선을 환영한다!','언제… 왔누… 반갑구먼…','덤벼! …아, 너구나. 헤헤.'],

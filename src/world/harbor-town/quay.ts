@@ -1,4 +1,4 @@
-import {span} from '../scale.ts'
+import {span} from '../land/scale.ts'
 import {lighthouseGround,lighthouseSolid} from './lighthouse.ts'
 
 // The white harbour lies low and wide on both sides of the old pier. All

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {kit} from '../city-kit.ts'
-import {made,finish} from '../city-finish.ts'
+import {kit} from '../city/city-kit.ts'
+import {made,finish} from '../city/city-finish.ts'
 import {campusDistricts,campusAthletics,campusGreen,districtPath} from './masterplan-layout.ts'
 import {masterplanGardenTrees,distantMountainLayers} from './masterplan-landscape.ts'
 import {masterplanForest} from './masterplan-forest.ts'

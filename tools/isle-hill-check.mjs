@@ -2,7 +2,7 @@
 // PGLITE=<pglite dist/index.js> node tools/isle-hill-check.mjs   (after `npm run build`)
 import assert from 'node:assert/strict'
 import {localIsland} from './four-worlds/browser.mjs'
-import {fourWorlds} from '../src/world/four-worlds.js'
+import {fourWorlds} from '../src/world/accounts/four-worlds.js'
 const {label,members}=fourWorlds.dkrc,isle=await localIsland(),size={width:1280,height:720}
 const enter=async()=>{
  const {p,context}=await isle.join(label,members[4],{size})

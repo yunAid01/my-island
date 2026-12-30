@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {span} from '../../src/world/scale.ts'
-import * as journey from '../../src/world/journey.ts'
-import {groves} from '../../src/world/home.ts'
-import {treeBlocked} from '../../src/world/island-trees.ts'
-import {woodlandGeometry} from '../../src/render/woodland.ts'
-import {islandWood} from '../../src/render/island-wood.ts'
+import {span} from '../../src/world/land/scale.ts'
+import * as journey from '../../src/world/travel/journey.ts'
+import {groves} from '../../src/world/homes/home.ts'
+import {treeBlocked} from '../../src/world/land/island-trees.ts'
+import {woodlandGeometry} from '../../src/render/plants/woodland.ts'
+import {islandWood} from '../../src/render/land/island-wood.ts'
 
 test('a visible home grove trunk blocks, but the empty lawn beneath its canopy is walkable',()=>{
  const [u,v]=groves[2],x=u*span,z=v*span
@@ -33,13 +33,13 @@ test('manual walk uses the shared object predicate and slides only along a free 
  assert.ok(p.z>12)
 })
 
-import {readSpot} from '../../src/world/resume.ts'
+import {readSpot} from '../../src/world/talk/resume.ts'
 import {Group} from 'three'
-import {islandForest} from '../../src/render/island-forest.ts'
-import {autoWalk} from '../../src/render/autowalk.ts'
-import {islandTrees} from '../../src/world/island-trees.ts'
-import {treeRadius,stumpRadius} from '../../src/world/tree-footprint.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {islandForest} from '../../src/render/land/island-forest.ts'
+import {autoWalk} from '../../src/render/hud/autowalk.ts'
+import {islandTrees} from '../../src/world/land/island-trees.ts'
+import {treeRadius,stumpRadius} from '../../src/world/land/tree-footprint.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 
 test('newly passable grove lawn is also a valid saved login position',()=>{
  const [u,v]=groves[2],spot={zone:'home',seed:0,x:u*span+2,z:v*span,yaw:0}

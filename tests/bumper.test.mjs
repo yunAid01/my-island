@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {bumperRound,advanceRound,bumperBounds} from '../src/world/bumper.ts'
+import {bumperRound,advanceRound,bumperBounds} from '../src/world/park/bumper.ts'
 
 test('a real 45-second round keeps four cars on the rink and freezes at zero',()=>{
  const round=bumperRound(),actors=round.cars
@@ -64,7 +64,7 @@ test('walls rebound, bad time and overlapping spawns cannot corrupt motion',()=>
  assert.ok(game.cars.every(c=>Number.isFinite(c.x+c.z)))
 })
 
-import {validBumper,bumperFrame,bumperStatus,followFrame} from '../src/world/bumper.ts'
+import {validBumper,bumperFrame,bumperStatus,followFrame} from '../src/world/park/bumper.ts'
 const controls=(x,z,boost=0,follow=false)=>({x,z,boost,follow})
 test('guest commands affect only assigned cars and yield individual scores synchronized by host',()=>{
  const r=bumperRound(),clone=bumperRound()

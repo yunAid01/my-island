@@ -1,6 +1,6 @@
 import {firstSave} from '../server/four-worlds/save.js'
 import {validProfile} from '../server/profile-state.js'
-import {furnitureKinds} from '../src/world/furniture-stock.js'
+import {furnitureKinds} from '../src/world/furniture/furniture-stock.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {validIsles,logLimit} from '../src/world/far-isles/life/log.js'
@@ -15,9 +15,9 @@ import {ownsRide,rides} from '../src/world/far-isles/life/rides.ts'
 import {parked,roll} from '../src/world/far-isles/life/drive.ts'
 import {boons,buyTackle,tackles,useBait,wearTackle,wornTackle} from '../src/world/far-isles/life/gear.ts'
 import {isleClothes,islePets} from '../src/world/far-isles/wares.ts'
-import {clothes} from '../src/world/player-clothes.ts'
-import {petClothes} from '../src/world/pet-clothes.ts'
-import {validPetRack} from '../src/world/new-town-save.js'
+import {clothes} from '../src/world/wardrobe/player-clothes.ts'
+import {petClothes} from '../src/world/pets/pet-clothes.ts'
+import {validPetRack} from '../src/world/plaza/new-town-save.js'
 
 const unique=list=>assert.equal(new Set(list).size,list.length)
 

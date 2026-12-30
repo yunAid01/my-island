@@ -8,7 +8,7 @@ const compiled=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents
 import * as T from 'three'
 import {residents} from './src/world/residents/roster/neighbors.ts'
 import {neighborModel} from './src/render/residents/visual/neighbor-model.ts'
-import {friend} from './src/render/friends.ts'
+import {friend} from './src/render/people/friends.ts'
 import {visitScene} from './src/render/residents/home/cottage-visit.ts'
 const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 document.body.append(gl.domElement)

@@ -9,7 +9,7 @@ import {prepareLaunch} from '../account-launch/exercise.mjs'
 import {serve} from './host.mjs'
 import {browserLogin,until,pause} from './browser-login.mjs'
 import {encounter,tripBudget} from './voyage-path.mjs'
-import {monsterNumber} from '../../../src/world/monster-book.ts'
+import {monsterNumber} from '../../../src/world/monsters/monster-book.ts'
 const groups={dkrc:['DKRC',[0,1,2,3,4]],janghowon:['장호원',[0,1,5,6]],healing:['힐링',[0,1,7,8]],boksul:['복슬',[0,1]]}
 const id=process.argv[3]??'boksul'
 assert.ok(Object.hasOwn(groups,id)&&!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.NODE_ENV!=='production')
