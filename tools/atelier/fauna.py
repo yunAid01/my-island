@@ -12,7 +12,7 @@ import bpy
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 collection = bpy.context.scene.collection
-output = Path(__file__).resolve().parents[2] / 'src/render/fauna-data.ts'
+output = Path(__file__).resolve().parents[2] / 'src/render/wildlife/fauna-data.ts'
 library = {}
 
 

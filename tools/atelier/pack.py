@@ -1,9 +1,9 @@
-"""Lossless packing for the indexed meshes of src/render/atelier.ts.
+"""Lossless packing for the indexed meshes of src/render/atelier/atelier.ts.
 
 A mesh is <count:u16 size:u32 swatches:u8> palette, then 10-byte vertex rows
 (3 x i16 position, 3 x i8 normal, u8 paint) and u16 indices. Neighbouring rows
 are alike, so columns of differences deflate to about a third of the plain rows.
-Packed text starts with '~'; decodeMesh in src/render/binary-mesh.ts undoes it.
+Packed text starts with '~'; decodeMesh in src/render/atelier/binary-mesh.ts undoes it.
 
 python tools/atelier/pack.py [data.ts ...]   repacks files written the plain way
 """

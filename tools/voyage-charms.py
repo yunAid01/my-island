@@ -93,7 +93,7 @@ for idx,(name,(colors,coords,tris,inks)) in enumerate(pieces.items()):
     models[name]=[colors,[round(v*1000) for p in actual.vertices for v in p.co],
                   [v for p in actual.polygons for v in (*p.vertices,p.material_index)]]
     print(name,len(actual.vertices),len(actual.polygons))
-path=root/'src/render/route-charms.ts'
+path=root/'src/render/atlas/route-charms.ts'
 with path.open('w',encoding='utf8',newline='\n') as f:
     f.write('// Generated from the Blender meshes in tools/voyage-charms.py. Coordinates in thousandths.\n')
     f.write('export const charms={\n')

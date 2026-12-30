@@ -6,9 +6,9 @@ import {huntCatalog} from '../../server/hunt-preview.js'
 const stub=()=>({style:{},className:'',textContent:'',hidden:false,setAttribute(){},append(){},remove(){},querySelector:()=>stub(),classList:{toggle(){}}})
 const page={hidden:false,createElement:stub,createElementNS:stub,getElementById:()=>stub(),querySelector:()=>null,addEventListener(){},body:stub(),head:stub()}
 const load=p=>import('../../src/'+p)
-const [{friend},{community,company},{errands},{huntSync},{impact},{healthOf},{span,rise,walkingGround,ground},{fixture}]=await Promise.all([load('render/friends.ts'),load('render/community.ts'),load('render/errands.ts'),load('render/hunt-sync.ts'),load('render/combat/impact.ts'),load('render/wild-health.ts'),load('world/journey.ts'),import('../../tests/support/four-world-hunt-fixture.mjs')])
+const [{friend},{community,company},{errands},{huntSync},{impact},{healthOf},{span,rise,walkingGround,ground},{fixture}]=await Promise.all([load('render/people/friends.ts'),load('render/talk/community.ts'),load('render/talk/errands.ts'),load('render/monsters/hunt-sync.ts'),load('render/combat/impact.ts'),load('render/wildlife/wild-health.ts'),load('world/travel/journey.ts'),import('../../tests/support/four-world-hunt-fixture.mjs')])
 await load('render/combat/stage.ts')
-const live=await load('render/community.ts'),turn=()=>new Promise(setImmediate)
+const live=await load('render/talk/community.ts'),turn=()=>new Promise(setImmediate)
 export async function fight(region,m,tool='sword',seconds=22){
  const f=fixture(),who=f.member('dkrc',0,{near:m,tool}),scene=new Scene(),root=new Group(),notes=[],swings=[],at=new Matrix4(),spot=new Vector3()
  let now=performance.now()+1e6,struck=0,bitten=0,down=0
@@ -64,7 +64,7 @@ export async function fight(region,m,tool='sword',seconds=22){
  }finally{impact.duel();company.hunt=undefined;performance.now=real;globalThis.setTimeout=later;delete globalThis.document}
 }
 if(process.argv[1].endsWith('monster-sweep.mjs')){
- const {fieldSpawns}=await load('world/field-spawns.ts'),wanted=process.argv.slice(2);let wrong=0
+ const {fieldSpawns}=await load('world/monsters/field-spawns.ts'),wanted=process.argv.slice(2);let wrong=0
  for(const region of wanted.length?wanted:[...new Set(huntCatalog.map(m=>m.region))])for(const m of huntCatalog.filter(m=>m.region===region))for(const tool of ['sword','spear']){
   const r=await fight(region,m,tool);if(r.bad.length)wrong++
   console.log(region,m.slot,fieldSpawns(region,0)[m.slot].name,tool,JSON.stringify({...r,swings:undefined,bad:undefined}),r.bad.length?'BAD '+[...new Set(r.bad)].join(' | '):'ok')

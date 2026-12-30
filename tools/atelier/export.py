@@ -91,11 +91,11 @@ def encode(label,collection):
     return packed
 
 assets={name:encode(name,c) for name,c in sections.items()}
-file=here.parents[1]/'src/render'/('festive-data.ts' if winter else 'atelier-data.ts')
+file=here.parents[1]/'src/render'/('plants/festive-data.ts' if winter else 'atelier/atelier-data.ts')
 if plaza:
-    write_grouped(file.with_name('plaza-data.ts'), assets, 'solstice', 3)
+    write_grouped(here.parents[1]/'src/render/plaza/plaza-data.ts', assets, 'solstice', 3)
 elif garden:
-    write_grouped(file.with_name('meadow-data.ts'), assets, 'meadow', 2)
+    write_grouped(here.parents[1]/'src/render/land/meadow-data.ts', assets, 'meadow', 2)
 elif winter:
     write_grouped(file, assets, 'holiday', 1)
 else:

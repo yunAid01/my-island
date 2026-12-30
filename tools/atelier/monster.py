@@ -102,7 +102,7 @@ form('claw',[(-1,.81,-.86,.85),(-.85,1,-1,.99),(-.48,1,-.94,1),
              (.11,.85,-.98,.73),(.79,.68,-.83,.21),(1,.32,-.69,.11)],.62)
 form('shield',[(-1,.12,.1,.6),(-.72,.59,-.45,.77),(.04,.91,-.96,1),
                (.43,1,-1,.81),(.87,.82,-.83,.29),(1,.32,-.36,.2)],.69)
-out=Path(__file__).resolve().parents[2]/'src/render/monster-data.ts'
+out=Path(__file__).resolve().parents[2]/'src/render/monsters/monster-data.ts'
 write_monsters(out,library)
 if '--' in sys.argv and len(sys.argv)>sys.argv.index('--')+1:
     bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--')+1])

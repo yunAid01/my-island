@@ -358,6 +358,6 @@ for index, (build, extent) in enumerate(zip((timber, worm, carrot, tomato, pumpk
 bpy.ops.wm.save_as_mainfile(filepath=str(preview.with_suffix('.blend')), compress=True)
 bpy.ops.render.render(write_still=True)
 data = b64encode(preview.read_bytes()).decode('ascii')
-out = root / 'src/render/bag-atlas.ts'
+out = root / 'src/render/icons/bag-atlas.ts'
 out.write_text("// Rendered by tools/bag-studio.py · wood, bait, carrot, tomato, pumpkin, miles\n"
                "export const bagAtlas='data:image/webp;base64,"+data+"'\n", encoding='utf8')

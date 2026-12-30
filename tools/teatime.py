@@ -21,7 +21,7 @@ from pack import pack, unpack
 tau = math.tau
 sin, cos = math.sin, math.cos
 gold, ivory, blush = 0xffbd4f, 0xfff4ce, 0xff6376
-data_path = Path(__file__).resolve().parents[1] / 'src/render/teatime-data.ts'
+data_path = Path(__file__).resolve().parents[1] / 'src/render/plaza/teatime-data.ts'
 
 
 def sub(a, b):

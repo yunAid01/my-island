@@ -90,8 +90,8 @@ try{
  await page.waitForFunction('window.done',null,{timeout:60000})
  const [tools,props,gear]=await page.evaluate('window.done')
  for(const [name,[webp,png],about] of [
-  ['tool',tools,'the held tools in world/bag.ts order'],
-  ['gear',gear,'fishing tackle in tool-photo.ts gearPhotos order'],
+  ['tool',tools,'the held tools in world/wardrobe/bag.ts order'],
+  ['gear',gear,'fishing tackle in icons/tool-photo.ts gearPhotos order'],
   ['prop',props,'yard props in propKinds order, then furnishings']
  ]){
   if(process.argv[2])await writeFile(process.argv[2]+'/'+name+'s.png',Buffer.from(png.split(',')[1],'base64'))
