@@ -1,7 +1,9 @@
 import {mileageShopBlocked} from './mileage-shop.ts'
+// One row along the shopping street, west and east of the main road. The gaps
+// leave five flower and mushroom spots of the shared catalogue where they are.
 export const shops=[
- {id:'cafe',name:'별콩 커피',x:-3.6,z:10,door:{x:-3.6,z:12.8}},
- {id:'furniture',name:'나뭇결 가구점',x:-6.2,z:30.2,door:{x:-6.2,z:33.35}}
+ {id:'cafe',name:'별콩 커피',x:-12.7,z:30.2,door:{x:-12.7,z:33}},
+ {id:'furniture',name:'나뭇결 가구점',x:-25.05,z:30.2,door:{x:-25.05,z:33.35}}
 ] as const
 // The old shop street is now the lane from the plaza to the west gate.
 export const marketLane={left:-31,right:-3,z:34.35,halfWidth:1.15} as const
@@ -12,7 +14,7 @@ export function marketReserved(x:number,z:number,margin=0){
  return x>=marketLane.left-margin&&x<=marketLane.right+margin&&Math.abs(z-marketLane.z)<=marketLane.halfWidth+margin
 }
 export const streetCorner={x:4.6,z:6.6}
-export const streetLamps=[streetCorner,{x:-30,z:37},{x:-22,z:37},{x:7.2,z:9.2},{x:5.9,z:18.4},{x:-3,z:55},{x:3,z:65},{x:3.2,z:76.4},{x:21.1,z:44.3},{x:33,z:44}] as const
+export const streetLamps=[streetCorner,{x:-15.75,z:32.2},{x:-28.9,z:32.2},{x:4,z:32.2},{x:14.15,z:32.2},{x:7.2,z:9.2},{x:5.9,z:18.4},{x:-3,z:55},{x:3,z:65},{x:3.2,z:76.4},{x:21.1,z:44.3},{x:33,z:44}] as const
 export function streetLight(epochMs:number){
  const hour=((epochMs/3600000+9)%24+24)%24
  const m=Math.max(0,Math.min(1,Math.max(6.5-hour,hour-17.5)))

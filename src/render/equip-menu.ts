@@ -1,3 +1,5 @@
+import {relicPhoto} from './relic-photo.ts'
+import {relicBonus} from '../world/gear-dungeon/native-relic-ranks.ts'
 import {menuPhoto} from './menu-photo.ts'
 import {toolPhoto} from './tool-photo.ts'
 import type {IslandId} from '../world/islands.ts'
@@ -42,7 +44,7 @@ export function toolGuide(id:Tool,stock:Stock){
  const key=String(id?order.indexOf(id)+1:0)
  return {name,label,desc,key,disabled,price}
 }
-export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool:Tool)=>void,guided=false,select?:EquipRare){
+export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool:Tool)=>void,guided=false,select?:EquipRare,rank:(id:IslandId)=>number=()=>1){
  const field=document.createElement('div')
  field.className='equip'
  field.innerHTML='<div class="shelfTitle"><h3>손에 들 도구</h3></div><div class="toolSlots"></div><div class="toolHint" aria-live="polite"></div>'
@@ -62,7 +64,7 @@ export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool
   button.title=label+' · '+desc
   button.setAttribute('aria-label',button.title)
   button.innerHTML=(id?'':menuPhoto('wave'))+'<strong>'+label+'</strong><kbd>'+key+'</kbd>'
-  if(id)button.prepend(toolPhoto(id))
+  if(id){const relic=chosenRare(stock,id);button.prepend(relic?relicPhoto(relic,rank(relic)):toolPhoto(id))}
   if(guided&&id)button.insertAdjacentHTML('beforeend','<small>'+desc+'</small>')
   else if(disabled)button.insertAdjacentHTML('beforeend','<span>'+price+'마일</span>')
   button.onpointerenter=button.onfocus=()=>{hint.textContent=label+' · '+desc}
@@ -87,7 +89,8 @@ export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool
    const active=chosenRare(stock,tool)===id
    btn.setAttribute('aria-pressed',String(active))
    const base=options.find(([key])=>key===tool)![1]
-   btn.textContent=id?(active?'✓ ':'')+rarePlans[id].name+' · '+rarePlans[id].perk:base+'으로 돌아가기'
+   btn.textContent=id?(active?'✓ ':'')+rarePlans[id].name+' · '+rank(id)+'/10 단계 · 강화 피해 +'+relicBonus(rank(id))+' · '+rarePlans[id].perk:base+'으로 돌아가기'
+   if(id)btn.prepend(relicPhoto(id,rank(id)))
    btn.onclick=()=>{select?.(tool,id);host.closest('dialog')?.close()}
    shelf.append(btn)
   }

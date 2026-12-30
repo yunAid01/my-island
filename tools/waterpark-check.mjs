@@ -13,7 +13,7 @@ import {waterparkGoal,waterparkLadder,waterparkSlideEnd,waterparkDeck as deck} f
 // it never changes any real user's profile or bypasses the waterpark movement.
 const main=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 assert.ok(main.includes('renderer.setAnimationLoop(frame)'))
-const hook=`window.review={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},spot(){const a=players[active].root,b=a.getObjectByName('portrait-body'),arms=b.children.filter(v=>Math.abs(v.position.x)>.36&&Math.abs(v.position.x)<.39&&Math.abs(v.position.y-.81)<.01);return {x:a.position.x,y:a.position.y,z:a.position.z,pitch:b.rotation.x,stroke:arms.map(v=>v.quaternion.toArray()),park:!!scene.getObjectByName('seaside-waterpark')}}};renderer.setAnimationLoop(frame)`
+const hook=`window.review={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},spot(){const a=players[active].root,b=a.getObjectByName('portrait-body'),arms=b.children.filter(v=>Math.abs(v.position.x)>.36&&Math.abs(v.position.x)<.39&&Math.abs(v.position.y-.795)<.01);return {x:a.position.x,y:a.position.y,z:a.position.z,pitch:b.rotation.x,stroke:arms.map(v=>v.quaternion.toArray()),park:!!scene.getObjectByName('seaside-waterpark')}}};renderer.setAnimationLoop(frame)`
 const {outputFiles}=await build({stdin:{contents:main.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){
@@ -64,7 +64,7 @@ try{
    }
   }
   // Dry boardwalk -> deep pool -> visibly articulated swim -> dry boardwalk.
-  await move('left','x',-16.7,true)
+  await move('left','x',-16.7,true);await move('down','z',108,false)
   assert.ok((await spot()).y<deck.y-.3)
   await page.waitForFunction(()=>window.review.spot().pitch>.65)
   const stroke=await spot();await page.waitForFunction(a=>JSON.stringify(window.review.spot().stroke)!==JSON.stringify(a),stroke.stroke)
@@ -79,7 +79,7 @@ try{
   await page.waitForFunction(y=>window.review.spot().y<y,deck.y-.3)
   await page.waitForFunction(()=>window.review.spot().pitch>.65)
   // Swim from the splashdown point to the gate axis, back onto dry terrace.
-  await move('down','z',waterparkGoal.z-.1,false)
+  await move('up','z',waterparkGoal.z+.1,true)
   await move('right','x',-7.65,false)
   assert.ok(Math.abs((await spot()).y-deck.y)<.09)
   await page.screenshot({path:`.local-only/waterpark-return-${width}.png`})

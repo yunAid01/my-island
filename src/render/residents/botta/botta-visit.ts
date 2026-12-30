@@ -1,4 +1,5 @@
 import {bottaHomes,conversationBeat} from '../../../world/residents/botta/botta-village.ts'
+import {mountLivingClues} from '../dialogue/living-controls.ts'
 import type {Topic} from '../../../world/botta-talk.ts'
 import {finishLine,speakLine} from '../../talk-text.ts'
 export type Host=typeof bottaHomes[number]
@@ -19,7 +20,7 @@ export function visitCard(again:(h:Host)=>{lines:readonly string[],topics:readon
  #bottaVisit button:focus-visible{outline:3px solid #ac4a2c;outline-offset:2px}
  #bottaVisit p{margin:8px 0 12px;word-break:keep-all;line-height:1.5;font-size:15px}
  #bottaVisit button{box-shadow:none;padding:9px 14px;font-size:14px;background:#fffefa;color:#59342a}
- #bottaVisit .picks{display:flex;gap:7px}
+ #bottaVisit .picks,#bottaVisit .little-secrets{display:flex;gap:7px;flex-wrap:wrap}
  #bottaVisit .picks button{flex:1;background:#216958;color:white;padding:10px 4px;word-break:keep-all}
  #bottaVisit .turns{display:flex;gap:7px;margin-top:9px}
  #bottaVisit .turns button{flex:1}
@@ -27,7 +28,7 @@ export function visitCard(again:(h:Host)=>{lines:readonly string[],topics:readon
  #bottaVisit .picks button[aria-pressed=true]{background:#ad392a}
  @media(max-height:475px){#bottaVisit{padding:6px 12px}#bottaVisit p{margin:4px 0}#bottaVisit .turns{position:absolute;top:16px;right:104px;margin:0}#bottaVisit .turns button{flex:none;padding:9px 12px}}
  </style><div class="clapper"><h2 id="bottaTitle"></h2><button>닫기</button></div><small></small>
- <p aria-live="polite"></p><div class="picks"></div><div class="turns"><button type="button">이전</button><button type="button">다음</button></div>`
+ <p aria-live="polite"></p><div class="picks"></div><div class="little-secrets"></div><div class="turns"><button type="button">이전</button><button type="button">다음</button></div>`
  document.body.append(panel)
  const line=panel.querySelector('p')!,choices=panel.querySelector('.picks')!
  const [back,on]=[...panel.querySelectorAll<HTMLButtonElement>('.turns button')] as [HTMLButtonElement,HTMLButtonElement]
@@ -44,6 +45,7 @@ export function visitCard(again:(h:Host)=>{lines:readonly string[],topics:readon
   started=performance.now();length=speakLine(line,text);spoke()
  }
  function ask(topics:readonly Topic[]){
+  const extras=panel.querySelector<HTMLElement>('.little-secrets')!;extras.replaceChildren();mountLivingClues(extras,undefined,owner.id)
   choices.replaceChildren(...topics.map(topic=>{
    const pick=document.createElement('button')
    pick.textContent=topic[0];pick.setAttribute('aria-pressed','false')

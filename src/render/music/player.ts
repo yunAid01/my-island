@@ -1,3 +1,4 @@
+import {audioOutput} from '../audio-volume.ts'
 import {arrange} from '../../world/music/arrange.ts'
 import {nowPlaying,type MusicPlace} from '../../world/music/repertoire.ts'
 import {playNote,smallRoom} from './instruments.ts'
@@ -34,7 +35,7 @@ export function islandMusic(make:()=>AudioContext=()=>new AudioContext()){
     ctx=make()
     wall=ctx.createBiquadFilter();wall.type='lowpass';wall.frequency.value=9000
     const master=ctx.createGain();master.gain.value=musicLevel
-    wall.connect(master).connect(ctx.destination);room=smallRoom(ctx,wall)
+    wall.connect(master).connect(audioOutput(ctx,'music'));room=smallRoom(ctx,wall)
    }
    if(ctx.state!=='running'){void ctx.resume().catch(()=>{});return}
    const now=ctx.currentTime

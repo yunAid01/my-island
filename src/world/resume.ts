@@ -1,9 +1,20 @@
 import {ids,type Region} from './terrain.ts'
 import {walkingGround,landing} from './journey.ts'
+import {capeGap} from './homestead/capes.ts'
 import {toWorld} from './homestead/isle-frame.ts'
 import {worldReach} from './home-bounds.js'
 
 export type Spot={route?:number,zone:Region,seed:number,x:number,z:number,yaw:number}
+
+// Decks that players built are not up yet when a save is read: whoever left the
+// game out on one comes back on the beach beside it.
+function ashore(x:number,z:number){
+ for(let r=1;r<=12;r++)for(let i=0;i<24;i++){
+  const u=x+r*Math.sin(i*Math.PI/12),v=z+r*Math.cos(i*Math.PI/12)
+  if((walkingGround('home',0,u,v)??-9)>-1.2)return {x:u,z:v}
+ }
+ return undefined
+}
 
 export function readSpot(value:unknown):Spot|null{
  if(!value||typeof value!=='object'||Array.isArray(value))return null
@@ -13,7 +24,10 @@ export function readSpot(value:unknown):Spot|null{
  if(!Number.isFinite(walkingGround(zone,seed,x,z))){
   // Somebody who last stood on a home island before it moved is still there.
   const at=toWorld(x,z)
-  return zone==='home'&&at.x!==x&&Number.isFinite(walkingGround(zone,seed,at.x,at.z))?{zone,seed,...at,yaw}:null
+  if(zone!=='home')return null
+  const shore=capeGap(x,z)>-16?ashore(x,z):undefined
+  if(shore)return {zone,seed,...shore,yaw}
+  return at.x!==x&&Number.isFinite(walkingGround(zone,seed,at.x,at.z))?{zone,seed,...at,yaw}:null
  }
  return route===routeVersion&&zone!=='home'&&seed===0?{zone,seed,x,z,yaw,route}:{zone,seed,x,z,yaw}
 }

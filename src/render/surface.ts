@@ -109,7 +109,7 @@ export function surface(id:Region,mask?:T.DataTexture){
     float wob=.05*sin(p.x*1.9+sin(p.y*1.3))+.03*sin(p.y*4.1+p.x);
     float vent=1.56-length(lv)+wob;
     float seam=abs(sin(atan(lv.y,lv.x)*3.+.37*sin(landHeight*1.7)+wob*.5));
-    float channel=min((.123-seam)*length(lv)*.34,(landHeight-.37)*.6);
+    float channel=min(min((.123-seam)*length(lv)*.34,(landHeight-.37)*.6),(10.6-length(lv))*.12);
     ${mask?`channel-=.7*texture2D(trails,p/${trailExtent.toFixed(6)}+.5).g;`:''}
     float flow=max(vent,channel);
     float heat=smoothstep(-.012,.03,flow);

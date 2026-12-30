@@ -44,6 +44,12 @@ function shore(i:number,u:number,v:number){
  if(Math.abs(u)>100||Math.abs(v)>100)return 30-Math.hypot(u,v)
  return join(outline(layout[i]!,u,v),shores[i]!.gap(u,v),6)
 }
+// Compare both footprints in today's world frame. No saved coordinates move here.
+export const legacyCapeGap=(x:number,z:number)=>Math.max(...capes.map((c,i)=>outline(layout[i]!,x-c.x,z-c.z)))
+export function personalCapeContains(role:number,x:number,z:number,margin=0){
+ const c=capes[role]
+ return !!c&&Number.isFinite(x)&&Number.isFinite(z)&&shore(role,x-c.x,z-c.z)>2.4+Math.max(0,margin)
+}
 // Metres inside the shore of the nearest home island, negative at sea.
 export const capeGap=(x:number,z:number)=>Math.abs(x)<80?-99:Math.max(...capes.map((c,i)=>shore(i,x-c.x,z-c.z)))
 // The home island round a saved point, by where that island stood at first.

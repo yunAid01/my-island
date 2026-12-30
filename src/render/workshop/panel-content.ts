@@ -1,10 +1,13 @@
 import {fruitTrees} from '../../world/provisions.ts'
 import {memberWorld} from '../../world/house-lots.ts'
+import {localLavaDraft} from '../../world/fishing/lava-fishing.ts'
+import {ownsRod,rodSpec} from '../../world/fishing/gear/fishing-rods.ts'
 import {islandNow} from '../../island-time.ts'
 import {shopRow,cropPhotos} from './shop-row.ts'
 import {logBook} from '../../world/forage.ts'
 import {availability,recipes} from '../../world/workbench.ts'
-import {findFree,regionPlots,connectedField,fieldDirections,fieldExpansionCost,freeExpansionPlan,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
+import {bedRoom,onIslet} from '../../world/farming/home-beds.ts'
+import {findFree,connectedField,fieldDirections,fieldExpansionCost,freeExpansionPlan,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
 import {bedsPerField,fields} from '../../world/farming/fields.ts'
 import {fixedFieldScope} from '../../world/farming/field-access.ts'
 import {guestStorage,selectedWorld} from '../island-storage.ts'
@@ -25,7 +28,7 @@ export const meadowPage=6
 export const grovePage=7
 export const freePage=8
 type PanelInput={
-  ctx:Pick<Host,'onHome'|'active'|'region'|'variant'|'garden'|'profile'>,
+  ctx:Pick<Host,'onHome'|'active'|'region'|'variant'|'garden'|'profile'|'upgradeRemaining'>,
   panel:HTMLDialogElement,s:WorkshopState,owners:readonly string[],
   page:number,patch:number,seed:number,cell:number,treeKind:number,temporary:boolean,
   freeCell:Point|undefined,plots:WorkshopState['plots'],farmTime:()=>number,
@@ -46,13 +49,14 @@ export function renderWorkshopPanel(input:PanelInput){
   const action=p.crop<0?button('freeplant',produceName(seed)+' 심기',!s.seeds?.[seed])+button('freerestore','빈 밭을 잔디로 되돌리기'):
    phase===0?button('freewater','물 주기',!s.can):phase===3?button('freeharvest',produceName(p.crop)+' 수확 +20마일'):
     '<p>자라는 중 · '+Math.max(0,Math.ceil((p.watered+duration[p.crop]!-farmTime())/1000))+'초</p>'
+  const room=bedRoom(s.freePlots,p.region,p.seed,p),own=p.region==='home'&&onIslet(p)
   const connected=connectedField(s,p.region,p.seed,p).length
   const expansions=(Object.keys(fieldDirections) as FieldDirection[]).map(dir=>{
    const plan=freeExpansionPlan(s,p.region,p.seed,p,dir,freeObstacle)
    return button('freeexpand-'+dir,fieldDirections[dir].label+(plan?' · +'+plan.cells.length+'칸 · '+plan.cost+'마일':' · 확장 불가'),!plan)
   }).join('')
-  return '<p><b>내 텃밭</b> · '+names[ids.indexOf(p.region)]+'<br>이어진 농지 '+connected+'칸 · 이 섬 '+regionPlots(s,p.region,p.seed).length+'/12 · 전체 '+(s.freePlots?.length??0)+'/48</p>'+
-   personalHint+'<div class="seeds">'+choices+'</div><div>'+action+'</div>'+
+  return '<p><b>내 텃밭</b> · '+names[ids.indexOf(p.region)]+'<br>이어진 농지 '+connected+'칸 · '+(own?'내 섬':'이 섬')+' '+room.used+'/'+room.most+'칸</p>'+
+   (own?online?'<p>친구들도 볼 수 있지만, 돌보고 거두는 건 나만 할 수 있어요.</p>':'':personalHint)+'<div class="seeds">'+choices+'</div><div>'+action+'</div>'+
    '<section><h3>텃밭 확장하기</h3><p>밭의 바깥쪽 줄을 통째로 넓혀요. 기존 작물은 그대로 자라요. 한 칸 '+fieldExpansionCost+'마일.</p><div class="seeds">'+expansions+'</div><small>길·물·경사·다른 물건·한도·마일 부족 때문에 확장하지 못할 수 있어요.</small></section>'+
    '<small>씨앗과 물조리개는 본섬 상점에서 준비하세요. 작물을 심은 밭은 수확한 다음에만 잔디로 돌아가요.</small>'
  }
@@ -65,7 +69,7 @@ export function renderWorkshopPanel(input:PanelInput){
    const owner=online?(j?'개인 ':'공동 '):''
    return button('patch'+j,owner+name+(ripe?' ✓':''),patch===j)
   }).join('')
-  const hint=scope==='shared'?'벼를 고르면 내 연못밭으로 이동해. 과수원밭과 남쪽 들판에서도 키울 수 있어.':
+  const hint=scope==='shared'?'벼를 고르면 내 연못밭으로 이동해. 허수아비밭과 남쪽 들판에서도 키울 수 있어.':
    seed===rice?'벼에 물을 한 번 주면 2분 30초 후에 쌀을 수확할 수 있어.':'물은 한 번만 줘. 벼를 키우면 쌀을 얻어.'
   return (recovery?'<p><b>기존 풍차밭 정산</b> 새 네 명 공동 풍차밭과 별도 저장이에요. '+(recovery.draining?'기존 작물의 물주기·수확만 가능합니다.':'기존 작물은 그대로 보존됩니다.')+'</p>':'')+'<nav aria-label="텃밭 위치">'+tabs+'</nav><div>남쪽 들판 · '+(eastOpen(s)?'24칸':'12칸 · 확장 가능')+button('meadow','들판 가꾸기')+'</div><p>기본 밭은 씨앗이 무료야. '+(scope==='unavailable'?'공동 풍차밭 서버 연결이 필요합니다. 연결되기 전에는 이곳을 따로 심거나 수확할 수 없어요. ':scope==='shared'?(sharedTeam==='world'?'같은 월드의 친구와 동기화되는 공동 밭이에요. ':sharedTeam==='guests'?'손님끼리 동기화되는 공동 밭이에요. ':'주인끼리 동기화되는 공동 밭이에요. '):online?'개인 저장 밭이며 친구와 동기화되지 않아요. ':'')+hint+'</p><div class="seeds">'+crops.map((c,i)=>button('seed'+i,(i===seed?'✓ ':'')+c)).join('')+'</div>'+
    plots.slice(first,first+bedsPerField).map((p,j)=>{
@@ -88,7 +92,7 @@ export function renderWorkshopPanel(input:PanelInput){
     return '<div><span>'+plan.name+'<br><small>목재 '+plan.wood+'개 · '+plan.miles+'마일</small></span>'+
      button('craft-'+plan.id,reason||'만들기',!!reason)+'</div>'
    }).join('')+
-   '<small role="status">첫 목재는 꾸익 섬 항구의 첫 항해 꾸러미에서 얻을 수 있어요.</small>'
+   '<small role="status">첫 목재는 리스항구의 첫 항해 꾸러미에서 얻을 수 있어요.</small>'
   if(page===0)return field()
   if(page===1){
    if(!ctx.onHome()){
@@ -107,14 +111,14 @@ export function renderWorkshopPanel(input:PanelInput){
   if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','내 섬 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
    owners.map((owner,j)=>{
     if(memberWorld()&&j!==ctx.active())return ''
-    const level=s.levels[j]!,cost=upgradeCost(level),done=level===3
+    const level=s.levels[j]!,cost=upgradeCost(level),done=level===3,pending=ctx.upgradeRemaining?.(j)
     const current=houseSizes[level]!,next=houseSizes[level+1]
     const need=[s.wood<cost.wood?'목재 '+(cost.wood-s.wood)+'개':'',s.miles<cost.miles?(cost.miles-s.miles)+'마일':''].filter(Boolean)
     const size=current.width+' × '+current.depth+(next?' → '+next.width+' × '+next.depth+' · '+next.area+' 추가':' · 최대 확장')
-    const budget=done?'완공':'목재 '+cost.wood+'개 · '+cost.miles+'마일'+(need.length?'<br><em>'+need.join(' · ')+' 부족</em>':'')
+    const budget=pending!==undefined?'공사 중 · '+Math.ceil(pending/60000)+'분 남음':done?'완공':'목재 '+cost.wood+'개 · '+cost.miles+'마일'+(need.length?'<br><em>'+need.join(' · ')+' 부족</em>':'')
     return '<div class="buildCard"><span><b>'+owner+' · '+level+'단계'+'</b><br>'+size+'<br><small>'+budget+'</small></span><span>'+
      button('visit'+j,'집 보기')+
-     (done?'':button('upgrade'+j,'증축',!!need.length))+'</span></div>'
+     (done?'':button('upgrade'+j,pending!==undefined?'공사 중':'증축',!!need.length||pending!==undefined))+'</span></div>'
    }).join('')
   return '<p>잡은 물고기는 판매할 때 마일리지 지급<br>누적 낚시 '+s.caught+'회 · 수확 '+s.harvested+'회</p>'+
    shopRow('worm','지렁이 × '+s.worms,button('bait0','5마일 구매',s.miles<5))+
@@ -126,11 +130,12 @@ export function renderWorkshopPanel(input:PanelInput){
   const id=ctx.region(),item=stores[id],owned=s.badges.includes(id)
   const supplies=[item.wood?'목재 '+item.wood+'개':'',item.worms?'지렁이 '+item.worms+'마리':''].filter(Boolean).join(' · ')
   panel.innerHTML='<section><b>'+item.name+'</b>'+button('close','닫기')+'</section>'+
-   '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+names[ids.indexOf(id)]+' 항구<br><strong>'+s.miles+' 마일</strong></span></div>'+
+   '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+(id==='home'?'리스항구':names[ids.indexOf(id)]+' 항구')+'<br><strong>'+s.miles+' 마일</strong></span></div>'+
    '<article><div><span>'+item.gift+' 배지<br><small>이 섬 한정 · 한 번만 구매</small></span>'+button('gift',owned?'수집 완료':item.price+'마일 구매',owned||s.miles<item.price)+'</div>'+
    '<div><span>지렁이 한 마리<br><small>가방에 '+s.worms+'마리</small></span>'+button('bait','5마일 구매',s.miles<5)+'</div>'+
    '<div><span>'+item.pack+'<br><small>'+supplies+'</small></span>'+button('supply',item.cost+'마일 구매',s.miles<item.cost)+'</div>'+
    '<div><span>'+crops[item.crop]+' 매입<br><small>보유 '+s.stock[item.crop]+'개 · 한 개씩 판매</small></span>'+button('sell','+'+item.offer+'마일 판매',!s.stock[item.crop])+'</div></article>'+
+   (id==='lava'&&!ctx.profile&&localLavaDraft()?'<article><div><span>흑요석 내열 낚싯대<br><small>용암 물길 전용 · 불씨 대장간 한정</small></span>'+button('lava-rod',ownsRod(s,'lava')?'장착':'650마일 구매 · 장착',s.rodRack?.equipped==='lava'||!ownsRod(s,'lava')&&s.miles<rodSpec('lava').cost)+'</div></article>':'')+
    '<small>항구 배지 '+s.badges.length+' / '+ids.length+' · 목재 '+s.wood+'개 · 지렁이 '+s.worms+'마리</small>'+
    (temporary?'<p>이번 접속 동안만 저장돼요</p>':'')
   panel.querySelector<HTMLElement>('.portTitle')!.style.background='#'+colors[id].toString(16).padStart(6,'0')

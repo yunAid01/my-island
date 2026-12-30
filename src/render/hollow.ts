@@ -70,9 +70,9 @@ function opponents(scene:T.Object3D,id:Region){
  })
 }
 
-type Placement={scene:T.Scene,x:number,y:number,z:number,seed?:number,avatar?:string,wearing?:number,roam?:boolean,level?:Level,relic?:IslandId}
+type Placement={scene:T.Scene,x:number,y:number,z:number,seed?:number,avatar?:string,wearing?:number,roam?:boolean,level?:Level,relic?:IslandId,advanced?:boolean,rank?:number}
 export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
- const field=placement?.roam&&id!=='home'?fieldDuel(id,weapon,placement.level,placement.relic):undefined
+ const field=placement?.roam&&id!=='home'?fieldDuel(id,weapon,placement.level,placement.relic,placement.advanced,placement.rank):undefined
  const path=field?.pose
  const game=field??hollowRules(id,weapon)
  let walked=0
@@ -153,7 +153,7 @@ export function hollow(id:Region,role:number,weapon:Blade,placement?:Placement){
   const aim=Math.atan2(x-hx,z-hz)
   hero.root.rotation.set(-.188*flinch-.339*dodge-.47*Number(lose),
    (path?.yaw??lerp(1.092,aim,swing))-1.04*victory,.221*dodge-.128*flinch)
-  hero.animate(time,path?.walk??0,win,(path?.distance??0)-walked,weapon,placement?.relic)
+  hero.animate(time,path?.walk??0,win,(path?.distance??0)-walked,weapon,placement?.relic,undefined,placement?.rank)
   walked=path?.distance??0
   if(assault>=0&&assault<recovery)hero.strike(weapon,paced(assault,recovery))
   if(victory>0)hero.cheer(time,.27*Math.abs(sin(time*5))*victory,victory)

@@ -54,7 +54,17 @@ export function company({ scene, list, floor, solid, sea }) {
       for (const p of all) {
         if (p.busy || !p.body?.root.visible || Math.abs(p.at.y - at.y) > 2) continue;
         const dx = at.x - p.at.x, dz = at.z - p.at.z, d = Math.hypot(dx, dz); if (d >= ROOM) continue;
-        const out = ROOM - d, next = stride(at, (d > 0.01 ? dx / d : 1) * out, (d > 0.01 ? dz / d : 0) * out, floor, solid, sea); if (next) Object.assign(at, next);
+        // Prefer the shortest step. Check both sides when two residents share the gap.
+        const angle = Math.atan2(dz, dx);
+        for (let i = 0; i < 16; i++) {
+          const a = angle + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8;
+          const x = ROOM * Math.cos(a) - dx, z = ROOM * Math.sin(a) - dz;
+          if (Math.hypot(x, z) > ROOM + .01) continue;
+          const next = stride(at, x, z, floor, solid, sea);
+          if (!next || all.some(o => !o.busy && o.body?.root.visible && Math.abs(o.at.y-next.y)<=2 && Math.hypot(o.at.x-next.x,o.at.z-next.z)<ROOM-1e-6)) continue;
+          Object.assign(at, next);
+          return;
+        }
       }
     },
     show(yes) { if (!yes) { talking = null; for (const p of all) if (p.body) p.body.root.visible = p.soft.visible = false; } },

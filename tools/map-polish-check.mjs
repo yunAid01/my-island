@@ -9,9 +9,9 @@ import {ids} from '../src/world/terrain.ts'
 // Check the actual walk targets in both map scales, including the exchange
 // and all five coastal stations. Only the historical fixture has 15 places.
 const destinations=[
- 'market','florist','friends','cafe','mileageShop','furniture','tailor','pets','exchange','mineshop','nursery','myHome',
+ 'market','florist','works','friends','cafe','mileageShop','furniture','tailor','pets','exchange','mineshop','nursery','myHome',
  'waterpark','hillPark','stage','barbecue','mine','aquarium','garden','insectarium','botta','fir',
- 'station','fishingStore','boatclub','hillPier','garage','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather'
+ 'station','frontPort','fishingStore','boatclub','hillPier','garage','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather'
 ]
 const checkDestinations=async map=>assert.deepEqual(
  await map.locator('[data-walk]').evaluateAll(nodes=>nodes.map(b=>b.dataset.walk)),destinations)
@@ -86,7 +86,7 @@ try{
    assert.equal(await canvas.getAttribute('data-highlight'),'station')
    assert.equal(await map.locator('[data-walk=station]').getAttribute('data-map-highlight'),'true')
    if(width<500)await map.screenshot({path:'.local-only/home-map-touch-'+width+'.png'})
-   assert.equal(await map.locator('#islePicked span').textContent(),'꾸익역')
+   assert.equal(await map.locator('#islePicked span').textContent(),'언덕항구')
    assert.equal(await map.locator('#islePicked button').isEnabled(),true)
    await page.click('#isleScale')
    await checkDestinations(map)
@@ -100,7 +100,7 @@ try{
   await page.click('#atlasMap')
   const chart=page.locator('#chart')
   await chart.waitFor({state:'visible'})
-  assert.equal(await chart.locator('.routes button[data-id]').count(),ids.length)
+  assert.equal(await chart.locator('.routes button[data-id]').count(),ids.length+1)
   await chart.screenshot({path:'.local-only/route-map-'+suffix+'.png'})
   await chart.locator('[data-id=ice]').click()
   assert.equal(await chart.locator('[data-id=ice]').getAttribute('aria-pressed'),'true')

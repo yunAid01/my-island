@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {laterDesigner} from '../src/world/designer-clothes.ts'
 import {isleClothes} from '../src/world/far-isles/wares.ts'
 import {changeClothes,clothes} from '../src/world/player-clothes.ts'
 import {cutting,gradeSizes,seasonClothes,seasonOf,seasons} from '../src/world/season-clothes.ts'
@@ -10,7 +11,7 @@ import {openProfile} from '../src/render/profile.ts'
 // What a set costs, with crops counted at the price the island pays for them.
 const worth=o=>o.miles+o.wood*30+o.stock.reduce((sum,n,i)=>sum+n*prices.sale[i],0)
 test('twenty-five sets a season are added after the sets people already own',()=>{
- assert.equal(clothes.length,130+isleClothes.length);assert.deepEqual(clothes.slice(130),[...isleClothes])
+ assert.equal(clothes.length,130+isleClothes.length+laterDesigner.length);assert.deepEqual(clothes.slice(130),[...isleClothes,...laterDesigner])
  assert.deepEqual(clothes.slice(0,18).map(o=>o.id),['default','sailor','berry','apron','snow','star','blossom','honey','rain','surf','melon','lantern','acorn','witch','detective','ski','santa','deer'])
  assert.deepEqual(clothes.slice(18,118),[...seasonClothes])
  for(const s of seasons.keys())for(const [g,n] of gradeSizes.entries())assert.equal(seasonClothes.filter(o=>o.season===s&&o.grade===g).length,n)

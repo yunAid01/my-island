@@ -14,11 +14,12 @@ import {route} from '../src/world/footpath.ts'
 import {freeGround} from '../src/world/village-decor.ts'
 import {nurseryLayout,nurseryBlocked,yardCenter} from '../src/world/boksul-yard.ts'
 
-test('the shops line the road from the plaza to the pier, and the old street is an open lane west',()=>{
+test('the shops stand in one row along the shopping street, and the market lane stays open',()=>{
  const sites=[shops[0],tailorCenter,shops[1],town.pets]
  // Every doorstep is a few paces from the paving, and no shop crowds the next one.
- for(const s of sites)assert.ok(!inPlaza(s.x,s.z)&&[-6,-4,-2,0,2,4,6].some(dx=>homePath(s.x+dx,s.z+2.9)))
- assert.ok(sites.every((s,i)=>sites.every((q,j)=>i===j||Math.abs(s.x-q.x)>=9||Math.abs(s.z-q.z)>=6)))
+ for(const s of sites)assert.ok(!inPlaza(s.x,s.z)&&[-6,-4,-2,0,2,4,6].some(dx=>homePath(s.x+dx,s.z+3.6)))
+ assert.ok(sites.every((s,i)=>sites.every((q,j)=>i===j||Math.abs(s.x-q.x)>=5.8)))
+ assert.ok(sites.every(s=>Math.abs(s.z-shops[0].z)<.4))
  const pass=(x,z)=>ground('home',0,x,z)===0&&!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!campfireBlocked(x,z)&&!nearMeadow(x,z)&&!nearOrchard(x,z)
  for(let x=marketLane.left+.5;x<=marketLane.right-.5;x+=.5){
   assert.ok(pass(x,marketLane.z),`street ${x}`)

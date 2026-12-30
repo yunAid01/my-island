@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark"><title>죽전의 숲 관리실</title>
+<style nonce="{{nonce}}">/*admin.css*/</style></head><body>
+<header><h1>죽전의 숲 관리실</h1><p id="fresh" role="status"></p><button id="leave" type="button" class="quiet" hidden>나가기</button></header>
+<form id="gate" hidden><h2>주인만 들어올 수 있어요</h2><p>게임에서 쓰는 내 이름과 개인 암호를 넣어 주세요. 게임 접속은 끊기지 않아요.</p>
+<label for="login">내 이름 또는 아이디</label><input id="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+<label for="secret">내 개인 암호</label><input id="secret" type="password" autocomplete="current-password" maxlength="128" required>
+<button type="submit">들어가기</button><p id="gateNote" role="alert"></p></form>
+<main id="board" hidden>
+<section id="verdict" aria-live="polite"><span id="verdictMark" aria-hidden="true"></span><div><h2 id="verdictTitle"></h2><ul id="verdictWhy"></ul></div></section>
+<div id="tiles"></div>
+<div id="columns"><div>
+<section><h2>지금 누가 있나요</h2><div id="people"></div></section>
+<section><h2>서버 상태</h2><ul id="health" class="rows"></ul></section>
+</div><div>
+<section><h2>오류</h2><div id="errors"></div></section>
+<section><h2>백업</h2><p class="hint">누가 접속한 날에는 하루 한 번 저절로 백업돼요. 자동 백업은 최근 14개, 직접 만든 것과 되돌리기 직전 것은 10개씩 남아요.</p>
+<button id="makeBackup" type="button">지금 백업하기</button><p id="backupNote" role="status"></p><div id="backups"></div></section>
+<section><h2>최근 기록</h2><div id="events"></div></section>
+</div></div></main>
+<dialog id="restore"><form><h2>백업으로 되돌리기</h2><p id="restoreFrom"></p>
+<label for="restoreWorld">어느 월드</label><select id="restoreWorld"></select>
+<label for="restoreWho">누구</label><select id="restoreWho"></select>
+<p class="warn">고른 곳은 백업한 때의 모습으로 바뀌고, 그 뒤에 한 일은 사라져요. 해당하는 사람의 게임은 바로 끊겨요. 되돌리기 직전 모습은 저절로 한 번 더 백업돼요.</p>
+<label for="restorePhrase">확인을 위해 아래 글자를 그대로 적어 주세요<br><b id="restoreWords"></b></label><input id="restorePhrase" autocomplete="off">
+<p id="restoreNote" role="alert"></p><div class="pair"><button type="button" class="quiet" id="restoreCancel">그만두기</button><button type="submit" id="restoreGo" class="danger" disabled>되돌리기</button></div></form></dialog>
+<script nonce="{{nonce}}">/*admin.js*/</script></body></html>

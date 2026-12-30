@@ -5,19 +5,23 @@ import {craftOrder,ownsWatercraft,watercraft,watercraftSwell,type Watercraft,typ
 import {clubBerths,clubDock} from '../world/watercraft-site.ts'
 import {clubGangwayModel} from './watercraft-gangway.ts'
 import {watercraftModel} from './watercraft-model.ts'
+import {personalVessel} from './personal-vessels.ts'
+import {selectedWater,transportEnabled,variantDockShift} from '../world/local-transport.ts'
+import type {PersonalCraft} from '../world/personal-fleet.ts'
 import {yard} from './boat-form.ts'
 import {wallSign} from './shop-room.ts'
 // Your fleet rides at its lines on the club's floating dock. The next boat
 // waits there too, with its price on a buoy.
 const near=48,order=['raft','motorboat','yacht','banana'] as const
-export function watercraftMooring(home:T.Object3D,state:()=>{miles:number,watercraft?:WatercraftKit}){
+export function watercraftMooring(home:T.Object3D,state:()=>{miles:number,watercraft?:WatercraftKit},role:()=>number=()=>0){
  const root=new T.Group();root.name='watercraft-mooring'
  root.position.set(0,tideLine/rise,0);root.scale.set(1/span,1/rise,1/span);home.add(root)
- const fleet=new Map<Watercraft,T.Object3D>(),tags=new Map<Watercraft,T.Object3D>()
+ const fleet=new Map<Watercraft,T.Object3D>(),looks=new Map<Watercraft,PersonalCraft>(),hulls=new Map<PersonalCraft,T.Object3D>(),tags=new Map<Watercraft,T.Object3D>()
  let lines:T.Object3D|undefined,wait=0
- function berth(id:Watercraft){
+ function berth(id:Watercraft,look:PersonalCraft=id){
   let boat=fleet.get(id)
-  if(!boat){boat=watercraftModel(id).root;const {x,z,yaw}=clubBerths[id];boat.position.set(x,0,z);boat.rotation.y=yaw;root.add(boat);fleet.set(id,boat)}
+  if(boat&&looks.get(id)!==look){boat.removeFromParent();boat=undefined}
+  if(!boat){boat=hulls.get(look);if(!boat){boat=look===id?watercraftModel(id).root:personalVessel(look).root;hulls.set(look,boat)}const {x,z,yaw}=clubBerths[id];boat.position.set(x,0,z);boat.rotation.y=yaw;root.add(boat);fleet.set(id,boat);looks.set(id,look)}
   return boat
  }
  function tag(id:Watercraft){
@@ -60,11 +64,12 @@ export function watercraftMooring(home:T.Object3D,state:()=>{miles:number,waterc
   lines??=moor()
   const own=state(),next=craftOrder.find(id=>!ownsWatercraft(own,id))
   // One hull is laid per visit of the clock, never four in a single frame.
-  if(t>wait){const missing=craftOrder.find(id=>!fleet.has(id)&&(ownsWatercraft(own,id)||id===next));if(missing){berth(missing);wait=t+.12}}
+  if(t>wait){const look=(id:Watercraft)=>transportEnabled(own)?selectedWater(own,role(),id):id;const missing=craftOrder.find(id=>(!fleet.has(id)||looks.get(id)!==look(id))&&(ownsWatercraft(own,id)||id===next));if(missing){berth(missing,look(missing));wait=t+.12}}
   for(const [id,boat] of fleet){
    boat.visible=ownsWatercraft(own,id)||id===next
    const {x,z,yaw}=clubBerths[id],heavy=id==='yacht'?.45:id==='motorboat'?.75:1
    boat.position.y=watercraftSwell(x*3,z*3,t)*.5*heavy
+   boat.position.z=z+variantDockShift(looks.get(id)??id)
    boat.rotation.set(.028*heavy*Math.sin(t*1.15+x),yaw+.025*Math.sin(t*.33+z),.035*heavy*Math.sin(t*1.42+z))
   }
   if(next)tag(next)

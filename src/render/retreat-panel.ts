@@ -1,110 +1,27 @@
-import {islandNow} from '../island-time.ts'
-import {forgeMenu} from './forge-menu.ts'
-import {chosenRare} from '../world/rare-weapons.ts'
-import {forgeSite,forgeBlocked,nearForge,type ForgeSite} from '../world/forge-site.ts'
-import {gateMenu} from './gate-menu.ts'
-import type {Level} from '../world/attack-marks.ts'
-import {skylineSite,skylineBlocked,type SkylineSite} from '../world/skyline.ts'
-import {seatNames} from './island-storage.ts'
-import {ground} from '../world/journey.ts'
-import {nearRetreat,retreatBlocked,retreatSites,type RetreatSites} from '../world/retreat-sites.ts'
-import type {WebGLRenderer,Object3D,Scene} from 'three'
-import type {Region} from '../world/terrain.ts'
-import {isWeapon, type Tool} from '../world/equipment.ts'
-import {retreats,retreatStage,retreatPrice,retreatRewards,type Retreat,type RetreatAction} from '../world/retreat.ts'
-import {farmContact} from '../world/farm-motion.ts'
-import type {workshop} from './workshop.ts'
-import type {retreatStore} from './retreat-store.ts'
-import {retreatScenery} from './retreat-view.ts'
-import type {hollow} from './hollow.ts'
+import { css } from './retreat-style.ts'
+import { nativeRoutePanel } from './gear-dungeon/native-route-panel.ts'
+import { lootToken } from '../world/local-monster-loot.ts'
+import { islandNow } from '../island-time.ts'
+import { forgeMenu } from './forge-menu.ts'
+import { chosenRare } from '../world/rare-weapons.ts'
+import { forgeSite,forgeBlocked,nearForge,type ForgeSite } from '../world/forge-site.ts'
+import { gateMenu } from './gate-menu.ts'
+import type { Level } from '../world/attack-marks.ts'
+import { skylineSite,skylineBlocked,type SkylineSite } from '../world/skyline.ts'
+import { seatNames } from './island-storage.ts'
+import { ground } from '../world/journey.ts'
+import { nearRetreat,retreatBlocked,retreatSites,type RetreatSites } from '../world/retreat-sites.ts'
+import type { WebGLRenderer,Object3D,Scene } from 'three'
+import type { Region } from '../world/terrain.ts'
+import { isWeapon,type Tool } from '../world/equipment.ts'
+import { retreats,retreatStage,retreatPrice,retreatRewards,type Retreat,type RetreatAction } from '../world/retreat.ts'
+import { farmContact } from '../world/farm-motion.ts'
+import type { workshop } from './workshop.ts'
+import type { retreatStore } from './retreat-store.ts'
+import { retreatScenery } from './retreat-view.ts'
+import type { hollow } from './hollow.ts'
 
 type Island=Exclude<Region,'home'>
-const css=`
-body:has(#retreat[open]) #game>:not(canvas){visibility:hidden}
-#retreat::backdrop{background:none}
-#retreat{position:fixed;inset:0;margin:0;border:none;background:transparent;color:#fff9e8;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;user-select:none;touch-action:manipulation;--x:max(10px,3vw,env(safe-area-inset-left),env(safe-area-inset-right));--ink:#1f3840;--paper:#fff9e7}
-#retreat[open]{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(2.8vh,env(safe-area-inset-top)) var(--x) max(3.8vh,env(safe-area-inset-bottom))}
-#retreat .top,#retreat .commands,#retreat .meters{display:flex;gap:10px;align-items:center}
-#retreat .top{width:100%;justify-content:space-between}
-#retreat .meters,#retreat .hint{background:#19313feb;box-shadow:0 4px 15px #18272926}
-#retreat button{color:var(--ink);font-size:16px;font-weight:800;box-shadow:0 4px #82674766,0 6px 16px #19171627;min-height:44px;background:var(--paper);white-space:nowrap;flex:none}
-#retreat button:active{translate:0 2px;box-shadow:0 2px #59392544}
-#retreat button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-#retreat .bottom{display:grid;justify-items:center;gap:12px;max-width:100%}
-#retreat .hint{border-radius:18px;padding:7px 18px;font-size:14px;text-align:center;word-break:keep-all}
-#retreat .hint:empty{display:none}
-#retreat .commands{max-width:100%}
-#retreat .commands button{padding:11px 18px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:9px;text-align:left;min-width:145px}
-#retreat .commands span{display:block;font-size:12px;font-weight:650;margin-top:2px}
-#retreat .commands svg{width:27px;height:27px;flex:none}
-#retreat .commands .dodge{background:#106a59;color:white}
-#retreat .commands .attack{background:#934231;color:#fff7de}
-#retreat .attack span{color:#ffe2ad}
-#retreat .commands button:disabled{color:#47584f;background:#e4e5d6;cursor:default;box-shadow:0 2px #614e3554}
-#retreat .meters{padding:11px 16px;flex:1;max-width:660px;border-radius:19px}
-#retreat .meter{flex:1;min-width:0}
-#retreat .meter span{display:block;font-size:13px;white-space:nowrap}
-#retreat .meter:last-child{text-align:right}
-#retreat progress{width:100%;height:9px;display:block;appearance:none;background:#101f27;border:none;border-radius:9px;overflow:hidden;margin-top:5px;accent-color:#66dfad}
-#retreat progress::-webkit-progress-bar{background:#101f27}
-#retreat progress::-webkit-progress-value{background:#66dfad}
-#retreat .meter:last-child progress::-webkit-progress-value{background:#ff856a}
-#retreat .wave{color:var(--accent);font-size:15px;white-space:nowrap}
-@media(max-width:800px),(max-height:480px){
- #retreat .commands,#retreat .top,#retreat .meters{gap:7px}
- #retreat .commands button{min-width:0;padding:9px 12px;gap:6px;border-radius:13px}
- #retreat button{font-size:14px;padding:9px 13px}
- #retreat .commands span{font-size:11px}
- #retreat .commands svg{width:22px;height:22px}
- #retreat .hint,#retreat .meter span{font-size:12px}
- #retreat .hint{padding:6px 12px}
- #retreat .bottom{gap:7px}
- #retreat .meters{padding:9px 12px}
-}
-@media(max-width:610px) and (orientation:portrait){
- #retreat .bottom{width:min(100%,380px)}
- #retreat .commands{display:grid;grid-template-columns:1fr 1fr;width:100%}
- #retreat .commands button{min-height:56px}
- #retreat .wave{font-size:12px}
- #retreat .meter span{font-size:11px}
- #retreat .meters{padding:10px 8px;gap:5px}
-}
-@media(max-height:480px){
- #retreat[open]{padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
- #retreat .commands button{min-width:102px;padding:6px 10px}
- #retreat .hint{padding:4px 12px}
-}
-@media(max-width:680px) and (orientation:landscape),(max-width:355px){
- #retreat .commands svg{display:none}
- #retreat .commands button{text-align:center;padding:6px 9px;min-height:46px}
- #retreat .meter span{font-size:10px}
- #retreat .meters{gap:4px}
- #retreat button{padding:8px}
-}
-#retreat .stick,#retreat .radar{position:absolute;display:grid;place-items:center;border-radius:50%;aspect-ratio:1;background:#16333f99;border:2px solid #fff9e7b0;box-shadow:0 3px 9px #18344138}
-#retreat .radar{width:clamp(58px,10vmin,93px);top:calc(max(2.8vh,env(safe-area-inset-top)) + 70px);right:var(--x);background:radial-gradient(circle,#23435580 41%,#fff9e780 42%,#183441bb 46%);pointer-events:none}
-#retreat .radar i{position:absolute;width:10px;height:10px;border-radius:50%;background:#ff6038;border:1.5px solid white;translate:-50% -50%}
-#retreat .radar i:last-child{background:#46f5b5}
-#retreat .stick{width:clamp(86px,23vmin,120px);bottom:max(3.8vh,env(safe-area-inset-bottom));left:var(--x);touch-action:none;cursor:grab}
-#retreat .stick b{display:grid;place-items:center;width:50%;aspect-ratio:1;border-radius:50%;background:var(--paper);box-shadow:0 3px #172d3960;color:#204453;font-size:11px}
-#retreat .stick[hidden],#retreat .radar[hidden]{display:none}
-#retreat .bottom{width:100%;pointer-events:none}
-#retreat .commands{justify-self:end;pointer-events:auto}
-#retreat .commands button{touch-action:none}
-@media(max-width:610px){
- #retreat .commands{width:calc(100% - clamp(96px,26vmin,135px));max-width:277px}
- #retreat .commands button{flex:1;gap:3px;padding:6px 5px}
- #retreat .commands span{font-size:10px}
- #retreat .commands svg{display:none}
- #retreat .hint{margin-bottom:clamp(26px,9vmin,48px)}
-}
-@media(max-height:480px){
- #retreat .hint{margin:0}
- #retreat .radar{top:66px}
- #retreat .stick{bottom:max(10px,env(safe-area-inset-bottom))}
-}
-`
-
 const icons={
  blade:'M3 21l6-6m-4-3 7 7m-5-5L17 4l4-1-1 5-10 10',
  shield:'M12 2 3 6c0 8 3 12 9 16 6-4 9-8 9-16L12 2Zm0 5v9'
@@ -215,7 +132,8 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  gift.hidden=true
  document.getElementById('use')!.before(gift)
  let id:Island,seed=0,sites:RetreatSites|undefined,view:ReturnType<typeof retreatScenery>|undefined
- let battle:ReturnType<typeof hollow>|undefined,finished=false
+ let battle:ReturnType<typeof hollow>|undefined,finished=false,clearToken=''
+ const route=nativeRoutePanel(panel,back,()=>({role:role(),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()}))
  let smith:ForgeSite|undefined
  let landmark:SkylineSite|undefined
  let prior:Retreat|undefined
@@ -252,7 +170,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   finished=true
   release()
   stick.hidden=radar.hidden=true
-  if(s.result==='win')act('win')
+  if(s.result==='win'){if(store.localAdventure()){text(hint,store.winDungeon(id,clearToken))}else act('win')}
   hit.set('다시 도전','난이도 선택')
   dash.set('나가기','포털 앞으로')
  }
@@ -270,14 +188,19 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  }
  function start(choice:Level,createBattle:typeof hollow){
   if(!sites)return
+  if(store.localAdventure()){menu.hide();level=choice;route.begin(id,choice,()=>startFight(choice,createBattle));return}
+  startFight(choice,createBattle)
+ }
+ function startFight(choice:Level,createBattle:typeof hollow){
+  if(!sites)return
   const weapon=tool()
   if(!isWeapon(weapon)){back();return}
   level=choice;menu.hide()
   ctx.reset()
   battle?.dispose()
   const {x,z}=sites.arena
-  battle=createBattle(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,level,relic:chosenRare(store.home(),weapon),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
-  finished=false
+  battle=createBattle(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,level,advanced:store.localAdventure(),relic:chosenRare(store.home(),weapon),rank:store.rank(chosenRare(store.home(),weapon)),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
+  finished=false;clearToken=lootToken('dungeon',id,role())
   release()
   stick.hidden=radar.hidden=false
   panel.setAttribute('aria-label',retreats[id].dungeon)
@@ -289,7 +212,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   status()
  }
  function back(){
-  smithy.hide()
+  route.hide();smithy.hide()
   menu.hide()
   release()
   battle?.dispose()
@@ -298,11 +221,12 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   ctx.reset()
  }
  panel.oncancel=e=>{e.preventDefault();back()}
- panel.onclose=()=>{if(!panel.open&&(battle||menu.active()||smithy.active()))back()}
+ panel.onclose=()=>{if(!panel.open&&(battle||menu.active()||smithy.active()||route.active()))back()}
  leave.onclick=back
  window.addEventListener('keydown',e=>{
   if(!panel.open)return
   e.stopImmediatePropagation()
+  if(route.active()){route.key(e);return}
   if(menu.active()||smithy.active()){
    if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()
    return
@@ -349,7 +273,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   update(region:Region,variant:number,t:number,farmAge:number){
    if(farmAge>=farmContact)prior=undefined
    if(view&&(region!==id||variant!==seed)){
-    if(battle||menu.active()||smithy.active())back()
+    if(battle||menu.active()||smithy.active()||route.active())back()
     view.dispose()
     view=sites=prior=landmark=smith=undefined
     gift.hidden=true
@@ -371,6 +295,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
     player.visible=false
     try{return smithy.draw(renderer,ctx.scene)}finally{player.visible=visible}
    }
+   if(route.active())return route.draw(renderer,t)
    if(menu.active())return menu.draw(renderer,ctx.scene)
    if(!battle)return false
    // Keep the walking actor parked at the gate and draw its combat rig inside the fence.

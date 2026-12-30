@@ -77,7 +77,7 @@ export async function checkPortal(browser,out='.'){
    if(key==='wood')home.wood=recipe.wood+4
    if(key==='miles')home.miles=recipe.miles+50
   }
-  const store=retreatStore({state:{retreats:{[id]:stats}},locked:()=>false},()=>0,{state:()=>home,save(){}})
+  const store=retreatStore({state:{retreats:{[id]:stats}},locked:()=>false},()=>0,{state:()=>home,save(){},adventureLoot:()=>false,relicRank:()=>1})
   let tool='sword',t=0
   const shell=retreatPanel(store,()=>0,()=>tool,{hold:type=>{tool=type},scene,player:()=>walk.root,reset(){},notice(){}})
   function step(dt){

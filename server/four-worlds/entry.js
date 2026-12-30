@@ -5,6 +5,7 @@ import {gameFile} from '../game-file.js'
 import {saveKey} from '../profile-token.js'
 import {issueVisit} from '../visit-ticket.js'
 import {fourWorlds} from '../../src/world/four-worlds.js'
+import {noteEntry,noteFailure} from '../admin/note.js'
 import {fourRpc,transact} from './store.js'
 import {firstSave} from './save.js'
 import {loginAccount} from './names.js'
@@ -53,9 +54,10 @@ export async function enterFourWorld(req,res,world,rpc=fourRpc){
  if(!who)return res.status(401).end()
  try{
   const code=await gameFile(req,res),{status,member}=await signIn(key,world,who,rpc)
+  if(status!==429)await noteEntry(key,status===200?'enter':'denied',who.login,world,req)
   if(status!==200){res.removeHeader?.('Content-Encoding');if(status===429)res.setHeader('Retry-After','600');return res.status(status).end()}
   for(const [name,value] of Object.entries({World:world,Role:String(member.role),Account:member.account,Profile:issueFour(key,member),
    Room:roomTopic(key,world),Hunt:'1','Personal-Farm':'1',Visit:issueVisit()}))if(value)res.setHeader('X-Island-'+name,value)
   return res.status(200).end(code)
- }catch{res.removeHeader?.('Content-Encoding');return res.status(503).end()}
+ }catch(error){await noteFailure(key,error);res.removeHeader?.('Content-Encoding');return res.status(503).end()}
 }

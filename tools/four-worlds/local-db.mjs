@@ -19,7 +19,11 @@ export async function localDatabase(){
   try{
    const r=await db.query(`select public.${name}(${args(b)}) as v`,Object.values(b).map(v=>v!==null&&typeof v==='object'?JSON.stringify(v):v))
    return {ok:true,json:async()=>r.rows[0].v}
-  }catch(e){console.error(name,e.message);return {ok:false,status:400}}
+  }catch(e){
+   // The admin functions may not be installed, which the real service answers with 404.
+   if(/function .* does not exist/.test(e.message))return {ok:false,status:404}
+   console.error(name,e.message);return {ok:false,status:400}
+  }
  }
  Object.assign(process.env,{VERCEL_ENV:'production',ISLAND_PASS:'0123456789abcdef',ISLAND_SAVE_KEY:saveKeyHex})
  return {db,installed:shown.at(-1).rows[0]}

@@ -6,6 +6,8 @@ import {westStation} from './west-station.ts'
 import {stationTreeMap,westStationLayout} from './station-layout.ts'
 import {coastDescent,descentGround,descentRailGap,descentShape,parkBlocked,parkReserved} from './hill-park.ts'
 import {smooth} from '../smooth.ts'
+import {shoulderGround,shoulderRise} from './hill-shoulder.ts'
+import {slopeGround} from './hill-slope.ts'
 import {cascadeBlocked} from './cascade-footprint.ts'
 import {crossing,crossingY,isletRise,nearCrossing,onIslet,onTower,towerGround,towerWall} from './lighthouse.ts'
 
@@ -56,7 +58,8 @@ function cliffGuards():CliffGuard[]{
   if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.3)continue
   for(const to of [...alongRim(last,p),p]){
    const from=last,[u,v]=from;last=to
-   if(descentRailGap(u,v)||descentRailGap(...to)||Math.max(v,to[1])>-73&&Math.abs(u)<37||
+   // West of the park the edge runs on along the shoulder of the hill.
+   if(u<-36&&Math.max(v,to[1])>-83||descentRailGap(u,v)||descentRailGap(...to)||Math.max(v,to[1])>-73&&Math.abs(u)<37||
     u>50&&Math.min(Math.abs(v-crossing.z),Math.abs(to[1]-crossing.z))<crossing.half+.5)continue
    segments.push({from,to,north:Math.max(v,to[1])<=-132})
   }
@@ -112,7 +115,7 @@ export function highlandShape(x:number,z:number,h:number,level:number){
  h+=(Math.max(h,-.45)-h)*sand
  // Blend the short level landing at the top step into the hill.
  const landing=smooth(4,1.8,Math.abs(x-stairs.x))*smooth(3,.4,Math.abs(z-stairs.top))
- return descentShape(x,z,h+(level-h)*Math.max(landing,smooth(4.4,.2,out)))
+ return descentShape(x,z,h+(level-h)*Math.max(landing,smooth(4.4,.2,out),shoulderRise(x,z)))
 }
 // Floor of the stairs, the tower and the open hill; null is a wall or an edge,
 // and undefined leaves the question to the rest of the island.
@@ -121,6 +124,8 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  if(steps!==undefined)return steps
  const descent=descentGround(x,z)
  if(descent!==undefined)return descent
+ const slope=slopeGround(x,z)
+ if(slope!==undefined)return slope
  if(z>stairs.bottom||x<-70||x>112)return undefined
  const side=Math.abs(x-stepCentre(z))
  if(z>stairs.top&&side<stairs.half+.55){
@@ -131,6 +136,8 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  const deck=crossingY(x,z)
  if(deck!==undefined)return deck===null?null:highlandLevel+deck
  if(onIslet(x,z))return highlandLevel
+ const shoulder=shoulderGround(x,z,terrain)
+ if(shoulder!==undefined)return shoulder
  if(z>-62.5||x>70)return undefined
  const y=terrain()
  return y>6.1&&(z>-74&&Math.abs(x)<37||highlandOutside(x,z)<-1)?y:undefined

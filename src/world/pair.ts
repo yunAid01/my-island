@@ -26,17 +26,18 @@ import {validRoomKey,type RoomKey} from './indoor-presence.ts'
 import {validLooks,type Looks} from './wardrobe.ts'
 import {isWeapon,isTool,type Tool} from './equipment.ts'
 import {fish} from './fishing.ts'
-import {insects} from './insects.ts'
+import {insects,bugSpec} from './insects.ts'
+import {validLoose} from './pet-home/loose.ts'
 import {airtime,jumpHeight} from './moon.ts'
 import {isPlay} from './play.ts'
 import {ids,type Region} from './terrain.ts'
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
 export type Pose={go?:Going,homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,hammerPower?:number,game?:Game,
- rail?:true,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,hair?:Hair,snack?:Snack,daycare?:PetId[],crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,siru?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+ rail?:true,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,hair?:Hair,snack?:Snack,daycare?:PetId[],loose?:number,crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,siru?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>isSeat(n)
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
-const roomFields=new Set(['go','carpool','role','zone','room','park','avatar','hair','snack','daycare','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','game','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
+const roomFields=new Set(['go','carpool','role','zone','room','park','avatar','hair','snack','daycare','loose','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','game','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -62,7 +63,7 @@ export function publicPose(p:Pose):Pose{
   ...(validOutfits(p.petOutfits??p.companionLooks,role%2)?{companionLooks:{...(p.petOutfits??p.companionLooks)}}:{}),
   ...(validPetJewels(p.companionJewels,role%2)?{companionJewels:{...p.companionJewels}}:{}),
   ...(validPetWear(p.companionWear,role%2)?{companionWear:{...p.companionWear}}:{}),...(validPetTrail(p.companionTrail)?{companionTrail:p.companionTrail}:{}),...(validSiruSet(p.siru)?{siru:p.siru}:{}),
-  ...(validEnrollment(p.daycare,role)?{daycare:[...p.daycare]}:{}),
+  ...(validEnrollment(p.daycare,role)?{daycare:[...p.daycare]}:{}),...(validLoose(p.loose)?{loose:p.loose}:{}),
   ...(validOutfit(p.hat)?{hat:p.hat}:{}),
   ...(p.vehicle?{vehicle:p.vehicle}:{}),...(p.wearing&&validOutfit(p.wearing)?{wearing:p.wearing}:{})}
 }
@@ -94,7 +95,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(!validPlay(p))return null
  if(p.snack!==undefined&&(!canSnack(p)||!validSnack(p.snack)))return null
  if(p.crop!==undefined&&(p.action!=='harvest'||!validHarvestCrop(p.crop)))return null
- if(p.daycare!==undefined&&!validEnrollment(p.daycare,p.role))return null
+ if(p.daycare!==undefined&&!validEnrollment(p.daycare,p.role)||p.loose!==undefined&&!validLoose(p.loose))return null
  if(p.companionLooks!==undefined&&!validOutfits(p.companionLooks,p.role%2))return null
  if(p.companionJewels!==undefined&&!validPetJewels(p.companionJewels,p.role%2)||p.companionWear!==undefined&&!validPetWear(p.companionWear,p.role%2)||p.companionTrail!==undefined&&!validPetTrail(p.companionTrail))return null
  if((p.visiting!==undefined&&(p.zone!=='home'||!Number.isInteger(p.visiting)||p.visiting<0||p.visiting>=residents.length))||
@@ -108,7 +109,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
   (p.looks!==undefined&&!validLooks(p.looks))||
   (p.jump!==undefined&&(p.zone!=='moon'||!Number.isFinite(p.jump)||p.jump<0||p.jump>=airtime))||
   (p.fall!==undefined&&typeof p.fall!=='boolean')||
-  (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)||p.fishing.insect!==undefined&&p.zone!=='home'))||
+  (p.fishing!==undefined&&(p.action!=='fish'||!validFishing(p.fishing)||p.fishing.insect!==undefined&&p.zone!==(bugSpec(p.fishing.insect)?.region??'home')))||
   (p.garden!==undefined&&(!Number.isSafeInteger(p.garden)||p.garden<0))||
   (p.plot!==undefined&&(!Number.isInteger(p.plot)||p.plot<0||p.plot>3))||
   (p.tool!==undefined&&!isTool(p.tool))||(p.trip!==undefined&&!validTrip(p.trip,p.role))||![...ids,'room','travel'].includes(p.zone)||!Number.isInteger(p.seed)||p.seed<0||p.seed>=100||

@@ -21,14 +21,22 @@ const sun=new T.DirectionalLight(0xffedcf,2);sun.position.set(-30,50,-50);scene.
 const grass=new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshStandardMaterial({color:0xa5c478}));grass.rotation.x=-Math.PI/2;grass.position.set(-10,6.9,-110);scene.add(grass)
 const time=groupRunTiming(clubStay*3)!.run+12,last=clubAt('taeyoung',time),lead=clubAt('beomjin',time),actor=friend(scene,false),team=newcomers(scene,()=>{},()=>{}),session=runJoinPilot(),button=document.querySelector('button')!
 const frame={seconds:time,x:last.x-3.8*Math.sin(last.yaw),z:last.z-3.8*Math.cos(last.yaw),home:true,solo:true,busy:false,emptyHand:true,movingAway:false}
+// Opt-in proof of the broadened join affordance alongside the LEADER.
+// The runtime chooses exactly one available position; no teleport on join.
+if(new URLSearchParams(location.search).has('nearLeader')){
+ for(const side of [1,-1]){
+  const x=lead.x+side*2.5*Math.cos(lead.yaw),z=lead.z-side*2.5*Math.sin(lead.yaw)
+  if(session.label({...frame,x,z})){frame.x=x;frame.z=z;break}
+ }
+}
 actor.root.position.set(frame.x,6.9,frame.z);actor.root.rotation.y=last.yaw
 function render(offset=0){
  frame.seconds=time+offset
  const on=session.update(frame)
  actor.animate(time+offset,1,false,1);const showing=playerRunFlagPilot(actor.root,time+offset,on)
  team.tick(actor.root.position,true,time+offset)
- const s=Math.sin(last.yaw),c=Math.cos(last.yaw),wide=innerWidth<innerHeight?1.65:1,cx=(lead.x+frame.x)/2,cz=(lead.z+frame.z)/2
- camera.position.set(cx+(s*12-c*9)*wide,6.9+5.6*wide,cz+(c*12+s*9)*wide);camera.lookAt(cx,8,cz);renderer.render(scene,camera)
+ const alongside=new URLSearchParams(location.search).has('nearLeader'),s=Math.sin(lead.yaw),c=Math.cos(lead.yaw),wide=innerWidth<innerHeight?2.65:1.15,cx=(lead.x+last.x)/2,cz=(lead.z+last.z)/2
+ camera.position.set(cx+(alongside?-c*13:s*12-c*9)*wide,6.9+4.6*wide,cz+(alongside?s*13:c*12+s*9)*wide);camera.lookAt(cx,8,cz);renderer.render(scene,camera)
  button.textContent=session.label(frame)??''
  const flag=actor.root.getObjectByName('dkrc-player-blue-flag'),socket=actor.root.getObjectByName('held-tool')!,leader=scene.getObjectByName('club-beomjin')?.getObjectByName('dkrc-running-cloth') as T.Mesh|undefined
  return {joined:on,showing,toolHidden:!socket.visible,gripError:flag?.getWorldPosition(new T.Vector3()).distanceTo(socket.getWorldPosition(new T.Vector3())),pos:actor.root.position.toArray(),mono:leader?.material.map===dkrcMonoTexture(),blueLogo:flag?.getObjectByName('dkrc-blue-cloth')?.material.map===dkrcMonoTexture(),tip:flag?.getObjectByName('dkrc-blue-cloth')?.geometry.getAttribute('position').getZ(0)}
@@ -40,7 +48,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,ar
 try{for(const [name,width,height] of [['pc',1100,720],['mobile',390,844]]){
  const p=await browser.newPage({viewport:{width,height}}),errors=[];p.on('pageerror',e=>errors.push(e.message))
  await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:'<body style="margin:0"><button style="position:absolute;bottom:40px;left:50%;transform:translateX(-50%);padding:12px;white-space:nowrap">...</button><script>'+js.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script></body>'}):r.abort())
- await p.goto('http://127.0.0.1:9318/?hillHamlet=4');await p.waitForFunction(()=>window.ready());const before=await p.evaluate(()=>window.render());assert.equal(before.joined,false)
+ await p.goto('http://127.0.0.1:9318/?hillHamlet=4'+(process.env.JOIN_NEAR_LEADER?'&nearLeader=1':''));await p.waitForFunction(()=>window.ready());const before=await p.evaluate(()=>window.render());assert.equal(before.joined,false);await p.screenshot({path:out+'/nearby-prompt-'+name+'.png'})
  await p.getByRole('button',{name:'DKRC 러닝 합류하기'}).click();const after=await p.evaluate(()=>window.render())
  assert.ok(after.joined&&after.showing&&after.toolHidden&&after.gripError<1e-8&&after.mono&&after.blueLogo);assert.deepEqual(after.pos,before.pos)
  await p.screenshot({path:out+'/join-'+name+'.png'})

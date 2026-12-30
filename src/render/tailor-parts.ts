@@ -1,3 +1,6 @@
+import {fitOutfit} from './outfit-framing.ts'
+import {previewRunningGear} from './running-gear-pilot.ts'
+import {drawnReady,drawnHere} from './avatar/arrive.ts'
 import {applyAvatar} from './player-avatar.ts'
 import * as T from 'three'
 import type {Profile} from './profile.ts'
@@ -63,9 +66,10 @@ export function mirror(host:HTMLElement){
  const stage=previewStage(520,520,{get:()=>player.root.rotation.y,set:turn})
  function turn(yaw:number){
   player.root.rotation.y=yaw
+  fitOutfit(player.root,camera)
   stage.render(scene,camera)
  }
- function show(owner:number,index:number,avatar?:string,hat?:number){
+ function show(owner:number,index:number,avatar?:string,hat?:number,gear=false){
   stage.mount(host)
   const role=seatRole(owner)
   if(player)player.root.visible=false
@@ -81,8 +85,10 @@ export function mirror(host:HTMLElement){
   applyAvatar(player.root,avatar)
   dressPlayer(player.root,index,hat)
   player.animate(.45,0,false)
+  previewRunningGear(player.root,gear)
   turn(-.14)
   const current=++revision
+  if(!drawnHere())void drawnReady.then(()=>{if(drawnHere()&&revision===current&&host.checkVisibility()){applyAvatar(player.root,avatar);player.animate(.45,0,false);turn(player.root.rotation.y)}})
   if(designerOf(clothes[index])?.designer==='runner')void designerLogoReady().then(ready=>{if(ready&&revision===current&&host.checkVisibility())stage.render(scene,camera)})
   // A dress that moves by itself keeps the mirror running while it is shown.
   cancelAnimationFrame(running)
@@ -131,7 +137,7 @@ export function samples(){
     const sample=outfitSample(i),band=(clothes[i] as SeasonOutfit).hat?.startsWith('tiara')
     crown.scale.set(band?1.3:1.6,.5,band?1.18:1.44);crown.visible=!designerOf(clothes[i])
     form.add(...sample.pieces)
-    try{stage.render(scene,camera);done.set(i,picture=stage.snapshot(144))}
+    try{fitOutfit(form,camera);stage.render(scene,camera);done.set(i,picture=stage.snapshot(144))}
     catch{queue=[];return}
     finally{form.remove(...sample.pieces);sample.dispose()}
    }

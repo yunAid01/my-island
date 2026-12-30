@@ -53,7 +53,7 @@ export function petVisitorsFrame({world,actor,peers,present,petVisitors,mode,wat
    owners.push({root,pets})
   }
   let playingPets:PetVisitor[]=[]
-  if(actor.root.parent===ferry.deck)world.followers.aboard(ferry.deck,petVisitors,time)
+  if(actor.root.parent===ferry.deck)world.followers.aboard(ferry.deck,petVisitors,time,'rail')
   else{
    if(actor.root.parent===scene&&walkClear(p.x,p.z)&&['walk','snack','wait','chop','build','depart','ferry'].includes(mode))addOwner(actor.root,petVisitors,watchPets)
    for(const peer of peers)if(present&(1<<peer.role)){

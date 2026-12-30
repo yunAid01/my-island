@@ -52,7 +52,8 @@ export class FishingChallenge{
  readonly maxStamina:number
  readonly start:number
  private stamina:number
- private hearts=3
+ readonly maxHearts=2
+ private hearts=this.maxHearts
  private status:ChallengeStatus='playing'
  private consumed:{key:number,time:number,center:number}|undefined
  private heartsTaken=new Set<number>()
@@ -70,7 +71,7 @@ export class FishingChallenge{
   this.speed=pace*(1-clamp(Number.isFinite(lineBonus)?lineBonus:0,0,.12))
   const seed=clamp(Number.isFinite(roll)?roll:0,0,.999999)
   const aim=clamp(Number.isFinite(precision)?precision:0,0,.014)
-  this.tolerance=Math.min(.048,(legend?.023:rare?.030:.040)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*.012+aim*.35)
+  this.tolerance=Math.min(.048,(legend?.021:rare?.027:.035)+clamp(Number.isFinite(rodBonus)?rodBonus:0,0,.72)*.012+aim*.35)
   this.perfectTolerance=Math.min(this.tolerance*.72,this.tolerance*.34+aim*.6)
   this.stamina=this.maxStamina=legend?22+Math.round(spirit*4):rare?14+Math.round(spirit*3):10+Math.round(spirit*2)
   this.seed=seed
@@ -82,9 +83,9 @@ export class FishingChallenge{
  // together, and none appears right under the fish as it turns round.
  sweep(section:number){
   const old=this.sweeps.get(section);if(old)return old
-  const n=fishingTargets.length,from=Math.abs(section%2)?0:1,roll=(k:number)=>chance(this.seed,60+section*31+k)
+  const n=fishingTargets.length,from=Math.abs(section%2)?0:1,roll=(k:number)=>chance(this.seed,10000+section*97+k)
   // Rarer fish leave fewer spots, and fewer of them carry a heart.
-  const count=(this.tier==='legend'?4:this.tier==='rare'?5:6)+Math.floor(roll(0)*3)
+  const count=(this.tier==='legend'?4:this.tier==='rare'?4:5)+Math.floor(roll(0)*(this.tier==='legend'?2:3))
   // Choosing from the gaps keeps every pick at least one empty place apart.
   const fakeCount=this.tier==='common'?1:2,total=count+fakeCount
   const places=Array.from({length:n-total},(_,i)=>i)
@@ -92,7 +93,8 @@ export class FishingChallenge{
   const lit=places.map((k,i)=>from+k+i),fakes:number[]=[]
   // Reserve separate, full-width red ovals; they never overlap an honest hit.
   for(let i=0;i<fakeCount;i++)fakes.push(lit.splice(Math.floor(roll(32+i)*lit.length),1)[0]!)
-  const golds=lit.filter((_,i)=>roll(20+i)<(this.tier==='legend'?.035:.3-.23*this.rarity)),made={lit,golds,fakes}
+  const eligible=lit.filter((_,i)=>roll(20+i)<(this.tier==='legend'?.025:this.tier==='rare'?.12-.07*this.rarity:.18-.12*this.rarity))
+  const golds=eligible.length?[eligible[Math.floor(roll(48)*eligible.length)]!]:[],made={lit,golds,fakes}
   this.sweeps.set(section,made);return made
  }
  private motion(elapsed:number){
@@ -131,8 +133,8 @@ export class FishingChallenge{
   if(s.ready&&s.key!==undefined){
    this.consumed={key:s.key,time:Math.max(0,now-this.start),center:s.center}
    const damage=1+Number(s.special)+Number(s.perfect)
-   // Hearts turn up at random, and each adds a chance without limit.
-   if(s.special){this.heartsTaken.add(s.key);this.hearts++}
+   // A rare gold restores at most one spent heart; full health still gets bonus damage.
+   if(s.special){this.heartsTaken.add(s.key);this.hearts=Math.min(this.maxHearts,this.hearts+1)}
    this.stamina=Math.max(0,this.stamina-damage)
    if(this.stamina===0){this.status='won';return 'won'}
    return s.special?'gold':s.perfect?'critical':'hit'

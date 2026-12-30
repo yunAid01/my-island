@@ -8,6 +8,7 @@ import {waterfall} from './waterfall.ts'
 import {skyFor} from './daylight.ts'
 import * as T from 'three'
 import {peaks,rim} from '../world/sky.ts'
+import {skyExpandedRadius} from '../world/expedition-expansion.ts'
 import {retreatSites,retreatReserved} from '../world/retreat-sites.ts'
 import {mesa} from './mesa.ts'
 import {batch,box,group,oval,shape} from './toys.ts'
@@ -28,18 +29,19 @@ export function skyGarden(parent:T.Object3D,seed:number){
  const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
  for(const [x,z,r,h] of peaks){
   const phase=seed*2.4+x+z
-  mesa(group(parent,x,h,z),r,phase,mask)
+  mesa(group(parent,x,h,z),r,phase,mask,{cx:x,cz:z,seed})
   const g=group(props,x,h,z)
   const reserved=(u:number,v:number)=>forgeReserved(forge,(x+u)*span,(z+v)*span,2.9)||roads.near((x+u)*span,(z+v)*span,3.4)||retreatReserved(retreat,(x+u)*span,(z+v)*span)||
    skylineReserved(landmark,(x+u)*span,(z+v)*span,3)
   const temple=x===-1||h>4,falls=temple||x===-8
   for(let j=0;j<r*13;j++){
-   const a=j*2.4,d=r*rim(a,phase)
+   const a=j*2.4,d=skyExpandedRadius(x,z,r,a,seed)
    if((falls||x===7&&z===5)&&Math.sin(a)>0&&Math.abs(Math.cos(a))<.27)continue
    const edge=group(g,d*Math.cos(a),-.12,d*Math.sin(a))
    if(reserved(edge.position.x,edge.position.z))edge.removeFromParent()
    const w=.18+rand()*.37
-   oval(edge,j%2?0x339465:0x79b944,0,0,0,w,w*.74,w)
+   // The land is stretched sideways, so the cushions are tall here to look round.
+   oval(edge,j%2?0x339465:0x79b944,0,.04,0,w*.62,w*1.35,w*.62)
    if(j%4===0){
     const len=3+rand()*8
     for(let k=0;k<len;k++)

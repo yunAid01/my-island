@@ -19,7 +19,7 @@ export function accountProfileCommand(body){
 // DB active_session checks canonical account/world/lease for each read/commit.
 // Existing browser revision is the GLOBAL asset revision. Each profile save
 // advances it plus the chosen local estate revision under one SQL transaction.
-export async function accountProfileTransaction(m,body,rpc){
+export async function accountProfileTransaction(m,body,rpc,includeEstate=false){
  const slot=accountWireSlot(m?.role)
  if(slot===null||!m||typeof m.nonce!=='string'||!accountProfileCommand(body))return result(400)
  let requested
@@ -53,7 +53,7 @@ export async function accountProfileTransaction(m,body,rpc){
    if(!saved)continue
    return result(200,{revision:saved.assetsRevision,state:combined})
   }
-  if(body.op==='load'||body.op==='load-existing')return result(200,{revision:assets.revision,state:combined})
+  if(body.op==='load'||body.op==='load-existing')return result(200,{revision:assets.revision,state:combined,...(includeEstate?{estateRevision:estate.revision}:{})})
   // A response lost after commit can be replayed without a second write.
   if(body.revision===assets.revision-1&&equal(body.state,combined))return result(200,{revision:assets.revision})
   if(body.revision!==assets.revision)return result(409,{code:'stale-profile'})

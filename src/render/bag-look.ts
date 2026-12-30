@@ -2,7 +2,7 @@ import {talkLook} from './talk-look.ts'
 // Shared paper, headings and focus cues. Full-screen scenes own their stage.
 export const bagMenus=['isleMap','chart','neighborPanel','questPages','graphicsPanel','avatarPicker','garage','islandTale','baitShop','playMenu','lifeCalendar',
  'fishBook','crewPanel','barberSalon','giftMenu','homeAquarium','marketMenu','marketInspect','exchangeMenu','mineMenu','petMenu','mailUnlock','local-emotion-pilot','together','mailDirections','nurseryMenu','barbecueMenu','tailorMenu','snackTray','pantry','carpoolPanel','travelMenus','parkCard','watercraftShop',
- 'whaleCollection','bottaVisit','onlineCardRoom','fairTable','postOffice','highStreet','studio'] as const
+ 'whaleCollection','bottaVisit','onlineCardRoom','strategyRoom','fairTable','postOffice','highStreet','studio'] as const
 const shell='html body dialog:is('+bagMenus.map(id=>'#'+id).join()+'):not(.at-table)'
 const cream='#fffaea',stone='#f3ead0',ink='#5f4636',leaf='#1f7d69',sun='#ffd66b'
 export const bagLook=talkLook+`
@@ -26,9 +26,8 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #chart#chart{border:0;overflow:hidden}
 #chart#chart#chart h2{color:#fff9df}
 #chart#chart .ocean{border-radius:0 0 46% 46%/0 0 9% 9%}
-#chart#chart #ferryPark{border:0}
-#chart#chart #board{background:${leaf}}
-#chart#chart :is(#look,#single,#cityTrain){background:${stone};color:${ink}}
+#chart#chart :is(#board,#parkTrain){background:${leaf}}
+#chart#chart :is(#look,#single){background:${stone};color:${ink}}
 /* Neighbours and vehicles: one stone each instead of ruled lines. */
 #neighborPanel#neighborPanel{padding:20px 22px}
 #neighborPanel#neighborPanel .neighborTitle{border:0;padding:0 10px 6px}

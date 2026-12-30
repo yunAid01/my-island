@@ -1,5 +1,7 @@
 import {act,blackjackValue,newRound,type CardMode,type Command,type Round,type Suit} from '../rules/standard-cards.ts'
-import {gemBot,gemGoal,gemPlay,gemStart,jokerFrom,jokerLoser,jokerNext,jokerOver,jokerPlay,jokerStart,jokerWinner,type GemState,type JokerState} from '../rules/fair-cards.ts'
+import {jewelBot} from '../rules/jewel-bot.ts'
+import {jewelGoal,jewelPlay,jewelScore,jewelStart,jewelView,jewelWinners,type JewelState} from '../rules/jewels.ts'
+import {jokerFrom,jokerLoser,jokerNext,jokerOver,jokerPlay,jokerStart,jokerWinner,type JokerState} from '../rules/fair-cards.ts'
 import {gostopBot,gostopLegal,gostopView,playGostop,startGostop,type GostopAction,type GostopState} from '../rules/gostop.ts'
 import {cardBot} from '../rules/bots.ts'
 import {settle,type Verdict} from './wager.ts'
@@ -15,16 +17,16 @@ export const standard=(mode:OnlineMode):mode is CardMode=>!['joker','matgo','gos
 export type Action='match'|'go'|'stop'|'shake'|'bomb'|'flip'|Command
 export type Move={command:Action,selection:number[],suit:Suit}
 export type PrivateGame={kind:'standard',round:Omit<Round,'random'>}|{kind:'joker',state:JokerState,turn:number}|{kind:'hwatu',state:GostopState}|
- {kind:'gems',state:GemState,turn:number,scores:number[],wins:number[],turns:number}
+ {kind:'gems',state:JewelState,turn:number,wins:number[],turns:number}
 
 export function deal(mode:OnlineMode,seats:number,rand:()=>number):PrivateGame{
- if(mode==='gems')return {kind:'gems',state:gemStart(seats,rand),turn:0,scores:Array<number>(seats).fill(0),wins:[],turns:0}
+ if(mode==='gems')return {kind:'gems',state:jewelStart(seats,rand),turn:0,wins:[],turns:0}
  if(mode==='joker'){const state=jokerStart(rand,seats);return {kind:'joker',state,turn:state.hands.findIndex(h=>h.length)}}
  if(mode==='matgo'||mode==='gostop')return {kind:'hwatu',state:startGostop(mode==='matgo'?2:3,rand)}
  const {random:_,...round}=newRound(mode,rand,seats)
  return {kind:'standard',round}
 }
-export const seatsOf=(g:PrivateGame)=>g.kind==='standard'?g.round.hands.length:g.kind==='gems'?g.scores.length:g.state.hands.length
+export const seatsOf=(g:PrivateGame)=>g.kind==='standard'?g.round.hands.length:g.kind==='gems'?g.state.wallets.length:g.state.hands.length
 export const turnOf=(g:PrivateGame)=>g.kind==='standard'?g.round.turn:g.kind==='hwatu'?g.state.turn:g.turn
 export const overOf=(g:PrivateGame)=>g.kind==='standard'?g.round.finished:g.kind==='joker'?jokerOver(g.state):g.kind==='gems'?g.wins.length>0:g.state.phase==='ended'
 const longest=400
@@ -42,12 +44,12 @@ export function move(g:PrivateGame,seat:number,c:Move,rand:()=>number):PrivateGa
   return c.command==='draw'&&jokerPlay(state,seat,only,rand)?{kind:'joker',state,turn:jokerOver(state)?seat:jokerNext(state,seat)}:null
  }
  if(g.kind==='gems'){
-  const state=structuredClone(g.state),won=c.command==='play'?gemPlay(state,seat,only):undefined
-  if(won===undefined)return null
-  const scores=g.scores.map((n,i)=>i===seat?n+won:n),turns=g.turns+1,best=Math.max(...scores)
+  const state=structuredClone(g.state),done=c.command==='play'?jewelPlay(state,seat,c.selection):undefined
+  if(done===undefined)return null
+  if(!done)return {...g,state}
   // Everyone gets the same number of turns before the points are counted.
-  const over=seat===scores.length-1&&best>=gemGoal||state.market.every(i=>i<0)||turns>=longest
-  return {kind:'gems',state,turn:over?seat:(seat+1)%scores.length,scores,turns,wins:over?scores.flatMap((n,i)=>n===best?[i]:[]):[]}
+  const n=state.wallets.length,turns=g.turns+1,over=seat===n-1&&state.wallets.some((_,i)=>jewelScore(state,i)>=jewelGoal)||turns>=longest
+  return {kind:'gems',state,turn:over?seat:(seat+1)%n,turns,wins:over?jewelWinners(state):[]}
  }
  const [card=-1,match]=c.selection,type=c.command
  const action:GostopAction|null=type==='play'&&c.selection.length>0&&c.selection.length<3?{type,card,...(match===undefined?{}:{match})}:
@@ -60,8 +62,15 @@ export function petMove(g:PrivateGame,rand:()=>number):PrivateGame|null{
  const seat=turnOf(g),pick=(command:Action,selection:number[]=[],suit:Suit='S')=>move(g,seat,{command,selection,suit},rand)
  if(g.kind==='standard'){const m=cardBot({...g.round,random:rand},rand);return pick(m.command,m.selection,m.suit)??pick('draw')}
  if(g.kind==='joker')return pick('draw',[Math.floor(rand()*g.state.hands[jokerFrom(g.state,seat)]!.length)])
- if(g.kind==='gems')return pick('play',[gemBot(g.state,seat)])
+ if(g.kind==='gems')return pick('play',jewelBot(g.state,seat))
  const a=gostopBot(g.state);return pick(a.type,'card'in a?[a.card]:[])
+}
+// How long a pet looks at its cards. Long enough to see whose turn it is and to
+// watch the last card land; the second half of a turn follows sooner.
+export function petWait(g:PrivateGame){
+ if(g.kind==='standard')return g.round.mode==='doubt'&&g.round.last?1800:g.round.mode==='hula'&&g.round.drawn?2000:2800
+ if(g.kind==='gems')return g.state.back?1600:3000
+ return g.kind==='hwatu'&&g.state.phase!=='play'?3000:4400
 }
 export function verdict(g:PrivateGame):Verdict|null{
  if(!overOf(g))return null
@@ -90,10 +99,10 @@ export function privateView(g:PrivateGame,seat:number,stake=0){
  if(g.kind==='joker'){
   const finished=jokerOver(g.state),winner=jokerWinner(g.state)
   return {kind:'joker' as const,...shared,hand:g.state.hands[seat]!.slice(),handCounts:g.state.hands.map(h=>h.length),turn:g.turn,from:finished?-1:jokerFrom(g.state,g.turn),
-   finished,winner:finished?winner:null,loser:jokerLoser(g.state),pairs:g.state.pairs.slice(),out:g.state.out?.slice()??[]}
+   finished,winner:finished?winner:null,loser:jokerLoser(g.state),pairs:g.state.pairs.slice(),laid:g.state.laid?.slice(-14)??[],out:g.state.out?.slice()??[]}
  }
- // Every jewel and stall lies face up; only the order still to come is hidden.
- if(g.kind==='gems')return {kind:'gems' as const,...shared,gem:structuredClone({...g.state,deck:undefined}),hand:[] as number[],handCounts:g.scores.map(()=>0),turn:g.turn,scores:g.scores.slice(),finished:g.wins.length>0,
+ // Chips and stalls lie face up; packs and cards kept unseen stay hidden.
+ if(g.kind==='gems')return {kind:'gems' as const,...shared,gem:jewelView(g.state,seat),hand:[] as number[],handCounts:g.state.kept.map(k=>k.length),turn:g.turn,scores:g.state.wallets.map((_,i)=>jewelScore(g.state,i)),finished:g.wins.length>0,
   winner:g.wins.length===1?g.wins[0]!:null,winners:g.wins.slice()}
  return {kind:'hwatu' as const,...shared,...gostopView(g.state,seat),finished:g.state.phase==='ended',legal:gostopLegal(g.state,seat)}
 }

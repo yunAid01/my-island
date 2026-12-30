@@ -51,7 +51,7 @@ test('any blocked destination or seam, changed quote, low mileage or malformed s
 })
 test('region and overall limits cannot be bypassed by row expansion',()=>{
  const s=field(),other=structuredClone(s.freePlots[0])
- for(let i=1;i<12;i++)s.freePlots.push({...other,x:-150+i*3,z:150,crop:-1,watered:-1})
+ for(let i=1;i<12;i++)s.freePlots.push({...other,x:-36+i*3,z:-60,crop:-1,watered:-1})
  assert(!expandFree(s,'home',0,anchor,'east'))
  assert.equal(s.freePlots.length,12)
  s.freePlots=[other]

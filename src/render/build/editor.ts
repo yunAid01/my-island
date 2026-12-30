@@ -5,13 +5,13 @@ import {grid,type Piece} from '../../world/build/pieces.ts'
 import type {World} from '../../world/build/rules.ts'
 import {buildSession,type Home,type Session} from '../../world/build/session.ts'
 import type {Site} from '../../world/build/site.ts'
-import {inStock,stock} from '../../world/build/stock.ts'
+import {inStock,inStore,stock} from '../../world/build/stock.ts'
 import type {Yard} from '../../world/yard.ts'
 import {brazierSlot} from '../../world/hearth.ts'
 import {gestures,type Touch} from './gestures.ts'
 import {buildPanel,tabs,type Tab} from './panel.ts'
 import {buildGhost} from './ghost.ts'
-import {hint,row,target} from './aiming.ts'
+import {hint,row,seek,target} from './aiming.ts'
 import {buildKeys} from './keys.ts'
 import {buildView} from './view.ts'
 
@@ -31,8 +31,8 @@ export function buildEditor(ctx:EditorOptions){
   if(!session)return
   const held=brush??chosen,kind=held&&kindOf(held.code)
   label=held&&kind?.slot===brazierSlot&&chosen?ctx.fire.label(owner):''
-  panel.update({title:ctx.name(owner)+(world().role===hillLot?'의 마당':'의 섬'),placed:session.pieces().length,tab,...brush?{brush:brush.code}:{},stock:stock(ctx.purse(),ctx.yard(owner),session.pieces()),
-   message:message||hint(brush,chosen),warn,...session.can(),magnet,...held&&kind?{hand:{name:kind.name,turn:held.turn,tint:held.tint,placed:!!chosen,paint:!kind.prop,...label?{fire:label}:{}}}:{}})
+  panel.update({title:ctx.name(owner)+(world().role===hillLot?'의 마당':'의 섬'),placed:session.pieces().length,tab,...brush?{brush:brush.code}:{},stock:stock(ctx.purse(),ctx.yard(owner),session.pieces()),store:inStore(ctx.purse(),session.pieces()),
+   message:message||hint(brush,chosen),warn,...session.can(),magnet,...held&&kind?{hand:{name:kind.name,turn:held.turn,tint:held.tint,placed:!!chosen,paint:!kind.prop&&kind.work===undefined,...label?{fire:label}:{}}}:{}})
  }
  const clear=()=>{ghost.clear();dragging=undefined;carried=undefined;last=undefined}
  const draw=()=>{if(!session)return;if(chosen&&!session.pieces().includes(chosen))chosen=undefined;ctx.show(owner,session.site())}
@@ -112,13 +112,13 @@ export function buildEditor(ctx:EditorOptions){
   if((action==='left'||action==='right')&&held){pivot(Math.round((held.turn+(action==='left'?15:-15))/15)*15,true);return}
   if(action==='brush'||action==='done'){
    const code=action==='done'||brush?.code===value?undefined:value
-   brush=code===undefined?undefined:{code,tint:brush?.tint&&!kindOf(code)!.prop?brush.tint:0,x:0,z:0,turn:brush?.turn??0};chosen=undefined;say('')
+   brush=code===undefined?undefined:{code,tint:brush?.tint&&!kindOf(code)!.prop&&code<slotCode?brush.tint:0,x:0,z:0,turn:brush?.turn??0};chosen=undefined;const none=brush?seek(view,world(),session.site(),brush):'';say(none,!!none)
   }
   if(ctx.locked()&&action!=='tab'&&action!=='magnet'){say('저장 상태를 먼저 확인해 줘.',true);sync();return}
   if(action==='buy'){const error=session.buy(value-slotCode);if(error)say(error,true);else{ctx.save();say('준비됐어! 놓을 자리를 눌러 줘.');chosen=undefined;brush={code:value,tint:0,x:0,z:0,turn:0}}}
   if(action==='tint'){if(brush)brush={...brush,tint:value};else if(chosen){const r=session.recolour(chosen,value);if(finish(r))chosen=r.piece}}
   if(action==='copy'&&chosen){
-   if(inStock(ctx.purse(),ctx.yard(owner),session.pieces(),chosen.code)){brush={...chosen};chosen=undefined;say('')}else say('가방에 같은 소품이 더 없어.',true)
+   if(inStock(ctx.purse(),ctx.yard(owner),session.pieces(),chosen.code)){brush={...chosen};chosen=undefined;say('')}else say('같은 게 더 없어.',true)
   }
   if(action==='remove'&&chosen){const p=chosen;chosen=undefined;if(!finish(session.remove(p)))chosen=p}
   if(action==='undo'||action==='redo'||action==='reset'){chosen=undefined;if(action==='reset')brush=undefined;finish(session[action](),action==='reset'?'모두 치웠어. 되돌리기를 누르면 다시 놓여.':'')}
@@ -128,8 +128,8 @@ export function buildEditor(ctx:EditorOptions){
  const {panel:dialog}=panel
  dialog.oncancel=e=>{e.preventDefault();if(brush||chosen){brush=undefined;chosen=undefined;clear();say('');sync()}else hide()}
  buildKeys(dialog,run,nudge)
- function show(){
-  ctx.reset();owner=ctx.owner()
+ function show(first=tab){
+  ctx.reset();owner=ctx.owner();tab=first
   const w=world(),h=plotView(w.role)
   if(!h)return
   session=buildSession({read:()=>ctx.read(owner),write:text=>ctx.write(owner,text),yard:()=>ctx.yard(owner),home:ctx.purse,world})

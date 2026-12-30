@@ -67,5 +67,5 @@ export function siruModel(parent:T.Object3D){
   suit.tick(t)
  }
  tick(0,0)
- return {root,tick,dress}
+ return {root,tick,dress,rig}
 }

@@ -4,13 +4,22 @@ import {litGlass} from '../window-glow.ts'
 import {arch,aqua,archWindow,brick,copper,cream,gold,halfDisc,lathe,navy,onion,trim,warm} from './kit.ts'
 
 const ring=new T.TorusGeometry(1,.07,8,44)
-// Banded walls: brick between pale courses, as on the old terminals.
-function banded(k:Joiner,x:number,y:number,z:number,w:number,h:number,d:number,rows:number){
- for(let j=0;j<rows;j++)k.box(j%2?cream:brick,x,y+(j+.5)*h/rows,z,w-(j%2?0:.06),h/rows+.01,d-(j%2?0:.06),undefined,.03)
+// Red brick walls with a thin pale course now and then. The bricks that stand
+// out in colour are laid one by one; the rest read as rows.
+export function bricks(k:Joiner,x:number,y:number,z:number,w:number,h:number,d:number,pale=6){
+ const rows=Math.round(h/.24),tall=h/rows,tones=[brick,0xc4614a,0xcb6650,0xbf5c46]
+ for(let j=0;j<rows;j++){const c=j%pale===pale-1;k.box(c?cream:tones[j*3%4]!,x,y+(j+.5)*tall,z,w-(c?0:j%2?.05:.08),tall+.005,d-(c?0:j%2?.05:.08),undefined,.03)}
+ for(const [long,out,ry] of [[w,d,0],[w,d,Math.PI],[d,w,Math.PI/2],[d,w,-Math.PI/2]] as const)k.within(x,y,z,{ry},()=>{
+  for(let i=0;i<long*h*1.7;i++){
+   const j=Math.floor(k.roll()*rows);if(j%pale===pale-1)continue
+   const at=(Math.floor(k.roll()*(long/.46))+.5+(j%2)*.5)*.46-long/2;if(Math.abs(at)>long/2-.26)continue
+   k.box([0xa94d3c,0xdd8465,0x9c4636,0xd8795c][i%4]!,at,(j+.5)*tall,out/2-.012,.42,tall-.05,.03)
+  }
+ })
 }
 // The middle: a cathedral of a gate, a great clock, and the glass dome.
 export function hall(k:Joiner,g:T.Group){
- banded(k,0,.5,.1,7,6.7,4.2,17)
+ bricks(k,0,.5,.1,7,6.7,4.2)
  for(const s of [-1,1])for(let j=0;j<11;j++)k.box(j%2?cream:trim,s*3.3,.8+j*.6,2.18,j%2?.62:.8,.52,.16)
  // The gate itself, wide enough for a parade.
  const fan=new T.Mesh(halfDisc);fan.position.set(0,3.4,2.24);fan.rotation.x=Math.PI/2;fan.scale.set(2.2,.05,2.2);litGlass(fan,aqua,.12,1.1);g.add(fan)
@@ -45,7 +54,7 @@ export function hall(k:Joiner,g:T.Group){
 export function tower(k:Joiner,g:T.Group,s:number){
  const x=s*4.35,z=1.05
  k.box(trim,x,.75,z,2.3,.5,2.3)
- banded(k,x,1,z,1.9,8.2,1.9,21)
+ bricks(k,x,1,z,1.9,8.2,1.9)
  for(const [y,w] of [[4.3,2.2],[9.2,2.3]] as const){k.box(trim,x,y,z,w,.2,w);k.box(gold,x,y+.14,z,w-.12,.07,w-.12)}
  archWindow(k,g,x,1.7,z+.97,.8,2);archWindow(k,g,x,4.9,z+.97,.62,1.5)
  k.box(navy,x,7.65,z+.96,1.3,1.3,.08)

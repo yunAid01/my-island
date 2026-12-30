@@ -1,5 +1,8 @@
 import {activeCliffGuards} from './highland.ts'
 import {stairs,stepCentre} from './hill-steps.ts'
+import {smooth} from '../smooth.ts'
+import {shoulderPosts} from './hill-shoulder.ts'
+import {hillSlope,slopeOpen,slopePoint,slopeY} from './hill-slope.ts'
 import {railStair,stairPoint} from './rail-stairs.ts'
 
 // The brow of the hill over the plaza. Each rail stands just past the line
@@ -7,12 +10,20 @@ import {railStair,stairPoint} from './rail-stairs.ts'
 // and ends on a post or a boulder that is there already. World metres.
 type Point=readonly [number,number]
 const step=(side:number):Point=>[stepCentre(stairs.top)+side*stairs.half,stairs.top]
-export type BrowRail={points:Point[],shared:readonly [boolean,boolean]}
+export type BrowRail={points:Point[],shared:readonly [boolean,boolean],start?:number}
+// The road up the slope has a rail on its open side, a metre and a bit above
+// the stones, and on both sides near the bottom, before it reaches the cliff.
+export const slopeEdge=hillSlope.half+.28
+export const slopeRails:readonly {side:1|-1,from:number,to:number}[]=[{side:1,from:4.6,to:slopeOpen},{side:-1,from:4.6,to:21}]
+// Where the road lies against the brow, the rail stands just behind its kerb.
+const rim=Array.from({length:6},(_,i)=>{const s=slopeOpen-11.4+i*1.86;return slopePoint(s,-slopeEdge-.6*smooth(slopeOpen-2,slopeOpen-5,s))})
 export function browRails():BrowRail[]{
  const guards=activeCliffGuards(),west=guards[guards.length-1]!.to
  return [
-  // The western rim round to the boulders of the falls.
-  {points:[west,[-37.5,-69],[-37.7,-66.7],[-37.6,-64.4],[-36.8,-62.5],[-34.6,-63.2],[-32.4,-63.9],[-30.2,-64.65],[-27.9,-65.35],[-25.6,-65.85],[-23.3,-66.2],[-21,-66.45],[-18.4,-66.75]],shared:[true,false]},
+  // The western rim round behind the rocks of the tunnel to the road up the slope.
+  {points:[west,...shoulderPosts,[-36.8,-62.5],...rim],shared:[true,false]},
+  // From the slope to the boulders of the falls.
+  {points:[slopePoint(slopeOpen,slopeEdge),[-20.5,-66.85],[-18.4,-66.95]],shared:[true,false],start:slopeY(slopeOpen)},
   // From the eastern boulders to the hill steps.
   {points:[[17.9,-62.85],step(-1)],shared:[false,true]},
   // From the hill steps past the tunnel to the railway stair.

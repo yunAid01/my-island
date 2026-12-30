@@ -13,14 +13,14 @@ import {localHouse} from './local-house.mjs'
 import {appearanceRegistry,projectResponse} from './appearance.mjs'
 import {localVoyage} from './local-voyage.mjs'
 
-export async function serve(f,{play=false,main=false,house=false,voyage=false}={}){
+export async function serve(f,{play=false,main=false,house=false,voyage=false,privateLife=null}={}){
  if(process.env.VERCEL_ENV||process.env.VERCEL)throw Error('Offline only')
  let html=await readFile('web/index.html','utf8')
  for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
   const asset=await readFile('web/'+file,'utf8')
   html=html.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+asset+'</style>':asset)
  }
- const loader=await readFile('web/island-loader.js','utf8')
+ const loader=await readFile('web/island-loader.js','utf8')+await readFile('web/four-worlds-entry.js','utf8')
  const theme=await readFile('web/paper.css','utf8')
  const face=await readFile('web/Jua-Regular.woff2'),license=await readFile('web/Jua-OFL.txt','utf8')
  html=html.replace('<link rel="stylesheet" href="paper.css">',()=>'<style>'+theme+'</style>')
@@ -71,14 +71,16 @@ export async function serve(f,{play=false,main=false,house=false,voyage=false}={
     const accounts=await f.adapter.status()
     return res.end(JSON.stringify({pilot:false,accounts:{...accounts,...(stats.previewOff?{}:{scene:'server-hints-v1'})}}))
    }
+   if(privateLife&&req.url==='/api/private-photos')return await privateLife.photos(req,res)
    if(req.method!=='POST'||!['/api/world','/api/profile'].includes(req.url)||req.headers['content-type']!=='application/json')return deny(404)
    let raw=''
    for await(const chunk of req){raw+=chunk;if(raw.length>2048)return deny(413)}
    const h=req.headers.authorization,body=req.body=JSON.parse(raw)
    if(req.url==='/api/profile'){
+    if(privateLife&&!stats.refuse&&['life','life-read'].includes(body.op))return await privateLife.profile(req,res)
     if(body.op!=='load-existing'||stats.refuse)return deny(403)
     stats.profiles++
-    const reply=looks?projectResponse(res,row=>{looks.add(f.verify(h),row);return row}):res
+    const reply=looks?projectResponse(res,row=>{looks.add(f.verify(h),row);return privateLife?{...row,privateLifePilot:true}:row}):res
     return await f.profileHandler(req,reply)
    }
    if(expedition&&body?.op==='account-expedition'&&Object.keys(body).length===2&&Object.hasOwn(body,'command')){

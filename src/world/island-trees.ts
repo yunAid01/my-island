@@ -11,6 +11,8 @@ import {retreatReserved,retreatSites} from './retreat-sites.ts'
 import {peaks} from './sky.ts'
 import {skylineReserved,skylineSite} from './skyline.ts'
 import {height} from './terrain.ts'
+import {expeditionHeight} from './expedition-expansion.ts'
+import {outerGrove} from './expedition/planting.ts'
 import type {Settlement} from './settlement.ts'
 
 export const woodKinds={
@@ -26,22 +28,23 @@ export function treeBlocked(trees:readonly IslandTree[],x:number,z:number,radii?
 }
 // Metres to the nearest open water, up to a little beyond the salt margin.
 const saltMargin=5.5
-export function seaGap(id:IslandId,seed:number,x:number,z:number){
+export function seaGap(id:IslandId,seed:number,x:number,z:number,bed=expeditionHeight){
  const unit=spanFor(id)
  for(let r=.5;r<=saltMargin;r+=.5)for(let k=0;k<16;k++){
   const a=k*Math.PI/8
-  if(height(id,(x+r*Math.cos(a))/unit,(z+r*Math.sin(a))/unit,seed)<-.53)return r
+  if(bed(id,(x+r*Math.cos(a))/unit,(z+r*Math.sin(a))/unit,seed)<-.53)return r
  }
  return Infinity
 }
 // Woodland trees do not root beside the surf; palms and willows may. Each tree
-// keeps its number, species and size, so saved stumps still match.
+// keeps its number, species and size, so saved stumps still match. The first
+// woods were laid out against the first shore and keep to it.
 function stepInland(id:IslandId,seed:number,grove:IslandTree[],fits:(x:number,z:number,self:IslandTree)=>number|null){
  for(const tree of grove){
-  if(tree.kind==='palm'||tree.kind==='willow'||seaGap(id,seed,tree.x,tree.z)===Infinity)continue
+  if(tree.kind==='palm'||tree.kind==='willow'||seaGap(id,seed,tree.x,tree.z,height)===Infinity)continue
   search:for(let r=1;r<=12;r++)for(let k=0;k<16;k++){
    const a=k*Math.PI/8,x=tree.x+r*Math.cos(a),z=tree.z+r*Math.sin(a)
-   if(seaGap(id,seed,x,z)<Infinity)continue
+   if(seaGap(id,seed,x,z,height)<Infinity)continue
    const y=fits(x,z,tree)
    if(y===null)continue
    Object.assign(tree,{x,y,z})
@@ -99,10 +102,12 @@ export function islandTrees(id:IslandId,seed:number):readonly IslandTree[]{
   const z=near?port.start-4-rnd()*20:132*expeditionScale*(rnd()-.5)
   const y=fits(x,z)
   if(y===null)continue
-  const kind=kinds[grove.length%kinds.length]!,width=.68+.35*rnd()
-  grove.push({x,y,z,kind,angle:rnd()*Math.PI*2,width,height:width*(.87+.28*rnd())})
+  const kind=kinds[grove.length%kinds.length]!,width=.76+.19*rnd()
+  grove.push({x,y,z,kind,angle:rnd()*Math.PI*2,width,height:width*(.93+.14*rnd())})
  }
  if(id!=='sky'&&id!=='deep')stepInland(id,seed,grove,fits)
+ // The wider land gets its own woods, numbered after every first tree.
+ grove.push(...outerGrove(id,seed,grove,kinds))
  cache.set(key,grove)
  return grove
 }

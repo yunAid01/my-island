@@ -32,7 +32,8 @@ export function pieceBatches(home:T.Object3D,name:string,look:Look={}){
  }
  function batch(code:number){
   const b:Batch={code,parts:[],matrices:[],grounded:[]}
-  pieceModel(code).traverse(node=>{if(node instanceof T.Mesh)b.parts.push({src:node,mesh:instance(code,node,1),joint:/rotor|pendant/.test(node.parent?.name??''),foot:node.name==='footing'})})
+  // Swings and turning parts move elsewhere; only a ghost carries its own.
+  pieceModel(code).traverse(node=>{if(node instanceof T.Mesh&&(!/^(moving|swing-board)$/.test(node.name)||look.material))b.parts.push({src:node,mesh:instance(code,node,1),joint:/rotor|pendant/.test(node.parent?.name??''),foot:node.name==='footing'})})
   return b
  }
  function write(b:Batch,only=false){

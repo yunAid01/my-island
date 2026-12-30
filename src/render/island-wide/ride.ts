@@ -42,8 +42,8 @@ export function trainRide(notice:(text:string)=>void){
     if(now().stop!==i)return
     before();on=true;last.set(x,0,z);seated.fill(false);notice('출발하면 다음은 '+stops[train.next]!.name+'이야.')
    }}
-   const wait=Math.max(5,Math.ceil(waitFor(i,time())/5)*5)
-   return {label:'열차 약 '+wait+'초 뒤 도착',run:()=>notice(stops[i]!.name+'에 열차가 약 '+wait+'초 뒤에 들어와.')}
+   const wait=Math.max(1,Math.ceil(waitFor(i,time())))
+   return {label:'열차 약 '+wait+'초 뒤 도착',run:()=>{const left=Math.ceil(waitFor(i,time()));notice(stops[i]!.name+(left>0?'에 열차가 약 '+left+'초 뒤에 들어와.':'에 열차가 들어왔어!'))}}
   },
   // Runs after the walking step, so the coach has the last word on where a
   // passenger is. Any other journey simply takes them off the train.

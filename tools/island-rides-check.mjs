@@ -5,9 +5,10 @@ import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {pinMenu} from './pinned-menu.mjs'
-import {pickLine} from './travel-pass.mjs'
+import {pickLine,needsLine} from './travel-pass.mjs'
 import game from '../api/game.js'
 import islands from '../api/islands.js'
+needsLine('kkuber-land')
 const id='kkuber-land',width=Number(process.argv[2]??390),phone=width<600,shots=process.env.SHOTS!=='0'
 process.env.ISLAND_PASS='local-check-password'
 await mkdir('.local-only',{recursive:true})
@@ -30,7 +31,7 @@ try{
  await page.fill('#pass',process.env.ISLAND_PASS);await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible');assert.equal(await page.evaluate(()=>document.body.dataset.visit),undefined,'the ticket leaves the page')
  await page.keyboard.press('KeyM');await page.click('#isleMap [data-walk=station]')
- await page.waitForSelector('#use:has-text("꾸익역 열차 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]');await page.waitForTimeout(400);await shot('board')
+ await page.waitForSelector('#use:has-text("유람선 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]');await page.waitForTimeout(400);await shot('board')
  // A dropped connection offers another try, and the second try arrives.
  await page.route('**/api/islands**part=1**',r=>r.abort(),{times:1})
  await pickLine(page,id);await page.waitForTimeout(1500);await shot('ride');await page.click('[data-trip-retry]');await page.click('[data-trip-skip]')

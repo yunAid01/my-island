@@ -1,77 +1,19 @@
+const {sin,PI,abs,pow}=Math
+import { tau,V,ink,cream,white,cherry,Parts,membrane } from './fin-membrane.ts'
 import * as T from 'three'
-import {shark,type Livery} from './fish-livery.ts'
-
-const {sin,cos,PI,abs,pow}=Math
-const tau=2*PI
-const V=(x:number,y:number,z=0)=>new T.Vector3(x,y,z)
-const ink=new T.Color(0x14213b),cream=new T.Color(0xfff4cd),white=new T.Color(0xfffdf1)
-const cherry=new T.Color(0xe45a50)
-
-// A sheet may be folded, scalloped or rolled into a tube. Baking the colours
-// into the vertices lets each articulated subassembly draw as a single mesh.
-class Parts {
- private pos:number[]=[]
- private colors:number[]=[]
- private faces:number[]=[]
- sheet(cols:number,rows:number,at:(u:number,v:number)=>T.Vector3,dye:(u:number,v:number)=>T.Color){
-  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-   const u=i/cols,v=j/rows
-   const p=at(u,v),c=dye(u,v)
-   const b=this.pos.length/3,a=b-cols-1
-   this.pos.push(p.x,p.y,p.z)
-   this.colors.push(c.r,c.g,c.b)
-   if(i&&j)this.faces.push(a-1,b-1,b,a-1,b,a)
-  }
- }
- bead(c:T.Color,o:T.Vector3,x:number,y:number=x,z:number=x,segments=10){
-  this.sheet(segments,6,(u,v)=>{
-   const a=u*tau,b=PI*(v-.5)
-   return V(cos(a)*x*cos(b),y*sin(b),sin(a)*z*cos(b)).add(o)
-  },()=>c)
- }
- filament(c:T.Color,width:number,path:T.Vector3[],taper=.4){
-  const curve=new T.CatmullRomCurve3(path)
-  const segments=(path.length-1)*3
-  const frames=curve.computeFrenetFrames(segments,false)
-  this.sheet(5,segments,(u,v)=>{
-   const i=Math.round(v*segments),r=width*(1+(taper-1)*v)
-   return curve.getPoint(v).addScaledVector(frames.normals[i]!,cos(u*tau)*r)
-    .addScaledVector(frames.binormals[i]!,sin(u*tau)*r)
-  },()=>c)
- }
- build(){
-  if(!this.faces.length)return null
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(this.pos,3))
-  geo.setAttribute('color',new T.Float32BufferAttribute(this.colors,3))
-  geo.setIndex(this.faces)
-  geo.computeVertexNormals()
-  return geo
- }
-}
-
-function membrane(parts:Parts,p:Livery,rays:number,at:(u:number,v:number,ridge:number)=>T.Vector3){
- const {base,fin,pearl}=p
- const tip=pearl.clone().lerp(white,.25),rib=fin.clone().lerp(ink,.32)
- const web=new T.Color()
- parts.sheet(rays*3,8,(u,v)=>at(u,v,cos(tau*rays*u)),(u,v)=>{
-  web.copy(base).lerp(fin,.42+.58*v)
-  if(v>=.99)return tip
-  if(v===.75)web.lerp(pearl,.59)
-  return cos(tau*rays*u)>.95?web.lerp(rib,.5):web
- })
-}
+import { shark,type Livery } from './fish-livery.ts'
 
 function tailFan(p:Livery){
  const parts=new Parts(),{kind,variation,name}=p
  if(kind==='horse'||kind==='ray')return null
- const fan=kind==='guppy',snub=kind==='puffer'||kind==='flat'||kind==='angler'
+ const medaka=p.form==='medaka',sailShape=p.form==='sailfish'
+ const fan=kind==='guppy'&&!medaka,snub=kind==='puffer'||kind==='flat'||kind==='angler'
  const eel=kind==='eel',ribbon=/리본|은하꼬리|금붕어|베타/.test(name)
  const crescent=/연어|빙어|돛새치|숭어|농어|송어|날치|정어리/.test(name)
- const h=(shark(name)?.32:fan?.267:eel?.064:snub?.12:crescent?.205:.156)*(.89+.22*variation)
- const reach=(shark(name)?.36:fan?.395:eel?.134:snub?.211:.269)*(.95+.14*variation)
+ const h=(medaka?.11:sailShape?.235:shark(name)?.32:fan?.267:eel?.064:snub?.12:crescent?.205:.156)*(.89+.22*variation)
+ const reach=(medaka?.17:sailShape?.355:shark(name)?.36:fan?.395:eel?.134:snub?.211:.269)*(.95+.14*variation)
  const lobes=fan?10:eel?5:8
- const notch=shark(name)?.69:crescent?.68:fan?.12:snub?-.11:eel?-.17:.2+.24*variation
+ const notch=medaka?.08:sailShape?.77:shark(name)?.69:crescent?.68:fan?.12:snub?-.11:eel?-.17:.2+.24*variation
  membrane(parts,p,lobes,(u,v,ridge)=>{
   const s=u*2-1
   const split=1-notch*(1-pow(abs(s),1.5))
@@ -92,7 +34,7 @@ function pectoral(p:Livery){
  const {kind,name}=p
  if(kind==='flat'||kind==='ray')return null
  const glide=/날치|감펭|날개/.test(name),fan=kind==='guppy',horse=kind==='horse'
- const w=shark(name)?.285:glide?.363:horse?.097:kind==='puffer'?.124:fan?.181:.15+.048*p.variation
+ const w=p.form==='medaka'?.105:shark(name)?.285:glide?.363:horse?.097:kind==='puffer'?.124:fan?.181:.15+.048*p.variation
  const parts=new Parts()
  membrane(parts,p,5,(u,v,ridge)=>{
   const curve=1-.35*(u-.48)**2+.025*ridge
@@ -110,7 +52,7 @@ function median(p:Livery,at:At,last:number){
  const parts=new Parts(),flat=kind==='flat',eel=kind==='eel',gar=kind==='gar'
  const sail=/돛새치/.test(name),spiny=/감펭|볼락|피라냐|실러캔스/.test(name)
  const n=flat||eel?14:spiny?10:7
- const cowl=(shark(name)?.38:sail?.32:spiny?.195:gar?.085:flat?.058:eel?.061:kind==='guppy'?.149:.116)*(.89+.26*p.variation)
+ const cowl=(p.form==='medaka'?.075:p.form==='sailfish'?.37:shark(name)?.38:sail?.32:spiny?.195:gar?.085:flat?.058:eel?.061:kind==='guppy'?.149:.116)*(.89+.26*p.variation)
  for(const side of [1,-1]){
   const start=flat?2:eel?4:side<0?7:sail||spiny?3:kind==='puffer'?7:4
   const end=shark(name)&&side===1?Math.min(last-3,start+4):last-(flat||eel?1:side<0?2:3)
@@ -119,8 +61,8 @@ function median(p:Livery,at:At,last:number){
    const k=start+u*(end-start),row=Math.floor(k),ring=side===1?0:8
    const base=at(row,ring).lerp(at(row+1,ring),k-row)
    const scallop=spiny?.28*ridge:.046*ridge
-   const rise=Math.max(0,sin(PI*u))**(flat||eel?.56:.78)
-   const taper=shark(name)?1.48-1.08*u:sail?1.68-1.3*u:1.37-.67*u
+   const rise=Math.max(0,sin(PI*u))**(flat||eel?.56:p.form==='sailfish'?.59:.78)
+   const taper=p.form==='sailfish'?1.95-1.66*u:shark(name)?1.48-1.08*u:sail?1.68-1.3*u:1.37-.67*u
    return base.add(V((flat||eel?.036:.096)*v*rise,
     side*(v*h*(rise*taper*(1+scallop)+.085)-.019),.014*v*(ridge+.45*sin(u*tau))))
   })
@@ -131,7 +73,7 @@ function median(p:Livery,at:At,last:number){
 function portrait(p:Livery,at:At){
  const details=new Parts(),{kind,pearl,base,fin,name,variation}=p
  const horse=kind==='horse',flat=kind==='flat'||kind==='ray',gar=kind==='gar',eel=kind==='eel'
- const r=(gar?.037:eel?.041:kind==='angler'?.083:flat?.039:horse?.051:.058)*(.94+.14*variation)
+ const r=(gar?.037:eel?.041:kind==='angler'?.083:flat?.039:horse?.051:p.form==='medaka'?.043:.058)*(.94+.14*variation)
  const eyeColor=pearl.clone().lerp(fin,.34),night=/심연|눈먼|심해/.test(name)
  const pupil=night?new T.Color(0x255492):ink
  for(const s of [-1,1]){
@@ -161,11 +103,11 @@ function portrait(p:Livery,at:At){
    }
   }
   if(kind==='catfish'||/잉어|용어|아로와나|대구/.test(name)){
-   const start=at(0,z(4)),length=kind==='catfish'?.235:.112
-   const c=kind==='catfish'?ink:fin
+   const start=at(0,z(4)),length=kind==='catfish'?(p.form==='whiskered'?.20+.11*variation:.235):.112
+   const c=kind==='catfish'?base.clone().lerp(ink,.6):fin
    for(const dir of (kind==='catfish'?[-1,1]:[1])){
-    details.filament(c,.009,[start,start.clone().add(V(-.038,dir*.029,s*.086)),
-     start.clone().add(V(.012,dir*.057,s*.115)),start.clone().add(V(length*.58,-length*(dir===1?.48:1),s*length*.93))],.18)
+    details.filament(c,.009,[start,start.clone().add(V(-.016,dir*.018,s*(p.form==='whiskered'?.062:.05))),
+     start.clone().add(V(.022,dir*.034-.012,s*.105)),start.clone().add(V(length*.58,-length*(dir===1?.48:1),s*length*.93))],.18)
    }
   }
  }

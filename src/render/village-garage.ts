@@ -1,3 +1,5 @@
+import {nativeVariant} from './garage/native-variant.ts'
+import {isLocalLand,transportEnabled} from '../world/local-transport.ts'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {carFront} from './garage/car-front.ts'
@@ -10,6 +12,9 @@ import {kingDragon} from './king-dragon.ts'
 import {group,shape} from './toys.ts'
 import {cut,sides} from './transport.ts'
 
+import {displayedGarageArt} from './garage/art-choice.ts'
+import {previewVehicle,type PreviewVehicleId} from '../world/garage-preview/catalog.ts'
+import {buildPreviewVehicle} from './garage/preview-vehicle.ts'
 const ink=0x243748,iron=0x48606b,teal=0x177477,mint=0x60c2ae,cream=0xffefc4
 const berry=0xc73240,brass=0xffb739
 const flat=new T.BoxGeometry(),edge=new RoundedBoxGeometry(1,1,1,1,.09)
@@ -138,7 +143,21 @@ export function villageGarage(home:T.Scene){
  display.visible=false
  display.name='garage-display'
  const models=new Map<Vehicle,ReturnType<typeof landVehicle>|ReturnType<typeof kingDragon>>()
- let visible:Vehicle|undefined
+ let visible:string|undefined
+ const artModels=new Map<PreviewVehicleId,ReturnType<typeof buildPreviewVehicle>>()
+ function artExhibit(id:PreviewVehicleId,t:number,local:boolean){
+  let model=artModels.get(id)
+  if(!model){
+   const v=previewVehicle(id);if(!v)return
+   if(local&&isLocalLand(id)){const native=nativeVariant(id);model={root:native.root,move:(t,d,s)=>native.move(t,d,s)}}else model=buildPreviewVehicle(v);model.root.updateMatrixWorld(true)
+   const bounds=new T.Box3().setFromObject(model.root),size=bounds.getSize(new T.Vector3())
+   const scale=Math.min(1,2.20/size.y,2.72/Math.hypot(size.x,size.z))
+   model.root.scale.setScalar(scale);model.root.position.y=-Math.min(0,bounds.min.y*scale)
+   model.root.rotation.y=1.129;artModels.set(id,model)
+  }
+  if(visible!=='art-'+id){display.clear();display.add(model.root);visible='art-'+id}
+  model.move(t,0,0,false)
+ }
  function exhibit(id:Vehicle){
   let model=models.get(id)
   if(!model){
@@ -170,6 +189,8 @@ export function villageGarage(home:T.Scene){
   if(!display.visible)return
   const owned=fleet.garage
   const parked=owned?.at(-1)===riding?owned?.at(-2):owned?.at(-1)
+  const selected=displayedGarageArt()
+  if(selected&&!preview){artExhibit(selected,t,transportEnabled(fleet as import('../world/local-transport.ts').Wallet));return}
   const id=preview??parked??'bike'
   const model=exhibit(id)
   model.move(t,0,0)

@@ -1,28 +1,31 @@
+import type {LandVariant} from '../world/local-transport.ts'
 import {MathUtils} from 'three'
 import {wrapHeading} from '../world/stride.ts'
 import type {Vehicle} from '../world/garage.ts'
 import type {friend} from './friends.ts'
 import {landVehicle} from './land-vehicles.ts'
 import {kingDragon} from './king-dragon.ts'
+import {nativeVariant,type NativeRig} from './garage/native-variant.ts'
 
-type Model=ReturnType<typeof landVehicle>|ReturnType<typeof kingDragon>
+type Model=NativeRig
 
 // Build only what this player uses. The root carries the network position and
 // heading, while steering, the wheels and the rider all share one local frame.
 export function mount(actor:ReturnType<typeof friend>){
- const cache=new Map<Vehicle,Model>()
+ const cache=new Map<string,Model>()
  let active:Model|undefined,heading=0,clock=0,steering=0
- return (kind:Vehicle|undefined,t:number,distance:number)=>{
+ return (kind:Vehicle|undefined,t:number,distance:number,variant?:LandVariant)=>{
   if(!kind||!actor.root.visible){
    if(active)active.root.visible=false
    active=undefined
    return
   }
-  let model=cache.get(kind)
+  const key=variant??kind
+  let model=cache.get(key)
   if(!model){
-   model=kind==='dragon'?kingDragon():landVehicle(kind)
+   model=variant?nativeVariant(variant):kind==='dragon'?kingDragon():landVehicle(kind)
    actor.root.add(model.root)
-   cache.set(kind,model)
+   cache.set(key,model)
   }
   const dt=t-clock,yaw=actor.root.rotation.y
   if(model!==active||dt<=0||dt>.25){

@@ -1,8 +1,11 @@
 import * as T from 'three'
 import type {Outfit} from '../../world/player-clothes.ts'
+import {bend,curveShirts,softTorso} from '../soft-body.ts'
 
 // Combine a cut into one vertex-coloured draw, reused by each player and the mirror.
 export const cut=(build:(p:T.Group,o:Outfit)=>void,o:Outfit)=>sewn(p=>build(p,o))
+/** A coat, bent to the body it is worn on. */
+export const fitted=(build:(p:T.Group,o:Outfit)=>void,o:Outfit)=>bend(sewn(p=>{build(p,o);curveShirts(p)}),softTorso)
 export function sewn(build:(p:T.Group)=>void){
  const rig=new T.Group(),pos:number[]=[],colors:number[]=[],normals:number[]=[],indices:number[]=[]
  build(rig)

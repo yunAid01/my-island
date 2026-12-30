@@ -44,9 +44,9 @@ export function standardScene(v:StandardView,seat:number,others:readonly number[
  if(v.discardTop){
   const top=faceId(v.discardTop),trail=[...(acts.trail??[]).filter(f=>f!==top&&!v.hand.some(c=>c&&faceId(c)===f)).slice(-7),top]
   trail.forEach((face,i)=>cards.push({key:face,deck:'boksul',face,...(i===trail.length-1&&acts.top?{glow:true,pick:acts.top,label:'버린 카드 자리에 내기',mark:{top:''}}:{}),
-   at:{x:(big?.48:.4)+loose(face,.06),z:-.3+loose('z'+face,.05),turn:loose('t'+face,.3),y:i*.011,size:big?.78:.66,up:true}}))
+   ...(i===trail.length-1?{top:true}:{}),at:{x:(big?.52:.42)+loose(face,big?.13:.09),z:-.3+loose('z'+face,.1),turn:loose('t'+face,.5),y:i*.011,size:big?.78:.66,up:true}}))
  }
- for(let i=0;i<Math.min(v.pileCount,16);i++)cards.push({key:'pile'+i,deck:'boksul',at:{x:(big?.55:.42)+loose('p'+i,.16),z:-.28+loose('q'+i,.13),turn:loose('r'+i,1.3),y:i*.011,size:big?.7:.6}})
+ for(let i=0;i<Math.min(v.pileCount,16);i++)cards.push({key:'pile'+i,deck:'boksul',...(i===Math.min(v.pileCount,16)-1?{top:true}:{}),at:{x:(big?.55:.42)+loose('p'+i,.2),z:-.28+loose('q'+i,.15),turn:loose('r'+i,1.3),y:i*.011,size:big?.7:.6}})
  v.melds.forEach((sets,s)=>{
   if(!sets.length)return
   // My sets lie before me, a friend's in front of that friend.
@@ -61,13 +61,16 @@ export function standardScene(v:StandardView,seat:number,others:readonly number[
 }
 
 export const jokerFace=(n:number)=>n===jokerCard?'J14':(['S','H','C','D'] as const)[Math.floor(n/13)]!+(n%13+1)
-export function jokerScene(v:{hand:readonly number[],hidden?:boolean,handCounts:readonly number[],pairs:readonly number[]},seat:number,others:readonly number[],room:Room,o:{label:(n:number)=>string,picked:ReadonlySet<number>,tease?:(index:number)=>void,take?:(index:number)=>void,orders?:(readonly number[]|undefined)[],from?:number}):Scene{
+export function jokerScene(v:{hand:readonly number[],hidden?:boolean,handCounts:readonly number[],pairs:readonly number[],laid?:readonly number[]},seat:number,others:readonly number[],room:Room,o:{label:(n:number)=>string,picked:ReadonlySet<number>,tease?:(index:number)=>void,take?:(index:number)=>void,orders?:(readonly number[]|undefined)[],from?:number}):Scene{
  const big=wide(room)
  const cards:TableCard[]=v.hand.map((n,i)=>({key:v.hidden?'mine'+i:jokerFace(n),deck:'boksul',...(v.hidden?{}:{face:jokerFace(n)}),at:{hand:true},label:v.hidden?'가려진 내 카드':o.label(n),
   pressed:o.picked.has(i),mark:{index:String(i)},...(o.tease&&!v.hidden?{pick:()=>o.tease!(i)}:{})}))
  cards.push(...fans(v.handCounts,others,'boksul',o.orders,o.from,o.take?(_,i)=>o.take!(i):undefined))
- // Finished pairs all go to one pile in the middle, as at a real table.
- const stacks:TableStack[]=[{key:'pairs',deck:'boksul',count:v.pairs.reduce((a,b)=>a+b*2,0),x:0,z:-.2,size:big?.62:.5}]
+ // Finished pairs are thrown face up onto one untidy pile in the middle. The
+ // card itself decides how it lands, so every screen shows the same mess.
+ const laid=v.laid??[],size=big?.72:.58
+ laid.forEach((n,i)=>{const face=jokerFace(n),top=i===laid.length-1;cards.push({key:face,deck:'boksul',face,...(top?{top}:{}),at:{x:loose('x'+face,big?.24:.17),z:-.2+loose('z'+face,.13),turn:loose('t'+face,.55),y:.02+i*.011,size,up:true}})})
+ const stacks:TableStack[]=[{key:'pairs',deck:'boksul',count:laid.length?0:v.pairs.reduce((a,b)=>a+b*2,0),x:0,z:-.2,size:big?.62:.5}]
  return {cards,stacks}
 }
 
@@ -87,7 +90,7 @@ export function flowerScene(v:FlowerView,seat:number,others:readonly number[],ro
  const floor=[...v.table].sort((a,b)=>month(a)-month(b)||a-b)
  around(floor.length,room,{z:big?-.5:-.36,size:big?.55:.44}).forEach((at,i)=>{
   const id=floor[i]!,open=o.legal.includes(id)&&!!o.match
-  cards.push({key:'h'+id,deck:'hwatu',face:String(id),at:{...at,turn:loose('f'+id,.07)},label:o.label(id),mark:{flower:String(id),match:''},glow:open,...(open?{pick:()=>o.match!(id)}:{})})
+  cards.push({key:'h'+id,deck:'hwatu',face:String(id),at:{...at,turn:loose('f'+id,.12)},label:o.label(id),mark:{flower:String(id),match:''},glow:open,...(open?{pick:()=>o.match!(id)}:{})})
  })
  if(v.pending)cards.push({key:'h'+v.pending.card,deck:'hwatu',face:String(v.pending.card),at:{x:0,z:big?-.48:-.3,y:.34,size:big?.8:.6,up:true}})
  const stacks:TableStack[]=[{key:'stock',deck:'hwatu',count:v.stockCount,x:0,z:big?-.5:-.36,size:big?.6:.48,label:'가운데 더미 '+v.stockCount+'장',mark:{stock:''},glow:!!o.drop,...(o.drop?{pick:o.drop}:{})}]

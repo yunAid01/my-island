@@ -44,7 +44,7 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
      ready=true;turn('isle')
      // Keyboard events in a srcdoc iframe stay in its window. The island listens
      // there first: Escape closes what is open before it means going home.
-     view.contentWindow?.addEventListener('keydown',exitKey,{signal:now.signal})
+     view.contentWindow?.addEventListener('keydown',exitKey,{signal:now.signal});passKey(view,now.signal)
      view.focus()
     },leave,fail:()=>{if(!ready&&frame===view)lost('이 기기에서 섬을 펼치지 못했어요. 다른 창을 닫고 다시 해보세요.')}}
    hud.show(view)
@@ -58,6 +58,8 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
  hud.again.onclick=()=>go(id)
  hud.skip.onclick=()=>{if(stage==='home')finish();else hurried=true;hud.skip.hidden=true}
  function exitKey(e:KeyboardEvent){if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!e.repeat){e.preventDefault();leave()}}
+ // The key for the office sheet belongs to the game's own window.
+ function passKey(view:HTMLIFrameElement,signal:AbortSignal){view.contentWindow?.addEventListener('keydown',e=>{if(e.code==='Backquote'&&!e.repeat){e.preventDefault();window.dispatchEvent(new KeyboardEvent('keydown',{code:e.code,cancelable:true}))}},{signal,capture:true})}
  hud.box.addEventListener('keydown',e=>{e.stopPropagation();exitKey(e)})
  return {open:()=>stage!=='idle',go,
   frame(renderer:T.WebGLRenderer,dt:number,clock:number){

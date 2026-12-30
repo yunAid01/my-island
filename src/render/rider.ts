@@ -116,7 +116,7 @@ export function ridingLimbs(root:T.Group,park:boolean){
   const wrist=tailored(rig,'sleeve',skin,0,0,0,0.188,0.188,0.188)
   const hand=playerHand(rig,s,skin,0,0,0,.248,.248,.248)
   const thigh=tailored(rig,'sleeve',0x435063,0,0,0,0.28,0.28,0.28);thigh.name='riding-thigh'
-  const calf=tailored(rig,'sleeve',0x435063,0,0,0,0.236,0.236,0.236);calf.name='riding-shin'
+  const calf=tailored(rig,'sleeve',0x435063,0,0,0,0.236,0.236,0.236);calf.name='riding-shin';thigh.userData.side=calf.userData.side=s
   const boot=tailored(rig,'shoe',park?0xb93b36:0x684238,0,0,0,0.31,0.256,0.4)
   return (inv:T.Quaternion,sit:number,contact?:Contact)=>{
    const shoulder=new T.Vector3(s*.404,.789,0)

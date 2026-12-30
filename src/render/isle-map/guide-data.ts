@@ -23,17 +23,21 @@ import {yardCenter,yardSpot} from '../../world/boksul-yard.ts'
 import {retreatSites} from '../../world/retreat-sites.ts'
 import {stops,stopPoint} from '../../world/island-rail/stops.ts'
 import type {StopId} from '../../world/island-rail/route.ts'
+import {frontPort,hillPort} from '../../world/port-names.ts'
 import {inks,type Point} from './shared.ts'
 
 import {mileageShopSite,mileageShopDoor} from '../../world/mileage-shop.ts'
+import {officeSite} from '../../world/build/office.ts'
 import {town,townDoor} from '../../world/new-town.ts'
 const places={
  exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},garden:{label:town.garden.name,ink:'#2f7a62'},insectarium:{label:town.insectarium.name,ink:'#b8452f'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
- station:{label:canBoardCity()?'꾸익역':'꾸익역(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
+ station:{label:canBoardCity()?hillPort:hillPort+'(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
+ frontPort:{label:frontPort,ink:'#2a6f9a'},
  stage:{label:'공연장',ink:'#b63263'},
  market:{label:'시장',ink:'#2f7a86'},
  mileageShop:{label:'꾸익 상점',ink:'#367c6b'},
  florist:{label:'꽃집',ink:'#b04d6b'},
+ works:{label:'꾸익 건설',ink:'#9a6a12'},
  friends:{label:'친구 동네',ink:'#8a5a36'},
  taeyoung:{label:'태영의 집',ink:'#786691'},beomjin:{label:'범진의 집',ink:'#786691'},seoyeon:{label:'서연의 집',ink:'#786691'},
  myHome:{label:'우리 집',ink:'#8c5630'},
@@ -63,6 +67,7 @@ export function mainHomeGuide(role:number):Guide{
 export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
   {key:'station',...places.station,marker:station,goal:stationDoor},
+  {key:'frontPort',...places.frontPort,marker:{x:0,z:132},goal:{x:0,z:139.6}},
   {key:'fishingStore',...places.fishingStore,marker:fishingStoreSite,goal:fishingStoreDoor},
   {key:'waterpark',...places.waterpark,marker:waterparkGoal,goal:waterparkGoal},
   {key:'boatclub',...places.boatclub,marker:watercraftSite,goal:watercraftSite},
@@ -71,6 +76,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'stage',...places.stage,marker:stageCenter,goal:{x:stageCenter.x,z:stageCenter.z+2.9}},
   {key:'market',...places.market,marker:marketWell,goal:{x:marketWell.x-1.8,z:marketWell.z+2.7}},
   {key:'florist',...places.florist,marker:flowerShop,goal:flowerDoor},
+  {key:'works',...places.works,marker:officeSite,goal:{x:officeSite.x,z:officeSite.z+officeSite.d+1.4}},
   {key:'friends',...places.friends,marker:hillHamletMode()?{x:68.8,z:78.9}:{x:54,z:83.2},goal:hillHamletMode()?{x:68.8,z:82.5}:{x:51,z:83.6}},
   ...(hillHamletMode()&&memberWorld()!=='dkrc'?hillHamletHomes.map(h=>({key:h.id,...places[h.id],marker:h,goal:h.door})):[]),
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},

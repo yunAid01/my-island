@@ -31,7 +31,7 @@ try{
   await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click()
   await page.locator('#tailorMenu [data-look="119"]').click()
   await page.locator('#tailorMenu .glass canvas').waitFor()
-  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),11)
+  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),14)
   await page.screenshot({path:local+'/'+label+'-front.png'})
   await page.getByRole('button',{name:'캐릭터 90도 돌리기'}).click();await page.getByRole('button',{name:'캐릭터 90도 돌리기'}).click()
   await page.screenshot({path:local+'/'+label+'-back.png'})
@@ -53,9 +53,11 @@ try{
   // Second drop: product art on the card, buy, reload, then change straight from the closet.
   await page.evaluate(()=>localStorage.clear());await page.reload();await page.locator('[data-ready="1"]').waitFor()
   await page.locator('#shop').click();await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click()
-  for(const look of [125,126,127,128,129]){
-   const card=page.locator(`#tailorMenu [data-look="${look}"]`);await card.locator('img').waitFor()
-   assert.ok(await card.locator('img').evaluate(async i=>{await i.decode();return i.naturalWidth===i.naturalHeight&&i.naturalWidth>0}))
+  for(const look of [125,126,127,128,129,154,155,156]){
+   const card=page.locator(`#tailorMenu [data-look="${look}"]`)
+   // The later ones have no supplied product art: their cards show the model.
+   if(look<154){await card.locator('img').waitFor()
+   assert.ok(await card.locator('img').evaluate(async i=>{await i.decode();return i.naturalWidth===i.naturalHeight&&i.naturalWidth>0}))}
    await card.click();await page.locator('#tailorMenu .glass canvas').waitFor()
    await page.screenshot({path:local+'/'+label+'-'+look+'.png'})
   }
@@ -74,5 +76,5 @@ try{
   await page.close()
  }
  assert.deepEqual(errors,[])
- console.log('PASS actual designer shop tab, eleven cards, front/rear mirror, cancel and buy, independent closets and hat mode on PC/mobile')
+ console.log('PASS actual designer shop tab, fourteen cards, front/rear mirror, cancel and buy, independent closets and hat mode on PC/mobile')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

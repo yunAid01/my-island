@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import {petModel} from './pet-model.ts'
+import {petModel,type PetRig} from './pet-model.ts'
 import type {DragonAction} from './plaza-dragon.ts'
 import {showPetCharm} from './pet-charm.ts'
 import {contactShade} from './daylight.ts'
@@ -11,12 +11,12 @@ import {travelPetPose} from '../world/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
 type Seat={x:number,y:number,z:number,yaw:number,size:number}
 type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[],seat?:(index:number,place:number)=>Seat}
-export type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number,dance?:DanceStep)=>void,trail?:(n:number)=>void,react?:(action:DragonAction)=>void}
+export type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number,dance?:DanceStep)=>void,trail?:(n:number)=>void,react?:(action:DragonAction)=>void,rig?:PetRig}
 type Actor={model:CompanionModel,look:WornLook,pose?:Position}
 export function companionModel(scene:T.Scene,id:TravelPetVisitor['id']):CompanionModel{
  if(id!=='siru'){const model=petModel(scene,id);if('mode' in model)model.mode('walk');return model}
  const dog=siruModel(scene)
- return {root:dog.root,dress:dog.dress,move:(t,distance,dt)=>dog.tick(t,Math.min(1,distance/Math.max(.001,dt)/4))}
+ return {root:dog.root,rig:dog.rig,dress:dog.dress,move:(t,distance,dt)=>dog.tick(t,Math.min(1,distance/Math.max(.001,dt)/4))}
 }
 export function travelPetFollowers(scene:T.Scene,scale:number){
  const actors=new Map<number,Actor>()
@@ -36,7 +36,7 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
  function hide(active:Set<number>){
   for(const [slot,a] of actors)if(!active.has(slot)){a.model.root.visible=false;a.pose=undefined}
  }
- function walk(owners:readonly Owner[],dt:number,time:number,clear:(x:number,z:number)=>boolean,floor?:(x:number,z:number)=>number|null){
+ function walk(owners:readonly Owner[],dt:number,time:number,clear:(x:number,z:number)=>boolean,floor?:(x:number,z:number)=>number|null,wait:(p:T.Vector3)=>{x:number,y:number,z:number}=p=>p){
   const active=new Set<number>()
   for(const {root:owner,pets,seat} of owners)for(const v of pets){
    const slot=travelPetSlot(v.role,v.id)
@@ -49,15 +49,16 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
     a.model.move(time+slot*.37,0,Math.max(.001,dt));a.pose=undefined
     continue
    }
-   const q=travelPetPose({x:owner.position.x,z:owner.position.z,yaw:owner.rotation.y},slot%5,dt,clear,a.pose)
-   r.visible=true;r.scale.setScalar(scale);r.position.set(q.x,floor?.(q.x,q.z)??owner.position.y,q.z);r.rotation.set(0,q.yaw,0)
+   const at=wait(owner.position),q=travelPetPose({x:at.x,z:at.z,yaw:owner.rotation.y},slot%5,dt,clear,a.pose)
+   r.visible=true;r.scale.setScalar(scale);r.position.set(q.x,floor?.(q.x,q.z)??at.y,q.z);r.rotation.set(0,q.yaw,0)
    if(!r.userData.commanded)a.model.move(time+slot*.37,q.distance,Math.max(.001,dt))
    a.pose=q
   }
   hide(active)
  }
  // Ride as passengers on the existing ferry deck or train cabin mount.
- function aboard(parent:T.Object3D,pets:readonly TravelPetVisitor[],t:number,train=false){
+ function aboard(parent:T.Object3D,pets:readonly TravelPetVisitor[],t:number,seat:boolean|'rail'=false){
+  const train=seat===true
   const active=new Set<number>()
   for(const v of pets){
    const slot=travelPetSlot(v.role,v.id)
@@ -66,11 +67,13 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    const a=ensure(v),r=a.model.root,k=slot%5
    if(r.parent!==parent)parent.add(r)
    r.visible=true;r.scale.setScalar(train ? .32 : scale*.72)
+   // Along a ship's rail they stand in one row, looking out like their friend.
+   if(seat==='rail'){r.position.set(.62+k*.5,0,.06);r.rotation.set(0,Math.PI,0);a.pose=undefined;a.model.move(t+slot*.37,0,1/60);continue}
    r.position.set(train?(k%2===0?-1.05:.85):.88+Math.floor(k/2)*.65,train ? .31 : 0,train?.03-Math.floor(k/2)*.9:(k%2===0?-.57:.57))
    r.rotation.set(0,train?0:Math.PI/2,0);a.pose=undefined
    a.model.move(t+slot*.37,0,1/60)
   }
   hide(active)
  }
- return {walk,aboard,pet:(slot:number)=>actors.get(slot)?.model.root,model:(slot:number)=>actors.get(slot)?.model,clear:()=>hide(new Set()),detach:()=>{hide(new Set());for(const a of actors.values())a.model.root.removeFromParent()}}
+ return {walk,aboard,animate:(slot:number,t:number,distance:number,dt:number)=>actors.get(slot)?.model.move(t,distance,dt),pet:(slot:number)=>actors.get(slot)?.model.root,model:(slot:number)=>actors.get(slot)?.model,clear:()=>hide(new Set()),detach:()=>{hide(new Set());for(const a of actors.values())a.model.root.removeFromParent()}}
 }

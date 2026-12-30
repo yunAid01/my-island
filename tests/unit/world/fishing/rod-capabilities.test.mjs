@@ -7,7 +7,7 @@ import {FishingChallenge} from '../../../../src/world/fishing/encounter/fishing-
 import {settlement} from '../../../../src/world/settlement.ts'
 
 test('rod rarity bonuses increase by purchase rank independently of selected bait and preserve starter odds',()=>{
- const order=[...rods].sort((a,b)=>a.cost-b.cost)
+ const order=rods.filter(r=>r.id!=='lava').sort((a,b)=>a.cost-b.cost)
  assert.equal(catchRarity(),.08)
  for(let i=1;i<order.length;i++){
   assert.ok(order[i].rare>order[i-1].rare)
@@ -26,7 +26,7 @@ test('rod rarity bonuses increase by purchase rank independently of selected bai
 })
 test('purchased rod tiers improve fight precision, independent of reel and line; existing large habitat gates remain',()=>{
  let old=0,oldPerfect=0
- for(const rod of [...rods].sort((a,b)=>a.cost-b.cost)){
+ for(const rod of rods.filter(r=>r.id!=='lava').sort((a,b)=>a.cost-b.cost)){
   const c=new FishingChallenge(0,true,.25,rod.window,0,.8,0,rod.precision)
   assert.ok(c.tolerance>=old);old=c.tolerance
   assert.ok(c.perfectTolerance>oldPerfect);oldPerfect=c.perfectTolerance
@@ -34,7 +34,7 @@ test('purchased rod tiers improve fight precision, independent of reel and line;
   assert.ok(c.tolerance<=.072)
  }
  assert.match(rodLandmarkTier('star'),/대형/);assert.match(rodLandmarkTier('comet'),/초대형/)
- for(const f of fish.filter(f=>fishRequirement(f.name))){
+ for(const f of fish.filter(f=>fishRequirement(f.name)&&fishRequirement(f.name).rod!=='lava')){
   const req=fishRequirement(f.name)
   assert.equal(canCatch(f.name,'basic','any'),false)
   assert.equal(canCatch(f.name,'comet','net'),false)

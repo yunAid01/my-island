@@ -51,10 +51,11 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
   const message=(unsent?'전송 안 됨 · ':'')+guidance()
   if(hint.textContent!==message)hint.textContent=message
  }
+ function allRead(){unread=0;for(const row of [...log.children])(row as HTMLElement).dataset.unread='0';syncLabels()}
  function open(){
   prune(Date.now())
   if(panel.open||document.querySelector('dialog[open]')||!visibleToggle())return
-  reset();unread=0;for(const row of [...log.children])(row as HTMLElement).dataset.unread='0';syncLabels()
+  reset();allRead()
   updateHint()
   panel.showModal();layout();input.focus({preventScroll:true})
  }
@@ -156,12 +157,17 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  input.addEventListener('compositionstart',()=>{composing=true})
  input.addEventListener('compositionend',()=>{composing=false})
  input.addEventListener('input',()=>{unsent=false})
- function submit(){
-  const text=chatText(input.value)
-  if(!text||composing)return
+ function say(raw:string){
+  const text=chatText(raw)
+  if(!text)return false
   const m={role:active(),text,id:crypto.randomUUID?.()??crypto.getRandomValues(new Uint32Array(4)).join('-')}
-  if(live&&!live.chat(m)){unsent=true;updateHint();return}
-  add(m,true);input.value=''
+  if(live&&!live.chat(m))return false
+  add(m,true);return true
+ }
+ function submit(){
+  if(composing||!chatText(input.value))return
+  if(!say(input.value)){unsent=true;updateHint();return}
+  input.value=''
   unsent=false;updateHint()
   input.focus({preventScroll:true})
  }
@@ -172,7 +178,7 @@ export function islandChat(players:readonly {root:T.Group}[],active:()=>number,l
  }
  const place=speechPlacement()
  return {
-  parkToggle,open,
+  parkToggle,open,log,say,seen:allRead,
   key:(_e:KeyboardEvent)=>panel.open,
   draw(camera?:T.Camera,indoorRoot?:(role:number)=>T.Group|undefined,park=false){
    const wallTime=Date.now()

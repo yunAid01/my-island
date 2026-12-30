@@ -52,6 +52,8 @@ const open=async role=>{
   // Captures take longer than a slam lasts, so the game's own clock can be slowed.
   const real=performance.now.bind(performance);let from=real(),base=from,rate=1
   performance.now=()=>base+(real()-from)*rate
+  // The shared clock follows the wall clock, so that has to slow down as well.
+  const day=Date.now()-performance.now();Date.now=()=>Math.round(day+performance.now())
   // Remember each tone's first pitch, to know what a page let its player hear.
   const heard=window.heard=[],make=AudioContext.prototype.createOscillator
   AudioContext.prototype.createOscillator=function(){

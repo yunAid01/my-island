@@ -9,7 +9,7 @@ export function bigSister(scene:T.Object3D,reset:()=>void){
  const told:string[]=[]
  let rig:ReturnType<typeof sisterModel>|undefined,glass:T.Group|undefined
  return clockResident(scene,reset,parent=>{rig=sisterModel(parent,sister);glass=mug(rig.rightHand);return rig},{
-  name:sister.name,at:sisterAt,prepare:prepareSister,place:stop=>stops[stop]!.place,
+  id:'jinju',name:sister.name,at:sisterAt,prepare:prepareSister,place:stop=>stops[stop]!.place,
   lines:(now,hour)=>sisterLines(now.speed?'walk':stops[now.stop]!.scene,hour,told),
   act(_,now,t,near,talking){
    glass!.visible=!now.speed&&stops[now.stop]!.scene==='alley'

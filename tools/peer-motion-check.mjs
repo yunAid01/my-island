@@ -13,11 +13,7 @@ assert.ok(src.includes(hook))
 const probe='let review=false,reviewFrames=[];window.peerReview={start:()=>{reviewFrames=[];review=true},stop:()=>{review=false;return reviewFrames},ready:()=>!!live?.partner()&&players[1-active].root.visible};renderer.setAnimationLoop(()=>{frame();if(review){const p=players[1-active].root,q=live?.partner();if(q&&p.visible)reviewFrames.push({t:performance.now(),x:p.position.x,z:p.position.z,target:q.x})}})'
 const {outputFiles}=await build({stdin:{contents:src.replace(hook,probe),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const js=outputFiles[0].text
-let html=await readFile('web/index.html','utf8')
-for(const name of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css']){
- const part=await readFile('web/'+name,'utf8')
- html=html.replace('<!--'+name+'-->',()=>name.endsWith('.css')?'<style>'+part+'</style>':part)
-}
+const html=await readFile('dist/index.html','utf8')
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){
   if(req.headers['x-island-role']==='choose'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({group:'owners'}))}
@@ -54,7 +50,7 @@ try{
   await page.goto(base);await page.fill('#pass','qa-only');await page.click('#login button[type=submit]')
   await page.selectOption('#mode','0');await page.click('#login button[type=submit]')
   await page.waitForFunction(()=>!!window.peerReview,{},{timeout:120000})
-  for(let tries=0;!socket&&tries<50;tries++)await sleep(100)
+  for(let tries=0;!socket&&tries<400;tries++)await sleep(100)
   send();await page.waitForFunction(()=>window.peerReview.ready(),{},{timeout:60000})
   await page.evaluate(()=>window.peerReview.start())
   const steps=period<600?8:4

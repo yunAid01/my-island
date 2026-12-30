@@ -45,7 +45,7 @@ export function fareWindow(host:Host):Fares&{open:()=>boolean,party:ReturnType<t
    if(dialog.open)return
    host.reset();go=run
    const {price,due,short,free}=quote(from,to,host.state(),host.locked()),rail=from==='city'||to==='city'
-   q('#fareName').textContent=from==='city'?'미래도시역 역무원':rail?'꾸익역 매표원':'안내원 '+guides[from as keyof typeof guides].name
+   q('#fareName').textContent=from==='city'?'미래도시역 역무원':rail?'언덕항구 매표원':'안내원 '+guides[from as keyof typeof guides].name
    const line=free==='locked'?'지금은 저장이 잠겨 있어서 표 값을 받지 않을게요. 조심히 다녀와요!':
     free==='kind'?'마일이 모자라도 괜찮아요. 집에 가는 길은 그냥 태워 드릴게요.':
     short?short+'마일이 모자라요. 나무를 하거나 물고기를 팔고 다시 들러 주세요.':
@@ -54,7 +54,7 @@ export function fareWindow(host:Host):Fares&{open:()=>boolean,party:ReturnType<t
    q('.fare-ticket').style.setProperty('--ink',inks[to==='home'?from:to])
    q('.fare-body small').textContent=rail?'꾸익철도 승차권':'꾸익 항해 승선권'
    start!.textContent=place(from);end!.textContent=place(to)
-   q('.fare-purse').textContent='내 마일 '+host.state().miles.toLocaleString('ko-KR')
+   q('.fare-purse').textContent=host.state().miles.toLocaleString('ko-KR')+'마일 있어요'
    q('.fare-stub b').textContent=String(free?0:price)
    pay.textContent=free?'무료로 타기':'표 사기 · '+due+'마일';pay.disabled=!!short
    dialog.showModal()

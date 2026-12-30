@@ -53,7 +53,7 @@ try{
   const city=await page.evaluate(size=>window.photo(size),[width,height])
   await writeFile('.local-only/travel-pets-city-'+width+'.png',Buffer.from(city,'base64'))
   await page.evaluate(()=>window.parkBoard())
-  assert.equal((await pet(0,'boksul')).parent,'park-ferry-deck')
+  assert.equal((await pet(0,'boksul')).parent,'park-ship-deck')
   await page.evaluate(()=>window.parkArrive())
   assert.equal((await pet(0,'boksul')).visible,true)
   assert.equal((await pet(1,'park')).visible,true)

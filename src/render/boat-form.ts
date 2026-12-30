@@ -44,6 +44,11 @@ export function yard(){
   }
  }
 }
+// A sail let out to one side, clear of the person sitting behind the mast.
+export const eased=(sail:(u:number,v:number)=>V,mast:number,angle:number)=>(u:number,v:number):V=>{
+ const [x,h,z]=sail(u,v),c=Math.cos(angle),s=Math.sin(angle)
+ return [x*c+(z-mast)*s,h,mast+(z-mast)*c-x*s]
+}
 // Turn a skin the right way out: shadows are nudged along its normals, so an
 // inside-out panel would shade itself.
 export function outward(g:T.BufferGeometry,way:(x:number,y:number,z:number)=>V){

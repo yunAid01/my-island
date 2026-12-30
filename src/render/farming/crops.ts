@@ -255,8 +255,8 @@ export function bed(root:Group,x:number,z:number,index:number){
  const cache=new Map<number,Pose>()
  let previous=-2,changed=-Infinity,pickAge=0
  let shown:Pose|undefined,picked:Pose|undefined
- return (stage:number,crop:number,t:number)=>{
-  const key=stage<0?-1:crop*4+stage
+ return (stage:number,crop:number,t:number,fresh=false)=>{
+  if(fresh){for(const p of [shown,picked])if(p)p.g.visible=false;shown=picked=undefined;previous=-2};const key=stage<0?-1:crop*4+stage
   if(key!==previous){
    // The shared garden already delays a change until hand contact. Begin
    // here, without a second timer or a command to mutate either save.

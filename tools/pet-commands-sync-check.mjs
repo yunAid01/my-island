@@ -37,7 +37,8 @@ function socket(ws){
   const m=JSON.parse(raw)
   if(m.event==='phx_join'){joined=m.topic;if(!topics.has(joined))topics.set(joined,new Set());topics.get(joined).add(ws)}
   if(m.event!=='broadcast'){ws.send(JSON.stringify({event:'phx_reply',topic:m.topic,ref:m.ref,payload:{status:'ok'}}));return}
-  if(m.payload.event==='visit')mails.push(m.payload.payload)
+  // Building plots also introduce themselves this way when somebody arrives.
+  if(m.payload.event==='visit'&&!String(m.payload.payload.mail?.kind).startsWith('isle'))mails.push(m.payload.payload)
   for(const client of topics.get(m.topic)??[])if(client!==ws)try{client.send(raw)}catch{ /* closed */ }
  })
  ws.onClose(()=>topics.get(joined)?.delete(ws))
@@ -64,7 +65,7 @@ try{
  await b.waitForFunction(()=>Date.now()/1000%14>6&&Date.now()/1000%14<7,{},{timeout:60000,polling:50})
  await b.waitForTimeout(13000)
  await Promise.all([a.screenshot({path:'.local-only/pet-idle-own.png'}),b.screenshot({path:'.local-only/pet-idle-friend.png'})])
- assert.equal(mails.length,0)
+ assert.deepEqual(mails,[])
  await a.locator('[data-order=attention]').click()
  await b.waitForTimeout(5000)
  assert.equal(await a.locator('[data-order=attention][aria-pressed=true]').count(),1,'still standing at attention')

@@ -21,7 +21,7 @@ export function dice(seed:number){
   return ((v^v>>>14)>>>0)/4294967296
  }
 }
-const shuffled=<V>(list:readonly V[],roll:()=>number)=>{
+export const shuffled=<V>(list:readonly V[],roll:()=>number)=>{
  const out=[...list]
  for(let i=out.length-1;i>0;i--){const k=Math.floor(roll()*(i+1));[out[i],out[k]]=[out[k]!,out[i]!]}
  return out
@@ -29,7 +29,7 @@ const shuffled=<V>(list:readonly V[],roll:()=>number)=>{
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 const eight=[0,1,2,3,4,5,6,7].map(i=>i*Math.PI/4)
 /** Level ground all round, so nobody plays over a step or through a wall. */
-function roomy(p:Point,reach:number,floor:Floor){
+export function roomy(p:Point,reach:number,floor:Floor){
  const y=floor(p.x,p.z)
  return y!==null&&eight.every(a=>[.5,1].every(r=>{
   const h=floor(p.x+reach*r*Math.sin(a),p.z+reach*r*Math.cos(a))

@@ -1,0 +1,70 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import vm from 'node:vm'
+import {frames,scrub} from '../server/admin/scrub.js'
+import {adminSignIn,isAdmin,opening} from '../server/admin/session.js'
+import {errorNote,sendNote} from '../server/admin/note.js'
+import {restore} from '../server/admin/backups.js'
+import {initialAccountProfile} from '../server/account-profile-fields.js'
+const key='a'.repeat(64)
+
+test('error text keeps its shape and loses words, names and secrets',()=>{
+ assert.equal(scrub("Cannot read properties of undefined (reading 'x')",300),"Cannot read properties of undefined (reading 'x')")
+ for(const text of ['"우리 비밀" is not valid JSON','보낸 말: 안녕, 진주','Bearer f1.dkrc.jiwon.abc','f1.dkrc.jiwon.x','a@b.co','k'.repeat(40),"bad 'hello there friend' text"])
+  assert.doesNotMatch(scrub(text,300),/비밀|안녕|진주|jiwon|@|kkkk|hello/,text)
+ assert.equal(frames('Error: 비밀\n at walk (blob:https://x/1-2:10:20)\n at blob:https://x/1-2:3:4'),'walk :10:20 < :3:4')
+ assert.equal(frames('walk@blob:https://x/1-2:10:20'),'walk :10:20')
+})
+test('the same fault with other numbers is one line',()=>{
+ const note=message=>errorNote({source:'page',message}).key
+ assert.equal(note('lost 3 of 9'),note('lost 4 of 12'));assert.notEqual(note('lost'),note('found'))
+})
+test('only a cookie signed here, and not expired, opens the admin page',()=>{
+ const cookie=opening(key,1800000000000).split(';')[0]
+ assert.equal(isAdmin('a=b; '+cookie,key,1800000000001),true)
+ for(const [value,k,now] of [[cookie,key,1800000000000+12*3600000],[cookie,'b'.repeat(64),1800000000001],[cookie,undefined,1800000000001],[cookie.replace('=1','=2'),key,1800000000001],[undefined,key,0],['',key,0]])assert.equal(isAdmin(value,k,now),false)
+})
+test('other players never reach the password check',async()=>{
+ const never=()=>assert.fail('asked the database')
+ for(const login of ['yejin','예진',undefined,'x'.repeat(99)])assert.equal(await adminSignIn(key,{login,password:'long-enough-password'},never),401)
+ assert.equal(await adminSignIn(key,{login:'지원',password:'long-enough-password'},async()=>({blocked:true})),429)
+})
+test('a failed note never throws and then keeps quiet for a while',async()=>{
+ let calls=0;const down=async()=>{calls++;throw Error('down')}
+ assert.equal(await sendNote(key,{},down,1000),false);assert.equal(await sendNote(key,{},down,2000),false);assert.equal(calls,1)
+})
+test('nothing is put back without the exact words or when the game could not open it',async()=>{
+ const good=initialAccountProfile(1),asked=[]
+ const rpc=state=>async(name,body)=>{asked.push(name);return name==='act'?{ok:true,docs:1,body}:{docs:[{id:'e/healing/jinju',revision:3,state}]}}
+ const target={backup:1,world:'healing',account:'jinju',phrase:'힐링 월드 진주'}
+ assert.equal((await restore(key,{...target,phrase:'힐링 월드'},rpc(good))).code,400);assert.deepEqual(asked,[])
+ assert.equal((await restore(key,target,rpc({broken:true}))).code,422);assert.ok(!asked.includes('act'))
+ assert.equal((await restore(key,target,rpc(good))).code,200);assert.ok(asked.includes('act'))
+})
+test('the page calls things fine only when they are',async()=>{
+ const context=vm.createContext({Intl,Date,Math});vm.runInContext(await readFile(new URL('../web/admin/words.js',import.meta.url),'utf8')+';globalThis.judge=judge',context)
+ const now=Date.now(),iso=new Date(now).toISOString(),fine={storage:'ok',realtime:true,errors:[],database:1e6,ms:100,people:[{saved:iso}],backups:[{at:iso}]}
+ const level=(change,doors=[])=>context.judge({...fine,...change},doors,now).level
+ assert.equal(level({}),'good')
+ assert.equal(level({backups:[]}),'warn');assert.equal(level({errors:[{last_at:iso,resolved_at:null}]}),'warn');assert.equal(level({database:450*1048576}),'warn');assert.equal(level({storage:'setup'}),'warn')
+ assert.equal(level({storage:'down'}),'bad');assert.equal(level({realtime:false}),'bad');assert.equal(level({},[{name:'저장',ok:false}]),'bad')
+})
+test('the deployment stays within the twelve functions of the free plan',async()=>{
+ const {readdir}=await import('node:fs/promises'),{rewrites}=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'))
+ assert.ok((await readdir(new URL('../api/',import.meta.url))).length<=12)
+ for(const source of ['/admin','/api/admin'])assert.equal(rewrites.find(r=>r.source===source)?.destination,'/api/world?admin=1')
+})
+test('nothing but the empty page answers without the owner\'s cookie',async()=>{
+ const before={env:process.env.VERCEL_ENV,pass:process.env.ISLAND_PASS,save:process.env.ISLAND_SAVE_KEY},send=globalThis.fetch
+ Object.assign(process.env,{VERCEL_ENV:'production',ISLAND_PASS:'0123456789abcdef',ISLAND_SAVE_KEY:key})
+ globalThis.fetch=()=>assert.fail('asked the database')
+ try{
+  const {default:world}=await import('../api/world.js')
+  for(const op of ['overview','backup','resolve','download','restore','unknown'])for(const cookie of [undefined,'__Host-island-admin=1'])for(const authorization of [undefined,'Bearer x']){
+   const res={code:0,setHeader(){},status(n){this.code=n;return this},end(v){this.body=v}}
+   await world({method:'POST',query:{admin:'1'},headers:{'content-type':'application/json',cookie,authorization},body:{op}},res)
+   assert.equal(res.code,401,op);assert.equal(res.body,undefined)
+  }
+ }finally{globalThis.fetch=send;for(const [name,value] of [['VERCEL_ENV',before.env],['ISLAND_PASS',before.pass],['ISLAND_SAVE_KEY',before.save]])if(value===undefined)delete process.env[name];else process.env[name]=value}
+})

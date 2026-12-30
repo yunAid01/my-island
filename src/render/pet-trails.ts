@@ -3,11 +3,14 @@ import type {Port} from '../world/harbor.ts'
 import type {trail,Conversation,Floor} from '../world/parade.ts'
 import type {walker} from './walker.ts'
 import type {DanceStep} from '../world/dance.ts'
+import {petsWaitAt} from '../world/build/waiting.ts'
 import {petIdleClock,petSocialCues} from '../world/pet-social.ts'
 
 type Team={follow:ReturnType<typeof trail>,pets:(Pick<ReturnType<typeof walker>,'root'|'move'>&{socialReady?:()=>boolean})[]}
 type Frame={
  staying?:(root:Group)=>boolean
+ /** The shared clock, which places everyone on a moving ride. */
+ seconds?:number
  active:number,casting:boolean,key:string,dt:number,elapsed:number,t:number,
  floor:Floor,port?:Port,shot?:Conversation,dance?:(seat:number)=>DanceStep|undefined
 }
@@ -26,16 +29,17 @@ export function movePetTeams(teams:readonly Team[],players:readonly {root:Group}
    team.pets.forEach((pet,j)=>{if(!frame.staying?.(pet.root)&&!pet.root.userData.commanded)pet.move(t+i*1.2+j*.68,0,dt)})
    return
   }
+  const owner=petsWaitAt(players[i]!.root.position,frame.seconds??t,floor)
   const visit=i===active||shot?.groupShot?shot:undefined
   const dance=frame.dance?.(i)
   const petDt=visit?Math.min(elapsed,.125):dt
-  const poses=team.follow(players[i]!.root.position,key,petDt,floor,visit,port)
+  const poses=team.follow(owner,key,petDt,floor,visit,port)
   const eligible=team.pets.flatMap((pet,j)=>{
    const pose=poses[j]!
    return !pet.root.visible||frame.staying?.(pet.root)||!pet.root.matrixAutoUpdate||pet.socialReady?.()===false?[]:[{index:j,x:pose.x,y:pose.y+.008,z:pose.z,dragon:pet.root.name==='dragon'}]
   })
-  const idle=clock.advance(key,players[i]!.root.position,petDt,!visit&&!dance&&eligible.length>0&&eligible.every(p=>poses[p.index]!.distance<=Math.max(.003,petDt*.12)))
-  const cues=petSocialCues(players[i]!.root.position,eligible,idle,floor)
+  const idle=clock.advance(key,owner,petDt,!visit&&!dance&&eligible.length>0&&eligible.every(p=>poses[p.index]!.distance<=Math.max(.003,petDt*.12)))
+  const cues=petSocialCues(owner,eligible,idle,floor)
   team.pets.forEach((pet,j)=>{
    if(frame.staying?.(pet.root))return
    const pose=poses[j]!

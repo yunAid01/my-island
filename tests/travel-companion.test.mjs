@@ -1,14 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {travelDestination,canFollowDestination,travelArrivalPoint} from '../src/world/travel-companion.ts'
+import {lineOpen} from '../src/world/station-lines.ts'
 import {cityClear,cityEntry} from '../src/world/city.ts'
 import {parkClear} from '../src/world/theme-park.ts'
 import {parkEntryClear} from '../src/world/park-entry.ts'
 test('crew can follow from home to a walking city or park, not to a moving journey',()=>{
  for(const place of ['city','park']){
   const peer={zone:'travel',[place]:true}
-  assert.equal(travelDestination(peer),place)
-  assert.equal(canFollowDestination(peer,true),true)
+  // A friend on an older page may be in a city that is closed here.
+  assert.equal(travelDestination(peer),lineOpen(place)?place:null)
+  assert.equal(canFollowDestination(peer,true),lineOpen(place))
   assert.equal(canFollowDestination(peer,false),false)
  }
  for(const peer of [{zone:'travel'},{zone:'travel',city:true,park:true},{zone:'room'},{zone:'home',city:true}]){

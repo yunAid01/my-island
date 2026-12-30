@@ -1,5 +1,6 @@
 import {worldIn} from '../homestead/isle-frame.ts'
-import {freeGrid,freeLimit,freeReach,regionLimit,type FreePlot} from './free-farm-save.js'
+import {freeGrid,freeReach,type FreePlot} from './free-farm-save.js'
+import {bedRoom} from './home-beds.ts'
 import {perform,stage,type Settlement} from '../settlement.ts'
 import type {Task} from './meadow.ts'
 import {freeGround,groundLayoutKey} from '../village-decor.ts'
@@ -21,7 +22,7 @@ import {forageSites} from '../forage.ts'
 
 export type Point={x:number,z:number}
 type Blocked=(x:number,z:number)=>boolean
-const square=[0,-1.15,1.15] as const
+const square=[0,-1.15,1.15] as const,fine=[0,-1.15,1.15,-.575,.575] as const // close enough to feel a fence
 const close=(p:Point,q:Point)=>Math.abs(p.x-q.x)<2.5&&Math.abs(p.z-q.z)<2.5
 export const freeSpot=(x:number,z:number):Point=>({x:Math.round(x/freeGrid)*freeGrid,z:Math.round(z/freeGrid)*freeGrid})
 export const freeKey=(id:Region,seed:number,p:Point)=>id+'/'+seed+'/'+p.x+'/'+p.z
@@ -66,11 +67,9 @@ function soil(id:Region,seed:number,p:Point){
  }))
 }
 export function canTill(s:Settlement,id:Region,seed:number,p:Point,blocked:Blocked=()=>false){
- if(!legal(id,seed,p)||(s.freePlots?.length??0)>=freeLimit)return false
- const plots=regionPlots(s,id,seed)
- if(plots.length>=regionLimit||plots.some(q=>close(p,q)))return false
+ if(!legal(id,seed,p)||regionPlots(s,id,seed).some(q=>close(p,q))||bedRoom(s.freePlots,id,seed,p).free<1)return false
  const at=worldIn(id,p)
- return cachedSoil(id,seed,p)&&square.every(dx=>square.every(dz=>!blocked(at.x+dx,at.z+dz)))
+ return cachedSoil(id,seed,p)&&fine.every(dx=>fine.every(dz=>!blocked(at.x+dx,at.z+dz)))
 }
 function cachedSoil(id:Region,seed:number,p:Point){
  const key=(id==='home'?groundLayoutKey()+'/':'')+freeKey(id,seed,p)
@@ -120,7 +119,7 @@ export function freeExpansionPlan(s:Settlement,id:Region,seed:number,anchor:Poin
  const side=field.filter(p=>axis(p)===edge).sort((a,b)=>a.x-b.x||a.z-b.z)
  const cells=side.map(p=>({x:p.x+d.x*freeGrid,z:p.z+d.z*freeGrid}))
  const cost=cells.length*fieldExpansionCost
- if(!Number.isSafeInteger(s.miles)||s.miles<cost||(s.freePlots?.length??0)+cells.length>freeLimit||regionPlots(s,id,seed).length+cells.length>regionLimit)return
+ if(!Number.isSafeInteger(s.miles)||s.miles<cost||bedRoom(s.freePlots,id,seed,cells[0]!).free<cells.length)return
  // Validate every candidate and the continuity between the old and new plots.
  // Never debit or mutate the original before the whole strip has passed.
  const draft={...s,freePlots:[...s.freePlots??[]]}

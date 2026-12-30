@@ -1,13 +1,17 @@
-let context:AudioContext|undefined,muted=false
-export const roomMuted=()=>muted
+import {audioOutput} from './audio-volume.ts'
+let context:AudioContext|undefined,muted=false,hushed=false
+export const roomMuted=()=>muted||hushed
+const sleep=()=>{if(context?.state==='running')void context.suspend().catch(()=>{})}
+/** Silence for a while without touching the player's own choice. */
+export function hushRooms(on:boolean){hushed=on;if(on)sleep()}
 export function muteRoom(){
  muted=!muted
- if(muted&&context?.state==='running')void context.suspend().catch(()=>{})
+ if(muted)sleep()
  return muted
 }
 
 export function effectContext(){
- if(muted||typeof AudioContext==='undefined')return
+ if(roomMuted()||typeof AudioContext==='undefined')return
  try{
   const ctx=context??=new AudioContext()
   if(ctx.state==='suspended')void ctx.resume().catch(()=>{})
@@ -26,7 +30,7 @@ export function roomSound(notes:readonly number[]=[520,784],interval=.078,loud=.
    envelope.gain.setValueAtTime(.0001,at)
    envelope.gain.exponentialRampToValueAtTime(loud,at+.011)
    envelope.gain.exponentialRampToValueAtTime(.0001,at+ring)
-   note.connect(envelope).connect(ctx.destination)
+   note.connect(envelope).connect(audioOutput(ctx,'effects'))
    note.start(at)
    note.stop(at+ring+.005)
   })

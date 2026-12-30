@@ -2,7 +2,7 @@ import type {Joiner} from '../house-kit.ts'
 import {highlandLevel,northGuardConnectorPaths} from '../../world/homestead/highland.ts'
 import {browRails} from '../../world/homestead/hill-brow.ts'
 import {terrainMesh} from '../garden-terrain-sample.ts'
-const stone=0xa8a497,cap=0xc4beb0,wood=0xa46943,oak=0xc18b57,iron=0x5d645b
+const stone=0xbb634b,cap=0xe9dcc2,wood=0xa46943,oak=0xc18b57,iron=0x5d645b
 // Use the triangulated terrain that actually reaches the screen. The
 // analytic bank can be several metres higher along the cut edge.
 export function guardBase(x:number,z:number,sample:(x:number,z:number)=>number){
@@ -13,7 +13,7 @@ export function guardBase(x:number,z:number,sample:(x:number,z:number)=>number){
 export function guardFoot(k:Joiner,x:number,y:number,z:number,sample:(x:number,z:number)=>number){
  const bottom=Math.min(y-.14,guardBase(x,z,sample)),top=y+.405
  k.box(stone,x,(bottom+top)/2,z,.42,top-bottom,.42,undefined,.05)
- if(top-bottom>.75)k.box(0x938f83,x,y-.16,z,.49,.13,.49)
+ if(top-bottom>.75)k.box(0xe3d2b2,x,y-.16,z,.49,.13,.49)
 }
 type Rail=readonly (readonly [x:number,ground:number,z:number])[]
 // A rail over uneven ground: posts on stone footings, and two rails that bend
@@ -37,6 +37,6 @@ export function northCliffConnectors(k:Joiner,sample=terrainMesh(false)){
   guardRail(k,path.map(([x,z],i)=>[x,i===0||i===path.length-1?highlandLevel:sample(x,z),z]),sample)
 }
 export function browGuards(k:Joiner,sample=terrainMesh(false)){
- for(const {points,shared} of browRails())
-  guardRail(k,points.map(([x,z],i)=>[x,shared[i?1:0]&&(i===0||i===points.length-1)?highlandLevel:sample(x,z),z]),sample,shared)
+ for(const {points,shared,start=highlandLevel} of browRails())
+  guardRail(k,points.map(([x,z],i)=>[x,shared[i?1:0]&&(i===0||i===points.length-1)?i?highlandLevel:start:sample(x,z),z]),sample,shared)
 }

@@ -1,5 +1,5 @@
 import type {Park} from './theme-park.ts'
-// The ticket hall just inside the 꾸버랜드 gate. Boats land in a small roped
+// The ticket hall just inside the 꾸버랜드 gate. Trains stop at the pier behind a small roped
 // court; a day pass opens the turnstile into the plaza, and the way home
 // leads back past the guide.
 type Point={x:number,z:number}
@@ -28,7 +28,7 @@ export const inCourt=(p:Point)=>Math.abs(p.x)<court.side&&p.z>court.north&&p.z<=
 // Without a pass only the landing court is open; the turnstile stays shut.
 export const beforeTurnstile=(x:number,z:number)=>Math.abs(x)<court.side&&z>court.north+.55&&z<=court.south
 
-// One pass lasts the whole Korean day, however often the boat is taken.
+// One pass lasts the whole Korean day, however often the train is taken.
 const day=(now:number)=>new Date(now+9*36e5).toISOString().slice(0,10)
 export const validPass=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)
 export const hasPass=(park:Park,now:number)=>park.pass===day(now)
@@ -56,7 +56,7 @@ const ticketLines=[
 ]
 export const ticketGreeting=(tickets:number,visit:number)=>pick(ticketLines,visit)(tickets)
 export const farewell=(visit:number)=>pick([
- '벌써 가시게요? 배는 바로 띄울 수 있어요. 지금 나갈까요?',
- '오늘 재밌었어요? 섬으로 돌아가는 배를 부를까요?',
+ '벌써 가시게요? 유람선은 바로 탈 수 있어요. 지금 나갈까요?',
+ '오늘 재밌었어요? 섬으로 돌아가는 유람선을 탈까요?',
  '입장권은 오늘 밤까지 쓸 수 있으니 또 와도 돼요. 지금 나갈까요?'
 ],visit)

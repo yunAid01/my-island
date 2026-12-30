@@ -23,6 +23,23 @@ export function fishStage(){
  const distance=2.8
  camera.position.z=distance
  const size=new T.Vector3(),bounds=new T.Box3()
+ // Fit the actual projected silhouette once per species. Long whiskers and
+ // deep fins can cross the nominal frame after the catalog rotation.
+ const point=new T.Vector3()
+ function fit(){
+  let x=0,y=0
+  body.traverseVisible(part=>{
+   if(!(part instanceof T.Mesh))return
+   const pos=part.geometry.attributes.position
+   for(let i=0;i<pos.count;i++){
+    point.fromBufferAttribute(pos,i).applyMatrix4(part.matrixWorld)
+    const k=distance/(distance-point.z)
+    x=Math.max(x,Math.abs(point.x)*k)
+    y=Math.max(y,Math.abs(point.y)*k)
+   }
+  })
+  size.set(2*x,2*y,0)
+ }
  let species=-1
  function pose({f,index,entry,donor}:CatchRow,exhibit:boolean,t:number,pitch:number,yaw:number){
   scene.overrideMaterial=entry||exhibit&&donor>=0?null:silhouette
@@ -36,7 +53,9 @@ export function fishStage(){
    pivot.updateMatrixWorld(true)
    bounds.setFromObject(body,true)
    bounds.getCenter(body.position).negate()
-   bounds.getSize(size)
+   pivot.rotation.set(pitch,yaw,0,'YXZ')
+   pivot.updateMatrixWorld(true)
+   fit()
   }
   pivot.rotation.set(pitch,yaw,0,'YXZ')
   pivot.updateMatrixWorld(true)

@@ -1,3 +1,4 @@
+import {audioLevel,setAudioLevel} from './audio-volume.ts'
 import {hammerSetting} from './toy-hammer.ts'
 import {menuSound,setMenuSound} from './ui-feel.ts'
 import {musicOn,setMusic} from './music/music-setting.ts'
@@ -15,6 +16,9 @@ export function islandSettings(names:Record<string,string>,active:()=>number){
   <div class="choices">
    <button id="menuMusic">섬 음악</button>
    <button id="menuSound">메뉴 소리</button>
+   <div class="volumeSliders" role="group" aria-label="소리 크기">
+    ${[['master','전체 소리'],['music','배경 음악'],['sea','바다·환경음'],['effects','효과음·열차']].map(([id,title])=>'<label><span>'+title+'</span><input type="range" min="0" max="100" step="1" id="volume-'+id+'" aria-label="'+title+'"><output for="volume-'+id+'">100%</output></label>').join('')}
+   </div>
    <button id="mapSetting">작은 지도</button>
    <button id="pinTray">메뉴 고정</button>
    <label>화질<select aria-label="화질" id="qualityMode" aria-describedby="qualityStatus">${Object.entries(names).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')}</select></label>
@@ -29,12 +33,19 @@ export function islandSettings(names:Record<string,string>,active:()=>number){
  }
  const sound=row('menuSound',menuSound,setMenuSound)
  const music=row('menuMusic',musicOn,setMusic)
+ const sliders=(['master','music','sea','effects'] as const).map(channel=>{
+  const input=dialog.querySelector<HTMLInputElement>('#volume-'+channel)!
+  const value=input.nextElementSibling!
+  const sync=()=>{input.value=String(audioLevel(channel));value.textContent=input.value+'%'}
+  input.oninput=()=>{setAudioLevel(channel,Number(input.value));value.textContent=input.value+'%'}
+  return sync
+ })
  const map=()=>document.querySelector<HTMLButtonElement>('#pocketMap [data-open]')
  const chart=row('mapSetting',()=>!map()?.hidden,on=>{const b=map();if(b)b.hidden=!on})
  return {dialog,show(){
-  sound();music();chart()
+  sound();music();chart();sliders.forEach(sync=>sync())
   dialog.querySelector('#hammerSetting')?.remove()
-  dialog.querySelector('label')!.before(hammerSetting(active()))
+  dialog.querySelector('#qualityMode')!.closest('label')!.before(hammerSetting(active()))
   dialog.showModal()
  }}
 }
@@ -52,5 +63,8 @@ dialog .islandPageTitle button{min-width:44px;min-height:44px;font-size:24px;lin
 #graphicsPanel .choices #hammerSetting:after{content:'거절'}
 #graphicsPanel .choices #hammerSetting[aria-pressed=true]:after{content:'허용'}
 #graphicsPanel .choices select{min-height:44px;min-width:86px;background:transparent;font:inherit;color:#116958;box-shadow:none;text-align:right}
+#graphicsPanel .volumeSliders label{display:grid;grid-template-columns:1fr 1.15fr 42px;gap:8px;min-height:50px}
+#graphicsPanel .volumeSliders input{width:100%;min-width:0;accent-color:#287e66;touch-action:pan-y;min-height:32px}
+#graphicsPanel .volumeSliders output{font-size:12px;text-align:right;color:#116958}
 #graphicsPanel p{font-size:13px;text-align:center;margin:6px 0 0;color:#735938;word-break:keep-all}
 `

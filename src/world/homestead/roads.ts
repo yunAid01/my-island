@@ -1,8 +1,10 @@
+import {capeGap} from './capes.ts'
 import {homeSites} from './sites.ts'
 import {curve} from './curve.ts'
 import type {Spot} from './wild-shore.ts'
 import {railCrossings} from '../island-rail/route.ts'
 import {homeHeight} from '../home.ts'
+import {bayOut,bayWidth} from '../island-bus/bay.ts'
 import {rise,span} from '../harbor.ts'
 
 // Where each road leaves the railway: just outside the level crossing.
@@ -56,20 +58,22 @@ export function roadBridges(){
 }
 export const bridgeHalf=1.7
 export const bridgeRise=(b:Bridge,u:number)=>b.from+(b.to-b.from)*u+Math.min(1.5,.35+b.length*.035)*Math.sin(Math.PI*u)+.06
-// Height of the planks under a foot, or undefined beside the bridge.
+// Height of the planks under a foot, or undefined beside the bridge. The
+// lay-bys of the minibus are part of the deck.
 export function roadDeck(x:number,z:number){
  if(Math.abs(x)<46||Math.abs(x)>250)return undefined
  for(const b of roadBridges()){
   const [first,last]=[b.line[0]!,b.line[b.line.length-1]!]
-  if(x<Math.min(first[0],last[0])-2||x>Math.max(first[0],last[0])+2||z<Math.min(first[1],last[1])-6||z>Math.max(first[1],last[1])+6)continue
-  let near=bridgeHalf-.12,at=-1
+  if(x<Math.min(first[0],last[0])-5||x>Math.max(first[0],last[0])+5||z<Math.min(first[1],last[1])-9||z>Math.max(first[1],last[1])+9)continue
+  let near=bridgeHalf-.12+bayOut,at=-1,right=0
   for(let i=1;i<b.line.length;i++){
    const [ax,az]=b.line[i-1]!,dx=b.line[i]![0]-ax,dz=b.line[i]![1]-az,t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)
-   if(t<-.02||t>1.02)continue
+   // Far out on a lay-by the planks fan apart at a bend.
+   if(t<(i>1?-.25:-.02)||t>(i<b.line.length-1?1.25:1.02))continue
    const d=Math.hypot(x-ax-t*dx,z-az-t*dz)
-   if(d<near){near=d;at=(i-1+t)/b.length}
+   if(d<near){near=d;at=(i-1+Math.max(0,Math.min(1,t)))/b.length;right=(z-az)*dx-(x-ax)*dz}
   }
-  if(at>=0)return bridgeRise(b,Math.max(0,Math.min(1,at)))
+  if(at>=0&&near<bridgeHalf-.12+bayWidth(b.length,at*b.length,right))return bridgeRise(b,Math.max(0,Math.min(1,at)))
  }
  return undefined
 }
@@ -82,4 +86,13 @@ export function nearHomeRoad(x:number,z:number,width:number){
   const dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
   return (x-a-t*dx)**2+(z-b-t*dz)**2<width*width
  })
+}
+// Public approach segment for planning. The built road and deck remain intact.
+export const presetRoadSurface=(x:number,z:number)=>capeGap(x,z)<2.4
+export const presetHomeRoads=homeRoads.map(road=>{
+ const end=road.findIndex(([x,z])=>!presetRoadSurface(x,z))
+ return end<0?road:road.slice(0,end+1)
+})
+export function nearPresetHomeRoad(x:number,z:number,width:number){
+ return presetRoadSurface(x,z)&&nearHomeRoad(x,z,width)
 }

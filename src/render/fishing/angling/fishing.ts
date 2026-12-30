@@ -1,35 +1,42 @@
-import {islandNow} from '../../../island-time.ts'
-import {catchSize} from "../../../world/fishing/catalog/fish-guide.ts"
-import {fishPrice} from '../../../world/fishing/market/fish-sale.ts'
-import {castShortcut} from '../../../world/fishing/gear/cast-quick.ts'
-import {depthAt,fryAt} from '../../../world/basins.ts'
-import {catchSeconds,celebrate,disappointment,missSeconds} from '../../../world/celebrate.ts'
-import {townDoor} from '../../../world/new-town.ts'
-import {pond,poolLevel,waterTarget} from '../../../world/waters.ts';import {waterAhead} from './water-ahead.ts'
-import {ground} from '../../../world/journey.ts'
+import { fightPose } from './fight-pose.ts'
+import { catchContext as resolveCatch } from './catch-context.ts'
+import { nativeEquippedSpecialty } from '../../../app/local-specialty.ts'
+import { nativeToolEffects } from '../../../world/gear-dungeon/native-tools.ts'
+import { lavaTarget,lavaCastAllowed,molten } from '../../../world/fishing/lava-fishing.ts'
+import { anglingEffects } from '../../../world/gear-dungeon/specialty-craft.ts'
+import { islandNow,islandWeather } from '../../../island-time.ts'
+import { catchSize } from "../../../world/fishing/catalog/fish-guide.ts"
+import { fishPrice } from '../../../world/fishing/market/fish-sale.ts'
+import { castShortcut } from '../../../world/fishing/gear/cast-quick.ts'
+import { depthAt,fryAt } from '../../../world/basins.ts'
+import { catchSeconds,celebrate,disappointment,missSeconds } from '../../../world/celebrate.ts'
+import { townDoor } from '../../../world/new-town.ts'
+import { pond,poolLevel,waterTarget } from '../../../world/waters.ts'
+import { waterAhead } from './water-ahead.ts'
+import { ground } from '../../../world/journey.ts'
 import * as T from 'three'
-import {equippedRod,type Rod} from '../../../world/fishing/gear/fishing-rods.ts'
-import {equippedTackle} from '../../../world/fishing/gear/fishing-kit.js'
-import {Cast,choose,fish,fishRequirement,record,type FishingWater} from '../../../world/fishing/catalog/fishing.ts'
-import {selectedBait,baitCount,baitKinds} from '../../../world/fishing/gear/bait.ts'
-import {FishingChallenge,wildness} from '../../../world/fishing/encounter/fishing-challenge.ts'
-import {challengeOverlay} from './fishing-challenge.ts'
-import {curtain,type Angler,type ArenaSky,type FishingArena} from '../arena/curtain.ts'
-import {gearCode,gearOf,readGear,starterGear,type Gear} from '../../../world/fishing/gear/fishing-gear.ts'
-import {watchFight,fightLane} from './fishing-view.ts'
-import type {FishingPose} from '../../../world/pair.ts'
-import {tideLine,heave} from '../../../world/marina.ts'
-import {harbor} from '../../../world/harbor.ts'
-import type {Region} from '../../../world/terrain.ts'
-import {angling,fightReach,type Fight} from './angling.ts'
-import {journal} from '../catalog/fish-journal.ts'
-import {harvested} from '../../harvest-events.ts'
-import {insects,bugAway,nearBug,catchBug} from '../../../world/insects.ts'
-import {bugGarden} from '../../insect-model.ts'
-import {chooseWhale,recordWhale} from '../../../world/whale-sightings.js'
-import {whaleSightingSite} from '../../../world/whale-site.ts'
-import {whaleEncounterView} from '../../whale-view.ts'
-import type {Context} from './context.ts'
+import { equippedRod,type Rod } from '../../../world/fishing/gear/fishing-rods.ts'
+import { equippedTackle } from '../../../world/fishing/gear/fishing-kit.js'
+import { Cast,choose,fish,fishRequirement,record,catchRarity,type FishingWater } from '../../../world/fishing/catalog/fishing.ts'
+import { selectedBait,baitCount,baitKinds } from '../../../world/fishing/gear/bait.ts'
+import { FishingChallenge,wildness } from '../../../world/fishing/encounter/fishing-challenge.ts'
+import { challengeOverlay } from './fishing-challenge.ts'
+import { curtain,type Angler,type ArenaSky,type FishingArena } from '../arena/curtain.ts'
+import { gearCode,gearOf,readGear,starterGear,type Gear } from '../../../world/fishing/gear/fishing-gear.ts'
+import { watchFight } from './fishing-view.ts'
+import type { FishingPose } from '../../../world/pair.ts'
+import { tideLine,heave } from '../../../world/marina.ts'
+import { harbor } from '../../../world/harbor.ts'
+import type { Region } from '../../../world/terrain.ts'
+import { angling,fightReach } from './angling.ts'
+import { journal } from '../catalog/fish-journal.ts'
+import { harvested } from '../../harvest-events.ts'
+import { insects,bugAway,bugAnchor,bugAvailable,nearBug,catchBug } from '../../../world/insects.ts'
+import { bugGarden } from '../../insect-model.ts'
+import { chooseWhale,recordWhale } from '../../../world/whale-sightings.js'
+import { whaleSightingSite } from '../../../world/whale-site.ts'
+import { whaleEncounterView } from '../../whale-view.ts'
+import type { Context } from './context.ts'
 // Time for the cut to the stage before the fish starts to run.
 const entrance=.6
 const el=(id:string)=>document.getElementById(id)!
@@ -56,8 +63,12 @@ export function fishing(scene:T.Scene,ctx:Context){
  const rod=angling(scene),log=journal(ctx.active,ctx.reset,()=>{
   if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아오면 수족관에 갈 수 있어.');return}
   const door=townDoor('aquarium');ctx.walk(door.x,door.z,()=>{player().rotation.y=Math.PI;ctx.aquarium?.enter()})
- },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror,ctx.saveInventory,ctx.findPlant,findBug,atDesk)
- let spot:ReturnType<typeof waterTarget>=null
+ },ctx.inventory,ctx.profile,ctx.equip,ctx.mirror,ctx.saveInventory,ctx.findPlant,findBug,atDesk,ctx.localTank)
+ type Spot=NonNullable<ReturnType<typeof waterTarget>>|NonNullable<ReturnType<typeof lavaTarget>>
+ let spot:Spot|null=null
+ const lavaEnabled=()=>!!ctx.localLava?.()&&!ctx.profile
+ const targetAt=(x:number,z:number,yaw:number)=>lavaEnabled()?lavaTarget(ctx.region(),ctx.seed(),x,z,yaw)??waterTarget(ctx.region(),ctx.seed(),x,z,yaw):waterTarget(ctx.region(),ctx.seed(),x,z,yaw)
+ const legalLava=()=>{const p=player().position;return spot?.kind==='lava'&&'level' in spot&&lavaCastAllowed(lavaEnabled(),ctx.region(),ctx.seed(),p.x,p.z,spot,ctx.inventory())}
  let packet:FishingPose|undefined,remoteRod:ReturnType<typeof angling>|undefined
  function peer(actor:T.Group,p?:FishingPose,elapsed=0,gear?:string){
   if(!p){remoteRod?.(actor,'idle',0,0,0);return}
@@ -75,7 +86,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  let insect:number|undefined
  const button=el('fish'),menu=el('satchel'),hud=el('game')
  const player=()=>ctx.players[ctx.active()]!
- let castBait=0,castGear={rod:0,precision:0,float:0,reel:0,line:0,rodId:'basic' as Rod,look:{...starterGear} as Gear}
+ let castBait=0,castGear={rod:0,precision:0,float:0,reel:0,line:0,rare:0,rodId:'basic' as Rod,look:{...starterGear} as Gear}
  let carried:string|undefined,carriedNext=0
  let cast:Cast|null=null,end=0,result:'caught'|'miss'='miss',color=0
  let challenge:FishingChallenge|null=null,candidate:typeof fish[number]|undefined,struck=-1
@@ -94,13 +105,16 @@ export function fishing(scene:T.Scene,ctx:Context){
   el('hookHint').hidden=true
   rod(player(),'idle',0,0,0)
  }
+ const catchContext=()=>resolveCatch(spot,net,player().position,ctx.region())
  function finish(hit:boolean,selected?:typeof fish[number]){
+  if(hit&&spot?.kind==='lava'&&!legalLava())hit=false
   const now=ctx.now(),clearing=challenge?0.45:0;watchFight();if(challenge)wipe(true)
   challenge=null;candidate=undefined;struck=-1;overlay.hide()
   cast=null;result=hit?'caught':'miss';end=now+(hit?catchSeconds:missSeconds)+clearing
   if(!hit){el('hookHint').textContent='';return}
   const hour=(new Date(islandNow()).getUTCHours()+9)%24
-  const f=selected??choose(ctx.region(),hour,Math.random(),net?0:castBait,net?'basic':castGear.rodId,net?'net':(spot?.kind as FishingWater??'any'))!
+  const f=selected??choose(ctx.region(),hour,Math.random(),net?0:castBait,net?'basic':castGear.rodId,net?'net':(spot?.kind as FishingWater??'any'),catchContext())!
+  if(!f){result='miss';el('hookHint').textContent='';return}
   const cm=catchSize(f.size,Math.random())
   color=f.color;species=f.name
   const first=!log.book()[f.name]
@@ -115,22 +129,23 @@ export function fishing(scene:T.Scene,ctx:Context){
   }
   el('hookHint').textContent=(first?'첫 발견! ':'')+f.name+' · '+cm+'cm · 보관했어! 판매가 '+fishPrice(f)+'마일'+(saved?'':' · 저장 실패')
  }
+ const climate=()=>({region:ctx.region(),seed:ctx.seed(),now:islandNow(),weather:islandWeather()})
  function findBug(i:number){
-  if(ctx.region()!=='home'){ctx.notice('꾸익 섬으로 돌아와서 곤충을 찾아보자.');return}
-  const spot=insects[i]
-  if(!spot||bugAway(ctx.inventory(),i,islandNow())){ctx.notice('이곳에는 잠시 뒤에 다시 나타나.');return}
+  const context=climate(),spot=bugAnchor(i,context)
+  if(!spot||!bugAvailable(i,context)||bugAway(ctx.inventory(),i,context.now)){ctx.notice('이 곤충은 지금 다른 섬이나 시간, 날씨에 나타나요.');return}
   ctx.holdNet()
   ctx.walk(spot.x,spot.z+1.6,()=>{
    player().rotation.y=Math.PI
    ctx.notice('곤충이 날아다녀! 뜰채로 곤충 잡기를 눌러 봐.')
   })
  }
- const nearbyBug=()=>ctx.region()==='home'&&!shallows()?nearBug(ctx.inventory(),player().position,ctx.worldTime(),islandNow()):undefined
+ const toolEffects=(kind:'insect-net'|'scoop-net')=>nativeToolEffects(nativeEquippedSpecialty(ctx.active(),kind,lavaEnabled()),{region:ctx.region(),weather:ctx.specialty?.()?.weather??'clear',hour:(new Date(islandNow()).getUTCHours()+9)%24})
+ const nearbyBug=()=>!shallows()?nearBug(ctx.inventory(),player().position,ctx.worldTime(),islandNow(),climate(),toolEffects('insect-net').insectReach):undefined
  function sweep(){
   if(busy()||log.open())return
   if(ctx.profile?.locked()){ctx.notice('저장 상태를 먼저 확인해 줘.');return}
   const bug=nearbyBug(),home=ctx.inventory(),actor=player(),p=actor.position
-  if(!bug||!catchBug(home,bug.i,p,ctx.worldTime(),islandNow())){ctx.notice('곤충 가까이에서 다시 시도해 봐.');return}
+  if(!bug||!catchBug(home,bug.i,p,ctx.worldTime(),islandNow(),climate(),toolEffects('insect-net').insectReach)){ctx.notice('곤충 가까이에서 다시 시도해 봐.');return}
   ctx.reset()
   const dx=bug.x-p.x,dz=bug.z-p.z
   spot={kind:'insect',distance:Math.hypot(dx,dz),yaw:Math.atan2(dx,dz)}
@@ -148,7 +163,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   }
   const {action}=next()
   const label=tool==='rod'?
-   (action==='walk'||button.textContent==='낚시터로'?'낚시터로':'낚싯대 던지기'):
+   (button.textContent==='내열 낚싯대 필요'||button.textContent==='용암 낚싯대 던지기'?button.textContent:action==='walk'||button.textContent==='낚시터로'?'낚시터로':'낚싯대 던지기'):
    (action==='unsupported'?'뜰채 안내':action==='walk'?'얕은 물로':'뜰채로 잡기')
   return {label,run(){
    // The tap may arrive after the actor has crossed the waterline.
@@ -167,12 +182,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   }}
  }
  // The tug-of-war overlay drives the 3D line: same fish position, pace and strikes.
- function fightState(c:FishingChallenge,t:number):Fight{
-  const s=c.snapshot(t)
-  // Seen from behind the angler, screen right is the line's left.
-  return {lateral:-(2*s.position-1)*fightLane().half,heading:-s.direction,speed:Math.min(1,s.motionSpeed/(c.speed*1.65)),submerged:s.submerged,
-   burst:s.pattern==='burst'&&s.phase==='react',strike:struck<0?-1:t-struck}
- }
+ const fightState=(c:FishingChallenge,t:number)=>fightPose(struck,c,t)
  function press(){
   const now=ctx.now()
   if(log.open()||end>now)return
@@ -186,16 +196,22 @@ export function fishing(scene:T.Scene,ctx:Context){
    return
   }
   if(cast){
+   if(spot?.kind==='lava'&&!legalLava()){finish(false);return}
    if(cast.strike(now)!=='caught'){finish(false);return}
    const hour=(new Date(islandNow()).getUTCHours()+9)%24
-   candidate=choose(ctx.region(),hour,Math.random(),castBait,castGear.rodId,spot?.kind as FishingWater??'any')!
-   challenge=new FishingChallenge(now+entrance,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel,wildness(candidate.period==='rare',candidate.size),castGear.line,castGear.precision,fishRequirement(candidate.name)?.rod==='comet');onStage=!!arena?.ready(ctx.region());overlay.show();wipe(false);overlay.update(challenge,now)
+   candidate=choose(ctx.region(),hour,Math.random(),castBait,castGear.rodId,spot?.kind as FishingWater??'any',catchContext(),castGear.rare)!
+   if(!candidate){finish(false);return}
+   challenge=new FishingChallenge(now+entrance,candidate.period==='rare',Math.random(),castGear.rod,castGear.reel,wildness(candidate.period==='rare',candidate.size),castGear.line,castGear.precision,fishRequirement(candidate.name)?.rod==='comet');onStage=spot?.kind!=='lava'&&!!arena?.ready(ctx.region());overlay.show();if(onStage)wipe(false);overlay.update(challenge,now)
    return
   }
   const id=ctx.region(),port=harbor(id,ctx.seed())
   const actor=player(),p=actor.position
   ctx.reset()
-  spot=waterTarget(id,ctx.seed(),p.x,p.z,actor.rotation.y)
+  if(lavaEnabled()&&id==='lava'&&molten(ctx.seed(),p.x,p.z)){ctx.notice('용암 위에서는 낚시할 수 없어. 안전한 바위 가장자리로 이동해 줘.');return}
+  spot=targetAt(p.x,p.z,actor.rotation.y)
+  const equippedBefore=equippedRod(ctx.inventory())
+  if(spot?.kind==='lava'&&!legalLava()){ctx.notice('용암섬 불씨 대장간에서 내열 낚싯대를 사서 장착해야 해!');return}
+  if(equippedBefore.id==='lava'&&spot?.kind!=='lava'){ctx.notice('내열 낚싯대는 용암 물길 전용이야. 일반 물에서는 다른 낚싯대를 장착해 줘.');return}
   const basin=depthAt(id,p.x,p.z)
   if(!spot&&!basin?.shallow){
    const pool=pond(id)
@@ -213,7 +229,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    }).sort((a,b)=>a.distance-b.distance)[0]!
    spot=target;actor.rotation.y=target.yaw;net=true
    hud.classList.add('fishing');el('hookHint').hidden=false
-   finish(target.distance<1.85);return
+   finish(target.distance<toolEffects('scoop-net').scoopReach);return
   }
   if(!spot)return
   if(ctx.profile?.locked()){ctx.notice('저장 상태를 먼저 확인해 줘.');return}
@@ -222,7 +238,8 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(!ctx.bait()){ctx.notice('미끼 사용을 저장하지 못했어. 다시 시도해 줘.');return}
   castBait=quality
   const equipped=equippedRod(ctx.inventory()),float=equippedTackle(ctx.inventory(),'float'),reel=equippedTackle(ctx.inventory(),'reel')
-  castGear={rod:equipped.window,precision:equipped.precision,float:float.bonus,reel:reel.bonus,line:equippedTackle(ctx.inventory(),'line').bonus,rodId:equipped.id,look:{...gearOf(ctx.inventory()),bait:quality}}
+    const local=ctx.specialty?.(),water=spot.kind as FishingWater,extra=local?anglingEffects(equipped.id,quality,{region:id,water,weather:local.weather},local.rod,local.float):undefined
+  castGear={rod:extra?.window??equipped.window,precision:extra?.precision??equipped.precision,float:float.bonus+(extra?.castWindow??0),reel:reel.bonus+(extra?.seconds??0),line:equippedTackle(ctx.inventory(),'line').bonus,rare:extra?extra.rare-catchRarity(quality,equipped.id,water):0,rodId:equipped.id,look:{...gearOf(ctx.inventory()),bait:quality}}
   actor.rotation.y=spot.yaw
   cast=new Cast(now,Math.random(),castGear.rod+castGear.float)
   hud.classList.add('fishing')
@@ -254,17 +271,17 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(challenge){if(challenge.snapshot(t).status==='lost')finish(false);else overlay.update(challenge,t)}
   else if(cast?.phase(t)==='miss')finish(false)
   const actor=player(),p=actor.position
-  building.visible=ctx.region()==='home'
-  if(building.visible)bugs(ctx.inventory(),ctx.worldTime(),islandNow())
-  const target=busy()?spot:waterAhead(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y,t,p.y)
+  building.visible=true
+  if(building.visible)bugs(ctx.inventory(),ctx.worldTime(),islandNow(),climate())
+  const target=busy()?spot:waterAhead(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y,t,p.y,lavaEnabled())
   nearWater=!!target
-  let label=shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
+  let label=target?.kind==='lava'?(equippedRod(ctx.inventory()).id==='lava'?'용암 낚싯대 던지기':'내열 낚싯대 필요'):shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
   if(busy()){
    const phase=challenge?'bite':cast?cast.phase(t):result
    const start=cast?(phase==='bite'?cast.bite:cast.start+(phase==='wait'?.7:0)):end-(result==='caught'?catchSeconds:missSeconds)
    const {distance,yaw,kind}=spot!
    const wx=p.x+distance*Math.sin(yaw),wz=p.z+distance*Math.cos(yaw)
-   const level=kind==='insect'?1.12:kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,ctx.worldTime())
+   const level=kind==='lava'&&spot&&'level' in spot?spot.level:kind==='insect'?1.12:kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,ctx.worldTime())
    catchAge=phase==='caught'?t-start:-1;missAge=phase==='miss'?t-start:-1
    // Step behind the angler while the float is out, so the view has settled by the bite.
    if(challenge||cast&&phase!=='cast')watchFight({x:p.x,y:p.y,z:p.z,yaw,water:level,distance:distance+fightReach,scene})
@@ -283,10 +300,10 @@ export function fishing(scene:T.Scene,ctx:Context){
  }
  function screen(renderer:T.WebGLRenderer,t:number,actor:Angler,sky:ArenaSky){
   if(log.gallery(renderer,t))return true
-  if(!cast&&arena&&nearWater)arena.prepare(renderer,actor,ctx.region())
+  if(!cast&&arena&&nearWater&&spot?.kind!=='lava')arena.prepare(renderer,actor,ctx.region())
   if(!onStage||!arena||!challenge)return false
   arena.draw(renderer,actor,ctx.region(),t,t-challenge.start+entrance,castGear.look,fightState(challenge,t),sky)
   return true
  }
- return {screen,tank:{stock:log.stock,level:()=>ctx.inventory().aquarium??0,open:()=>log.show('tank'),tour:log.tour,bugs:()=>ctx.inventory().insects?.donated??[],hall:()=>log.show('bugHall')},quick,heldFish:log.held,book:log.book,saveBook:log.save,consumeFish:log.consume,openMarket:log.showMarket,travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>nearWater,press,joy:()=>missAge<0?celebrate(catchAge):{focus:disappointment(missAge),lift:0,pose:0},busy:()=>busy()||log.open()}
+ return {screen,personalTank:log.personalTank,tank:{stock:log.ownStock,accessories:log.accessories,level:()=>ctx.inventory().aquarium??0,open:()=>log.show('tank'),tour:log.tour,bugs:()=>ctx.inventory().insects?.donated??[],hall:()=>log.show('bugHall')},quick,heldFish:log.held,book:log.book,saveBook:log.save,consumeFish:log.consume,openMarket:log.showMarket,travelBag:()=>log.travelBag(),gallery:log.gallery,peer,packet:()=>packet,gear:()=>carried,shallows,tick,key,building,casting:busy,near:()=>nearWater,press,joy:()=>missAge<0?celebrate(catchAge):{focus:disappointment(missAge),lift:0,pose:0},busy:()=>busy()||log.open()}
 }

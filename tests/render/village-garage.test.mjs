@@ -74,3 +74,19 @@ test('a purchase, preview and mount update the same display without mutating own
  step(1,garageSpot,owned)
  assert.equal(bay.children[0],model)
 })
+
+import {previewCatalog} from '../../src/world/garage-preview/catalog.ts'
+import {setGarageArt,clearGarageArt} from '../../src/render/garage/art-choice.ts'
+test('native shutter displays all 15 model designs within existing reserved garage plot',t=>{
+ t.after(clearGarageArt)
+ const {step,door,bay}=fixture(),owned=Object.freeze(['car','motorbike'])
+ step(30,garageSpot,owned)
+ for(const v of previewCatalog){
+  assert(setGarageArt(v.id));step(1,garageSpot,owned)
+  assert.equal(bay.children.length,1,v.id)
+  const b=bounds(bay)
+  assert(b.min.y>=.15&&b.max.y<bounds(door).min.y,v.id+' fits below shutter')
+  assert(garageBlocked(b.min.x,b.min.z)&&garageBlocked(b.max.x,b.max.z),v.id+' inside existing plot')
+ }
+ assert.deepEqual(owned,['car','motorbike'])
+})

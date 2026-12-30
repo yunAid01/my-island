@@ -1,9 +1,9 @@
-import type {CardRoomView} from './cards/rooms/online-card-room.ts'
 import type {IslandPurse} from './cards/rooms/card-purse.ts'
 import type {OnlineMode} from '../world/cards/rooms/online-cards.ts'
 import {tableSession,type TableView,type TableGame} from '../world/fair-table.ts'
 import {worldNames as mailNames} from './island-storage.ts'
 import {fairBoard,games,rules,seats} from './fair-board.ts'
+import {fairRooms,roomButtons} from './fair-rooms.ts'
 import {fairStyle} from './fair-style.ts'
 import {cover,portrait,wearFaces} from './fair-toys.ts'
 
@@ -12,9 +12,7 @@ const gameIds=['memory','race','four'] as const satisfies readonly TableGame[]
 const mostHere=4
 
 export function fairTable(role:number|null,token='',purse?:IslandPurse){
- // Cards, pictures and rules of the card table arrive when it is first opened.
- let cards:CardRoomView|undefined,coming:Promise<CardRoomView>|undefined
- const cardRoom=()=>coming??=import('./cards/rooms/online-card-room.ts').then(m=>cards=m.onlineCardRoom({token,role,...(purse?{purse}:{})})).catch(e=>{coming=undefined;throw e})
+ const rooms=fairRooms(role,token,purse)
  const session=tableSession(role)
  let faces:Promise<void>|undefined
  const modal=document.createElement('dialog')
@@ -31,7 +29,7 @@ export function fairTable(role:number|null,token='',purse?:IslandPurse){
  const clearBoard=()=>{board=undefined}
  function lobby(){
   const art=cover()
-  content.innerHTML='<div class="fa-lobby"><button data-cards class="fa-cards">'+art.cards+'<span><strong>카드 테이블</strong>원카드 · 훌라 · 도둑잡기 · 맞고 · 보석 공방<br>펫 친구들과, 온라인 친구와 다섯 자리까지</span></button>'+
+  content.innerHTML='<div class="fa-lobby">'+roomButtons(art)+
    '<div class="fa-cut">보드게임</div><div class="fa-games" role="group" aria-label="게임 고르기">'+
    gameIds.map(name=>'<button data-game="'+name+'">'+art[name]+games[name]+'</button>').join('')+'</div>'+
    '<div class="fa-detail" aria-live="polite"></div>'+
@@ -157,9 +155,9 @@ export function fairTable(role:number|null,token='',purse?:IslandPurse){
   if('cancel'in d)return cancel()
   if('confirm'in d)return leave()
   if(!question.hidden)return
-  if('cards'in d){
+  if('cards'in d||'strategy'in d){
    button.disabled=true
-   return void cardRoom().then(room=>{if(modal.open&&session.view().mode==='idle'){close();room.open()}},()=>{get('.fa-notice').textContent='카드를 가져오지 못했어요. 한 번만 더 눌러 주세요.'}).finally(()=>{button.disabled=false})
+   return void ('cards'in d?rooms.cards():rooms.strategy()).then(room=>{if(modal.open&&session.view().mode==='idle'){close();room.open()}},()=>{get('.fa-notice').textContent='게임을 가져오지 못했어요. 한 번만 더 눌러 주세요.'}).finally(()=>{button.disabled=false})
   }
   if('close'in d||'leave'in d)return requestExit()
   if('viewpoint'in d){first=!first;return seatView()}
@@ -186,10 +184,10 @@ export function fairTable(role:number|null,token='',purse?:IslandPurse){
   get('[data-game="'+game+'"]').focus({preventScroll:true})
  }
  function tick(peers:Parameters<typeof session.tick>[0]){
-  cards?.tick(peers)
+  rooms.tick(peers)
   if(!modal.open)return
   session.tick(peers)
   render()
  }
- return {open,openCards:(mode?:OnlineMode)=>cardRoom().then(room=>room.open(mode)),tick,packet:()=>cards?.packet()??session.packet()}
+ return {open,openCards:(mode?:OnlineMode)=>rooms.cards().then(room=>room.open(mode)),tick,packet:()=>rooms.packet()??session.packet()}
 }

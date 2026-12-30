@@ -25,8 +25,8 @@ export async function soloResidents(page,width){
   await page.waitForSelector('#neighborPanel .outfit')
   await page.waitForTimeout(900)
   await page.screenshot({path:'screen-cake-'+width+'.jpg'})
-  await page.click('#neighborPanel .next')
-  await expectResidentLine(page,'kang',0,1)
+  // The first line is about the weather and the hour; their own lines follow.
+  for(const line of [0,1]){await page.click('#neighborPanel .next');await expectResidentLine(page,'kang',0,line)}
   await page.click('#neighborPanel .outfit')
   await expectResidentLine(page,'kang',1,0)
   assert.equal(await page.innerText('#neighborPanel .next'),'다음 이야기')

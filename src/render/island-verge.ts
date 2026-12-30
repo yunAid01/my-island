@@ -1,12 +1,15 @@
 import * as T from 'three'
 import type {IslandId} from '../world/islands.ts'
 import {islandVerge,laneAt} from '../world/island-verge.ts'
+import {islandTrees} from '../world/island-trees.ts'
+import {outerVerge} from '../world/expedition/planting.ts'
 import {harbor,rise,span} from '../world/harbor.ts'
 import {trailExtent} from '../world/scale.ts'
 import {footing} from './footing.ts'
 import {sceneryBatch} from './scenery-pass.ts'
 import {kerbGeometry,kerbs,layPath} from './stone-path.ts'
 import {group} from './toys.ts'
+import {coastRockBatch} from './expedition/coast-rocks.ts'
 import {vergePlant} from './verge-plants.ts'
 
 // Kerb stones in the rock of each island, three tones that never repeat evenly.
@@ -56,10 +59,12 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
   sceneryBatch(mesh);root.add(mesh)
   return mesh
  }
- const sprigs=islandVerge(id,seed),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
+ const sprigs=islandVerge(id,seed),outer=outerVerge(id,seed,islandTrees(id,seed)),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
  for(const kind of [0,1,2,3,4] as const){
   const geo=vergePlant(id,kind),triangles=geo.index!.count/3
-  const list=withinBudget(sprigs.filter(p=>p.kind===kind),Math.max(1,Math.floor(plantBudget[kind]!/triangles)))
+  // The outer land shares the cap, so a larger island costs no more to draw.
+  const share=(all:typeof sprigs,part:number)=>withinBudget(all.filter(p=>p.kind===kind),Math.max(1,Math.floor(plantBudget[kind]*part/triangles)))
+  const list=[...share(sprigs,.75),...share(outer,.25)]
   if(!list.length){geo.dispose();continue}
   const mesh=instances('verge-'+kind,geo,plants,list.length),home:T.Matrix4[]=[]
   list.forEach((p,i)=>{
@@ -85,6 +90,7 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
   kerb.setMatrixAt(i,obj.matrix)
   kerb.setColorAt(i,tint.setHex(stones[id][(i*i+i*7)%3]!).multiplyScalar(.95+.08*Math.sin(i*4.1)))
  })
+ coastRockBatch(root,id,seed)
  const none=new T.Matrix4().makeScale(0,0,0)
  let tilled=''
  return {

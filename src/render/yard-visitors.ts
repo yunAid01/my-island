@@ -5,11 +5,12 @@ import type {PetId} from '../world/pet-looks.ts'
 import type {Pose} from '../world/pair.ts'
 import type {petTeams} from './pet-teams.ts'
 import {enrollment} from './enrollment.ts'
+import type {petFreedom} from './pet-home/freedom.ts'
 import {nurseryMenu,type Activity} from './nursery-menu.ts'
 const places={sled:-7.22,slide:5.14,gym:7.22,ball:0}
 type Teams=ReturnType<typeof petTeams>
 type Visit={id:PetId,seat:0|1,model:ReturnType<Teams['model']>,origin:T.Vector3,rotation:T.Euler}
-export function yardVisitors(teams:Teams,online:boolean,seat:0|1,reset:()=>void){
+export function yardVisitors(teams:Teams,online:boolean,seat:0|1,reset:()=>void,free:ReturnType<typeof petFreedom>){
  const roster=enrollment(online,seat)
  const school=nurseryMenu(reset)
  const here=new Map<T.Group,Visit>()
@@ -55,6 +56,6 @@ export function yardVisitors(teams:Teams,online:boolean,seat:0|1,reset:()=>void)
    model.move(t,Math.min(step,4.5*dt),dt)
   }
  }
- return {open,opened:school.opened,focus,frame,tick,packet:roster.packet,staying:(root:T.Group)=>here.has(root),
-  observe:(peer?:Pose|null)=>{roster.observe(peer);refresh()}}
+ return {open,opened:school.opened,focus,frame,tick,packet:(seat:0|1)=>({...roster.packet(seat),...free.packet(seat)}),staying:(root:T.Group)=>here.has(root)||free.holds(root),
+  observe:(peer?:Pose|null)=>{roster.observe(peer);free.observe(peer);refresh()}}
 }

@@ -1,12 +1,15 @@
+import type {PhysicalHabitat} from './fishing/catalog/fish-diversity.js'
 import {spanFor} from './scale.ts'
 import {basins,depthAt} from './basins.ts'
-import {height,type Region} from './terrain.ts'
+import type {Region} from './terrain.ts'
+import {expeditionHeight} from './expedition-expansion.ts'
 import {span,harbor,rise} from './harbor.ts'
 import {walkingGround} from './journey.ts'
 import {tideLine} from './marina.ts'
 import {river,bridge} from './home.ts'
 import {quaySolid} from './harbor-town/quay.ts'
 import {hillPierSolid} from './homestead/hill-park.ts'
+import {builtFloor} from './build/places.ts'
 
 export function pond(id:Region){
  return basins.find(b=>b.id===id)??null
@@ -33,7 +36,7 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
  const port=harbor(id,seed)
  // Deep-sea fishing is already submerged and has its own local water plane.
  if(id==='deep')return {kind:'deep',yaw,distance:3.45}
- const standing=walkingGround(id,seed,x,z)??height(id,x/span,z/span,seed)*rise
+ const standing=walkingGround(id,seed,x,z)??expeditionHeight(id,x/span,z/span,seed)*rise
  const seaReach=castWithinDrop(standing,tideLine)
  // Prioritize the player's direction at any reachable length. Only turn
  // when the aimed ray has no valid water, including on the pier.
@@ -49,9 +52,9 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
    if(!seaReach)continue
    const u=x+d*Math.sin(angle),v=z+d*Math.cos(angle)
    if(depthAt(id,u,v))continue
-   if(id==='sky'||id==='moon'||Math.abs(u-port.x)<1.95&&v>=port.start&&v<=port.end||id==='home'&&(quaySolid(u,v)||hillPierSolid(u,v)))continue
+   if(id==='sky'||id==='moon'||Math.abs(u-port.x)<1.95&&v>=port.start&&v<=port.end||id==='home'&&(quaySolid(u,v)||hillPierSolid(u,v)||builtFloor(u,v)!==undefined))continue
    const a=u/span,b=v/span
-   if(height(id,a,b,seed)>-.86||id==='home'&&bridge(a,b))continue
+   if(expeditionHeight(id,a,b,seed)>-.86||id==='home'&&bridge(a,b))continue
    const fresh=id==='desert'&&Math.hypot(a*.78,b-1)<2.18||id==='home'&&Math.abs(a-river(b))<2&&Math.abs(b)<15||id==='amazon'&&Math.hypot(a,b)<9
    return {kind:fresh?'lake':'sea',yaw:angle,distance:d}
   }
@@ -62,4 +65,17 @@ export function waterTarget(id:Region,seed:number,x:number,z:number,yaw:number){
 
 export function nearPond(x:number,z:number,margin:number){
  return basins.some(p=>p.id==='home'&&Math.hypot(x*span-p.x,z*span-p.z)<p.r*p.stretch+margin)
+}
+
+// Preserve the historical 'lake'/'pool' cast wire and UI labels. At bite
+// time classify the *actual targeted point* for the new habitat roster.
+export function physicalFishHabitat(id:Region,x:number,z:number,spot:{kind:string,yaw:number,distance:number}):PhysicalHabitat|undefined{
+ if(spot.kind==='sea'||spot.kind==='deep')return spot.kind
+ if(spot.kind==='lake')return id==='home'||id==='amazon'?'river':'lake'
+ if(spot.kind!=='pool')return
+ const basin=depthAt(id,x+Math.sin(spot.yaw)*spot.distance,z+Math.cos(spot.yaw)*spot.distance)
+ if(!basin)return
+ // The home large freshwater lake and small shallow pond are distinct;
+ // ice's existing glacial basin is the frozen lake, not a new pond.
+ return id==='ice'||id==='home'&&basin===basins[0]?'lake':'pond'
 }

@@ -15,7 +15,7 @@ export const trayLook=`
 #hudTray>b svg{width:35px;margin-left:-10px;transform:rotate(-9deg)}
 #game>footer>#hudTray button.stamp{grid-column:span 3;width:100%;height:auto;min-height:74px;background:none;box-shadow:none;--art:43px;font-size:15px;white-space:normal;word-break:keep-all;letter-spacing:-.015em}
 #game #hudTray #crew.stamp{font-size:12px;overflow-wrap:anywhere}
-#game>footer>#hudTray :is(#graphicsQuality,#leave,#scenicHud){grid-column:span 4;align-items:center;justify-content:center;min-height:44px;border-top:2px dotted #e7d6ae;border-radius:0;display:flex;flex-direction:row;gap:4px;font-size:15px;--art:24px;color:#755737;background:none;padding:6px 0 2px;box-shadow:none}
+#game>footer>#hudTray :is(#graphicsQuality,#leave,#scenicHud,#deskMode){grid-column:span 3;align-items:center;justify-content:center;min-height:44px;border-top:2px dotted #e7d6ae;border-radius:0;display:flex;flex-direction:row;gap:2px;font-size:14px;white-space:nowrap;--art:22px;color:#755737;background:none;padding:6px 0 2px;box-shadow:none}
 #game #hudTray :is(#graphicsQuality,#leave):before{margin:0}
 #game>footer>#hudTray button:is(:hover,:focus-visible,:active){color:#184f42;background:var(--brush)}
 #game #hudTray :focus-visible{outline:2px solid #167460;outline-offset:-2px}

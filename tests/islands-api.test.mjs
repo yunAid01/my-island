@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {brotliDecompressSync} from 'node:zlib'
-import {mkdtemp,rm} from 'node:fs/promises'
+import {mkdir,mkdtemp,readdir,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import islands from '../api/islands.js'
 import {issueVisit,verifyVisit} from '../server/visit-ticket.js'
-import {visits,writeIslandVisits} from '../tools/island-visits.mjs'
+import {openVisits,visits,writeIslandVisits} from '../tools/island-visits.mjs'
 
 const ask=async(query,headers={},method='GET')=>{
  const res={headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},end(data){this.data=data}}
@@ -16,7 +16,7 @@ test('far islands reach admitted players only, in parts the host can send',async
  const home=process.cwd(),folder=await mkdtemp(join(tmpdir(),'island-visits-')),pass=process.env.ISLAND_PASS
  t.after(async()=>{process.chdir(home);if(pass===undefined)delete process.env.ISLAND_PASS;else process.env.ISLAND_PASS=pass;await rm(folder,{recursive:true})})
  process.env.ISLAND_PASS='island-password-for-tests'
- const {cargo}=await writeIslandVisits(folder+'/private/islands/',4);process.chdir(folder)
+ const {cargo}=await writeIslandVisits(folder+'/private/islands/',4,visits);process.chdir(folder)
  const ticket=issueVisit(),authorization='Bearer '+ticket
  for(const bad of [undefined,'Bearer ',authorization+'0','Bearer '+(Date.now()+9e7)+ticket.slice(13),'Bearer '+(Date.now()-1)+ticket.slice(13)]){
   assert.equal(verifyVisit(bad),false);const refused=await ask({id:'dankook',part:'page'},{authorization:bad})
@@ -37,5 +37,20 @@ test('far islands reach admitted players only, in parts the host can send',async
    if(!part)assert.equal(plain.data.subarray(0,4).toString(),'glTF')
   }
   assert.equal(size,cargo[id].size)
+ }
+})
+test('a closed island is answered plainly and leaves nothing to download',async t=>{
+ const home=process.cwd(),folder=await mkdtemp(join(tmpdir(),'island-closed-')),pass=process.env.ISLAND_PASS
+ t.after(async()=>{process.chdir(home);if(pass===undefined)delete process.env.ISLAND_PASS;else process.env.ISLAND_PASS=pass;await rm(folder,{recursive:true})})
+ process.env.ISLAND_PASS='island-password-for-tests'
+ const out=folder+'/private/islands/'
+ await mkdir(out,{recursive:true});await writeFile(out+'dankook.0.br','left over from an older build')
+ await writeIslandVisits(out,4);process.chdir(folder)
+ assert.deepEqual((await readdir(out)).filter(n=>n!=='cargo.json'&&!openVisits.some(id=>n.startsWith(id+'.'))),[])
+ const authorization='Bearer '+issueVisit()
+ for(const id of visits.filter(v=>!openVisits.includes(v)))for(const part of ['page','0']){
+  const closed=await ask({id,part},{authorization})
+  assert.equal(closed.code,404);assert.equal(closed.data,undefined)
+  assert.equal((await ask({id,part})).code,401)
  }
 })
