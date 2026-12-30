@@ -3,7 +3,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {boardHouse} from '../../world/park/theme-park.ts'
 import {group,shape} from '../pets/toys.ts'
 import {cut,sides,cream,gold} from '../vehicles/transport.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 
 import {red,rose,teal,navy,blue,purple,mint,wood,sun,bar,gem,hoop,lathe,star,spire} from './park-craft.ts'
 import {parkHorizon} from './park-horizon.ts'

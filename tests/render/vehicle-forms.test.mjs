@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
-import {fenderForm,teardropForm} from '../../src/render/vehicles/land-vehicles.ts'
+import {fenderForm,teardropForm} from '../../src/render/parts/vehicle-parts.ts'
 
 test('motorbike fenders wrap the wheel as one curved shell',()=>{
  const p=fenderForm.attributes.position,v=new Vector3(),angles=[]

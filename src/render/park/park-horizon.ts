@@ -2,7 +2,7 @@ import * as T from 'three'
 import {group} from '../pets/toys.ts'
 import {cut,cream,gold,sides} from '../vehicles/transport.ts'
 import {red,teal,navy,sun,bar,gem,hoop,lathe,flag} from './park-craft.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 
 const {sin,cos,PI}=Math
 function dome(scene:T.Scene){

@@ -3,7 +3,7 @@ import {softNormals} from '../plants/woodland.ts'
 import {gardenBeds,gardenBridge,gardenLand,gardenPosts,gardenSite} from '../../world/park/park-garden-district.ts'
 import {shape} from '../pets/toys.ts'
 import {parkNativeRoof} from './park-roof-native.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 import {lawnPlanting} from './park-garden-planting.ts'
 const cube=new T.BoxGeometry(),pi=Math.PI
 const cream=0xffebc2,stone=0xc5b18d,teal=0x3d827d,cedar=0x956240,rose=0xe87892

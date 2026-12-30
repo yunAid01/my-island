@@ -7,6 +7,8 @@
 - 파일 찾기: `node tools/repo-map.mjs --tree`, 이름으로 찾기는 `node tools/repo-map.mjs <낱말>`. 생성된 큰 자료 파일(`.rgignore` 목록)은 열지 않는다.
 - 새 파일은 `src/render/<주제>/`, `src/world/<주제>/` 안에 만든다. 두 폴더 바로 아래에는 여러 주제가 함께 쓰는 것만 둔다(검사가 막는다).
 - 규칙은 `src/world`(그림·저장·시간에 기대지 않음), 그림은 `src/render`, 연결은 `src/app`.
+- 작은 계산은 새로 쓰지 않는다. 0과 1 사이로 자르기와 부드러운 시작·끝은 `src/world/smooth.ts`(`unit`, `eased`, `smooth`), 씨앗이 정해진 주사위는 `src/world/land/chance.ts`, 길·선·점까지의 거리는 `src/world/land/near.ts`. 식을 `Math.sqrt`로 바꾸는 것처럼 마지막 자리만 달라져도 땅 높이 검사가 실패한다.
+- 큰 파일은 주제별 하위 폴더로 나누고, 원래 파일에는 조립만 남긴다(예: `src/render/park/park-rides.ts`와 `park/rides/`). 타입을 다시 내보낼 때는 `export {type 이름}`으로 쓴다. 타입 검사는 통과해도 테스트에서 불러올 때 멈춘다.
 - 이미 있는 부품부터 쓴다.
 
 | 필요한 것 | 쓰는 것 |
@@ -33,6 +35,8 @@
 - 정점의 법선과 색은 2바이트면 충분하다. 단, 줄인 모양은 다른 모양과 합치거나 배열을 직접 고치면 안 된다. 합칠 것이 남았으면 다 합친 뒤에 줄인다.
 - 색은 1보다 밝을 수 있다. 1에서 자르면 흰 돌이 어두워진다.
 - 첫 다운로드는 기준보다 20%를 넘으면 빌드가 멈춘다. 나중에 쓰는 화면과 그림은 `import()`로 늦게 부른다. 기준값을 올려서 통과시키지 않는다.
+- 주민이 다니는 길은 미리 찾아 `src/world/residents/life/surveyed-legs.ts`에 적어 둔다. 정류장, 달리기 길, 언덕 장식을 옮기면 `node tools/surveyed-walks.mjs`를 다시 돌린다. 잊으면 `tests/surveyed-walks.test.mjs`가 알려 준다.
+- 숨은 물건의 자리는 매 프레임 계산하지 않는다(`src/render/crowd-batch/place-shown.ts`). 숨은 물건의 `matrixWorld`를 읽어야 하면 먼저 `updateWorldMatrix(true,true)`를 부른다.
 - 섬을 떠날 때 놓아 주는 모양에는 `userData.ownGeometry`가 있다. 합치거나 복사할 때 이 표시를 옮긴다. `tools/island-leak-check.mjs`가 여러 바퀴를 돌며 확인한다.
 
 ## 그림이 이상해지는 흔한 원인

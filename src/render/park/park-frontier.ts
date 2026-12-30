@@ -2,7 +2,7 @@ import * as T from 'three'
 import {landmarks,type Landmark} from '../../world/park/theme-park.ts'
 import {group,oval,shape} from '../pets/toys.ts'
 import {cream,gold,sides,cut} from '../vehicles/transport.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 import {red,rose,teal,navy,blue,purple,mint,sun,bar,gem,hoop,lathe,star,flag} from './park-craft.ts'
 
 const {PI,sin,cos}=Math

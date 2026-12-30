@@ -26,7 +26,7 @@ export function pathField(walks:readonly Walk[],areas:readonly Field[]=[],join=1
     // This leg is farther off than the nearest one so far, whatever its bend.
     if(Math.max(s.x0-x,x-s.x1,s.z0-z,z-s.z1)-s.most>=near)continue
     const t=Math.max(0,Math.min(1,((x-s.x)*s.dx+(z-s.z)*s.dz)/s.size)),u=s.x+t*s.dx,v=s.z+t*s.dz
-    near=Math.min(near,Math.sqrt((x-u)*(x-u)+(z-v)*(z-v))-(typeof s.half==='number'?s.half:s.half(u,v)))
+    near=Math.min(near,Math.hypot(x-u,z-v)-(typeof s.half==='number'?s.half:s.half(u,v)))
    }
    blend(near)
   }

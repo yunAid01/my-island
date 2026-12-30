@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {batch,group} from '../pets/toys.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 import {petGarden,playMat,slide,seesawBase,seesawDeck,hoop,ballTrack,playBall} from './park-pet-garden.ts'
 import {showPetCharm} from '../pets/pet-charm.ts'
 import {petModel} from '../pets/pet-model.ts'

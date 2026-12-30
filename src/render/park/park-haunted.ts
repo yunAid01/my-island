@@ -3,7 +3,7 @@ import {group,oval,shape} from '../pets/toys.ts'
 import {hauntedSite,hauntView,hauntDuration} from '../../world/park/park-haunt.ts'
 import {arch,block,cylinder,fancyWindow,gable,ring,stars} from './park-atelier.ts'
 import {cut} from '../vehicles/transport.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 
 const slate=0x625d77,stone=0xa69aab,wood=0x49364e,purple=0x655783,gold=0xf2bd72,ink=0x302638
 const plum=0x875c72,cream=0xf1ddba,glass=0xa9bec9
