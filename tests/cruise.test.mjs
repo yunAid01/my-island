@@ -1,3 +1,6 @@
+import {interior,interiorClear,nearestStand} from '../src/world/shop-interiors.ts'
+import {doorAt,strideAt} from '../src/world/homestead/harbour-doors.ts'
+import {bearing,heart} from '../src/world/cruise/island-bearing.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {aboard,callAt,frontRest,hillRest,legTimes,riderSeat,shipAt,shipNear,turnTime} from '../src/world/cruise/timetable.ts'
@@ -9,7 +12,7 @@ import {walkingGround} from '../src/world/journey.ts'
 import {selectWestStation} from '../src/world/homestead/station-layout.ts'
 import {avenue,harbourWays,onHarbourWalk,pierBranch,stationCross} from '../src/world/homestead/harbour-walks.ts'
 import {harbourLamps,harbourTubs,harbourWalls} from '../src/world/homestead/harbour-dress.js'
-import {westStationBlocked,westStationBoarding,westStationDoor} from '../src/world/homestead/west-station-geometry.js'
+import {westStationBlocked,atPierGate,westStationDoor} from '../src/world/homestead/west-station-geometry.js'
 import {highlandBlocked} from '../src/world/homestead/highland.ts'
 selectWestStation(true)
 
@@ -57,5 +60,22 @@ test('the brick walks are free to walk and nothing stands on them',()=>{
  }
  for(const [[a,b],[c]] of harbourWalls)for(let x=a;x<=c;x+=.5)assert.ok(!onHarbourWalk(x,b))
  assert.ok(Math.abs(avenue.line[0][1]-westStationDoor.z)<.1);assert.ok(onHarbourWalk(stationCross.x,stationCross.z))
- const [x,z]=pierBranch.line.at(-5);assert.ok(westStationBoarding(x,z),'the garden gate boards too')
+ const [x,z]=pierBranch.line.at(-5);assert.ok(atPierGate(x,z),'the garden gate boards too')
+})
+
+test('the hall: the doors are open before one walks in, and both gates can be reached',()=>{
+ assert.ok(doorAt(0)<1e-9&&strideAt(.44)<1e-9);assert.ok(doorAt(.85)===1&&strideAt(.85)<.35);assert.equal(strideAt(1.72),1)
+ const {stands}=interior('harbour');for(const id of ['park','lap','keeper']){const s=stands.find(s=>s.id===id);assert.ok(interiorClear('harbour',s.x,s.z+s.d+.5),id);assert.equal(nearestStand('harbour',s.x,s.z+s.d+.5).id,id)}
+ // One can walk between the model and the benches.
+ for(let z=1.6;z>-2.8;z-=.2)assert.ok(interiorClear('harbour',-2.3,z)&&interiorClear('harbour',2.3,z),'at '+z)
+})
+test('on board the lens keeps the island in the middle all the way round',()=>{
+ let turned=0,last
+ for(let t=0;t<turnTime*2;t+=1){
+  const s=shipAt(0,t),a=bearing(s.x,s.z),d=Math.hypot(s.x-heart.x,s.z-heart.z)
+  assert.ok(Math.hypot(s.x+Math.sin(a)*d-heart.x,s.z+Math.cos(a)*d-heart.z)<.01)
+  if(last!==undefined){const step=Math.atan2(Math.sin(a-last),Math.cos(a-last));assert.ok(Math.abs(step)<.12,'a slow turn, not a jump at '+t);turned+=step}
+  last=a
+ }
+ assert.ok(Math.abs(Math.abs(turned)-2*Math.PI)<.2,'one full turn a round')
 })

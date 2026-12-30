@@ -1,3 +1,4 @@
+import {boardShip} from './travel-pass.mjs'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
@@ -95,10 +96,10 @@ try{
  }))
  await pages[0].waitForFunction(()=>document.querySelector('#crew')?.textContent.includes('2/4'),{},{timeout:90000})
  await both(async p=>{
-  await p.click('#openIsleMap');await p.click('#isleMap [data-walk=station]');await p.waitForSelector('#use:has-text("유람선 타기")',{timeout:180000})
+  await p.click('#openIsleMap');await p.click('#isleMap [data-walk=station]');await p.waitForSelector('#use:has-text("언덕항구 들어가기")',{timeout:180000})
  })
- await skipTo(t=>callAt('hill',t).wait>40&&callAt('hill',t).wait<60)
- await both(async p=>{await p.click('#use');await p.click('[data-line=lap]');await label(p,'그만 기다리기')})
+ await skipTo(t=>callAt('hill',t).wait>90&&callAt('hill',t).wait<115)
+ await both(async p=>{await boardShip(p,'lap');await label(p,'그만 기다리기')})
  await poses(p=>waitingAt(p)==='hill','waiting together');await pages[0].waitForTimeout(1500);await shot('waiting')
  await skipTo(t=>callAt('hill',t).wait===0&&callAt('hill',t+4).wait===0)
  await both(p=>label(p,'언덕항구에 내리기'))

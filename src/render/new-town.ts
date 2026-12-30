@@ -31,6 +31,9 @@ import {caseNote,gardenHelpers,gardenNote,gardenTales,insectHelpers} from '../wo
 import {grandStation} from './grand-station/index.ts'
 import {railClock} from '../world/island-rail/footing.ts'
 import {harbourDress} from './hill-harbour/dress.ts'
+import {harbourEntrance} from './hill-harbour/entering.ts'
+import {waitingHall} from './hill-harbour/waiting-hall.ts'
+import type {LateRoom} from '../world/shop-interiors.ts'
 import {cruise} from './cruise/index.ts'
 import {flowerCottage} from './flowers/flower-shop.ts'
 import {familyClerks} from './residents/family/clerks.ts'
@@ -66,7 +69,7 @@ const keepers:readonly {key:TownKey,animal:LateAnimal,hello:readonly string[]}[]
 ]
 export function newTown(ctx:Context){
  joinLateAnimals()
- const scenes=new Map<TownKey,ShopScene>(),waiting=[...townKeys],visits=new Map<TownKey,number>()
+ const scenes=new Map<LateRoom,ShopScene>(),waiting=[...townKeys],visits=new Map<TownKey,number>()
  let unseen:T.Object3D[]|undefined,aquariumExterior:T.Group|undefined
  const shares=exchangeMenu(ctx),gear=mineMenu(ctx)
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
@@ -76,22 +79,22 @@ export function newTown(ctx:Context){
  let beacon:ReturnType<typeof lighthouse>|undefined,park:ReturnType<typeof hillPark>|undefined
  const haven=seaHaven(ctx.home,ctx.mail),lawn=parkRest(ctx.home,ctx.mail.friends,()=>park?.swings??[]),built=builtRest(ctx.mail.friends),train=wide.ride,bus=busRide(ctx.home,ctx.notice,ctx.folk),sea=cruise(ctx.home,ctx.notice)
  // The train and the seats over the sea both hold a traveller still.
- const ride:typeof train={...train,riding:()=>train.riding()||bus.riding()||sea.ride.riding()||haven.sitting()||lawn.sitting()||built.sitting(),nearby:(x,z,before)=>sea.ride.nearby(x,z,before)??bus.nearby(x,z,before)??train.nearby(x,z,before)??haven.nearby(x,z,before)??lawn.nearby(x,z,before)??built.nearby(x,z,before),carry(trip){train.carry(trip);bus.carry(trip);sea.ride.carry(trip);haven.carry(trip);lawn.carry(trip);built.carry(trip)},pets:(teams,t,dt,away)=>sea.ride.pets(teams,t,dt,bus.pets(teams,t,dt,lawn.pets(teams,t,dt,train.pets(teams,t,dt,away)))),frame(lens){sea.ride.frame(lens);train.frame(lens);bus.frame(lens);haven.frame(lens);lawn.frame(lens);built.frame(lens)}}
+ const entrance=harbourEntrance(),ride={...train,riding:()=>entrance.riding()||train.riding()||bus.riding()||sea.ride.riding()||haven.sitting()||lawn.sitting()||built.sitting(),nearby:(x:number,z:number,before:()=>void)=>entrance.riding()?undefined:sea.ride.nearby(x,z,before)??bus.nearby(x,z,before)??train.nearby(x,z,before)??haven.nearby(x,z,before)??lawn.nearby(x,z,before)??built.nearby(x,z,before),carry(trip:Parameters<typeof train.carry>[0]){entrance.carry(trip);train.carry(trip);bus.carry(trip);sea.ride.carry(trip);haven.carry(trip);lawn.carry(trip);built.carry(trip)},pets:(teams:Parameters<typeof train.pets>[0],t:number,dt:number,away:Parameters<typeof train.pets>[3])=>sea.ride.pets(teams,t,dt,bus.pets(teams,t,dt,lawn.pets(teams,t,dt,train.pets(teams,t,dt,away)))),frame(lens:T.Camera,look?:{yaw:number,pitch:number}){entrance.frame(lens);sea.ride.frame(lens,look);train.frame(lens);bus.frame(lens);haven.frame(lens);lawn.frame(lens);built.frame(lens)}}
  let station:ReturnType<typeof grandStation>|undefined
  let digging:ReturnType<typeof mining>|undefined
  const indoor=prepareKeepers(keepers.map(({key,animal})=>({x:town[key].x,z:town[key].z,animal})))
  let t0=0
  const hello=(key:TownKey)=>{const k=keepers.find(k=>k.key===key)!,n=visits.get(key)??0;visits.set(key,n+1);return k.hello[n%k.hello.length]!}
- function scene(key:TownKey){
+ function scene(key:LateRoom){
   let s=scenes.get(key)
   if(!s){
-   s=key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):petShopRoom(ctx.now())
+   s=key==='harbour'?waitingHall():key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):petShopRoom(ctx.now())
    scenes.set(key,s)
    if(key==='mine')digging=mining(s as MineScene,ctx)
   }
   return s
  }
- return {scene,clerk:clerks.nearby,ride,sail:sea.ride.embark,aboard:()=>train.riding()||bus.riding()||sea.ride.riding(),open:()=>shares.open()||gear.open()||rack.open(),
+ return {scene,clerk:clerks.nearby,ride,sail:sea.ride.embark,approach:entrance.begin,aboard:()=>train.riding()||bus.riding()||sea.ride.riding(),open:()=>shares.open()||gear.open()||rack.open(),
   desk:{
    exchange:(item:string)=>{if(item==='pig')return ['쓰담쓰담. 황금 꾸익이가 코를 찡긋했어. 오늘은 왠지 부자가 될 것 같아!','꾸익! 저금통 속 동전이 짤랑 소리를 냈어.','코를 만지면 수익률이 오른대. …소문이지만!'][Math.floor(t0++%3)];shares.show(item==='keeper'?hello('exchange'):undefined)},
    mineshop:(item:string)=>{if(item==='keeper')gear.show(1);else gear.show(0,item==='lamp'?'h0':'p'+item.slice(4))},
@@ -114,7 +117,7 @@ export function newTown(ctx:Context){
    // Hand over the shaders of far pieces early, one a frame, not on first sight.
    unseen??=['wide-island','white-harbor'].flatMap(name=>[...ctx.home.getObjectByName(name)?.children??[]])
    const piece=unseen.pop();if(piece){ctx.warm(piece);return}
-   harbor.tick(t,p);station.tick(t,p);sea.tick(railClock()??seconds,station.gates);beacon?.(t,p);park?.tick(t,p);clerks.tick(t,p)
+   harbor.tick(t,p);station.tick(t,p);station.door(entrance.open());sea.tick(railClock()??seconds,station.gates);beacon?.(t,p);park?.tick(t,p);clerks.tick(t,p)
    indoor.tick(t,p)
   },
   // Ruby trails follow both players' pets wherever they walk on an island.

@@ -1,3 +1,4 @@
+import {distantView} from '../distant-view.ts'
 import * as T from 'three'
 import {isCover} from '../walker-window.ts'
 import {copied,lookOfPaint,partable,shapeVersion,smallShape} from './family.ts'
@@ -29,7 +30,7 @@ export function crowdBatch(renderer:T.WebGLRenderer,scene:T.Scene){
  function counts(world:T.Matrix4,part:Part){
   ball.copy(part.ball).applyMatrix4(world)
   const far=(lens as T.PerspectiveCamera).isPerspectiveCamera?eye.distanceTo(ball.center):1
-  if(ball.radius*near<.5*far)return false
+  if(ball.radius*near<.5*far*distantView.coarse**2)return false
   return frustum.intersectsSphere(ball)||!!shadow?.intersectsSphere(ball)
  }
  function take(o:T.Mesh){
