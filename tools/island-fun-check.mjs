@@ -58,7 +58,10 @@ export async function checkNewActivities(page,width){
   await page.click('#garage [data-vehicle=bike]')
   assert.equal(await page.locator('#game.shop-open').count(),0,'riding off leaves the garage')
   await page.waitForSelector('#garage',{state:'hidden'})
-  console.log('park')
+}
+// The park by train and ferry, two rides, and the big fir. Starts at home as 윤꾸익.
+export async function checkOutings(page,width){
+  console.log('park',width)
   await page.click('#play')
   await page.click('[data-play-page=outings]');await page.click('#visitPark')
   await page.waitForSelector('#funfair[data-mode=walk]',{timeout:120000}) // by train, then the ferry

@@ -8,22 +8,19 @@ Vercel 자동 Git 배포는 vercel.json의 브랜치별 deploymentEnabled 설정
 
 1. 작업 브랜치 두 곳의 검수된 변경을 통합 브랜치에 모은 뒤 정확한 SHA에서 `npm run verify:ai` 및 해당 화면·저장·동시 접속 검수를 통과시킨다.
 2. 통합 브랜치에서 운영 브랜치로만 PR을 열고 해당 SHA의 CI `verify`·`tea-studio` 통과를 확인한다. 다른 모델 브랜치와 백업 브랜치를 운영에 직접 병합하지 않는다.
-3. 프리뷰 주소에서 `node tools/deployed-api-check.mjs <프리뷰 HTTPS 주소>`로 세 API가 401로 응답하는지 확인한다. 단위 테스트가 통과해도 배포된 함수는 시작하지 못할 수 있다(#38 배포 후 #39로 긴급 수정).
+3. PR 검사의 `preview` 작업이 정확한 커밋의 프리뷰가 열리고 배포된 함수가 401로 응답하는지 확인한다. 저장소 비밀값 `VERCEL_AUTOMATION_BYPASS_SECRET`이 없으면 경고만 남기고 확인하지 않으므로, 그때는 소유자에게 이 단계를 건너뛸지 묻는다. 단위 테스트가 통과해도 배포된 함수는 시작하지 못할 수 있다(#38 배포 후 #39로 긴급 수정).
 4. 운영 브랜치에 정확히 검수한 SHA만 병합한다. Vercel 배포는 `main`의 CI와 별개로 진행되므로 CI가 실패해도 새 버전이 이미 공개됐을 수 있다.
-5. `main` CI의 `Verify actual production API for this release` 단계까지 통과해야 배포 완료로 보고한다.
+5. `main` CI의 `Verify actual production API for this release` 단계까지 통과해야 배포 완료로 보고한다. 이 단계는 운영 첫 화면에 적힌 커밋이 방금 병합한 것인지도 확인한다. PR에서 검사한 것과 파일이 똑같으면 `main`에서는 같은 검사를 다시 돌리지 않는다.
 
-### 20분 안에 끝내는 순서
+### 기다림을 줄이는 순서
 
-기다림을 겹친다. 검사를 줄이거나 결과를 보기 전에 병합하지 않는다.
+검사를 줄이거나 결과를 보기 전에 병합하지 않는다.
 
-1. `npm run verify:ai`가 통과하면 바로 통합 브랜치에 올린다. 약 2분.
-2. 아래 셋을 동시에 돌린다. 가장 늦은 것이 약 8분을 넘지 않는 것이 목표다.
-   - GitHub `verify`(규칙 + 화면 검사 여섯 부분)
-   - Vercel 프리뷰 빌드(타입 + 저장·인증·구조 핵심 테스트. 전체 테스트는 GitHub가 맡고, 필요하면 `VERCEL_FULL_TEST=1`)
-   - 내 컴퓨터 `node tools/check-all.mjs`(3분 45초)와 바뀐 기능의 전용 화면 검사
-3. 셋 다 통과하면 프리뷰 API를 확인하고 같은 SHA를 병합한다. 운영 공개와 API 확인은 1~2분.
+1. 작업 브랜치에는 `npm run land -- <브랜치>`로 올린다. 내 커밋을 전체 검사한 뒤, 그사이 다른 작업이 올라와 있으면 합치고 새 커밋이 건드린 부분만 더 검사해서 올린다. 그래서 순서를 정해 기다리지 않아도 된다. 충돌이나 실패가 있으면 아무것도 올리지 않고 멈춘다.
+2. 통합 브랜치에서 PR을 열면 GitHub가 규칙, 단위 테스트 네 묶음, 화면 검사 열세 부분, 프리뷰 확인을 동시에 돌린다. 화면 검사 목록과 나눈 묶음은 `tools/check-parts.mjs`가 정한다. 한 부분이 4분을 넘기 시작하면 더 나눈다.
+3. `verify`가 통과하고 소유자가 배포를 승인했으면 같은 SHA를 병합한다. 그 뒤 Vercel 배포와 운영 확인은 저절로 이어진다.
 
-동시에 다른 작업의 전체 검사가 돌면 모두 느려진다. 배포 중에는 다른 세션의 전체 검사를 미룬다.
+동시에 다른 작업의 전체 검사가 한 컴퓨터에서 돌면 모두 느려진다.
 
 ## 문제가 생겼을 때
 
@@ -43,11 +40,11 @@ Vercel 자동 Git 배포는 vercel.json의 브랜치별 deploymentEnabled 설정
 
 ## 소유자가 GitHub에서 켤 설정
 
-저장소 파일로는 강제할 수 없다. [GitHub 공식 문서](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets) 기준 비공개 저장소 Rulesets는 유료 플랜에서 제공된다. 무료 플랜이라면 아래는 절차상 확인 목록이며 서버 강제 설정으로 주장하지 않는다. 유료 전환·공개 변경을 하지 않는다. 실제 이용 가능할 때만 Settings → Rules → Rulesets에서 운영 브랜치를 대상으로 설정한다.
+저장소 파일로는 강제할 수 없다. [GitHub 공식 문서](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets) 기준 비공개 저장소 Rulesets는 유료 플랜에서 제공되지만 이 저장소는 공개라서 무료로 쓸 수 있다(2026-12-30 확인, 아직 켜지 않음). Settings → Rules → Rulesets에서 운영 브랜치를 대상으로 설정한다.
 
 - [ ] Require a pull request before merging (혼자 병합하므로 필수 승인 수는 0)
 - [ ] Require status checks to pass: `verify`, `tea-studio`
 - [ ] Block force pushes, Restrict deletions
 - [ ] Bypass list는 비워 둔다. 같은 계정으로 작업하는 AI도 함께 막기 위해서다.
 
-검수 중에는 `verify:fast`, 최종 통합 후보에는 `verify:ai` 한 번. 실제 CPU·메모리에 맞춰 순수/렌더 동시 실행을 선택한다. ship은 `--dry-run` 또는 정확한 `--approve <SHA>`만 허용하며 main 직접 푸시하지 않는다. main 검수는 성공한 같은 저장소 PR의 정확한 Git tree·필수 잡·실행 시도·작은 검수 증명을 모두 확인한 경우만 재사용한다. 누락/불일치/실패 시 전체 검수, 운영 API 검사는 독립 실행. 호스팅 실제 증명 재사용은 아직 미검증이다.
+검수 중에는 `verify:fast`, 최종 통합 후보에는 `verify:ai` 한 번. 실제 CPU·메모리에 맞춰 순수/렌더 동시 실행을 선택한다. ship은 `--dry-run` 또는 정확한 `--approve <SHA>`만 허용하며 main 직접 푸시하지 않는다. main 검수는 성공한 같은 저장소 PR의 정확한 Git tree·필수 잡·실행 시도·작은 검수 증명을 모두 확인한 경우만 재사용한다. 누락/불일치/실패 시 전체 검수, 운영 API 검사는 독립 실행. 2026-12-30까지는 병합된 PR의 실행 기록에서 PR 번호가 지워지는 것을 몰라 한 번도 재사용되지 않았고, 매 배포마다 약 10분을 다시 돌았다.

@@ -2,6 +2,8 @@ import {spawnSync} from 'node:child_process'
 import {discoverTests,slash} from './discovery.mjs'
 import {graphFor} from './graph.mjs'
 const metaName=/^(?:architecture|ai-.+|bundle-budget|test-plan)\.test\.mjs$/
+// Every file lands in exactly one shard, so all shards together are the whole suite.
+export const shardFiles=(files,[index,count])=>files.filter((_,i)=>i%count===index-1)
 export function classify(entry){
  const name=entry.file.split('/').at(-1)
  if(entry.file.startsWith('tests/meta/')||metaName.test(name)||entry.fs)return 'meta'
