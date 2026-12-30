@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {slimGeometry} from './slim-geometry.ts'
 
 // A model joined from thousands of small parts, cut into neighbourhoods. Each one
 // lists its parts from large to small, so that one draw can stop where the rest
@@ -9,7 +10,7 @@ export type Part=T.BufferGeometry&{corners?:ArrayLike<number>}
 type Piece={x:number,y:number,z:number,r:number,index:Uint32Array,rough:Uint32Array}
 export type Tile={ball:T.Sphere,steps:Step[],start:number,rough:number}
 type Step={radius:number,count:number,rough:number}
-type Cut={list:Tile[],order?:Uint32Array}
+type Cut={list:Tile[],order?:Uint32Array|Uint16Array}
 const tiles=new WeakMap<T.BufferGeometry,Cut>()
 // Asked when a model is first drawn. Until then it keeps its plain list of
 // triangles, for anybody who counts, joins or measures it.
@@ -58,7 +59,7 @@ function simpler(index:Uint32Array,at:Float32Array,cell:number,from:number){
 // `flat` keeps three corners of its own for every triangle.
 export function joinParts(parts:Part[],flat=false):T.BufferGeometry{
  const total=parts.reduce((n,p)=>n+p.attributes.position!.count,0)
- if(total<enough*3)return mergeGeometries(parts)
+ if(total<enough*3)return slimGeometry(mergeGeometries(parts))
  const at=new Float32Array(total*3),normal=new Float32Array(total*3),color=new Float32Array(total*3),pieces:Piece[]=[]
  const ends=new Uint32Array(total)
  let n=0,read=0,known=new Int32Array(1024)
@@ -108,9 +109,11 @@ export function joinParts(parts:Part[],flat=false):T.BufferGeometry{
  }
  const g=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(at.slice(0,n*3),3))
   .setAttribute('normal',new T.BufferAttribute(normal.slice(0,n*3),3)).setAttribute('color',new T.BufferAttribute(color.slice(0,n*3),3))
- g.setIndex(new T.BufferAttribute(order.subarray(0,total),1))
- tiles.set(g,{list:made,order})
- return g
+ // Two bytes reach every corner of a model of up to 65,535.
+ const list=n<=65535?new Uint16Array(order):order
+ g.setIndex(new T.BufferAttribute(list.subarray(0,total),1))
+ tiles.set(g,{list:made,order:list})
+ return slimGeometry(g,true)
 }
 
 const stop=(tile:Tile,limit:number)=>tile.steps.find(s=>s.radius<limit)??tile.steps[tile.steps.length-1]!
