@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {linkSurvey,planPath,planBridge,bridgeFloor,planFence} from '../../src/world/custom-links.ts'
-import {customLink,customFence} from '../../src/render/custom-links.ts'
-import {walkingGround} from '../../src/world/journey.ts'
-import {tideLine} from '../../src/world/marina.ts'
+import {linkSurvey,planPath,planBridge,bridgeFloor,planFence} from '../../src/world/vehicles/custom-links.ts'
+import {customLink,customFence} from '../../src/render/vehicles/custom-links.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
+import {tideLine} from '../../src/world/harbor/marina.ts'
 
 const plain={walk:(x,z)=>.07*x+.09*Math.sin(z),bed:(x,z)=>.07*x+.09*Math.sin(z),water:()=>null,dry:()=>true,blocked:()=>false}
 const shore={walk:(x,z)=>Math.abs(x)<2?null:.06*x,bed:(x,z)=>Math.abs(x)<2?-3:.06*x,water:x=>Math.abs(x)<2?-1:null,dry:x=>Math.abs(x)>2.4,blocked:()=>false}

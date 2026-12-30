@@ -1,4 +1,4 @@
-import {frontPort,hillPort} from '../port-names.ts'
+import {frontPort,hillPort} from '../shops/port-names.ts'
 import {frontBerth,hillBerth,legLength,legs,sailAt,ship} from './route.ts'
 
 // Like the island train, the ships need no messages: every player works out

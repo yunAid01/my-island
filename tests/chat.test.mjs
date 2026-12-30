@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {chatText,readChat,historyLimit} from '../src/world/chat.ts'
+import {chatText,readChat,historyLimit} from '../src/world/talk/chat.ts'
 test('preserve Korean, spaces and emoji, reject empty or oversized messages',()=>{
  assert.equal(chatText('  같이  가자! 🐾  '),'같이  가자! 🐾')
  assert.equal(chatText('  '),'')

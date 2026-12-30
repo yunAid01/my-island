@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {benches} from '../../world/cruise/timetable.ts'
-import {hullLines,sheet,yard,type V} from '../boat-form.ts'
+import {hullLines,sheet,yard,type V} from '../boats/boat-form.ts'
 import {raised,sun} from './decks.ts'
 import {paint} from './paint.ts'
 

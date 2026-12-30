@@ -1,15 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gardenLane,settle} from '../src/world/community.ts'
-import {advance,ground,span} from '../src/world/journey.ts'
-import {route,stride} from '../src/world/footpath.ts'
-import {freeGround} from '../src/world/village-decor.ts'
-import {readSpot} from '../src/world/resume.ts'
-import {clearance} from '../src/world/driving.ts'
+import {gardenLane,settle} from '../src/world/talk/community.ts'
+import {advance,ground,span} from '../src/world/travel/journey.ts'
+import {route,stride} from '../src/world/land/footpath.ts'
+import {freeGround} from '../src/world/plaza/village-decor.ts'
+import {readSpot} from '../src/world/talk/resume.ts'
+import {clearance} from '../src/world/city/driving.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
-import {plaza,compass} from '../src/world/plaza.ts'
-import {plazaTree} from '../src/world/walk.ts'
-import {vehicles} from '../src/world/garage.ts'
+import {plaza,compass} from '../src/world/plaza/plaza.ts'
+import {plazaTree} from '../src/world/land/walk.ts'
+import {vehicles} from '../src/world/vehicles/garage.ts'
 test('the entire courtyard and side lanes stay clear of cottage footprints',()=>{
  const people=settle('home',0).residents
  const clear=(x,z)=>ground('home',0,x,z)===0 &&
@@ -87,7 +87,7 @@ test('every ride fits under the fir branches without parking through the trunk',
 })
 
 test('both sides of each lane leave room for families, their mail and staged decor',async()=>{
- const {allMailPosts}=await import('../src/world/mailbox.ts')
+ const {allMailPosts}=await import('../src/world/mail/mailbox.ts')
  const people=settle('home',0).residents
  for(const side of [-1,1]){
   const lane=gardenLane(side)
@@ -107,7 +107,7 @@ test('both sides of each lane leave room for families, their mail and staged dec
  }
 })
 test('an expanded orchard leaves a clear lane on both sides of the west path',async()=>{
- const {orchardSites}=await import('../src/world/orchard.ts')
+ const {orchardSites}=await import('../src/world/farming/orchard.ts')
  const stops=gardenLane(-1)
  for(let j=1;j<stops.length;j++){
   const [x,z]=stops[j-1],[u,v]=stops[j]

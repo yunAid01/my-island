@@ -1,4 +1,4 @@
-import type {Region} from '../../../world/terrain.ts'
+import type {Region} from '../../../world/land/terrain.ts'
 
 // The colours and far shore of each island's fishing arena.
 export type Shore='isles'|'volcano'|'cloud'|'ice'|'jungle'|'coral'|'dune'|'autumn'|'moon'

@@ -1,9 +1,9 @@
 import {createHash} from 'node:crypto'
-import {trees} from '../../../src/world/walk.ts'
-import {span} from '../../../src/world/scale.ts'
-import {forageSites,logBook} from '../../../src/world/forage.ts'
-import {islandTrees} from '../../../src/world/island-trees.ts'
-import {ground} from '../../../src/world/journey.ts'
+import {trees} from '../../../src/world/land/walk.ts'
+import {span} from '../../../src/world/land/scale.ts'
+import {forageSites,logBook} from '../../../src/world/nature/forage.ts'
+import {islandTrees} from '../../../src/world/land/island-trees.ts'
+import {ground} from '../../../src/world/travel/journey.ts'
 import {catalog,regions} from './rules.mjs'
 
 // Server-trusted seeds, one immutable registered expedition per island in this

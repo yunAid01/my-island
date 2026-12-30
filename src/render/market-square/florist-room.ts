@@ -1,9 +1,9 @@
 import {roomStaff} from '../staff/work-motions.ts'
-import {interior} from '../../world/shop-interiors.ts'
-import {shopRoom,wallSign} from '../shop-room.ts'
-import {looks} from '../shop-looks.ts'
-import {animalFigure} from '../animal-crew.ts'
-import {joiner} from '../house-kit.ts'
+import {interior} from '../../world/shops/shop-interiors.ts'
+import {shopRoom,wallSign} from '../shops/shop-room.ts'
+import {looks} from '../shops/shop-looks.ts'
+import {animalFigure} from '../people/animal-crew.ts'
+import {joiner} from '../parts/house-kit.ts'
 import {tulip,rose,daisy} from '../flowers/flower-models.ts'
 
 export function floristScene(){

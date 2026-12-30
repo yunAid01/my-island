@@ -15,8 +15,8 @@
 | 범위 | 현재 막힌 원인 및 필요한 다음 작업 |
 | --- | --- |
 | 입장/세션 | server/world-membership.js의 과거 3월드, w1 역할 숫자 0~3, 기존 SQL/RPC/Realtime RLS와 연결. 신규 계정/가입 관계/lease는 별도 DB 구조와 원자 갱신, 실제 인증/역할 스푸핑 방어 필요. |
-| 실시간 조립 | src/render/live.ts는 connect의 isRole 및 roles=[0,1,2,3], private pair role^1 및 세션 local nonce. private broadcast topic만 신뢰하면 한 참가자가 다른 자리의 payload를 흉내 낼 수 있으므로 서버에서 실제 발신자와 역할을 바인딩해야 한다. 5인 client adapter, 보간, reconnect, 지도/주민 표시를 실제 5브라우저로 검수. |
-| 공개 행동 | src/world/pair.ts의 역할 검사/owner pair 필드, hammerTarget, trip, carpool, fair/table, 펫/유치원 role%2. 이 합성 프로토콜은 위치/개별 모션만 처리한다. |
+| 실시간 조립 | src/render/online/live.ts는 connect의 isRole 및 roles=[0,1,2,3], private pair role^1 및 세션 local nonce. private broadcast topic만 신뢰하면 한 참가자가 다른 자리의 payload를 흉내 낼 수 있으므로 서버에서 실제 발신자와 역할을 바인딩해야 한다. 5인 client adapter, 보간, reconnect, 지도/주민 표시를 실제 5브라우저로 검수. |
+| 공개 행동 | src/world/talk/pair.ts의 역할 검사/owner pair 필드, hammerTarget, trip, carpool, fair/table, 펫/유치원 role%2. 이 합성 프로토콜은 위치/개별 모션만 처리한다. |
 | 집/텃밭/자원/상점 | 실제 4인 fixed garden, 기존 profile 2자리 구조, 우편, 공동 밭/채집 권한, 광산/몬스터의 공유 결과. 계정 재화+월드별 자원/소유권의 영속 권한과 원자 CAS, 기존 행 무손실 매핑 필요. |
 | 그룹 플레이 | 기존 카드·보드게임 4자리 제한 자체는 규칙일 수 있으므로 월드 입장 인원과 분리하고 5번째 관전자/대기자를 설계. 여행/탑승 인원 검증·재접속 상태·좌석 미배정 검수. |
 | 배포 | 실제 5인/4인/2인 별도 월드, 서로 보지 못해야 하는 데이터, 세션 만료/재전송/서버 재시작, 모바일, 무료 서버 한도와 실제 환경 검수. 현재 시안은 배포 승인이나 hosted 테스트가 아니다. |

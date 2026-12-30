@@ -1,6 +1,6 @@
-import {recipes} from '../yard.ts'
-import {decorShop,isBarrel,type DecorKind} from '../village-decor.ts'
-import {isFlower,flowerRadius} from '../flower-decor.ts'
+import {recipes} from '../homes/yard.ts'
+import {decorShop,isBarrel,type DecorKind} from '../plaza/village-decor.ts'
+import {isFlower,flowerRadius} from '../nature/flower-decor.ts'
 import {workCode,works,type WorkSeat} from './works.ts'
 
 // A block of a piece in its own frame, metres. Rounds use r instead of w and d.

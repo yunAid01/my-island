@@ -1,7 +1,7 @@
 import {greetingBlend,staffWeight} from '../staff/work-motions.ts'
 import * as T from 'three'
-import type {Helper} from '../../world/plaza-gardens.ts'
-import type {animalFigure} from '../animal-crew.ts'
+import type {Helper} from '../../world/plaza/plaza-gardens.ts'
+import type {animalFigure} from '../people/animal-crew.ts'
 
 type Figure=ReturnType<typeof animalFigure>
 const smooth=(a:number,b:number,t:number)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}

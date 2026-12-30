@@ -3,7 +3,7 @@ import {createServer} from 'node:http'
 import game from '../../api/game.js'
 import profile from '../../api/profile.js'
 import garden from '../../api/garden.js'
-import {perform,settlement} from '../../src/world/settlement.ts'
+import {perform,settlement} from '../../src/world/land/settlement.ts'
 import {randomUUID} from 'node:crypto'
 
 export function browserFixture(port){

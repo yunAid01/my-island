@@ -1,6 +1,6 @@
 import {T,strut,wood,brass} from './preview-geometry.ts'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {shape} from '../toys.ts'
+import {shape} from '../pets/toys.ts'
 const straw=0xd6a463,reed=0xb9824a,strap=0x4e7878,cushion=0x6a99a6
 const block=new RoundedBoxGeometry(1,1,1,2,.16),ball=new T.SphereGeometry(1,16,10)
 const tub=new T.CylinderGeometry(1,.8,1,20),hoop=new T.TorusGeometry(1,.075,7,24).rotateX(Math.PI/2)

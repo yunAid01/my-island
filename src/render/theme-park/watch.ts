@@ -1,7 +1,7 @@
 import type * as T from 'three'
-import {gardenSite} from '../../world/park-garden-district.ts'
-import {zooSite} from '../../world/park-zones.ts'
-import {petParkSite} from '../../world/park-pet-play.ts'
+import {gardenSite} from '../../world/park/park-garden-district.ts'
+import {zooSite} from '../../world/park/park-zones.ts'
+import {petParkSite} from '../../world/park/park-pet-play.ts'
 
 /** Places in the park where a visitor may stop and only look. */
 export type Watch='garden'|'pets'|'zoo'

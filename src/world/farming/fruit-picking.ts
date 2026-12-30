@@ -1,5 +1,5 @@
-import {changeFruit,fruitTrees} from '../provisions.ts'
-import type {Settlement} from '../settlement.ts'
+import {changeFruit,fruitTrees} from '../shops/provisions.ts'
+import type {Settlement} from '../land/settlement.ts'
 // The village's own apple trees and wild coconut palms: pick the fruit and the
 // tree stays, or fell it for timber and wait for it to grow back.
 export const applesPerTree=2,appleRest=20*60000

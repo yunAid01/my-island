@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ground} from '../src/world/journey.ts'
+import {ground} from '../src/world/travel/journey.ts'
 import {hillLot,yardMiddle} from '../src/world/homestead/sites.ts'
 import {highlandLevel} from '../src/world/homestead/hill-steps.ts'
 import {decode} from '../src/world/build/pieces.ts'

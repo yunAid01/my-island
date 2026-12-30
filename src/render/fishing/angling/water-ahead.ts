@@ -1,6 +1,6 @@
 import {lavaTarget} from '../../../world/fishing/lava-fishing.ts'
-import {waterTarget} from '../../../world/waters.ts'
-import type {Region} from '../../../world/terrain.ts'
+import {waterTarget} from '../../../world/waterpark/waters.ts'
+import type {Region} from '../../../world/land/terrain.ts'
 
 // Looking for water follows up to 24 rays. Between casts that is only needed
 // after a step or a turn, and a few times a second is soon enough for a label.

@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Mesh,BoxGeometry,Scene,Vector3} from 'three'
-import {litGlass,windowGlow} from '../../src/render/window-glow.ts'
-import {daylight} from '../../src/render/daylight.ts'
-import {clouds} from '../../src/render/clouds.ts'
-import {community} from '../../src/render/community.ts'
-import {lavaBridges,lavaCrossings} from '../../src/render/lava-bridge.ts'
+import {litGlass,windowGlow} from '../../src/render/parts/window-glow.ts'
+import {daylight} from '../../src/render/sky/daylight.ts'
+import {clouds} from '../../src/render/sky/clouds.ts'
+import {community} from '../../src/render/talk/community.ts'
+import {lavaBridges,lavaCrossings} from '../../src/render/land/lava-bridge.ts'
 
 const kst=h=>Date.UTC(2026,11,21,h-9)
 test('windows glow after dark, rest by day and share one material',()=>{

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {parkIsland} from '../../src/render/park-island.ts'
-import {parkShoreDepth} from '../../src/render/park-sea.ts'
+import {parkIsland} from '../../src/render/park/park-island.ts'
+import {parkShoreDepth} from '../../src/render/park/park-sea.ts'
 
 test('the park sea is an animated water surface that deepens offshore and foams at the tideline',()=>{
  const scene=new Scene(),park=parkIsland(scene)

@@ -1,5 +1,5 @@
 import {islandNow} from '../../../island-time.ts'
-import {islandStorage} from '../../island-storage.ts'
+import {islandStorage} from '../../online/island-storage.ts'
 import {residentEventState} from '../../../world/residents/dialogue/resident-events.ts'
 import type {Hobby} from '../../../world/residents/life/resident-life.ts'
 import {groupTeaEvent} from '../../../world/residents/dialogue/group-tea-event.ts'

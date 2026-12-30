@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
-import {shoreRockGeometry,shoreRockShade} from '../../src/render/shore-rock.ts'
-import {rise} from '../../src/world/harbor.ts'
+import {shoreRockGeometry,shoreRockShade} from '../../src/render/land/shore-rock.ts'
+import {rise} from '../../src/world/harbor/harbor.ts'
 test('weathered sea rocks are 56 triangles, closed, deterministic and preserve the original local envelope',()=>{
  const a=shoreRockGeometry(1,1.2,.8,1),b=shoreRockGeometry(1,1.2,.8,1),c=shoreRockGeometry(2,1.2,.8,1)
  assert.equal(a.index.count/3,56)

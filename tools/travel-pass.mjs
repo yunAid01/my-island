@@ -1,4 +1,4 @@
-import {lineOpen} from '../src/world/station-lines.ts'
+import {lineOpen} from '../src/world/travel/station-lines.ts'
 // Shared steps for browser checks: buy tickets the way a player does.
 export const payFare=page=>page.click('#fareTalk [data-fare-pay]',{timeout:60000})
 export const pickLine=(page,id)=>page.click(`#stationChoice [data-line=${id}]`,{timeout:60000})
@@ -41,9 +41,9 @@ export function passInPage(step){
  document.querySelector('#parkCard [data-gate-pay]').click()
  if(document.querySelector('#funfair .quick').hidden)throw Error('the day pass did not open the park')
 }
-// Checks of a place that is closed in src/world/station-lines.ts say so and stop:
+// Checks of a place that is closed in src/world/travel/station-lines.ts say so and stop:
 // open it there, build again, and the check runs as before.
 export function needsLine(id){
  if(lineOpen(id))return
- console.log('NOT RUN: '+id+' is closed in src/world/station-lines.ts');process.exit(2)
+ console.log('NOT RUN: '+id+' is closed in src/world/travel/station-lines.ts');process.exit(2)
 }

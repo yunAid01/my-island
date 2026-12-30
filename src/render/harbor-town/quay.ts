@@ -1,5 +1,5 @@
-import {tileGeometry} from '../draw-savings.ts'
-import {joiner} from '../house-kit.ts'
+import {tileGeometry} from '../draw/draw-savings.ts'
+import {joiner} from '../parts/house-kit.ts'
 import type * as T from 'three'
 import {eastSteps,quays,westSteps} from '../../world/harbor-town/quay.ts'
 import {blue,brass,floor,lampPost,railing,seaWall,stone,type Lamps} from './masonry.ts'

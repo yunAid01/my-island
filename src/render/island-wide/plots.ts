@@ -3,11 +3,11 @@ import {homeSites} from '../../world/homestead/sites.ts'
 import {nearHomeRoad} from '../../world/homestead/roads.ts'
 import {fenceAt,yardFences} from '../../world/homestead/yard-fence.ts'
 import {hamletLots,terrace} from '../../world/homestead/hamlet.ts'
-import {homeHeight} from '../../world/home.ts'
-import {rise,span} from '../../world/harbor.ts'
+import {homeHeight} from '../../world/homes/home.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
 import {railJoiner,turned} from '../island-rail/parts.ts'
-import {atelierMesh} from '../atelier.ts'
-import {batch,group} from '../toys.ts'
+import {atelierMesh} from '../atelier/atelier.ts'
+import {batch,group} from '../pets/toys.ts'
 
 const floor=(x:number,z:number)=>homeHeight(x/span,z/span)*rise
 const paint=[0xe35b44,0x269a90,0xf34d90,0x7fb53d]
@@ -59,4 +59,4 @@ export function hamletWalls(){
  return root
 }
 const nearLane=(x:number,z:number)=>districtLane(x,z,1.5)
-import {districtLane} from '../../world/harbor-district.ts'
+import {districtLane} from '../../world/harbor/harbor-district.ts'

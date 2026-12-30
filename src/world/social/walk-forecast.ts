@@ -1,4 +1,4 @@
-import {wrapHeading} from '../stride.ts'
+import {wrapHeading} from '../land/stride.ts'
 // A walker tells where they are and how fast they go. Friends' phones carry the
 // walk on by themselves, so the next message is needed only at a turn or a stop.
 // This is for drawing only: never for rewards, reach or saved places.

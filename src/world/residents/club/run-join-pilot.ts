@@ -1,6 +1,6 @@
 import {clubAt} from './days.ts'
 import {runners} from './group-run.ts'
-import {walkingGround} from '../../journey.ts'
+import {walkingGround} from '../../travel/journey.ts'
 import {hillHamletMode} from './hill-hamlet.ts'
 export type RunJoinFrame={seconds:number,x:number,z:number,home:boolean,solo:boolean,legacyOnline?:boolean,busy:boolean,emptyHand:boolean,movingAway?:boolean,visibleRunners?:readonly string[]}
 // Four-role hamlet only (solo preview or legacy admission). Never moves the player, allocates a

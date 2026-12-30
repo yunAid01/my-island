@@ -5,11 +5,11 @@ import {mkdir,readFile} from 'node:fs/promises'
 // Follows 보따 through their schedule, talks with one of them and listens in.
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {landscape} from './src/render/land.ts'
- import {span,rise} from './src/world/harbor.ts'
+ import {landscape} from './src/render/land/land.ts'
+ import {span,rise} from './src/world/harbor/harbor.ts'
  import {neighbors} from './src/render/residents/neighbors.ts'
- import {uiFeel} from './src/render/ui-feel.ts'
- import {talkReady} from './src/render/travel-talk-now.ts'
+ import {uiFeel} from './src/render/hud/ui-feel.ts'
+ import {talkReady} from './src/render/travel/travel-talk-now.ts'
  import {bottaLife,bottaMeetings} from './src/world/residents/botta/botta-day.ts'
  const scene=new T.Scene();scene.background=new T.Color(0xbfe3ee)
  const world=new T.Scene();scene.add(world);landscape(world,'home',0);world.scale.set(span,rise,span)

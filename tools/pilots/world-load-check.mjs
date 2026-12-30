@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {measureLive} from './world-load-broker.mjs'
-import {isRole} from '../../src/world/pair.ts'
+import {isRole} from '../../src/world/talk/pair.ts'
 
 test('legacy four-client production-shaped rooms: actual connect cadence and isolation',async t=>{
  const result=await measureLive(t,[4],true)

@@ -1,10 +1,10 @@
 import type * as T from 'three'
 import {islandNow} from '../../island-time.ts'
-import type {Pose} from '../../world/pair.ts'
+import type {Pose} from '../../world/talk/pair.ts'
 import {validLoose} from '../../world/pet-home/loose.ts'
-import {rosters} from '../../world/pet-looks.ts'
-import {islandStorage} from '../island-storage.ts'
-import type {petTeams} from '../pet-teams.ts'
+import {rosters} from '../../world/pets/pet-looks.ts'
+import {islandStorage} from '../online/island-storage.ts'
+import type {petTeams} from '../pets/pet-teams.ts'
 
 type Seat=0|1
 const key=(seat:Seat)=>'kkuik.petlife.v1.'+seat

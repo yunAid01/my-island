@@ -1,7 +1,7 @@
 import {bridgeRise,homeRoads,roadBridges} from '../homestead/roads.ts'
 import {westStationLayout} from '../homestead/station-layout.ts'
 import type {Spot} from '../homestead/wild-shore.ts'
-import {walkingGround} from '../journey.ts'
+import {walkingGround} from '../travel/journey.ts'
 import {hillCall} from '../homestead/hill-bus-lane.ts'
 import {onSlope} from '../homestead/hill-slope.ts'
 import {hillSides,hillWay,stationRoads,stations} from './station-bay.ts'

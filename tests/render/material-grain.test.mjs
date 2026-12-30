@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import {joiner} from '../../src/render/house-kit.ts'
-import {tailored} from '../../src/render/tailoring.ts'
-import {walker} from '../../src/render/walker.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
+import {tailored} from '../../src/render/wardrobe/tailoring.ts'
+import {walker} from '../../src/render/people/walker.ts'
 import {squareSeats} from '../../src/render/island-wide/court.ts'
 
 function shaderOf(material){

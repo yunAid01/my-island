@@ -1,6 +1,6 @@
 import {MathUtils} from 'three'
-import {stageCenter} from '../../../world/concert.ts'
-import {danceStep} from '../../../world/dance.ts'
+import {stageCenter} from '../../../world/plaza/concert.ts'
+import {danceStep} from '../../../world/quests/dance.ts'
 import type {botta} from '../botta/botta.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
 

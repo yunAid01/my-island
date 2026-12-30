@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {face} from '../../src/render/expression.ts'
+import {face} from '../../src/render/people/expression.ts'
 
 test('Park keeps two white hand-drawn eyes without pupils at rest and when waving',()=>{
  const frames=[]

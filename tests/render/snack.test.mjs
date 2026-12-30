@@ -2,10 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
 import {hostSip} from '../../src/render/residents/dialogue/host-sip.ts'
-import {residents} from '../../src/world/neighbors.ts'
-import {neighborModel} from '../../src/render/neighbor-model.ts'
-import {friend} from '../../src/render/friends.ts'
-import {visitScene} from '../../src/render/cottage-visit.ts'
+import {residents} from '../../src/world/residents/roster/neighbors.ts'
+import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {visitScene} from '../../src/render/residents/home/cottage-visit.ts'
 
 test('the resident brings the rim and cookie edge to the scaled face at the bite frame',()=>{
  const owner=neighborModel(new Scene(),residents[0][0]),sip=hostSip(owner)
@@ -63,7 +63,7 @@ test('snacks rise to the mouth, are reused and give normal arms back',()=>{
  }
 })
 
-import {indoorPose,roommates} from '../../src/render/roommates.ts'
+import {indoorPose,roommates} from '../../src/render/people/roommates.ts'
 import {Group,PerspectiveCamera} from 'three'
 test('a paused peer cannot keep a snack in hand forever',()=>{
  const scene=new Scene(),actor=new Group(),camera=new PerspectiveCamera(),team=roommates()

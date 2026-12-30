@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {openProfile} from '../src/render/profile.ts'
-import {islandStorage,selectGuestStorage} from '../src/render/island-storage.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {starterYard} from '../src/world/yard.ts'
-import {residents} from '../src/world/neighbors.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {islandStorage,selectGuestStorage} from '../src/render/online/island-storage.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {starterYard} from '../src/world/homes/yard.ts'
+import {residents} from '../src/world/residents/roster/neighbors.ts'
 import {validProfile} from '../server/profile-state.js'
 
 function setup(t,player){

@@ -1,7 +1,7 @@
-import {mainHomes} from '../../world/main-homes.ts'
-import {memberAt,memberCount,memberWorld} from '../../world/house-lots.ts'
-import {resumeOnMap,type Spot} from '../../world/resume.ts'
-import {worldNames} from '../../render/island-storage.ts'
+import {mainHomes} from '../../world/homes/main-homes.ts'
+import {memberAt,memberCount,memberWorld} from '../../world/homes/house-lots.ts'
+import {resumeOnMap,type Spot} from '../../world/talk/resume.ts'
+import {worldNames} from '../../render/online/island-storage.ts'
 
 // Coming in to one of the four worlds always starts at one's own front door.
 // Elsewhere the saved place is used, as before.

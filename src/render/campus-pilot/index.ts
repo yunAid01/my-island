@@ -5,7 +5,7 @@ import {campusAcademics} from './buildings.ts'
 import {campusGrounds} from './grounds.ts'
 import {gardenLandmarks} from './garden-landmarks.ts'
 import {campusTrees} from './trees.ts'
-import {citySky} from '../city-sky.ts'
+import {citySky} from '../city/city-sky.ts'
 // Unwired independent peaceful campus art scene. No travel/monsters/chase,
 // no server or save changes. Future city remains separate and unchanged.
 type Overview={height:(x:number,z:number)=>number,treeHeight:(x:number,z:number)=>number,avoid:(x:number,z:number)=>boolean,decorate:(root:T.Object3D)=>void}

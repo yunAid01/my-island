@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {slide,withinReach,playNames} from '../src/world/play.ts'
-import {readPose} from '../src/world/pair.ts'
+import {slide,withinReach,playNames} from '../src/world/fair/play.ts'
+import {readPose} from '../src/world/talk/pair.ts'
 test('toy hammer range includes starting pair and excludes distant or vertically separated players',()=>{
  const p={x:0,y:0,z:0}
  assert.ok(withinReach(p,{...p,x:1.72}))

@@ -1,5 +1,5 @@
 // The look of the pet shop window.
-import {coin} from '../tool-menu.ts'
+import {coin} from '../hud/tool-menu.ts'
 
 const gem=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 3H17L22 9L12 21L2 9Z" fill="#e02c52" stroke="#8f1433" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 3L9 9H15L17 3M9 9L12 20L15 9M2 9H22" fill="none" stroke="#ffc3cf" stroke-width="1.2" stroke-linejoin="round"/></svg>')}")`
 export const style=`

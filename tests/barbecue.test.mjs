@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {skewers,greenStart,startGrill,grillStatus,flipGrill,eatGrill} from '../src/world/barbecue.ts'
-import {barbecueCenter,barbecueSpot,barbecueBlocked,nearBarbecue,barbecueReserved} from '../src/world/barbecue.ts'
-import {ground} from '../src/world/journey.ts'
-import {route} from '../src/world/footpath.ts'
-import {depthAt} from '../src/world/basins.ts'
+import {skewers,greenStart,startGrill,grillStatus,flipGrill,eatGrill} from '../src/world/plaza/barbecue.ts'
+import {barbecueCenter,barbecueSpot,barbecueBlocked,nearBarbecue,barbecueReserved} from '../src/world/plaza/barbecue.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {depthAt} from '../src/world/land/basins.ts'
 
 test('the picnic table is solid with a walkable, reserved entrance away from the pond',()=>{
  const {x,z}=barbecueCenter

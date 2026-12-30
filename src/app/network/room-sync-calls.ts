@@ -1,5 +1,5 @@
-import type {RoomSnapshot,RoomSyncClient} from '../../render/room-sync-client.ts'
-import {visitRetry,visitWait} from '../../world/house-visit.ts'
+import type {RoomSnapshot,RoomSyncClient} from '../../render/room/room-sync-client.ts'
+import {visitRetry,visitWait} from '../../world/homes/house-visit.ts'
 type Wire={kind:'sync-ask'|'sync-grant'|'sync-no',id:string,proof?:string}
 type Host={role:()=>number,name:(role:number)=>string,notice:(text:string)=>void,send:(to:number,message:Wire)=>boolean,
  question:(name:string,answer:(yes:boolean)=>void)=>()=>void,

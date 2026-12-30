@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
-import {settlement} from '../src/world/settlement.ts'
-import {tendFree,freeJoin,connectedField,freeExpansionPlan,expandFree,fieldExpansionCost} from '../src/world/free-farm.ts'
-import {validFreePlots} from '../src/world/free-farm-save.js'
+import {settlement} from '../src/world/land/settlement.ts'
+import {tendFree,freeJoin,connectedField,freeExpansionPlan,expandFree,fieldExpansionCost} from '../src/world/farming/free-farm.ts'
+import {validFreePlots} from '../src/world/farming/free-farm-save.js'
 import {validProfile} from '../server/profile-state.js'
 const anchor={x:-30,z:-42}
 function field(){

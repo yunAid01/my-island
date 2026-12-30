@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {validSnack,advanceSnack,snackDuration} from '../src/world/snack.ts'
+import {validSnack,advanceSnack,snackDuration} from '../src/world/plaza/snack.ts'
 
 test('snack poses accept only a known dish and a live, finite age',()=>{
  for(const kind of ['cookie','tea','shrimp','mushroom','meat']){

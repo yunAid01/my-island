@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {islandPaths} from '../src/world/island-paths.ts'
-import {lavaFlow,craterDistance} from '../src/world/lava-flow.ts'
-import {spanFor} from '../src/world/scale.ts'
-import {ground} from '../src/world/journey.ts'
-import {route} from '../src/world/footpath.ts'
+import {islandPaths} from '../src/world/land/island-paths.ts'
+import {lavaFlow,craterDistance} from '../src/world/land/lava-flow.ts'
+import {spanFor} from '../src/world/land/scale.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {route} from '../src/world/land/footpath.ts'
 
 const seeds=[0,1,2,99],span=spanFor('lava')
 function samples(id,seed){

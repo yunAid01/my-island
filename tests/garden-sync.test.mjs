@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gardenSync} from '../src/render/garden-sync.ts'
-import {openProfile} from '../src/render/profile.ts'
-import {settlement,perform} from '../src/world/settlement.ts'
+import {gardenSync} from '../src/render/farming/garden-sync.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
 function server(){
  const shared=settlement(null);shared.can=true
  const rows=new Map(),counts=[[0,0,0],[0,0,0]]

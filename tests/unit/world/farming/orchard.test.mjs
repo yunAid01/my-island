@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {settlement,perform,regrowth} from '../../../../src/world/settlement.ts'
-import {orchardAction,orchardSites,fruitTrees,validOrchard,treeStage,treeBlocks} from '../../../../src/world/orchard.ts'
-import {ground} from '../../../../src/world/journey.ts'
-import {route} from '../../../../src/world/footpath.ts'
-import {dailyQuest} from '../../../../src/world/daily.ts'
+import {settlement,perform,regrowth} from '../../../../src/world/land/settlement.ts'
+import {orchardAction,orchardSites,fruitTrees,validOrchard,treeStage,treeBlocks} from '../../../../src/world/farming/orchard.ts'
+import {ground} from '../../../../src/world/travel/journey.ts'
+import {route} from '../../../../src/world/land/footpath.ts'
+import {dailyQuest} from '../../../../src/world/quests/daily.ts'
 
 test('every existing stump returns exactly one real hour after each chop, even after reload',()=>{
  const home=settlement(null),t=1770000000000

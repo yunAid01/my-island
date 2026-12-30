@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {yard,sheet,type V,type Paint} from '../boat-form.ts'
+import {yard,sheet,type V,type Paint} from '../boats/boat-form.ts'
 const motions=new WeakMap<T.Object3D,(time:number)=>void>()
 export const waveTallShip=(root:T.Object3D,t:number)=>motions.get(root)?.(t)
 /** Cloth mesh is separately batched, keeping the hull and all rigging static.

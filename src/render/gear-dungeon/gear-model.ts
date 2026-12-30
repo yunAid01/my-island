@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {batch,box,group,oval,shape} from '../toys.ts'
+import {batch,box,group,oval,shape} from '../pets/toys.ts'
 import {gearSpec,type GearChoice} from '../../world/gear-dungeon/gear.ts'
 import {icon,jewel} from './motifs.ts'
 const ring=new T.TorusGeometry(.5,.08,8,24),cyl=new T.CylinderGeometry(.5,.5,1,12)

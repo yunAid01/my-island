@@ -1,6 +1,6 @@
 import {T,group,box,oval,pole,solid,finishRig,warm,ink,chrome,glass,wood,brass,type PreviewRig} from './preview-geometry.ts'
-import {shape} from '../toys.ts'
-import {kingDragon} from '../king-dragon.ts'
+import {shape} from '../pets/toys.ts'
+import {kingDragon} from '../monsters/king-dragon.ts'
 import type {PreviewVehicle} from '../../world/garage-preview/catalog.ts'
 const sides=[-1,1] as const,pi=Math.PI
 export {giantTeddy} from './preview-teddy.ts'

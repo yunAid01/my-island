@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {applyAvatar} from '../../src/render/player-avatar.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {applyAvatar} from '../../src/render/people/player-avatar.ts'
 import {dressPlayer} from '../../src/render/player-clothes.ts'
-import {guestStyle} from '../../src/render/guest-style.ts'
-import {publicPose,readPose} from '../../src/world/pair.ts'
-import {avatars} from '../../src/world/avatar.ts'
+import {guestStyle} from '../../src/render/people/guest-style.ts'
+import {publicPose,readPose} from '../../src/world/talk/pair.ts'
+import {avatars} from '../../src/world/wardrobe/avatar.ts'
 import {drawnReady} from '../../src/render/avatar/arrive.ts'
-import {avatarRoster} from '../../src/render/avatar-picker.ts'
+import {avatarRoster} from '../../src/render/hud/avatar-picker.ts'
 await drawnReady
 
 test('each guest appears once with the correct name, the native player keeps their own face',()=>{

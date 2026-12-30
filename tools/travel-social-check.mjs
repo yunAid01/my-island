@@ -8,8 +8,8 @@ import {chromium} from 'playwright'
 import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
-import {settlement} from '../src/world/settlement.ts'
-import {lineOpen} from '../src/world/station-lines.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {lineOpen} from '../src/world/travel/station-lines.ts'
 
 // Fully isolated two-browser session: neither HTTP nor WebSocket reaches production.
 process.env.ISLAND_PASS=randomUUID()

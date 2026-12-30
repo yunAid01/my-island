@@ -2,7 +2,7 @@ import {stairs,highlandLevel,stairY,stepCentre} from './hill-steps.ts'
 export {stairs,highlandLevel,stairY}
 import {railStairGround,railStairNear,stairPoint,railStair} from './rail-stairs.ts'
 import {expressRail} from './west-express.ts'
-import {westStation} from './west-station.ts'
+import {westStation} from './west-station-geometry.js'
 import {stationTreeMap,westStationLayout} from './station-layout.ts'
 import {coastDescent,descentGround,descentRailGap,descentShape,parkBlocked,parkReserved} from './hill-park.ts'
 import {smooth} from '../smooth.ts'

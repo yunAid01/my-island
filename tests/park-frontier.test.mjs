@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parkGoal,parkClear,changeRide,readPark,landmarks,rideNames} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
-import {validRide} from '../src/world/ride-party.ts'
-import {parkTrees,treeGoal} from '../src/world/park-timber.ts'
+import {parkGoal,parkClear,changeRide,readPark,landmarks,rideNames} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {validRide} from '../src/world/park/ride-party.ts'
+import {parkTrees,treeGoal} from '../src/world/park/park-timber.ts'
 
 test('꾸버랜드 connects all three new districts with the ferry and every existing facility',()=>{
  const dock={x:0,z:13}

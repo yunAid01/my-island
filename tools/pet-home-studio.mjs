@@ -6,8 +6,8 @@ const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {petCottage} from './src/render/pet-home/house.ts'
  import {wearSatchel} from './src/render/pet-home/bag.ts'
- import {companionModel} from './src/render/travel-pet-follow.ts'
- import {contactShade} from './src/render/daylight.ts'
+ import {companionModel} from './src/render/travel/travel-pet-follow.ts'
+ import {contactShade} from './src/render/sky/daylight.ts'
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),camera=new T.PerspectiveCamera(26,1.5,.1,80)
  renderer.setSize(960,640);document.body.append(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  scene.background=new T.Color(0xcfe5ec)

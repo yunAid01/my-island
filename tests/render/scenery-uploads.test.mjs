@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {sceneryBatch,sceneryPass} from '../../src/render/scenery-pass.ts'
+import {sceneryBatch,sceneryPass} from '../../src/render/draw/scenery-pass.ts'
 
 test('hiding only trailing instances or the entire batch never dirties GPU buffers',()=>{
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,80)

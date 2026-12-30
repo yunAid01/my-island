@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {runningLoop} from '../../../world/residents/club/group-run-route.ts'
 import {parkPaint} from './materials.ts'
-import {terrainMesh} from '../../garden-terrain-sample.ts'
+import {terrainMesh} from '../../land/garden-terrain-sample.ts'
 
 // The DKRC running loop, drawn as a soft lane on the lawn. Flat, so it takes
 // no land from anybody and never blocks a step.

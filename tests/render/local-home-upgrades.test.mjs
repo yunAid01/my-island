@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {settlement,upgradeCost} from '../../src/world/settlement.ts'
+import {settlement,upgradeCost} from '../../src/world/land/settlement.ts'
 import {houseDuration} from '../../src/world/construction/catalog.ts'
 import {planHouse,homeTimers,houseWorksite} from '../../src/app/local-home-upgrades.ts'
-import {mainHomes} from '../../src/world/main-homes.ts'
+import {mainHomes} from '../../src/world/homes/main-homes.ts'
 const memory=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)}}
 test('native house level IDs and actual legacy price retained; exact 30m, 2h, 24h timers survive reload and cannot duplicate charges',()=>{
  const s=settlement(null);s.miles=10000;s.wood=150;let now=1000,seat=0

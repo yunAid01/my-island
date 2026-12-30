@@ -2,12 +2,12 @@ import {build} from 'esbuild'
 import {chromium} from 'playwright'
 const {outputFiles}=await build({stdin:{contents:`
 import * as T from 'three'
-import {landscape} from './src/render/land.ts'
-import {townFront} from './src/render/town-fronts.ts'
+import {landscape} from './src/render/land/land.ts'
+import {townFront} from './src/render/town-fronts/town-fronts.ts'
 import {openHill} from './src/render/highland/index.ts'
-import {span,rise} from './src/world/harbor.ts'
-import {windowGlow} from './src/render/window-glow.ts'
-import {daylight} from './src/render/daylight.ts'
+import {span,rise} from './src/world/harbor/harbor.ts'
+import {windowGlow} from './src/render/parts/window-glow.ts'
+import {daylight} from './src/render/sky/daylight.ts'
 const gl=new T.WebGLRenderer({antialias:true});gl.setPixelRatio(1);gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;document.body.style.margin='0';document.body.append(gl.domElement)
 const scene=new T.Scene(),home=new T.Group();scene.background=new T.Color(0x96e3ec);scene.add(home);home.scale.set(span,rise,span)
 const sun=daylight(scene,1024);const tick=landscape(home,'home',0);townFront(home,'mine');openHill(home)

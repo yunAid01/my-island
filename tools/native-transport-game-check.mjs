@@ -4,8 +4,8 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {garageSpot} from '../src/world/village-garage.ts'
-import {clubDock} from '../src/world/watercraft-site.ts'
+import {garageSpot} from '../src/world/vehicles/village-garage.ts'
+import {clubDock} from '../src/world/boats/watercraft-site.ts'
 const src=await readFile('src/main.ts','utf8')
 const hook="window.transportReview={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},garage(){rides.show()}};renderer.setAnimationLoop(frame)"
 const bundle=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})

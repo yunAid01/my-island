@@ -1,10 +1,10 @@
-import {walkerWindow} from '../render/walker-window.ts'
+import {walkerWindow} from '../render/people/walker-window.ts'
 import * as T from 'three'
-import {sceneryPass} from '../render/scenery-pass.ts'
-import {daylight} from '../render/daylight.ts'
-import {shadowBeat} from '../render/shadow-beat.ts'
+import {sceneryPass} from '../render/draw/scenery-pass.ts'
+import {daylight} from '../render/sky/daylight.ts'
+import {shadowBeat} from '../render/draw/shadow-beat.ts'
 import {crowdBatch} from '../render/crowd-batch/index.ts'
-import {drawSavings} from '../render/draw-savings.ts'
+import {drawSavings} from '../render/draw/draw-savings.ts'
 
 // Renderer, primary camera, lighting and shadow-aware scenery are composed here only.
 // The caller still owns frame timing, input, gameplay and quality transitions.

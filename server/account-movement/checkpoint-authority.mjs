@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import {validActor,safe} from '../account-hunt/state.mjs'
-import {quote} from '../../src/world/travel-fares.ts'
+import {quote} from '../../src/world/travel/travel-fares.ts'
 import {batchOK,batchKey,applyBatch} from './batch-state.mjs'
 import {commandOK,key,initial,settled,validState,move,board,freshness} from './checkpoint-state.mjs'
 const same=(a,b)=>a&&b&&a.accountId===b.accountId&&a.worldId===b.worldId&&a.role===b.role&&a.nonce===b.nonce&&a.generation===b.generation

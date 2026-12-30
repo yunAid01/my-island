@@ -1,8 +1,8 @@
 import type * as T from 'three'
 import {shipDetail} from './tall-ship-detail.ts'
 import {clothYard} from './tall-ship-cloth.ts'
-import {buildHull,hullLines,sheet,yard,type Band,type V} from '../boat-form.ts'
-import {group} from '../toys.ts'
+import {buildHull,hullLines,sheet,yard,type Band,type V} from '../boats/boat-form.ts'
+import {group} from '../pets/toys.ts'
 
 // The harbour's old trader: a round-bellied three-master with cream sails and a
 // wave on the main course. Built at launch size, then scaled up to full length.

@@ -1,4 +1,4 @@
-import type {IsleId} from '../../station-lines.ts'
+import type {IsleId} from '../../travel/station-lines.ts'
 import type {IslesLog} from './log.js'
 import {fishMiles,isleFish,type IsleFish} from './fish.ts'
 

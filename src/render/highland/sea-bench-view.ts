@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {rise,span} from '../../world/harbor.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
 import type {ParkSeat} from '../../world/homestead/park-seats.ts'
 import {petPlace,seaBenchSeats,seaTerrace,seaView} from '../../world/homestead/sea-bench.ts'
 import {fitPet,type Pet} from '../island-wide/passengers.ts'
-import {group} from '../toys.ts'
+import {group} from '../pets/toys.ts'
 import {seascape} from './seascape.ts'
 
 type Team={pets:readonly Pet[]}

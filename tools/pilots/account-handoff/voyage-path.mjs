@@ -1,6 +1,6 @@
 // Offline walk planner only. The server receives quantized input, never
 // these waypoints. The test independently replays each batch against terrain.
-import {bufferedRoute} from '../../../src/world/footpath.ts'
+import {bufferedRoute} from '../../../src/world/land/footpath.ts'
 import {dockSpawn,pass,walk,plazaSpawn} from '../../../server/account-movement/ground.mjs'
 import {monsterCatalog} from '../../../server/shared-monster-catalog.mjs'
 import {batchLimit,batchSlotMs} from '../../../server/account-movement/batch-state.mjs'

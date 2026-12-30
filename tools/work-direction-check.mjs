@@ -5,9 +5,9 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {plotCenters} from '../src/world/fields.ts'
-import {trees} from '../src/world/walk.ts'
-import {span,harbor} from '../src/world/harbor.ts'
+import {plotCenters} from '../src/world/farming/fields.ts'
+import {trees} from '../src/world/land/walk.ts'
+import {span,harbor} from '../src/world/harbor/harbor.ts'
 
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 assert.ok(src.includes('renderer.setAnimationLoop(frame)'))

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {cover,focusWalker,walkerWindow} from '../../src/render/walker-window.ts'
+import {cover,focusWalker,walkerWindow} from '../../src/render/people/walker-window.ts'
 
 test('a foreground house can open around the active walker without cutting shared paint on the actor',()=>{
  const camera=new T.PerspectiveCamera(),actor=new T.Vector3(2,0,-4)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ball,grow,limb,melt,sculpt} from '../../src/render/soft-form.ts'
+import {ball,grow,limb,melt,sculpt} from '../../src/render/parts/soft-form.ts'
 const edges=g=>{const n=new Map(),i=g.index.array;for(let f=0;f<i.length;f+=3)for(let k=0;k<3;k++){const a=i[f+k],b=i[f+(k+1)%3],key=a+'>'+b;n.set(key,(n.get(key)??0)+1)}return n}
 test('parts melt into one closed skin that faces outwards and lies on the form',()=>{
  const form=melt(.15,ball(0,0,0,.5,.4,.4),limb([[.2,0,0],[.9,.4,.1]],[.15,.1])),g=sculpt([{form,paint:0xffffff}])

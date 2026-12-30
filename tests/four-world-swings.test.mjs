@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {huntSync} from '../src/render/hunt-sync.ts'
+import {huntSync} from '../src/render/monsters/hunt-sync.ts'
 import {attack,big,fixture,hp} from './support/four-world-hunt-fixture.mjs'
 const read={op:'read'}
 test('swings that pile up travel in one request, and no faster than an arm can swing',async()=>{

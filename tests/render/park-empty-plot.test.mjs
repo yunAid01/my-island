@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {emptyRideGarden} from '../../src/render/park-empty-plot.ts'
+import {emptyRideGarden} from '../../src/render/park/park-empty-plot.ts'
 test('empty ride garden fits inside existing blocked plot and uses one painted mesh',()=>{
  const g=new Group()
  const m=emptyRideGarden(g,1),b=new Box3().setFromObject(m)

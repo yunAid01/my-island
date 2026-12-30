@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {commandIds,commandMail,petCommands,readCommand} from '../../src/world/pet-commands/data.ts'
 import {aside,finished,petAct} from '../../src/world/pet-commands/acts.ts'
-import {readVisit} from '../../src/world/house-visit.ts'
+import {readVisit} from '../../src/world/homes/house-visit.ts'
 
 const flat=()=>0,owner={x:2,z:3,yaw:.6}
 const order=(command,start=10)=>({command,start,x:owner.x,z:owner.z})

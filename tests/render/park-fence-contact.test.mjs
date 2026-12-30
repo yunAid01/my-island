@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {parkIsland} from '../../src/render/park-island.ts'
-import {woodlandGeometry} from '../../src/render/woodland.ts'
-import {parkTreeBaseRadius} from '../../src/world/park-timber.ts'
-import {parkGardens} from '../../src/render/park-gardens.ts'
-import {parkClear} from '../../src/world/theme-park.ts'
-import {gardenBridge} from '../../src/world/park-garden-district.ts'
-import {sideFenceX} from '../../src/world/park-footprints.ts'
+import {parkIsland} from '../../src/render/park/park-island.ts'
+import {woodlandGeometry} from '../../src/render/plants/woodland.ts'
+import {parkTreeBaseRadius} from '../../src/world/park/park-timber.ts'
+import {parkGardens} from '../../src/render/park/park-gardens.ts'
+import {parkClear} from '../../src/world/park/theme-park.ts'
+import {gardenBridge} from '../../src/world/park/park-garden-district.ts'
+import {sideFenceX} from '../../src/world/park/park-footprints.ts'
 
 test('rendered fence contains no solid geometry across the walkable east boardwalk entry',()=>{
  const scene=new T.Scene();parkGardens(scene)

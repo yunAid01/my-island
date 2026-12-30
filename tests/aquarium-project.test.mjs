@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {aquariumPlans,expandAquarium} from '../src/world/aquarium-project.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {donate,record,fish} from '../src/world/fishing.ts'
+import {aquariumPlans,expandAquarium} from '../src/world/fishing/aquarium/aquarium-project.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {donate,record,fish} from '../src/world/fishing/catalog/fishing.ts'
 import {validProfile} from '../server/profile-state.js'
 
 test('two expansions consume only the quoted resources and preserve all gifts and their records',()=>{

@@ -1,6 +1,6 @@
-import {expeditionHeight} from '../expedition-expansion.ts'
-import {rise} from '../harbor.ts'
-import {spanFor} from '../scale.ts'
+import {expeditionHeight} from '../travel/expedition-expansion.ts'
+import {rise} from '../harbor/harbor.ts'
+import {spanFor} from '../land/scale.ts'
 
 // An arch of ice over the fjord of the ice island, just inside its mouth. It is
 // newer than the paths and saved spots, so only walking knows about it.

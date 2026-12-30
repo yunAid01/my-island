@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {basins,depthAt} from '../src/world/basins.ts'
-import {span,ground} from '../src/world/journey.ts'
-import {waterTarget} from '../src/world/waters.ts'
+import {basins,depthAt} from '../src/world/land/basins.ts'
+import {span,ground} from '../src/world/travel/journey.ts'
+import {waterTarget} from '../src/world/waterpark/waters.ts'
 test('the suspension deck is continuous and permits casts over the ropes',()=>{
  for(let x=-17;x<17;x+=.2)assert.notEqual(ground('amazon',0,x,0),null)
  assert.equal(waterTarget('amazon',0,0,0,0)?.kind,'lake')

@@ -8,11 +8,11 @@ import {homeRoads,nearHomeRoad} from '../../../src/world/homestead/roads.ts'
 import {stops} from '../../../src/world/island-rail/stops.ts'
 import {railAt,railLength} from '../../../src/world/island-rail/line.ts'
 import {inTunnel} from '../../../src/world/island-rail/grade.ts'
-import {homeHeight} from '../../../src/world/home.ts'
-import {span} from '../../../src/world/harbor.ts'
-import {walkingGround} from '../../../src/world/journey.ts'
-import {freeGround} from '../../../src/world/village-decor.ts'
-import {clearTownGround} from '../../../src/world/new-town.ts'
+import {homeHeight} from '../../../src/world/homes/home.ts'
+import {span} from '../../../src/world/harbor/harbor.ts'
+import {walkingGround} from '../../../src/world/travel/journey.ts'
+import {freeGround} from '../../../src/world/plaza/village-decor.ts'
+import {clearTownGround} from '../../../src/world/plaza/new-town.ts'
 
 test('four homes stand on their own shore, and no two shores are alike',()=>{
  const outlines=capes.map(c=>Array.from({length:24},(_,i)=>{

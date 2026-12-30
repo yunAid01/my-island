@@ -1,5 +1,5 @@
-import {audioOutput} from '../audio-volume.ts'
-import {effectContext} from '../room-sound.ts'
+import {audioOutput} from '../hud/audio-volume.ts'
+import {effectContext} from '../room/room-sound.ts'
 import type {RailCue} from '../../world/island-rail/rail-sound.ts'
 
 // Original short synthesized sound effects; reuse the room audio context.

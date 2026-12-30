@@ -1,8 +1,8 @@
 import {islandNow} from '../../island-time.ts'
-import {perform,rice,transplantRice,type Action,type Settlement} from '../../world/settlement.ts'
+import {perform,rice,transplantRice,type Action,type Settlement} from '../../world/land/settlement.ts'
 import {bedsPerField} from '../../world/farming/fields.ts'
-import type {Profile} from '../profile.ts'
-import {memberFetch} from '../session-over.ts'
+import type {Profile} from '../online/profile.ts'
+import {memberFetch} from '../hud/session-over.ts'
 
 type Plots=Settlement['plots']
 type Reply={plots:Plots|null,revision:number,changed:boolean,now:number,receipts:number[]}

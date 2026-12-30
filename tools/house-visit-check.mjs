@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
-import {settlement} from '../src/world/settlement.ts'
-import {mainHomes} from '../src/world/main-homes.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {mainHomes} from '../src/world/homes/main-homes.ts'
 import {close,errors,mail,open,rows} from './seats-harness.mjs'
-import {flatPieces} from '../src/world/house-visit.ts'
+import {flatPieces} from '../src/world/homes/house-visit.ts'
 // Two real pages: an owner's seat knocks at the first guest's door, is let in,
 // looks round and leaves. The guest's room must come through unchanged.
 const out=process.env.CHECK_DIR??'private/house-visit'

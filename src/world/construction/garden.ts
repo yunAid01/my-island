@@ -1,5 +1,5 @@
 import type {Board} from './project.ts'
-import type {IslandId} from '../islands.ts'
+import type {IslandId} from '../land/islands.ts'
 export type Habitat='woodland'|'tropical'|'alpine'|'desert'|'coastal'|'night'
 export type Season='spring'|'summer'|'autumn'|'winter'
 export type Weather='clear'|'rain'|'snow'|'wind'|'heat'

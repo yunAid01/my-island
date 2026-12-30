@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {trail} from '../src/world/parade.ts'
-import {viewYaw} from '../src/world/view.ts'
+import {trail} from '../src/world/park/parade.ts'
+import {viewYaw} from '../src/world/land/view.ts'
 
 test('pets round a corner in order, settle and reset on arrival',()=>{
  const follow=trail(-1)
@@ -61,9 +61,9 @@ test('Yun keeps Boksul nearest without losing either of the two older companions
 })
 
 test('both pet groups stay in single file on arrival, even beside a walkable bank',async()=>{
- const {ids}=await import('../src/world/terrain.ts')
- const {landing,ground}=await import('../src/world/journey.ts')
- const {harbor}=await import('../src/world/harbor.ts')
+ const {ids}=await import('../src/world/land/terrain.ts')
+ const {landing,ground}=await import('../src/world/travel/journey.ts')
+ const {harbor}=await import('../src/world/harbor/harbor.ts')
  const teams=[trail(-1,4),trail(1,3)]
  for(const id of ids)for(let seed=0;seed<100;seed++){
   const port=harbor(id,seed)
@@ -86,9 +86,9 @@ test('both pet groups stay in single file on arrival, even beside a walkable ban
 })
 
 test('porch visitors keep all pets outside the speaker silhouette and resume the same trail',async()=>{
- const {lanes,visitorMark,greetingView,walkAt}=await import('../src/world/neighbor-walk.ts')
- const {ground}=await import('../src/world/journey.ts')
- const {homeLots}=await import('../src/world/community.ts')
+ const {lanes,visitorMark,greetingView,walkAt}=await import('../src/world/residents/life/neighbor-walk.ts')
+ const {ground}=await import('../src/world/travel/journey.ts')
+ const {homeLots}=await import('../src/world/talk/community.ts')
  const floor=(x,z)=>homeLots.some(([a,b])=>Math.abs(x-a)<2.04&&Math.abs(z-b)<1.86)||
   Math.abs(x-10)<2.65&&Math.abs(z-7.4)<1.52?null:ground('home',0,x,z)
  for(const lane of lanes)for(const role of [0,1])for(const mode of ['local','online','group']){

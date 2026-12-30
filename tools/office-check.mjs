@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 const out='.local-only/office/';await mkdir(out,{recursive:true})
 const farm=now=>{
  const s=settlement(null);s.can=true;s.miles=640;s.stock=[12,7,3,5];s.harvested=31;s.seeds=[2,0,1]

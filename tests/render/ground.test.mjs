@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groundMaterial } from '../../src/render/ground.ts'
-import { islands } from '../../src/world/islands.ts'
+import { groundMaterial } from '../../src/render/land/ground.ts'
+import { islands } from '../../src/world/land/islands.ts'
 
 test('ice reflects more sharply than sand and each mesh owns its material', () => {
   const ice = groundMaterial('ice')

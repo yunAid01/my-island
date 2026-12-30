@@ -1,6 +1,6 @@
-import {islandStorage,seatNames} from '../../island-storage.ts'
+import {islandStorage,seatNames} from '../../online/island-storage.ts'
 import type {WebGLRenderer} from 'three'
-import type {CatchRow} from '../../../world/bag.ts'
+import type {CatchRow} from '../../../world/wardrobe/bag.ts'
 import {choices,tankDesign,tankKey,cycleDesign,type Feature} from '../../../world/fishing/aquarium/aquarium-design.ts'
 import {oceanGallery} from './aquarium-gallery.ts'
 import {aquariumName} from '../../../world/fishing/aquarium/aquarium-project.ts'

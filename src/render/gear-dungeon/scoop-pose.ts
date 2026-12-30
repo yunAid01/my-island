@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {box,group,oval,shape,batch} from '../toys.ts'
+import {box,group,oval,shape,batch} from '../pets/toys.ts'
 import {squareScoop,squareScoopGrips} from './square-scoop.ts'
 import type {Specialty} from '../../world/gear-dungeon/specialty-craft.ts'
 const cylinder=new T.CylinderGeometry(.5,.5,1,12)

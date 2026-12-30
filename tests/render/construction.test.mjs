@@ -1,17 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {batch,box,group,shape} from '../../src/render/toys.ts'
-import {forms} from '../../src/render/forms.ts'
-import {assemble,buildingSite,constructionDuration,frameConstruction} from '../../src/render/construction.ts'
-import {settlementView} from '../../src/render/settlement-view.ts'
-import {settlement} from '../../src/world/settlement.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {batch,box,group,shape} from '../../src/render/pets/toys.ts'
+import {forms} from '../../src/render/parts/forms.ts'
+import {assemble,buildingSite,constructionDuration,frameConstruction} from '../../src/render/homes/construction.ts'
+import {settlementView} from '../../src/render/homes/settlement-view.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 import {homeSites} from '../../src/world/homestead/sites.ts'
 
 test('guest upgrades and scaffold line up with the real pink and green cottages',async t=>{
- const {selectGuestStorage}=await import('../../src/render/island-storage.ts')
- const {mainHomes}=await import('../../src/world/main-homes.ts')
+ const {selectGuestStorage}=await import('../../src/render/online/island-storage.ts')
+ const {mainHomes}=await import('../../src/world/homes/main-homes.ts')
  selectGuestStorage(2)
  t.after(()=>selectGuestStorage(0))
  const home=new T.Scene(),s=settlement(null),draw=settlementView(home,[])

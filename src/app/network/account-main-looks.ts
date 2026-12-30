@@ -1,6 +1,6 @@
-import {validAvatar} from '../../world/avatar.ts'
-import {validHair} from '../../world/hair.ts'
-import {validOutfit} from '../../world/player-clothes.ts'
+import {validAvatar} from '../../world/wardrobe/avatar.ts'
+import {validHair} from '../../world/wardrobe/hair.ts'
+import {validOutfit} from '../../world/wardrobe/player-clothes.ts'
 import type {PublicBody,PublicPeer} from './world-presence-client.ts'
 type Look=Pick<PublicPeer,'role'|'generation'>&Pick<PublicBody,'avatar'|'hair'|'wearing'|'hat'>
 const allowed=new Set(['role','generation','avatar','hair','wearing','hat'])

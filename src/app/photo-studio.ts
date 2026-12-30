@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {photoTripod,photoFrame} from '../render/photo-props.ts'
+import {photoTripod,photoFrame} from '../render/icons/photo-props.ts'
 import {addPhoto,editPhoto,emptyAlbum,loadAlbum,PHOTO_LIMIT,PHOTO_MAX_BYTES,removePhoto,scopeKey,setHomeFrame,countdown,photoSite,photoWallSite,type Album} from '../world/photo-album.ts'
 type Scope={world:string,seat:number,zone:string}
 type Options={privateAlbum?:import('./private-content.ts').PrivateAlbum,scene:T.Scene,room:T.Scene,renderer:T.WebGLRenderer,drawWorld:(view:T.Camera)=>void,player:()=>T.Object3D,scope:()=>Scope,ground:(x:number,z:number)=>number|null,canShoot:()=>boolean,ownRoom:()=>boolean,frameWall:()=>{width:number,depth:number}|undefined,hud:HTMLElement}

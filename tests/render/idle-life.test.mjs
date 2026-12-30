@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {MeshStandardMaterial,MeshBasicMaterial,Scene} from 'three'
-import {idleGlance,stepSquash,plush} from '../../src/render/idle-life.ts'
-import {friend} from '../../src/render/friends.ts'
+import {idleGlance,stepSquash,plush} from '../../src/render/people/idle-life.ts'
+import {friend} from '../../src/render/people/friends.ts'
 
 test('idle glances turn the head a little, now and then, and settle back to front',()=>{
  let peak=0,front=0

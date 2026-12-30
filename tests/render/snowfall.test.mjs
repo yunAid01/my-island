@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {snowfall} from '../../src/render/snowfall.ts'
+import {snowfall} from '../../src/render/sky/snowfall.ts'
 
 test('visible snow remains fixed in world space when the player walks, drifting only with elapsed time',()=>{
  const scene=new T.Scene(),{points,tick}=snowfall(scene,false)

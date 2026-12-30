@@ -4,7 +4,7 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {mapGuides,mainHomeGuide,compactMapMarkers} from '../src/render/isle-map.ts'
-import {ids} from '../src/world/terrain.ts'
+import {ids} from '../src/world/land/terrain.ts'
 
 // Check the actual walk targets in both map scales, including the exchange
 // and all five coastal stations. Only the historical fixture has 15 places.

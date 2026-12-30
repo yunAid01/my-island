@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3} from 'three'
-import {walker} from '../../src/render/walker.ts'
+import {walker} from '../../src/render/people/walker.ts'
 
 test('each new pet rests on the ground and alternates feet',()=>{
  for(const kind of ['tiger','pajamas','curl','wawa']){
@@ -15,7 +15,7 @@ test('each new pet rests on the ground and alternates feet',()=>{
 })
 
 test('four distinct Blender heads and closed, finite pet meshes',async()=>{
- const {petForms}=await import('../../src/render/pet-forms.ts')
+ const {petForms}=await import('../../src/render/pets/pet-forms.ts')
  const heads=new Set()
  for(const kind of ['tiger','pajamas','curl','wawa']){
   const pet=walker(new Scene(),kind)

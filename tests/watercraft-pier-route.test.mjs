@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {clubBerths,clubDock,clubGangway,clubGateApproach,nearWatercraft,watercraftSite} from '../src/world/watercraft-site.ts'
-import {berths,occupied} from '../src/world/marina.ts'
-import {harbor} from '../src/world/harbor.ts'
-import {advance,ground,walkingGround} from '../src/world/journey.ts'
-import {bufferedRoute} from '../src/world/footpath.ts'
+import {clubBerths,clubDock,clubGangway,clubGateApproach,nearWatercraft,watercraftSite} from '../src/world/boats/watercraft-site.ts'
+import {berths,occupied} from '../src/world/harbor/marina.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {advance,ground,walkingGround} from '../src/world/travel/journey.ts'
+import {bufferedRoute} from '../src/world/land/footpath.ts'
 test('a dry walk from lookout to every berthed craft follows a real connected gangway',()=>{
  const floor=(x,z)=>walkingGround('home',0,x,z)
  const clear=(x,z)=>floor(x,z)!==null

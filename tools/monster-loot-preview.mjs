@@ -1,6 +1,6 @@
 import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {lootItems,lootOdds} from '../src/world/monster-bonus-loot.ts'
+import {lootItems,lootOdds} from '../src/world/monsters/monster-bonus-loot.ts'
 const out=resolve('.local-only/monster-loot-preview')
 await mkdir(out,{recursive:true})
 const labels={lava:'용암섬',sky:'하늘섬',ice:'얼음섬',amazon:'아마존섬',deep:'심해섬',desert:'사막섬',squirrel:'다람쥐섬',moon:'달섬'}

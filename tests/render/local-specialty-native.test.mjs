@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {gearTransaction,readSpecialty} from '../../src/app/local-specialty.ts'
-import {settlement} from '../../src/world/settlement.ts'
-import {emptyForage,logBook} from '../../src/world/forage.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
+import {emptyForage,logBook} from '../../src/world/nature/forage.ts'
 test('actual native regional timber and mileage gate native local specialty ownership, high tiers need existing island badge',()=>{
  const p=settlement(null),g=readSpecialty(null),c={island:'deep',kind:'rod',tier:2},i=logBook.findIndex(x=>x.id==='deep')
  assert.equal(gearTransaction(p,'a',g,c),null)

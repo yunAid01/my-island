@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {capes,legacyCapeGap,capeGap,personalCapeContains} from '../src/world/homestead/capes.ts'
 import {toSaved,toWorld} from '../src/world/homestead/isle-frame.ts'
 import {roadBridges} from '../src/world/homestead/roads.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 
 test('four personal islands expand outward without losing original dry space or joining each other',()=>{
  for(const [role,c] of capes.entries()){

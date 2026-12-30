@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {kerbs,layPath,pathField,slab,soften} from '../../src/render/stone-path.ts'
+import {kerbs,layPath,pathField,slab,soften} from '../../src/render/stone-path/stone-path.ts'
 
 const area=({at,index})=>{
  let sum=0

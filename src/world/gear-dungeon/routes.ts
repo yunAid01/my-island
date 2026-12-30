@@ -1,4 +1,4 @@
-import type {IslandId} from '../islands.ts'
+import type {IslandId} from '../land/islands.ts'
 export type NodeId='entry'|'fork'|'sun'|'moon'|'secret'|'gate'|'boss'|'exit'
 export type Node={id:NodeId,label:string,x:number,z:number,h:number,neighbors:readonly NodeId[],puzzle?:string}
 type N=[label:string,x:number,z:number,h:number]

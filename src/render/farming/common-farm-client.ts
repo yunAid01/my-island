@@ -1,11 +1,11 @@
-import type {Settlement} from '../../world/settlement.ts'
+import type {Settlement} from '../../world/land/settlement.ts'
 import type {FreePlot} from '../../world/farming/free-farm-save.js'
 import type {FreeFieldCommand} from '../../world/farming/shared-free-field.ts'
 import {validFreePlots} from '../../world/farming/free-farm-save.js'
 import {fixedFarmClient} from './fixed-farm-client.ts'
 import {personalFarmClient} from './personal-farm-client.ts'
-import {selectedWorld} from '../island-storage.ts'
-import type {Profile} from '../profile.ts'
+import {selectedWorld} from '../online/island-storage.ts'
+import type {Profile} from '../online/profile.ts'
 export type CommonReply={changed:boolean,world:string,revision:number,plots:FreePlot[],now:number,profileRevision:number,home?:Settlement}
 type Cmd=Omit<FreeFieldCommand,'revision'>
 export function commonFarmClient(profile:Profile,token:string,clock=Date.now,fixedEnabled=false){

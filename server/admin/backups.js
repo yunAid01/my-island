@@ -1,5 +1,5 @@
 import {validProfile} from '../profile-state.js'
-import {fourWorlds,isFourWorld,memberNames} from '../../src/world/four-worlds.js'
+import {fourWorlds,isFourWorld,memberNames} from '../../src/world/accounts/four-worlds.js'
 import {adminRpc} from './store.js'
 const chunk=(key,backup,after,world,account,rpc)=>rpc('backup_docs',{access_key:key,backup_id:backup,after_id:after,only_world:world??null,only_account:account??null})
 export const isBackup=id=>Number.isSafeInteger(id)&&id>0

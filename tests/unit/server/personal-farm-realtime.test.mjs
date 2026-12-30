@@ -7,10 +7,10 @@ import {issueProfile} from '../../../server/profile-token.js'
 import {issueVisitor} from '../../../server/guest-ticket.js'
 import {issueWorldSession} from '../../../server/world-membership.js'
 import {peerRpc} from '../../support/common-farm-peer-rpc.mjs'
-import {openProfile} from '../../../src/render/profile.ts'
+import {openProfile} from '../../../src/render/online/profile.ts'
 import {personalFarmClient} from '../../../src/render/farming/personal-farm-client.ts'
 import {confirmedFarmStamp,farmPeerHints} from '../../../src/app/network/farm-publication.ts'
-import {connect} from '../../../src/render/live.ts'
+import {connect} from '../../../src/render/online/live.ts'
 import {tendFree} from '../../../src/world/farming/free-farm.ts'
 const pose=role=>({role,zone:'home',seed:0,x:role,y:0,z:1,yaw:0,wave:false,action:'',age:0})
 const env={VERCEL_ENV:'production',ISLAND_PERSONAL_FARM_PROJECTION:'1',ISLAND_PASS:randomBytes(24).toString('hex'),ISLAND_SAVE_KEY:randomBytes(32).toString('hex'),ISLAND_GUEST_PASS:randomBytes(24).toString('hex')}

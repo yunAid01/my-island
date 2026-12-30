@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gardenSync} from '../src/render/garden-sync.ts'
-import {openProfile} from '../src/render/profile.ts'
-import {settlement,stage,duration} from '../src/world/settlement.ts'
+import {gardenSync} from '../src/render/farming/garden-sync.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {settlement,stage,duration} from '../src/world/land/settlement.ts'
 
 test('two clocks and a late arrival agree on four shared plots and private rice at all growth thresholds',async t=>{
  const start=1800000000000

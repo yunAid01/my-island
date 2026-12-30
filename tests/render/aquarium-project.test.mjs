@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {oceanGallery} from '../../src/render/aquarium-gallery.ts'
-import {tankDesign} from '../../src/world/aquarium-design.ts'
-import {fish} from '../../src/world/fishing.ts'
+import {oceanGallery} from '../../src/render/fishing/aquarium/aquarium-gallery.ts'
+import {tankDesign} from '../../src/world/fishing/aquarium/aquarium-design.ts'
+import {fish} from '../../src/world/fishing/catalog/fishing.ts'
 
 test('expansion shows extra donated fish in the tunnel without replacing the spotlight',()=>{
  const room=oceanGallery()

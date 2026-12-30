@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {runningFlag} from '../../src/render/residents/club/running-flag.ts'
-import {dkrcHandheldBannerMaterial,dkrcBannerAspect} from '../../src/render/dkrc-banner.ts'
-import {dkrcMonoTexture} from '../../src/render/dkrc-mono-texture.ts'
+import {dkrcHandheldBannerMaterial,dkrcBannerAspect} from '../../src/render/plaza/dkrc-banner.ts'
+import {dkrcMonoTexture} from '../../src/render/plaza/dkrc-mono-texture.ts'
 test('running banner grip stays attached to actual hand hierarchy while pose changes',()=>{
  const root=new T.Group(),body=new T.Group(),arm=new T.Group(),rightHand=new T.Group()
  root.add(body);body.add(arm);arm.add(rightHand)
@@ -33,7 +33,7 @@ import {groupRunTiming} from '../../src/world/residents/club/group-run.ts'
 import {selectHillHamlet} from '../../src/world/residents/club/hill-hamlet.ts'
 import {highlandTrees} from '../../src/world/homestead/highland.ts'
 import {skullAt} from '../../src/render/residents/family/hair.ts'
-import {skullPower} from '../../src/render/folk-rig.ts'
+import {skullPower} from '../../src/render/people/folk-rig.ts'
 test('enlarged running cloth stays above ground and clear of the head, followers and actual tree crowns throughout both laps',()=>{
  selectHillHamlet(4)
  try{

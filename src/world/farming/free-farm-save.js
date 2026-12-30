@@ -1,4 +1,4 @@
-import {placeReach} from '../home-bounds.js'
+import {placeReach} from '../homes/home-bounds.js'
 // Private field records are separate from the fixed four-plot shared protocol.
 /** @typedef {{region:'home'|'lava'|'sky'|'ice'|'amazon'|'deep'|'desert'|'squirrel'|'moon',seed:number,x:number,z:number,crop:number,watered:number,dug:boolean}} FreePlot */
 // A home islet holds more beds than any other place. Which home beds lie on one is

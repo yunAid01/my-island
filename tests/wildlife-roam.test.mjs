@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {roamAnchor,wildlifeRoam} from '../src/world/wildlife-roam.ts'
-import {wildlifeGround} from '../src/world/wildlife-ground.ts'
-import {habitat,visibleWildlife} from '../src/world/biome.ts'
-import {homeReserved} from '../src/world/forage.ts'
+import {roamAnchor,wildlifeRoam} from '../src/world/nature/wildlife-roam.ts'
+import {wildlifeGround} from '../src/world/nature/wildlife-ground.ts'
+import {habitat,visibleWildlife} from '../src/world/land/biome.ts'
+import {homeReserved} from '../src/world/nature/forage.ts'
 
 const start={x:0,y:0,z:0}
 test('excursions are bounded, repeatable, and never cross an intervening thin obstacle',()=>{

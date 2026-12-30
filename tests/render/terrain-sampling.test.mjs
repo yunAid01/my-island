@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {pathField} from '../../src/render/path-field.ts'
-import {terrainMesh} from '../../src/render/garden-terrain-sample.ts'
-import {homeHeight} from '../../src/world/home.ts'
-import {rise,span} from '../../src/world/harbor.ts'
+import {pathField} from '../../src/render/land/path-field.ts'
+import {terrainMesh} from '../../src/render/land/garden-terrain-sample.ts'
+import {homeHeight} from '../../src/world/homes/home.ts'
+import {rise,span} from '../../src/world/harbor/harbor.ts'
 
 function reference(walks,x,z,join=1.2){
  let edge=1000

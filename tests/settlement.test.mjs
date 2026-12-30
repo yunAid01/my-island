@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement,perform,stage,regrowth} from '../src/world/settlement.ts'
-import {retireAnnex} from '../src/world/annex.ts'
-import {celebrate} from '../src/world/celebrate.ts'
+import {settlement,perform,stage,regrowth} from '../src/world/land/settlement.ts'
+import {retireAnnex} from '../src/world/homes/annex.ts'
+import {celebrate} from '../src/world/quests/celebrate.ts'
 test('seed, water, real-time growth, reload, harvest and sale only pay once',()=>{
  let s=settlement(null)
  const act=(type,now=0)=>perform(s,{type,i:0},now)

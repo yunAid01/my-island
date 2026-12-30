@@ -4,7 +4,7 @@ import {dungeonModel} from '../../../src/render/gear-dungeon/dungeon-model.ts'
 import {gearKinds,kindNames,tiers,type GearChoice} from '../../../src/world/gear-dungeon/gear.ts'
 import {dungeon} from '../../../src/world/gear-dungeon/routes.ts'
 import type {DungeonRun} from '../../../src/world/gear-dungeon/run.ts'
-import {box,group} from '../../../src/render/toys.ts'
+import {box,group} from '../../../src/render/pets/toys.ts'
 function label(text:string,width=2.5,color='#433a49'){
  const c=document.createElement('canvas');c.width=512;c.height=100
  const p=c.getContext('2d')!;p.fillStyle='#fff5df';p.beginPath();p.roundRect(4,4,504,92,23);p.fill();p.strokeStyle='#ac9377';p.lineWidth=5;p.stroke()

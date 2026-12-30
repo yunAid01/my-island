@@ -1,7 +1,7 @@
 import {accountResourceClient,type ResourcePort} from '../network/account-resource-preview.ts'
-import {accountSharedTree as site} from '../../world/account-resource-site.ts'
-import {bufferedRoute} from '../../world/footpath.ts'
-import {accountHomePass} from '../../world/account-home-movement.ts'
+import {accountSharedTree as site} from '../../world/accounts/account-resource-site.ts'
+import {bufferedRoute} from '../../world/land/footpath.ts'
+import {accountHomePass} from '../../world/accounts/account-home-movement.ts'
 import {workDuration} from '../../world/farming/farm-motion.ts'
 import type {PublicBody} from '../network/world-presence-client.ts'
 type Point={x:number,z:number}

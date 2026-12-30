@@ -4,11 +4,11 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {ids} from '../src/world/terrain.ts'
-import {harbor} from '../src/world/harbor.ts'
-import {fishMarketDoor} from '../src/world/fish-market.ts'
-import {shops} from '../src/world/high-street.ts'
-import {interior} from '../src/world/shop-interiors.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {fishMarketDoor} from '../src/world/fishing/market/fish-market.ts'
+import {shops} from '../src/world/plaza/high-street.ts'
+import {interior} from '../src/world/shops/shop-interiors.ts'
 // Space talks and enters, F swings what is in the hand: the same on every island.
 // Needs `npm run build` first.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')

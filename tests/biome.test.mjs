@@ -2,9 +2,9 @@ import {strait} from '../src/world/homestead/capes.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {onSlope} from '../src/world/homestead/hill-slope.ts'
-import {ids} from '../src/world/terrain.ts'
-import {span,ground} from '../src/world/journey.ts'
-import {kinds,habitat} from '../src/world/biome.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {span,ground} from '../src/world/travel/journey.ts'
+import {kinds,habitat} from '../src/world/land/biome.ts'
 test('expedition thinning keeps rare spawns and drops every fifth common animal',()=>{
  for(const id of ids.filter(id=>id!=='home')){
   const count=i=>habitat(id,0).filter(p=>p.index===i).length
@@ -32,8 +32,8 @@ test('the inner reef floor can be crossed underwater',()=>{
  for(let i=-20;i<=20;i++)assert.notEqual(ground('deep',0,i,0),null)
 })
 
-import {harbor} from '../src/world/harbor.ts'
-import {settle} from '../src/world/community.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {settle} from '../src/world/talk/community.ts'
 test('the terminal promenade and cottage doors remain free of habitat spawns',()=>{
  for(const id of ids)for(const seed of [0,1,38,99]){
   const port=harbor(id,seed)

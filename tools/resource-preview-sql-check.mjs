@@ -4,7 +4,7 @@ import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {resourceTransaction,previewCatalogue} from '../server/resource-preview.js'
 import {pack,unpack} from '../server/village-rows.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 // Existing local-only PostgreSQL WASM; do not install a hosted/runtime dependency.
 const module=process.argv[2]??'.local-only/db-pilot/node_modules/@electric-sql/pglite/dist/index.js'
 const {PGlite}=await import(pathToFileURL(resolve(module)).href)

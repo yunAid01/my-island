@@ -1,4 +1,4 @@
-import {bugKind,bugSpec} from '../../world/insects.ts'
+import {bugKind,bugSpec} from '../../world/nature/insects.ts'
 export const museumCase=(id:number)=>bugSpec(id)?.frame??id
 // All movement stays in existing cabinet volume. Crawlers keep feet on the soil;
 // cicadas rest on low vegetation and grasshoppers hop rather than hover.

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {garage} from '../../src/render/garage.ts'
+import {garage} from '../../src/render/vehicles/garage.ts'
 
 function setup(t){
  const panel={open:false,setAttribute(){},querySelector(){return {focus(){}}},close(){this.open=false},showModal(){this.open=true}}

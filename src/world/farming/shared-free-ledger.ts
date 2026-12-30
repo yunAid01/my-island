@@ -1,4 +1,4 @@
-import type {Settlement} from '../settlement.ts'
+import type {Settlement} from '../land/settlement.ts'
 
 export type FreeFieldLedger={seeds:number[],harvests:number[],miles:number}
 const safe=(n:number)=>Number.isSafeInteger(n)&&n>=0

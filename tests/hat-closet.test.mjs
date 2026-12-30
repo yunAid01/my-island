@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {wardrobe,validWardrobe,chooseHat} from '../src/world/player-clothes.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {wardrobe,validWardrobe,chooseHat} from '../src/world/wardrobe/player-clothes.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
 test('accessories use only owned looks and never duplicate a garment or spend miles',()=>{
  const closet=wardrobe({owned:[0,1,3],wearing:3})

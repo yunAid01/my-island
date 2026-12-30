@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from 'three'
-import {housePlan} from '../../src/world/house-plan.ts'
-import {roomCamera} from '../../src/render/room.ts'
-import {roomLayout} from '../../src/render/room-layout.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
+import {roomCamera} from '../../src/render/room/room.ts'
+import {roomLayout} from '../../src/render/room/room-layout.ts'
 
 test('editing includes every wall and walking tracks the entry and the far edges',()=>{
  for(const level of [0,1,2,3])for(const aspect of [.45,1.78,2.2]){

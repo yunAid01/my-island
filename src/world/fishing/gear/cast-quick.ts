@@ -1,6 +1,6 @@
-import {basins,depthAt} from '../../basins.ts'
-import type {Region} from '../../terrain.ts'
-import {pond} from '../../waters.ts'
+import {basins,depthAt} from '../../land/basins.ts'
+import type {Region} from '../../land/terrain.ts'
+import {pond} from '../../waterpark/waters.ts'
 
 type FishingStep={action:'walk',x:number,z:number}|{action:'press'}|{action:'unsupported'}
 

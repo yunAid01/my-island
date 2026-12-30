@@ -1,15 +1,15 @@
 import * as T from 'three'
-import type {DrawnAvatar} from '../../world/avatar.ts'
-import type {Region} from '../../world/terrain.ts'
+import type {DrawnAvatar} from '../../world/wardrobe/avatar.ts'
+import type {Region} from '../../world/land/terrain.ts'
 import {sister} from '../../world/residents/sister/day.ts'
-import {folkFor,islandFolk} from '../island-folk.ts'
-import {faceMaterial} from '../folk-materials.ts'
+import {folkFor,islandFolk} from '../people/island-folk.ts'
+import {faceMaterial} from '../people/folk-materials.ts'
 import {familyModel,people} from '../residents/family/people.ts'
 import {clubFace,clubModel,members} from '../residents/club/model.ts'
 import {familyFace} from '../residents/family/ink.ts'
 import {sisterFace} from '../residents/sister/ink.ts'
 import {sisterModel} from '../residents/sister/model.ts'
-import {hairPart} from '../neighbor-model.ts'
+import {hairPart} from '../residents/visual/neighbor-model.ts'
 
 // Everyone 예진 drew, as a face and clothes the player can put on. The person is
 // modelled exactly as they stand in their village; then only the head and what

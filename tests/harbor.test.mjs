@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {harbor,mode} from '../src/world/harbor.ts'
-import {ground,landing} from '../src/world/journey.ts'
-import {ids} from '../src/world/terrain.ts'
+import {harbor,mode} from '../src/world/harbor/harbor.ts'
+import {ground,landing} from '../src/world/travel/journey.ts'
+import {ids} from '../src/world/land/terrain.ts'
 test('each pier joins the shore and both berths have an uninterrupted walk inland',()=>{
  for(const id of ids)for(let seed=0;seed<100;seed++){
   const port=harbor(id,seed)

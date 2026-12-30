@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {validProfile} from '../server/profile-state.js'
-import {openProfile} from '../src/render/profile.ts'
-import {readPose} from '../src/world/pair.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {readPose} from '../src/world/talk/pair.ts'
 
 const pose={role:1,zone:'home',seed:0,x:0,y:0,z:0,yaw:0,wave:false,action:'',age:0}
 const layout=()=>[[0,0,0],'bag',null,[8,3,3],null,[3,1,2],'bag',null,null,[5,2,1]]

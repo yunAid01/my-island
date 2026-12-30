@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {sunlight} from '../src/world/sunlight.ts'
+import {sunlight} from '../src/world/sky/sunlight.ts'
 
 test('Korean clock follows UTC+9 through midnight independently of the device time zone',()=>{
  const at=hour=>sunlight(Date.UTC(2026,11,21,hour-9))
@@ -31,7 +31,7 @@ test('the light mix is smooth across every minute, including midnight',()=>{
 })
 
 test('nightfall darkens smoothly from sunset to night and lifts at dawn, on Korean time',async()=>{
- const {nightfall}=await import('../src/world/sunlight.ts')
+ const {nightfall}=await import('../src/world/sky/sunlight.ts')
  const at=h=>Date.UTC(2026,11,25,h-9,(h%1)*60)
  assert.equal(nightfall(at(13)).night,0)
  assert.equal(nightfall(at(23)).night,1)

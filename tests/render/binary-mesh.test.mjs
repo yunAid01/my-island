@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {zlibSync} from 'three/examples/jsm/libs/fflate.module.js'
-import {decodeBase64,decodeMesh,byteView,readUint16Array,unpackSignedBytes} from '../../src/render/binary-mesh.ts'
-import {atelierGeometry} from '../../src/render/atelier.ts'
-import {fauna} from '../../src/render/fauna.ts'
-import {form} from '../../src/render/monster-sculpt.ts'
-import {shell} from '../../src/render/tailoring.ts'
+import {decodeBase64,decodeMesh,byteView,readUint16Array,unpackSignedBytes} from '../../src/render/atelier/binary-mesh.ts'
+import {atelierGeometry} from '../../src/render/atelier/atelier.ts'
+import {fauna} from '../../src/render/wildlife/fauna.ts'
+import {form} from '../../src/render/monsters/monster-sculpt.ts'
+import {shell} from '../../src/render/wardrobe/tailoring.ts'
 
 test('decodeBase64 matches Uint8Array.from(atob) byte-for-byte across 0..255',()=>{
  const all=new Uint8Array(256)
@@ -46,18 +46,18 @@ test('shared binary mesh decoders produce intact geometries for atelier, fauna, 
 
 
 test('all original model payloads retain exact decoded bytes and quantized coordinates',async()=>{
- const {enamel}=await import('../../src/render/atelier-data.ts')
- const {decodeAtelierGroup}=await import('../../src/render/atelier-groups.ts')
- const {holiday}=await import('../../src/render/festive-data.ts')
- const {meadow}=await import('../../src/render/meadow-data.ts')
- const {solstice}=await import('../../src/render/plaza-data.ts')
- const {teatime}=await import('../../src/render/teatime-data.ts')
- const {parkProps}=await import('../../src/render/park-props-data.ts')
- const {moulds}=await import('../../src/render/monster-data.ts')
- const {decodeMonster}=await import('../../src/render/monster-binary.ts')
- const {faunaData}=await import('../../src/render/fauna-data.ts')
- const {patterns}=await import('../../src/render/patterns.ts')
- const {fishForms}=await import('../../src/render/fish-forms.ts')
+ const {enamel}=await import('../../src/render/atelier/atelier-data.ts')
+ const {decodeAtelierGroup}=await import('../../src/render/atelier/atelier-groups.ts')
+ const {holiday}=await import('../../src/render/plants/festive-data.ts')
+ const {meadow}=await import('../../src/render/land/meadow-data.ts')
+ const {solstice}=await import('../../src/render/plaza/plaza-data.ts')
+ const {teatime}=await import('../../src/render/plaza/teatime-data.ts')
+ const {parkProps}=await import('../../src/render/park/park-props-data.ts')
+ const {moulds}=await import('../../src/render/monsters/monster-data.ts')
+ const {decodeMonster}=await import('../../src/render/monsters/monster-binary.ts')
+ const {faunaData}=await import('../../src/render/wildlife/fauna-data.ts')
+ const {patterns}=await import('../../src/render/parts/patterns.ts')
+ const {fishForms}=await import('../../src/render/fishing/fish-forms.ts')
  const legacy=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
  for(const [name,payload] of Object.entries({...enamel,...holiday,...meadow,...solstice,...teatime,...parkProps})){
   const bytes=typeof payload==='string'?decodeMesh(payload):decodeAtelierGroup(payload),view=byteView(bytes),n=view.getUint16(0,true),size=view.getUint32(2,true),swatches=view.getUint8(6),end=7+3*swatches+10*n

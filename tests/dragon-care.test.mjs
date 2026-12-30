@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {dragonCare} from '../src/world/dragon-care.ts'
+import {dragonCare} from '../src/world/pets/dragon-care.ts'
 
 test('a nuzzle closes the eyes then releases even under repeated input',()=>{
  const pet=dragonCare(),other=dragonCare()

@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {landVariants,type LandVariant} from '../../world/local-transport.ts'
+import {landVariants,type LandVariant} from '../../world/vehicles/local-transport.ts'
 import {previewVehicle} from '../../world/garage-preview/catalog.ts'
-import {landVehicle} from '../land-vehicles.ts'
-import {kingDragon} from '../king-dragon.ts'
+import {landVehicle} from '../vehicles/land-vehicles.ts'
+import {kingDragon} from '../monsters/king-dragon.ts'
 import {giantTeddy} from './preview-teddy.ts'
-import type {NativeMountPose} from '../land-rider.ts'
+import type {NativeMountPose} from '../vehicles/land-rider.ts'
 export type NativeRig=NativeMountPose&{root:T.Group,move:(t:number,distance:number,steer:number)=>void}
 export function nativeVariant(id:LandVariant):NativeRig{
  if(id==='king-dragon'){

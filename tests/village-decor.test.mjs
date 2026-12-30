@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {blocksDecor,buyDecor,changeDecor,decorShop,freeGround,validDecor} from '../src/world/village-decor.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {readPose,publicPose} from '../src/world/pair.ts'
-import {openProfile} from '../src/render/profile.ts'
+import {blocksDecor,buyDecor,changeDecor,decorShop,freeGround,validDecor} from '../src/world/plaza/village-decor.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {readPose,publicPose} from '../src/world/talk/pair.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {validProfile} from '../server/profile-state.js'
 
 test('buy duplicate village pieces, move, rotate, stow, reload without affecting the yard',()=>{

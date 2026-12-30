@@ -1,9 +1,9 @@
-import {spanFor} from '../src/world/scale.ts'
+import {spanFor} from '../src/world/land/scale.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {peaks} from '../src/world/sky.ts'
-import {span,landing,ground,advance} from '../src/world/journey.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {peaks} from '../src/world/sky/sky.ts'
+import {span,landing,ground,advance} from '../src/world/travel/journey.ts'
 test('every expedition admits a pair of walkers and blocks the distant ocean',()=>{
  for(const id of ids.slice(1))for(let seed=0;seed<100;seed++){
   const [a,b]=landing(id,seed)

@@ -2,7 +2,7 @@
 import {fourHunt} from '../../server/four-worlds/hunt.js'
 import {huntCatalog} from '../../server/hunt-preview.js'
 import {initialAccountProfile} from '../../server/account-profile-fields.js'
-import {fourWorlds} from '../../src/world/four-worlds.js'
+import {fourWorlds} from '../../src/world/accounts/four-worlds.js'
 export const big=huntCatalog.find(m=>m.region==='lava'&&m.hp===12),small=huntCatalog.find(m=>m.region==='lava'&&m.hp===3)
 export const attack=(sequence,m=big,generation=0)=>({op:'attack',region:m.region,slot:m.slot,generation,sequence})
 export const hp=(r,m=big)=>r.data.monsters.find(x=>x.region===m.region&&x.slot===m.slot)

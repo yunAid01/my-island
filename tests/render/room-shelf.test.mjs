@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {shelfInventory} from '../../src/render/room-shelf.ts'
+import {shelfInventory} from '../../src/render/room/room-shelf.ts'
 
 test('placed furniture disappears from the storage shelf, until collected',()=>{
  for(const count of [1,2]){

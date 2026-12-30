@@ -1,7 +1,7 @@
 import type {Object3D} from 'three'
 import {hillPier,hillShelter} from '../../world/homestead/hill-park.ts'
 import {brass,cream,darkOak,hoop,iron,panes,railJoiner,turned} from '../island-rail/parts.ts'
-import {cover} from '../walker-window.ts'
+import {cover} from '../people/walker-window.ts'
 
 const teal=0x285b5c,paint=0xc84e32,rope=0xe4c48c,oak=0x996038
 const half=Math.PI/2

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 import {campfireBlocked,fireSite} from '../src/world/homestead/campfire.ts'
 import {fireRestSeats,restSeatAt,restSeats} from '../src/world/homestead/rest-seats.ts'
-import {townBlocked} from '../src/world/new-town.ts'
+import {townBlocked} from '../src/world/plaza/new-town.ts'
 test('sixteen places round the fire face it, stay apart and leave room to stand up',()=>{
  assert.equal(fireRestSeats.length,16)
  for(const [i,s] of fireRestSeats.entries()){

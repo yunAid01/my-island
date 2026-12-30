@@ -1,4 +1,4 @@
-import {otherPair,packRoom,readVisit,unpackRoom,visitRetry,visitWait,type VisitDesign,type VisitMail} from '../../world/house-visit.ts'
+import {otherPair,packRoom,readVisit,unpackRoom,visitRetry,visitWait,type VisitDesign,type VisitMail} from '../../world/homes/house-visit.ts'
 
 type Host={
  role:()=>number,name:(role:number)=>string,notice:(text:string)=>void,

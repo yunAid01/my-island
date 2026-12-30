@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {grainTile} from '../material-grain.ts'
+import {grainTile} from '../parts/material-grain.ts'
 
 // A wrapped field of lobed leaves between the actual sprays on the silhouette.
 // Bake the midrib, two halves and contact shade once, including the tile edges.

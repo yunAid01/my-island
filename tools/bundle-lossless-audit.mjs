@@ -11,7 +11,7 @@ import {bundleSizes,bundleStatus} from './bundle-budget.mjs'
 // No bundle is written or printed; use the exact pre-compression commit as input.
 const revision=process.argv[2]
 assert.match(revision??'',/^[0-9a-f]{7,40}$/i,'Supply a local Git commit SHA')
-const asset='src/render/teatime-data.ts'
+const asset='src/render/plaza/teatime-data.ts'
 const old=execFileSync('git',['show',revision+':'+asset],{encoding:'utf8'})
 const current=await readFile(asset,'utf8')
 const unpack=source=>new Map([...source.matchAll(/\b(\w+):'([^']+)'/g)].map(([,name,encoded])=>[name,inflateSync(Buffer.from(encoded,'base64'))]))

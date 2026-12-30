@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {publicPose,readPose} from '../src/world/pair.ts'
-import {residents} from '../src/world/neighbors.ts'
-import {houseKey,cottageKey,sameRoom} from '../src/world/indoor-presence.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
+import {residents} from '../src/world/residents/roster/neighbors.ts'
+import {houseKey,cottageKey,sameRoom} from '../src/world/homes/indoor-presence.ts'
 
 const inside={zone:'room',role:0,seed:0,x:-1.3,y:.02,z:3.9,yaw:2.1,wave:false,action:'',age:0}
 const send=p=>JSON.parse(JSON.stringify(publicPose(p)))

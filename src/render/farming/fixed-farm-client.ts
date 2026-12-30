@@ -1,5 +1,5 @@
-import type {Settlement} from '../../world/settlement.ts'
-import type {Profile} from '../profile.ts'
+import type {Settlement} from '../../world/land/settlement.ts'
+import type {Profile} from '../online/profile.ts'
 export type FixedPlots=Settlement['plots']
 export type FixedReply={changed:boolean,world:string,revision:number,plots:FixedPlots,now:number,profileRevision:number,home?:Settlement}
 export type LegacyStatus={draining:boolean,remaining:number[],seats:{seat:number,saved:boolean,unseeded:boolean,pending:number,inconsistent:boolean}[],ready:boolean,drained:boolean}

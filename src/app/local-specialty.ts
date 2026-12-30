@@ -1,8 +1,8 @@
-import {localAdventure} from '../world/local-monster-loot.ts'
+import {localAdventure} from '../world/monsters/local-monster-loot.ts'
 import {craftSpecialty,equippedSpecialty,specialty,craftKinds,type Specialty,type CraftKind} from '../world/gear-dungeon/specialty-craft.ts'
 import {islandIds,tiers,type Tier} from '../world/gear-dungeon/gear.ts'
-import {logBook} from '../world/forage.ts'
-import type {Settlement} from '../world/settlement.ts'
+import {logBook} from '../world/nature/forage.ts'
+import type {Settlement} from '../world/land/settlement.ts'
 type Snapshot=Pick<Parameters<typeof craftSpecialty>[0],'revision'|'owned'|'equipped'>
 const empty=():Snapshot=>({revision:0,owned:[],equipped:{}})
 const safe=(id:string)=>{const [prefix,island,kind,n]=id.split(':');return prefix==='pilot-specialty'&&islandIds.includes(island as typeof islandIds[number])&&craftKinds.includes(kind as CraftKind)&&tiers.includes(Number(n) as Tier)&&id===specialty({island:island as typeof islandIds[number],kind:kind as CraftKind,tier:Number(n) as Tier}).id}

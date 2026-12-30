@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {partyFare} from '../src/world/travel-fares.ts'
+import {partyFare} from '../src/world/travel/travel-fares.ts'
 test('each participant pays their own ticket exactly once, even on retry',()=>{
  const wallets=[{miles:50},{miles:45},{miles:30},{miles:20}]
  const fares=wallets.map(w=>partyFare(()=>w,()=>false))

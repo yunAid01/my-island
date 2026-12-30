@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {islandKeyboard} from '../src/app/input/island-keyboard.ts'
 import {peerObservation} from '../src/app/network/peer-observation.ts'
 import {startIslandSession} from '../src/app/session/admission.ts'
-import {selectGuestStorage,storageKey} from '../src/render/island-storage.ts'
+import {selectGuestStorage,storageKey} from '../src/render/online/island-storage.ts'
 
 function keystroke(code,repeat=false){
  return {code,repeat,prevented:false,preventDefault(){this.prevented=true}}

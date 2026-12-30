@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {joiner} from '../house-kit.ts'
+import {joiner} from '../parts/house-kit.ts'
 import {aquariumWindowSchool} from './aquarium-window-school.ts'
-import {wallSign,type Kit} from '../shop-room.ts'
+import {wallSign,type Kit} from '../shops/shop-room.ts'
 import {whaleShark} from '../fishing/aquarium/aquarium-whale.ts'
 import {archShape,archTrim,blue,brass,dome,lamps,stone,turned,type Lamps} from './masonry.ts'
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {skewers,startGrill,flipGrill} from '../../src/world/barbecue.ts'
-import {grillPrompt,skewerArt} from '../../src/render/barbecue-menu.ts'
+import {skewers,startGrill,flipGrill} from '../../src/world/plaza/barbecue.ts'
+import {grillPrompt,skewerArt} from '../../src/render/plaza/barbecue-menu.ts'
 
 test('picnic shows distinct skewer drawings and direct cues for both sides',()=>{
  assert.equal(new Set(skewers.map(s=>skewerArt(s.id))).size,skewers.length)

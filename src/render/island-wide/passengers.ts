@@ -2,7 +2,7 @@ import * as T from 'three'
 import {railClock} from '../../world/island-rail/footing.ts'
 import {petAt,riderAt} from '../../world/island-rail/seats.ts'
 import {roadDeck} from '../../world/homestead/roads.ts'
-import type {friend} from '../friends.ts'
+import type {friend} from '../people/friends.ts'
 
 const level=new T.Quaternion(),hip=.4
 // Sets a friend down on the bench of their own seat in the moving coach.

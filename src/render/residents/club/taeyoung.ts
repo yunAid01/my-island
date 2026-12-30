@@ -1,5 +1,5 @@
 import {clubSkin,clubSkinInk} from './palette.ts'
-import type {Build} from '../../folk-spec.ts'
+import type {Build} from '../../people/folk-spec.ts'
 import {makePair,sandal} from '../visual/portrait-shoes.ts'
 import type {Mood,Pen,Sheet} from '../family/ink.ts'
 

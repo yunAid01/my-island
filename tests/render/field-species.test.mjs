@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group} from 'three'
-import {fieldMonster} from '../../src/world/field-monsters.ts'
-import {ids} from '../../src/world/terrain.ts'
-import {fieldRig,braceMonster} from '../../src/render/monster.ts'
-import {community} from '../../src/render/community.ts'
+import {fieldMonster} from '../../src/world/monsters/field-monsters.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {fieldRig,braceMonster} from '../../src/render/monsters/monster.ts'
+import {community} from '../../src/render/talk/community.ts'
 
 test('all extra species appear in the field, reuse buffers and stay in their movement layer when hit',()=>{
  const shapes=new Set()

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {connect} from '../src/render/live.ts'
+import {connect} from '../src/render/online/live.ts'
 const p=(role,x)=>({role,zone:'home',seed:0,x,y:0,z:1,yaw:0,wave:false,action:'',age:0})
 for(const [kind,n,far] of [['pair',2,false],['all-close',4,false],['two-separated-pairs',4,true]])test(kind,t=>{
  t.mock.timers.enable({apis:['Date','setInterval','setTimeout'],now:10000})

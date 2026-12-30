@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
-import {openProfile} from '../src/render/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {onFloor,petSpots} from '../src/world/pet-home/spot.ts'
 const me=Number(process.argv[2]??2),phone=process.argv.includes('phone'),shots=(process.env.SHOTS??'5,12,17,26,34').split(',').map(Number)
 await mkdir('.local-only',{recursive:true})

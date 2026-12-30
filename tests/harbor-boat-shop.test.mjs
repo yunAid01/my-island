@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {harborBoatShop,nearHarborBoatShop} from '../src/world/harbor-town/boat-shop.ts'
 import {domeHouses,quays} from '../src/world/harbor-town/quay.ts'
-import {walkingGround} from '../src/world/journey.ts'
-import {harbor} from '../src/world/harbor.ts'
-import {bufferedRoute} from '../src/world/footpath.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {bufferedRoute} from '../src/world/land/footpath.ts'
 test('purchase shop uses exactly first original house, on connected dry quay; other three houses do not offer entry',()=>{
  assert.equal(harborBoatShop.formerName,'돛 고치는 집')
  assert.equal(domeHouses.length,4)

@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {browRails} from '../src/world/homestead/hill-brow.ts'
 import {highlandLevel} from '../src/world/homestead/highland.ts'
-import {walkingGround} from '../src/world/journey.ts'
-import {terrainMesh} from '../src/render/garden-terrain-sample.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {terrainMesh} from '../src/render/land/garden-terrain-sample.ts'
 
 test('the rail over the plaza stands at the edge of the walk, on the ground, without a gap',()=>{
  const sample=terrainMesh(false)

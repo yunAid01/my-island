@@ -1,11 +1,11 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {joiner,type Joiner} from '../house-kit.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
 import {archTrim,blue,brass,lampPost,lamps,stone as quay} from '../harbor-town/masonry.ts'
-import {group} from '../toys.ts'
+import {group} from '../pets/toys.ts'
 import {rose,tulip} from '../flowers/flower-models.ts'
-import {litGlass} from '../window-glow.ts'
-import {wallSign} from '../shop-room.ts'
+import {litGlass} from '../parts/window-glow.ts'
+import {wallSign} from '../shops/shop-room.ts'
 import {bugloss,cactus,crown,greens,lathe,monstera,orchid,palm} from './plants.ts'
 
 // A white iron glasshouse on a stone plinth: a round palm house under a glass

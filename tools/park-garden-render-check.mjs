@@ -4,11 +4,11 @@ import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 const {outputFiles}=await build({stdin:{contents:`
  import {WebGLRenderer} from 'three'
- import {themePark} from './src/render/theme-park.ts'
- import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {themePark} from './src/render/theme-park/theme-park.ts'
+ import {selectGuestStorage} from './src/render/online/island-storage.ts'
  import {passInPage} from './tools/travel-pass.mjs'
- import {settlement} from './src/world/settlement.ts'
- import {parkClear,readPark} from './src/world/theme-park.ts'
+ import {settlement} from './src/world/land/settlement.ts'
+ import {parkClear,readPark} from './src/world/park/theme-park.ts'
  selectGuestStorage(0)
  let clock=1e8,scene,camera
  const none=()=>{},inventory=settlement(null)

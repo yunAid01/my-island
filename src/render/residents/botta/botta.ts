@@ -1,15 +1,15 @@
 import * as T from 'three'
-import {group,box,oval,shape} from '../../toys.ts'
-import {playerHandForm} from '../../player-hand.ts'
+import {group,box,oval,shape} from '../../pets/toys.ts'
+import {playerHandForm} from '../../people/player-hand.ts'
 import {fitPortrait,homeHeadY} from '../visual/home-proportions.ts'
 import {hairPart,sculpture} from '../visual/neighbor-model.ts'
 import {bottaBlocked,bottaCenter,bottaHomes,bottaSpot,nearBotta,bottaLife,bottaMeetings,hostOpening} from '../../../world/residents/botta/botta-village.ts'
 import type {Friendship} from '../../../world/residents/dialogue/conversation.ts'
 import {bottaVillage} from './botta-village.ts'
 import {bottaAct,type Played} from './botta-acts.ts'
-import {bottaTopics,groupTalk,personalTalk} from '../../travel-talk-now.ts'
+import {bottaTopics,groupTalk,personalTalk} from '../../travel/travel-talk-now.ts'
 import {residentGreeting} from '../dialogue/living-controls.ts'
-import {travelDialogue} from '../../travel-dialogue.ts'
+import {travelDialogue} from '../../travel/travel-dialogue.ts'
 
 const ink=0x211c22,cream=0xfff9e9,honey=0xffb630
 const cast=[

@@ -8,8 +8,8 @@ import {chromium} from 'playwright'
 import {pinMenu} from './pinned-menu.mjs'
 import game from '../api/game.js'
 import profile from '../api/profile.js'
-import {furnishings} from '../src/world/furniture.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {furnishings} from '../src/world/furniture/furniture.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 
 process.env.VERCEL_ENV='preview'
 process.env.ISLAND_PASS=randomUUID()

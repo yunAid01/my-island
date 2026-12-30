@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Expressions} from '../../folk-rig.ts'
+import type {Expressions} from '../../people/folk-rig.ts'
 
 // Newcomers' faces in the hand of the owner's sketch sheets: round black
 // strokes, wide-set eyes, a very short nose, one plain blush. Each face is put

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {farmMotion} from '../../../../src/world/farm-motion.ts'
-import {settlement} from '../../../../src/world/settlement.ts'
-import {autoWalk} from '../../../../src/render/autowalk.ts'
+import {farmMotion} from '../../../../src/world/farming/farm-motion.ts'
+import {settlement} from '../../../../src/world/land/settlement.ts'
+import {autoWalk} from '../../../../src/render/hud/autowalk.ts'
 
 test('a delayed movement sample cannot replay the soil contact or an expired action',()=>{
  const {plots}=settlement(null),motion=farmMotion()

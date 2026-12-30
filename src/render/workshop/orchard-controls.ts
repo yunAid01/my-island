@@ -1,13 +1,13 @@
 import {islandNow} from '../../island-time.ts'
-import {atWorkReach} from '../../world/work-stance.ts'
+import {atWorkReach} from '../../world/forge/work-stance.ts'
 import {plotCenters} from '../../world/farming/fields.ts'
 import {bedSites} from '../../world/farming/meadow.ts'
 import {fruitTrees,orchardSites,orchardAction,nearOrchard} from '../../world/farming/orchard.ts'
 import {wait} from '../../world/farming/fruit-picking.ts'
-import {harvested as harvestEvent} from '../harvest-events.ts'
-import {crops} from '../../world/settlement.ts'
+import {harvested as harvestEvent} from '../online/harvest-events.ts'
+import {crops} from '../../world/land/settlement.ts'
 import type {Host,WorkshopState,OrchardMotion} from './contracts.ts'
-import type {treeChoice} from '../tree-choice.ts'
+import type {treeChoice} from '../plants/tree-choice.ts'
 import {grovePage} from './panel-content.ts'
 
 type OrchardInput={

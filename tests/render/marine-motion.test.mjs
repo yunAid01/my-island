@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,Matrix4,Vector3} from 'three'
-import {trophy} from '../../src/render/trophy.ts'
-import {angling} from '../../src/render/angling.ts'
-import {fishingPool} from '../../src/render/pond.ts'
-import {basins,fryAt} from '../../src/world/basins.ts'
-import {fish} from '../../src/world/fishing.ts'
+import {trophy} from '../../src/render/shops/trophy.ts'
+import {angling} from '../../src/render/fishing/angling/angling.ts'
+import {fishingPool} from '../../src/render/sea/pond.ts'
+import {basins,fryAt} from '../../src/world/land/basins.ts'
+import {fish} from '../../src/world/fishing/catalog/fishing.ts'
 
 test('scooping still uses the visible pond silhouettes despite independent fin beats',()=>{
  for(const basin of basins.filter(b=>b.shallow)){

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {isleTalk} from '../src/world/isle-talk.ts'
-import {overhearing,telling} from '../src/world/travel-talk.ts'
+import {isleTalk} from '../src/world/talk/isle-talk.ts'
+import {overhearing,telling} from '../src/world/talk/travel-talk.ts'
 const noon={hour:'day',season:'겨울',weekend:false}
 for(const id of Object.keys(isleTalk))test(id+' voices and scenes stay with the four island residents',()=>{
  const memory={heard:[]}

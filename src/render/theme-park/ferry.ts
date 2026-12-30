@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {stride} from '../../world/footpath.ts'
-import type {gardenRoute} from '../../world/park-garden-district.ts'
-import {crossingSeconds,quayHeight,seaTime} from '../park-harbour.ts'
-import type {parkPanel} from '../park-panel.ts'
-import type {friend} from '../friends.ts'
+import {stride} from '../../world/land/footpath.ts'
+import type {gardenRoute} from '../../world/park/park-garden-district.ts'
+import {crossingSeconds,quayHeight,seaTime} from '../park/park-harbour.ts'
+import type {parkPanel} from '../park/park-panel.ts'
+import type {friend} from '../people/friends.ts'
 import type {ParkScene} from './scene.ts'
 
 type FerryFrame={

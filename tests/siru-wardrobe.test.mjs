@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {room,pose} from './support/four-live-fixture.mjs'
-import {travelPetVisitors} from '../src/world/travel-pet-visitors.ts'
+import {travelPetVisitors} from '../src/world/pets/travel-pet-visitors.ts'
 
 test('시루 travels in a side letter so older pages keep the friend',t=>{
  const {clients,wire,tick}=room(t)

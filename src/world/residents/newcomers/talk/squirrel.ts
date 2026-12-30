@@ -1,4 +1,4 @@
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 // 깍지 줍기 대장 · 단이 잎 왕관의 멋쟁이 · 송이 걱정 많은 아이 · 장작 호탕한 나무꾼 · 보늬 까칠해도 속은 다정 · 바삭 비질하는 할아버지
 export const squirrel:IsleBook={
  caught:['어! 너도 주우러 왔어?','어머, 내 왕관 보러 왔구나?','드, 들었어? 이상한 말 안 했지?','하하! 거기 있으면 땔감인 줄 안다!','뭘 봐. …왔으면 앉든가.','바삭 소리가 나서 알았지.'],

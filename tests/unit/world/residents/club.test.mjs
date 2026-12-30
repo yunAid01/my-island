@@ -5,13 +5,13 @@ import {wanderer} from '../../../../src/world/residents/life/wander.ts'
 import {clubLines,clubTalk} from '../../../../src/world/residents/club/talk.ts'
 import {clubDoor,clubHomes,nearClubHome} from '../../../../src/world/residents/club/homes.ts'
 import {club} from '../../../../src/world/residents/club/people.ts'
-import {cottageKey,validRoomKey} from '../../../../src/world/indoor-presence.ts'
+import {cottageKey,validRoomKey} from '../../../../src/world/homes/indoor-presence.ts'
 import {excursionPass} from '../../../../src/world/residents/life/resident-ground.ts'
 import {residentCanRest} from '../../../../src/world/residents/life/resident-rail.ts'
 import {setRailClock,trainBlocks} from '../../../../src/world/island-rail/footing.ts'
-import {homeLots} from '../../../../src/world/community.ts'
-import {walkingGround} from '../../../../src/world/journey.ts'
-import {townBlocked} from '../../../../src/world/new-town.ts'
+import {homeLots} from '../../../../src/world/talk/community.ts'
+import {walkingGround} from '../../../../src/world/travel/journey.ts'
+import {townBlocked} from '../../../../src/world/plaza/new-town.ts'
 for(const id of ['taeyoung','beomjin','seoyeon'])test(id+' keeps to open ground all day and never jumps',()=>{
  for(const s of clubStops[id])assert.ok(excursionPass(s.x,s.z)&&excursionPass(s.x+1.4*Math.sin(s.yaw),s.z+1.4*Math.cos(s.yaw)),s.scene)
  let before=clubAt(id,0);const stayed=new Set()

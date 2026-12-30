@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {residentLife,teaTable,teaSeats,isHobby} from '../../../../src/world/residents/life/resident-life.ts'
 import {bottaLife,bottaBlocked,bottaCenter} from '../../../../src/world/residents/botta/botta-village.ts'
-import {ground,walkingGround} from '../../../../src/world/journey.ts'
-import {depthAt} from '../../../../src/world/basins.ts'
+import {ground,walkingGround} from '../../../../src/world/travel/journey.ts'
+import {depthAt} from '../../../../src/world/land/basins.ts'
 test('three friends gather, face the table and use varying social cues, then return',()=>{
  const modes=new Set()
  for(let s=0;s<=120;s+=.25)for(let i=0;i<3;i++){

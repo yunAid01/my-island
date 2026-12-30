@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {mount} from '../../src/render/mount.ts'
-import {passengerRig} from '../../src/render/carpool.ts'
-import {capacity} from '../../src/world/carpool.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {mount} from '../../src/render/wildlife/mount.ts'
+import {passengerRig} from '../../src/render/vehicles/carpool.ts'
+import {capacity} from '../../src/world/vehicles/carpool.ts'
 
 test('seats follow the driver in local space and restore walking poses at the end of a ride',()=>{
  const scene=new Scene(),actors=[0,1,2,3].map(i=>friend(scene,!!(i%2)))

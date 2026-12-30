@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {causeway,lighthouse as site} from '../../world/harbor-town/lighthouse.ts'
-import {joiner} from '../house-kit.ts'
-import type {Kit} from '../shop-room.ts'
-import {ball,both,limb,melt,sculpt} from '../soft-form.ts'
-import {duskLevel} from '../window-glow.ts'
-import {shoreRockGeometry,shoreRockShade} from '../shore-rock.ts'
+import {joiner} from '../parts/house-kit.ts'
+import type {Kit} from '../shops/shop-room.ts'
+import {ball,both,limb,melt,sculpt} from '../parts/soft-form.ts'
+import {duskLevel} from '../parts/window-glow.ts'
+import {shoreRockGeometry,shoreRockShade} from '../land/shore-rock.ts'
 import {archShape,archTrim,blue,brass,dome,lampPost,railing,stone,turned,type Lamps} from './masonry.ts'
 
 const hallTop=3.3,shaft=9.2,gallery=hallTop+shaft,lampY=gallery+1.35

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {spray,ribbon} from '../../src/render/vfx.ts'
+import {spray,ribbon} from '../../src/render/draw/vfx.ts'
 
 test('sprayed drops follow one clock and keep their launch physics on the GPU',()=>{
  const e=spray({count:40,life:1,velocity:[0,3,0],spread:.1,gravity:9.8,jets:6,radius:.8,size:[.1,.1],color:[0xffffff,0xffffff]})
@@ -22,7 +22,7 @@ test('a liquid ribbon lies on its surface along the whole path',()=>{
 })
 
 test('drops keep their world size whatever the pixel ratio',async()=>{
- const {pointScale}=await import('../../src/render/vfx.ts')
+ const {pointScale}=await import('../../src/render/draw/vfx.ts')
  // Same screen, low-spec .4 ratio: buffer is smaller, so pixel scale drops in step.
  assert.ok(Math.abs(pointScale(800*.4,45)/pointScale(800,45)-.4)<1e-9)
  const e=spray({count:4,life:1,velocity:[0,1,0],spread:0,gravity:9.8,size:[.1,.1],color:[0,0]})

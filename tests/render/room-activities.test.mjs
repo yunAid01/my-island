@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {housePlan} from '../../src/world/house-plan.ts'
-import {roomLayout} from '../../src/render/room-layout.ts'
-import {roomActivities} from '../../src/render/room-activities.ts'
-import {indoorPlay} from '../../src/render/indoor-play.ts'
-import {friend} from '../../src/render/friends.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
+import {roomLayout} from '../../src/render/room/room-layout.ts'
+import {roomActivities} from '../../src/render/room/room-activities.ts'
+import {indoorPlay} from '../../src/render/room/indoor-play.ts'
+import {friend} from '../../src/render/people/friends.ts'
 
 test('nap returns to the same walking spot, reading and sipping release their props',()=>{
  const scene=new Scene(),actor=friend(scene,false),plan=housePlan(3),layout=roomLayout(plan)

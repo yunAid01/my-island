@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fish} from '../../../../src/world/fishing.ts'
-import {heldFish,consumeCaughtFish,fishMarketSite,fishMarketDoor,fishMarketBlocked,nearFishMarket} from '../../../../src/world/fish-market.ts'
-import {ground} from '../../../../src/world/journey.ts'
+import {fish} from '../../../../src/world/fishing/catalog/fishing.ts'
+import {heldFish,consumeCaughtFish,fishMarketSite,fishMarketDoor,fishMarketBlocked,nearFishMarket} from '../../../../src/world/fishing/market/fish-market.ts'
+import {ground} from '../../../../src/world/travel/journey.ts'
 const name=fish[0].name
 test('market reflects real catches and consumes exactly one, preserving records',()=>{
  const book={[name]:{count:1,total:7,best:38,donated:true}}

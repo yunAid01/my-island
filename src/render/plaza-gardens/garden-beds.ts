@@ -1,4 +1,4 @@
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {bugloss,cactus,crown,greens,lathe,leaf,lotus,monstera,mushroom,orchid,pad,palm,rocks,roundCactus,succulent} from './plants.ts'
 import {bed,type Bed} from './room-kit.ts'
 import {rose} from '../flowers/flower-models.ts'

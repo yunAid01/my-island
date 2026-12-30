@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {joiner} from '../../src/render/house-kit.ts'
-import {detailTiles,stretches} from '../../src/render/detail-tiles.ts'
-import {drawSavings} from '../../src/render/draw-savings.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
+import {detailTiles,stretches} from '../../src/render/draw/detail-tiles.ts'
+import {drawSavings} from '../../src/render/draw/draw-savings.ts'
 
 const wall=flat=>{const k=joiner(7);for(let i=0;i<900;i++){k.box(0xaa5544,i%60,0,Math.floor(i/60)*2,.5,.4,.3);k.ball(0x44aa55,i%60,.6,Math.floor(i/60)*2,.04)}return k.bake('wall',flat)}
 const key=(g,i)=>[0,1,2].map(j=>{const v=g.index?g.index.getX(i+j):i+j;return ['position','normal','color'].flatMap(n=>[0,1,2].map(k=>g.attributes[n].getComponent(v,k).toFixed(4))).join()}).sort().join('/')

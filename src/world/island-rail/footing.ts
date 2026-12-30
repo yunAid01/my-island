@@ -3,7 +3,7 @@ import {ahead,along,railAt,railNear} from './line.ts'
 import {deckDepth,deckHeight,nearStop,stops,stopSpace,type Stop} from './stops.ts'
 import {inTunnel} from './grade.ts'
 import {gateShut,trainAt,trainBack,trainFront} from './timetable.ts'
-import {railLevel} from '../home.ts'
+import {railLevel} from '../homes/home.ts'
 import {platformScale,railScale} from './size.ts'
 import {smooth} from '../smooth.ts'
 

@@ -4,7 +4,7 @@ import {clubComfortTalk} from '../../../../src/world/residents/club/comfort-talk
 import {clubLines,clubTalk} from '../../../../src/world/residents/club/talk.ts'
 import {homeComfort} from '../../../../src/world/residents/dialogue/home-comfort.ts'
 import {homeStories} from '../../../../src/world/residents/dialogue/home-talk.ts'
-import {telling} from '../../../../src/world/travel-talk.ts'
+import {telling} from '../../../../src/world/talk/travel-talk.ts'
 const moment={hour:'day',season:'봄',weekend:false}
 test('comfort conversations are distinct short pages in existing pools, not quest or state changes',()=>{
  const fresh=[...Object.values(clubComfortTalk),...homeComfort].flat()

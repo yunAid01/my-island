@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {boatAppearanceSelections} from '../src/world/boat-appearance.ts'
-import {buyWatercraft,equipWatercraft,watercraft} from '../src/world/watercraft.js'
+import {boatAppearanceSelections} from '../src/world/boats/boat-appearance.ts'
+import {buyWatercraft,equipWatercraft,watercraft} from '../src/world/boats/watercraft.js'
 test('default art leaves valid legacy ownership and balances untouched and is separate by local seat',()=>{
  const selections=boatAppearanceSelections(),home={miles:9000}
  assert.equal(selections.get(home,0),'raft')

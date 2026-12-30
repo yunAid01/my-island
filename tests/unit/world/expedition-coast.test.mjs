@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids,height} from '../../../src/world/terrain.ts'
-import {spanFor} from '../../../src/world/scale.ts'
-import {harbor} from '../../../src/world/harbor.ts'
-import {ground,walkingGround} from '../../../src/world/journey.ts'
-import {expeditionHeight} from '../../../src/world/expedition-expansion.ts'
+import {ids,height} from '../../../src/world/land/terrain.ts'
+import {spanFor} from '../../../src/world/land/scale.ts'
+import {harbor} from '../../../src/world/harbor/harbor.ts'
+import {ground,walkingGround} from '../../../src/world/travel/journey.ts'
+import {expeditionHeight} from '../../../src/world/travel/expedition-expansion.ts'
 import {coastAt,hasCoast} from '../../../src/world/expedition/coast.ts'
 import {coastRocks} from '../../../src/world/expedition/coast-rocks.ts'
-import {islandTrees,treeBlocked,axeReach} from '../../../src/world/island-trees.ts'
-import {waterTarget} from '../../../src/world/waters.ts'
+import {islandTrees,treeBlocked,axeReach} from '../../../src/world/land/island-trees.ts'
+import {waterTarget} from '../../../src/world/waterpark/waters.ts'
 const coasts=ids.filter(hasCoast)
 
 test('선착장 앞은 먼바다까지 물길이 열려 있다',()=>{

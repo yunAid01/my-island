@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {skullPower} from '../../folk-rig.ts'
+import {skullPower} from '../../people/folk-rig.ts'
 import {skullAt} from '../family/hair.ts'
 import type {ClubId} from '../../../world/residents/club/people.ts'
 

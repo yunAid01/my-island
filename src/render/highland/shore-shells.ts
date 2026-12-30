@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {homeHeight} from '../../world/home.ts'
+import {homeHeight} from '../../world/homes/home.ts'
 import {boardwalkY,nearLongLane} from '../../world/homestead/long-shore.ts'
 import {nearHomeRoad,roadDeck} from '../../world/homestead/roads.ts'
 import {dice,type Spot} from '../../world/homestead/wild-shore.ts'
-import {span} from '../../world/scale.ts'
-import {group,shape} from '../toys.ts'
+import {span} from '../../world/land/scale.ts'
+import {group,shape} from '../pets/toys.ts'
 
 const form=new T.SphereGeometry(1,8,6)
 // Bare sand between the wash and the grass, clear of anything laid over it. World metres.

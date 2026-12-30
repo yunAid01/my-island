@@ -1,4 +1,4 @@
-import type {Settlement} from '../../world/settlement.ts'
+import type {Settlement} from '../../world/land/settlement.ts'
 import type {Job} from '../../world/office/ledger.ts'
 
 export type Letter={id:string,role:number,to:number,text:string,time:number}

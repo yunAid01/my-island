@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {gzipSync} from 'node:zlib'
-import {menuPhotos,collectibleTile,photoAt} from '../../src/render/collectible-photo.ts'
-import {collectibleAtlas,largeAtlas} from '../../src/render/collectible-photo-data.ts'
-import {menuPhoto,photoFill} from '../../src/render/menu-photo.ts'
+import {menuPhotos,collectibleTile,photoAt} from '../../src/render/icons/collectible-photo.ts'
+import {collectibleAtlas,largeAtlas} from '../../src/render/icons/collectible-photo-data.ts'
+import {menuPhoto,photoFill} from '../../src/render/icons/menu-photo.ts'
 
 const at=html=>html.match(/--at:([\d.]+)%/)[1]
 test('the full game icon atlas has one unique, ordered, bounded tile per model',()=>{

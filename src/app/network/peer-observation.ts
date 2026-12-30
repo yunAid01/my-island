@@ -1,9 +1,9 @@
-import {samePlace,type Pose} from '../../world/pair.ts'
-import {workDuration} from '../../world/farm-motion.ts'
-import {farmAction} from '../../render/garden-sync.ts'
-import type {yardVisitors} from '../../render/yard-visitors.ts'
-import type {petTeams} from '../../render/pet-teams.ts'
-import type {workshop} from '../../render/workshop.ts'
+import {samePlace,type Pose} from '../../world/talk/pair.ts'
+import {workDuration} from '../../world/farming/farm-motion.ts'
+import {farmAction} from '../../render/farming/garden-sync.ts'
+import type {yardVisitors} from '../../render/homes/yard-visitors.ts'
+import type {petTeams} from '../../render/pets/pet-teams.ts'
+import type {workshop} from '../../render/workshop/workshop.ts'
 type Context={school:ReturnType<typeof yardVisitors>,companions:ReturnType<typeof petTeams>,studio:ReturnType<typeof workshop>,
  guest:boolean,live:boolean,badge:HTMLElement}
 export const workingLabels:Record<string,string>={dig:'삽질 중',plant:'씨앗 심는 중',water:'물 주는 중',harvest:'수확 중',chop:'벌목 중',build:'망치질 중',sword:'검 휘두르는 중',spear:'창 쓰는 중'}

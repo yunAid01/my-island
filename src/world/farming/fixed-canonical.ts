@@ -1,4 +1,4 @@
-import {settlement,perform,type Settlement} from '../settlement.ts'
+import {settlement,perform,type Settlement} from '../land/settlement.ts'
 import {emptyFreeLedger,validFreeLedger,reconcileFreeLedger,type FreeFieldLedger} from './shared-free-ledger.ts'
 type FixedPlot=Settlement['plots'][number]
 export type FixedGarden={revision:number,plots:FixedPlot[],ledgers:FreeFieldLedger[]}

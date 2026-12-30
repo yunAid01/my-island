@@ -1,4 +1,4 @@
-import type {Settlement} from '../settlement.ts'
+import type {Settlement} from '../land/settlement.ts'
 export const stationSize:Readonly<{half:number;back:number;front:number}>
 export const westStation:Readonly<{x:number;z:number;yaw:number;seaExpress:true}>
 export const westStationDoor:Readonly<{x:number;z:number}>

@@ -1,11 +1,11 @@
-import {spanFor} from '../../../../src/world/scale.ts'
+import {spanFor} from '../../../../src/world/land/scale.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {fish,choose,canCatch,fishRequirement,Cast,restore,record,release} from '../../../../src/world/fishing.ts'
-import {ids} from '../../../../src/world/terrain.ts'
-import {donate} from '../../../../src/world/fishing.ts'
-import {waterTarget,pond,nearPond} from '../../../../src/world/waters.ts'
-import {ground,span} from '../../../../src/world/journey.ts'
+import {fish,choose,canCatch,fishRequirement,Cast,restore,record,release} from '../../../../src/world/fishing/catalog/fishing.ts'
+import {ids} from '../../../../src/world/land/terrain.ts'
+import {donate} from '../../../../src/world/fishing/catalog/fishing.ts'
+import {waterTarget,pond,nearPond} from '../../../../src/world/waterpark/waters.ts'
+import {ground,span} from '../../../../src/world/travel/journey.ts'
 test('all islands offer eighteen reachable species with distinct day, night and rare draws',()=>{
  assert.equal(new Set(fish.map(f=>f.name)).size,302)
  for(const id of ids){
@@ -64,7 +64,7 @@ test('bag, lifetime discoveries and personal records survive reload and release'
  assert.deepEqual(restore(JSON.stringify({[id]:{count:-1,best:0,total:1}})),{})
 })
 
-import {places} from '../../../../src/world/walk.ts'
+import {places} from '../../../../src/world/land/walk.ts'
 test('all holiday gifts remain on walkable ground beyond the lake bank',()=>{
  for(const [x,z] of places){
   assert.ok(!nearPond(x,z,2.3))

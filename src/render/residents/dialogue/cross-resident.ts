@@ -3,8 +3,8 @@ import {crossEncounter,crossRelationships,type MeetingSample} from '../../../wor
 import {contextAt,contextualMeeting} from '../../../world/residents/dialogue/context-talk.ts'
 import {cast,isResident} from '../../../world/residents/dialogue/living-cast.ts'
 import {islandNow,islandWeather} from '../../../island-time.ts'
-import {islandStorage} from '../../island-storage.ts'
-import {travelDialogue} from '../../travel-dialogue.ts'
+import {islandStorage} from '../../online/island-storage.ts'
+import {travelDialogue} from '../../travel/travel-dialogue.ts'
 import {murmurs} from './murmur.ts'
 export function crossResidentController(scene:T.Object3D,reset:()=>void,world='kkuik'){
  const ear=travelDialogue(),whisper=murmurs(scene,1),samples:MeetingSample[]=[]

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {publicPose,readPose} from '../src/world/pair.ts'
-import {chargeOf,hammerHits,hammerReactions,nearestFriend,whirlAge} from '../src/world/toy-hammer.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
+import {chargeOf,hammerHits,hammerReactions,nearestFriend,whirlAge} from '../src/world/monsters/toy-hammer.ts'
 
 const pose=(role,x,fields={})=>({role,zone:'home',seed:0,x,y:0,z:1,yaw:0,wave:false,action:'',age:0,...fields})
 test('only the winning strike supplies pressure for its own target',()=>{

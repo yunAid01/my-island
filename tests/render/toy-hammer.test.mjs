@@ -1,9 +1,9 @@
 import {playMenuDocument} from '../helpers/play-menu-dom.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {playMenu} from '../../src/render/play-menu.ts'
-import {hammerControls,hammerSetting} from '../../src/render/toy-hammer.ts'
-import {selectGuestStorage} from '../../src/render/island-storage.ts'
+import {playMenu} from '../../src/render/hud/play-menu.ts'
+import {hammerControls,hammerSetting} from '../../src/render/pets/toy-hammer.ts'
+import {selectGuestStorage} from '../../src/render/online/island-storage.ts'
 
 const pose=(role,x,fields={})=>({role,x,y:0,z:0,zone:'ice',seed:42,action:'',age:0,...fields})
 function harness(t,role,online,zone='ice'){

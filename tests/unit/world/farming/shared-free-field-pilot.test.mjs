@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../../../../src/world/settlement.ts'
+import {settlement} from '../../../../src/world/land/settlement.ts'
 import {canTill,tendFree} from '../../../../src/world/farming/free-farm.ts'
 import {emptyFreeLedger,reconcileFreeLedger} from '../../../../src/world/farming/shared-free-ledger.ts'
 import {emptySharedFreeField,proposeFreeField} from '../../../../src/world/farming/shared-free-field.ts'

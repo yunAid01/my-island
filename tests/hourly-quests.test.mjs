@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement,perform} from '../src/world/settlement.ts'
-import {hourlyQuest,migrateQuests,questProgress,validQuests} from '../src/world/hourly-quests.ts'
-import {openProfile} from '../src/render/profile.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
+import {hourlyQuest,migrateQuests,questProgress,validQuests} from '../src/world/quests/hourly-quests.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {validProfile} from '../server/profile-state.js'
 
 const at=Date.parse('2026-12-21T23:59:59+09:00'),hour=3600000

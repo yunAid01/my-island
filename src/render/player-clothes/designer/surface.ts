@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {shape} from '../../toys.ts'
+import {shape} from '../../pets/toys.ts'
 
 // One smooth cloth shell described by its silhouette. `a` runs round the body
 // (0 front, a quarter turn towards the wearer's left), `y` is the height.

@@ -5,7 +5,7 @@ import * as T from 'three'
 import {specialtyModel} from '../../../src/render/gear-dungeon/specialty-model.ts'
 import {islandGear,islandIds,tiers,type Tier} from '../../../src/world/gear-dungeon/gear.ts'
 import {anglingEffects,craftKinds,specialty,clothingComfort,gatheringEffect,type CraftKind,type Specialty} from '../../../src/world/gear-dungeon/specialty-craft.ts'
-import type {IslandId} from '../../../src/world/islands.ts'
+import type {IslandId} from '../../../src/world/land/islands.ts'
 const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as T
 const options=(id:string,arr:readonly [string,string][])=>get<HTMLSelectElement>(id).replaceChildren(...arr.map(([value,text])=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o}))
 const names={rod:'낚싯대',float:'찌',net:'채집망',axe:'도끼',shovel:'삽',clothes:'옷','insect-net':'곤충채집망','scoop-net':'뜰채','pickaxe':'곡괭이'}

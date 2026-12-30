@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
-import {community,local} from '../../../src/render/community.ts'
-import {lanes} from '../../../src/world/neighbor-walk.ts'
-import {habitat} from '../../../src/world/biome.ts'
-import {settle} from '../../../src/world/community.ts'
+import {community,local} from '../../../src/render/talk/community.ts'
+import {lanes} from '../../../src/world/residents/life/neighbor-walk.ts'
+import {habitat} from '../../../src/world/land/biome.ts'
+import {settle} from '../../../src/world/talk/community.ts'
 
 test('the five main island homes have no second resident or hidden interaction',()=>{
  const root=new Group()

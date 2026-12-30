@@ -1,8 +1,8 @@
 import * as T from 'three'
-import type {Outfit} from '../../world/player-clothes.ts'
-import {carve} from '../carvings.ts'
-import {petal as rosePetal} from '../season-motifs.ts'
-import {shape} from '../toys.ts'
+import type {Outfit} from '../../world/wardrobe/player-clothes.ts'
+import {carve} from '../parts/carvings.ts'
+import {petal as rosePetal} from '../wardrobe/season-motifs.ts'
+import {shape} from '../pets/toys.ts'
 import {piping,yarn} from './geometry.ts'
 import {sewn} from './sewing.ts'
 

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {bagOf,breakVein,buyLamp,buyPick,emptyBag,holdPick,ores,picks,ruby,sellOre,veinCount,veinReady,veinRest,weights} from '../src/world/mine.ts'
-import {oreKinds,pickKinds,validMine} from '../src/world/new-town-save.js'
-import {interiors} from '../src/world/shop-interiors.ts'
-import {strikesBy,swingTime} from '../src/render/mining.ts'
+import {bagOf,breakVein,buyLamp,buyPick,emptyBag,holdPick,ores,picks,ruby,sellOre,veinCount,veinReady,veinRest,weights} from '../src/world/forge/mine.ts'
+import {oreKinds,pickKinds,validMine} from '../src/world/plaza/new-town-save.js'
+import {interiors} from '../src/world/shops/shop-interiors.ts'
+import {strikesBy,swingTime} from '../src/render/forge/mining.ts'
 const now=1766640000000
 const seeded=n=>()=>(n=Math.imul(n^n>>>15,2246822519)+0x9e3779b9|0,(n>>>0)/4294967296)
 const share=(pick,lamp,swings=0)=>{const w=weights({...emptyBag(),pick,lamp,swings});return k=>w[k]/w.reduce((a,b)=>a+b)}

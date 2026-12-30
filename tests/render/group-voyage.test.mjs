@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Group,Scene,Vector3} from 'three'
-import {ride} from '../../src/render/ride.ts'
-import {mountPose,ridingLimbs} from '../../src/render/rider.ts'
-import {boarding} from '../../src/world/boarding.ts'
-import {voyageParty} from '../../src/render/voyage-party.ts'
-import {harbor} from '../../src/world/harbor.ts'
-import {landing} from '../../src/world/journey.ts'
-import {crossing} from '../../src/render/crossing.ts'
-import {passage} from '../../src/world/passage.ts'
+import {ride} from '../../src/render/vehicles/ride.ts'
+import {mountPose,ridingLimbs} from '../../src/render/people/rider.ts'
+import {boarding} from '../../src/world/park/boarding.ts'
+import {voyageParty} from '../../src/render/atlas/voyage-party.ts'
+import {harbor} from '../../src/world/harbor/harbor.ts'
+import {landing} from '../../src/world/travel/journey.ts'
+import {crossing} from '../../src/render/land/crossing.ts'
+import {passage} from '../../src/world/park/passage.ts'
 
 test('wide decks seat one to four distinct passengers and match each pair of handgrips',()=>{
  for(const id of ['amazon','sky','moon','deep']){

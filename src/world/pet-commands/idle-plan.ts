@@ -1,4 +1,4 @@
-import type {Floor} from '../parade.ts'
+import type {Floor} from '../park/parade.ts'
 
 // What the pets get up to while their owner stands still. Every page works it
 // out from the island clock, so friends see the same play without a message.

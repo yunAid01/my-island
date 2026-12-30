@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {drawSavings,shadowInView,tileGeometry} from '../../src/render/draw-savings.ts'
-import {batch,box} from '../../src/render/toys.ts'
+import {drawSavings,shadowInView,tileGeometry} from '../../src/render/draw/draw-savings.ts'
+import {batch,box} from '../../src/render/pets/toys.ts'
 
 const corners=g=>Array.from({length:g.index.count/3},(_,i)=>[0,1,2].map(k=>g.index.getX(i*3+k)).join()).sort()
 function bench(){

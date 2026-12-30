@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {walkingGround} from '../../world/journey.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
 import {ashore,waitingAt,onFrontPier,passengerOf,portNames,shipClock,waitingPet,waitingSeat} from '../../world/cruise/ports.ts'
 import {aboard,callAt,petSeat,riderSeat,shipAt,type Place,type Port} from '../../world/cruise/timetable.ts'
 import {islandView,type Look} from './island-view.ts'

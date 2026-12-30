@@ -1,4 +1,4 @@
-import {islandStorage,storageKey} from '../island-storage.ts'
+import {islandStorage,storageKey} from '../online/island-storage.ts'
 import {readChoices,type Choices} from '../../world/supper/quest.ts'
 
 type Page={scope:string,choices:Choices,temporary:boolean,raw:string|null}

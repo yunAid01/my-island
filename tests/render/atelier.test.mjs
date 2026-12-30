@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
-import {yardProp} from '../../src/render/yard-props.ts'
-import {atelierMesh} from '../../src/render/atelier.ts'
+import {yardProp} from '../../src/render/homes/yard-props.ts'
+import {atelierMesh} from '../../src/render/atelier/atelier.ts'
 
 test('Blender pieces share geometry, retain split normals and use one draw per rigid part',()=>{
  for(const id of ['bench','table','mill','light','bloom','post','rotor','pendant','posy','cherry','gable']){

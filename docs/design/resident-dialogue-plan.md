@@ -17,7 +17,7 @@ The plan is more than dialogue lines. Do not mark an event complete unless its r
 
 ## Dependencies for the six unsupported events
 
-- S03: home rain is currently disabled explicitly in `src/world/island-weather.ts` (Amazon-only rain regression). Add a season-safe shared home-weather schedule, an actual dated picnic appointment, and an indoor group activity supporting both cooking and board games; test dry-day non-trigger and genuine rain reschedule.
+- S03: home rain is currently disabled explicitly in `src/world/sky/island-weather.ts` (Amazon-only rain regression). Add a season-safe shared home-weather schedule, an actual dated picnic appointment, and an indoor group activity supporting both cooking and board games; test dry-day non-trigger and genuine rain reschedule.
 - B02: capture a fixed catalog item interest explicitly, bind it to the actor and resident, then grant that actual item atomically with a one-time server-authoritative receipt. Do not generate a gift if no recorded interest or inventory grant, and observe the seafood/boiled-egg exclusions.
 - K02: game photo capture at an actual seaside sunset, framing and selection, and a bounded shared authenticated album with explicit consent, retention and byte quota. A decorative static photo object is not a saved screenshot or shared album.
 - H03: true home rain first, held umbrella prop, an escort route following the correct player to their own house, and arrival validation. Forecast dialogue must be omitted unless backed by actual implemented weather data.

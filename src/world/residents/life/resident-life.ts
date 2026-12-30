@@ -1,8 +1,8 @@
-import {ground} from '../../journey.ts'
+import {ground} from '../../travel/journey.ts'
 import {along,excursionPass,gap,pass,teaSeats,teaTable,type Path,type Point} from './resident-ground.ts'
 export {excursionPass,returnToLife,teaBlocked,teaSeats,teaTable} from './resident-ground.ts'
 import {lanes,walkAt} from './neighbor-walk.ts'
-import {route} from '../../footpath.ts'
+import {route} from '../../land/footpath.ts'
 import {journey,porches,waysHome,type Journey} from './resident-journeys.ts'
 import {cycles,cycleSeconds,meetings,outing,runPace,stroll,trips,walkPace,type Outing,type Place,type Spot} from './resident-outings.ts'
 

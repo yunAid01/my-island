@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {walkingGround} from '../../world/journey.ts'
-import type {Pose} from '../../world/pair.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
+import type {Pose} from '../../world/talk/pair.ts'
 import {trainDaze} from './daze.ts'
 import {coachInside} from './tunnel.ts'
 import {onPlatform,railClock} from '../../world/island-rail/footing.ts'

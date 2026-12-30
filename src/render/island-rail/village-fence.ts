@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {villageFenceBays} from '../../world/island-rail/village-fence.ts'
-import {terrainMesh} from '../garden-terrain-sample.ts'
-import {joiner} from '../house-kit.ts'
+import {terrainMesh} from '../land/garden-terrain-sample.ts'
+import {joiner} from '../parts/house-kit.ts'
 
 // Rounded honey-oak caps, pale slatted boards and warm timber rails match
 // the cottage trim, with just one baked mesh for the neighbourhood.

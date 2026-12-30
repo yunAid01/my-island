@@ -5,7 +5,7 @@
 // off. It compares two builds on one machine; it is not the frame rate of a phone.
 import {mkdir,writeFile} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
-import {openProfile} from '../src/render/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
 import {castle} from './frame-cost/castle.mjs'
 import {watchFrames} from './frame-cost/watch.mjs'

@@ -1,9 +1,9 @@
 import type * as T from 'three'
 import {houseDuration,cost} from '../world/construction/catalog.ts'
-import {upgradeCost,type Settlement} from '../world/settlement.ts'
-import {mainHomes} from '../world/main-homes.ts'
-import {seatRole} from '../render/island-storage.ts'
-import {buildingSite,constructionDuration} from '../render/construction.ts'
+import {upgradeCost,type Settlement} from '../world/land/settlement.ts'
+import {mainHomes} from '../world/homes/main-homes.ts'
+import {seatRole} from '../render/online/island-storage.ts'
+import {buildingSite,constructionDuration} from '../render/homes/construction.ts'
 import {changeWallet} from './local-content-state.ts'
 export type HouseJob={from:number,to:number,startedAt:number,finishedAt:number}
 type Jobs=[HouseJob|null,HouseJob|null]

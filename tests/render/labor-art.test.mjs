@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {farmContact,farmDuration} from '../../src/world/farm-motion.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {farmContact,farmDuration} from '../../src/world/farming/farm-motion.ts'
 
 function worker(park=false){
  const actor=friend(new Scene(),park)

@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {validProfile} from '../server/profile-state.js'
-import {openProfile} from '../src/render/profile.ts'
-import {decorationBook} from '../src/render/room-book.ts'
-import {roomDefaults,roomTheme} from '../src/world/room-decor.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {housePlan} from '../src/world/house-plan.ts'
-import {houseKey,validRoomKey} from '../src/world/indoor-presence.ts'
-import {buyFurniture,targetPiece,furnitureAvailable,canPlace,firstSpace,furnishings,furnitureBlocks,roomPieces} from '../src/world/furniture.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {decorationBook} from '../src/render/room/room-book.ts'
+import {roomDefaults,roomTheme} from '../src/world/homes/room-decor.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {housePlan} from '../src/world/homes/house-plan.ts'
+import {houseKey,validRoomKey} from '../src/world/homes/indoor-presence.ts'
+import {buyFurniture,targetPiece,furnitureAvailable,canPlace,firstSpace,furnishings,furnitureBlocks,roomPieces} from '../src/world/furniture/furniture.ts'
 
 test('purchases add individual furniture units per profile and invalid inventory does not discard savings',async()=>{
  const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
@@ -103,7 +103,7 @@ test('extensions preserve an independent theme and desk choice and expose reacha
 })
 
 test('multiple units place independently, transfer between rooms and survive profile reload',async()=>{
- const {migrateFurniture,availableFurniture,storeFurniture}=await import('../src/render/furniture-ledger.ts')
+ const {migrateFurniture,availableFurniture,storeFurniture}=await import('../src/render/furniture/furniture-ledger.ts')
  const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
  const profile=await openProfile(1,null,store,()=>{}),home=profile.state.home
  home.miles=5000
@@ -126,7 +126,7 @@ test('multiple units place independently, transfer between rooms and survive pro
 })
 
 test('legacy one-per-room unlocks migrate once without losing placed items or granting extra free units',async()=>{
- const {migrateFurniture,availableFurniture}=await import('../src/render/furniture-ledger.ts')
+ const {migrateFurniture,availableFurniture}=await import('../src/render/furniture/furniture-ledger.ts')
  const home=settlement(null),data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
  home.levels=[1,1];home.furniture=[0]
  const book=decorationBook(store),p=firstSpace(housePlan(1),[],0)

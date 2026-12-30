@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3,Matrix4} from 'three'
-import {landVehicle} from '../../src/render/land-vehicles.ts'
+import {landVehicle} from '../../src/render/vehicles/land-vehicles.ts'
 
 const near=(a,b,e=.0001)=>assert.ok(Math.abs(a-b)<e,a+' ≠ '+b)
 for(const kind of ['bike','motorbike','car','tank']){

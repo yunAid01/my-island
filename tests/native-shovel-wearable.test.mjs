@@ -4,9 +4,9 @@ import * as T from 'three'
 import {nativeToolEffects} from '../src/world/gear-dungeon/native-tools.ts'
 
 import {specialty} from '../src/world/gear-dungeon/specialty-craft.ts'
-import {friend} from '../src/render/friends.ts'
+import {friend} from '../src/render/people/friends.ts'
 import {dressPlayer} from '../src/render/player-clothes.ts'
-import {outfit} from '../src/render/outfit.ts'
+import {outfit} from '../src/render/wardrobe/outfit.ts'
 import {fitWearable,wearableBadge,syncNativeWearable} from '../src/render/gear-dungeon/native-wearable.ts'
 const c=(island,kind,tier=10)=>({island,kind,tier}),x=(region,weather='clear',hour=12)=>({region,weather,hour})
 test('bounded native shovel speed applies only when equipped and no movement multiplier is produced',()=>{

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {disc,hoop,panes,railJoiner,turned} from '../island-rail/parts.ts'
 import {busFloor,driverSeat,guestSeats} from '../../world/island-bus/seats.ts'
 import {signFace} from './sign.ts'

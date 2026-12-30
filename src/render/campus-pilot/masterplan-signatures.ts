@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {soft,type Kit} from '../city-kit.ts'
-import {made} from '../city-finish.ts'
+import {soft,type Kit} from '../city/city-kit.ts'
+import {made} from '../city/city-finish.ts'
 import type {District} from './masterplan-layout.ts'
 type Tower=(k:Kit,x:number,z:number,y:number,w:number,d:number,h:number,c:number,style:number)=>void
 const white=0xf0ebdf,cream=0xd8c6ac,teal=0x6d9da7,brick=0xb66d52,ink=0x425e66

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {emptyPondTraps,proposePondTrap,trapView,commonPond,trapMaxFish,trapCost,trapInterval,trapCatch} from '../src/world/fishing/pond-trap.ts'
-import {depthAt} from '../src/world/basins.ts'
+import {depthAt} from '../src/world/land/basins.ts'
 import {fish,fishRequirement,donate} from '../src/world/fishing/catalog/fishing.ts'
-import {transferTank,validTankFor} from '../src/world/home-tank.ts'
+import {transferTank,validTankFor} from '../src/world/homes/home-tank.ts'
 const world='dkrc',actors=['a','b','c','d','e'].map(account=>({world,account}))
 const personal=actors.map((a,i)=>({world,id:'personal:'+a.account,owner:a.account,bank:{x:-20-i*10,z:-30},slots:[{x:-20-i*10,z:-32}]}))
 const common=commonPond(world),initial=Date.UTC(2026,11,29,1,30)

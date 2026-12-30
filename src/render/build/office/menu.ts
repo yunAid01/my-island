@@ -1,5 +1,5 @@
 import {isWork,order,owned,workCode,workLimit,works} from '../../../world/build/works.ts'
-import type {Settlement} from '../../../world/settlement.ts'
+import type {Settlement} from '../../../world/land/settlement.ts'
 import {piecePhoto} from '../models.ts'
 import {css} from './menu-style.ts'
 

@@ -2,8 +2,8 @@ import * as T from 'three'
 import {fireSeats,fireSite,fireYaw} from '../../world/homestead/campfire.ts'
 import {cushionAt,cushionTop} from '../../world/homestead/rest-seats.ts'
 import {boxed,parkPaint} from '../highland/park/materials.ts'
-import {joiner,type Joiner} from '../house-kit.ts'
-import {textured} from '../material-grain.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import {textured} from '../parts/material-grain.ts'
 import {burn,embers,fireLit,flames,glow} from './campfire-flame.ts'
 
 const {PI,cos,sin}=Math,lift=.03

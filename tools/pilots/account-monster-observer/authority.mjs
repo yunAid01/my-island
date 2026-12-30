@@ -3,8 +3,8 @@ import {accountHuntPilot} from '../../../server/account-hunt/adapter.mjs'
 import {accountCheckpointAuthority} from '../../../server/account-movement/checkpoint-authority.mjs'
 import {joinAccountProfile,accountWireSlot} from '../../../server/account-profile-fields.js'
 import {monsterCatalog,locatedMonster} from '../../../server/shared-monster-catalog.mjs'
-import {ground} from '../../../src/world/journey.ts'
-import {fieldFooting} from '../../../src/world/field-monsters.ts'
+import {ground} from '../../../src/world/travel/journey.ts'
+import {fieldFooting} from '../../../src/world/monsters/field-monsters.ts'
 import {reachField} from '../account-movement/walk-five.mjs'
 // Synthetic wall clock only (not accessible from browser). Every foot still
 // goes through the durable checkpoint reducer and movement_action CAS.

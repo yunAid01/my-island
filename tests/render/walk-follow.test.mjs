@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {walkCamera} from '../../src/render/walk-camera.ts'
+import {walkCamera} from '../../src/render/hud/walk-camera.ts'
 import {islandCamera} from '../../src/app/camera/island-camera.ts'
-import {viewYaw,walkingAxes} from '../../src/world/view.ts'
-import {wrapHeading} from '../../src/world/stride.ts'
+import {viewYaw,walkingAxes} from '../../src/world/land/view.ts'
+import {wrapHeading} from '../../src/world/land/stride.ts'
 
 function orbitRig(){
  const handlers={}

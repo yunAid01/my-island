@@ -1,4 +1,4 @@
-import type {Settlement} from '../../settlement.ts'
+import type {Settlement} from '../../land/settlement.ts'
 
 // Rare rates are conditional on landing a fish. All other catches still
 // use ordinary day/night pools. Worms retain the legacy 8% probability.

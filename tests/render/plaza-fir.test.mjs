@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Scene,Vector3,Box3,PerspectiveCamera} from 'three'
-import {span,rise,ground} from '../../src/world/journey.ts'
-import {yardSpot} from '../../src/world/boksul-yard.ts'
-import {plazaTree} from '../../src/world/walk.ts'
+import {span,rise,ground} from '../../src/world/travel/journey.ts'
+import {yardSpot} from '../../src/world/homes/boksul-yard.ts'
+import {plazaTree} from '../../src/world/land/walk.ts'
 import {mapGuides} from '../../src/render/isle-map.ts'
-import {plazaFir,frameFir} from '../../src/render/plaza-fir.ts'
+import {plazaFir,frameFir} from '../../src/render/plants/plaza-fir.ts'
 
 test('a sculpted central fir towers above the plaza but the lower branches leave room to walk',()=>{
  const scene=new Scene()

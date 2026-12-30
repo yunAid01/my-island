@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {quote} from '../../src/world/travel-fares.ts'
+import {quote} from '../../src/world/travel/travel-fares.ts'
 import {regions,atDock,dockSpawn} from './ground.mjs'
 import {safe} from '../account-hunt/state.mjs'
 const object=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {skullPower} from '../../folk-rig.ts'
+import {skullPower} from '../../people/folk-rig.ts'
 import {skullAt} from '../family/hair.ts'
 
 const glass=new T.MeshStandardMaterial({vertexColors:true,roughness:.27,metalness:.13,side:T.DoubleSide})

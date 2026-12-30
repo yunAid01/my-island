@@ -1,8 +1,8 @@
-import {perform,stage} from '../../src/world/settlement.ts'
+import {perform,stage} from '../../src/world/land/settlement.ts'
 import {emptyFreeLedger,validFreeLedger,reconcileFreeLedger} from '../../src/world/farming/shared-free-ledger.ts'
 import {emptyFixedGarden,validFixedGarden} from '../../src/world/farming/fixed-canonical.ts'
 import {plotCenters} from '../../src/world/farming/fields.ts'
-import {atWorkReach} from '../../src/world/work-stance.ts'
+import {atWorkReach} from '../../src/world/forge/work-stance.ts'
 import {safe,uuid} from '../account-hunt/state.mjs'
 const obj=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype
 export const exact=(v,keys)=>obj(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))

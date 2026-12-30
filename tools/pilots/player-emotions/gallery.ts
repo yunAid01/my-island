@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {friend} from '../../../src/render/friends.ts'
-import {guestStyle} from '../../../src/render/guest-style.ts'
-import {applyAvatar} from '../../../src/render/player-avatar.ts'
-import {friendAvatars} from '../../../src/world/avatar.ts'
+import {friend} from '../../../src/render/people/friends.ts'
+import {guestStyle} from '../../../src/render/people/guest-style.ts'
+import {applyAvatar} from '../../../src/render/people/player-avatar.ts'
+import {friendAvatars} from '../../../src/world/wardrobe/avatar.ts'
 import {emotions,emotionLabel,emotionDuration,reactionReceiver,type Emotion} from '../../../src/world/reactions/reaction.ts'
 import {reactionFace} from '../../../src/render/reactions/reaction-face.ts'
 const scene=new T.Scene();scene.background=new T.Color(0xf6efd9)

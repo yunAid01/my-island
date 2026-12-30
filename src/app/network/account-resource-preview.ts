@@ -1,4 +1,4 @@
-import {accountSharedTree} from '../../world/account-resource-site.ts'
+import {accountSharedTree} from '../../world/accounts/account-resource-site.ts'
 export type ResourceCommand={op:'take',id:string,generation:number}
 type Reply={status:number,data:unknown}
 export type ResourcePort={read():Promise<Reply>,send(c:ResourceCommand):Promise<Reply>}

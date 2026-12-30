@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../src/world/settlement.ts'
-import {buyRod,equipRod,rodWindow,validRods} from '../src/world/fishing-rods.ts'
-import {Cast,fish,choose,restore,record} from '../src/world/fishing.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {buyRod,equipRod,rodWindow,validRods} from '../src/world/fishing/gear/fishing-rods.ts'
+import {Cast,fish,choose,restore,record} from '../src/world/fishing/catalog/fishing.ts'
 import {validProfile} from '../server/profile-state.js'
-import {fishGuide} from '../src/world/fish-guide.ts'
-import {catalog} from '../src/world/bag.ts'
+import {fishGuide} from '../src/world/fishing/catalog/fish-guide.ts'
+import {catalog} from '../src/world/wardrobe/bag.ts'
 
 test('old save starts with free basic rod; shop charges once and equipped rods survive reload',()=>{
  const home=settlement(null)

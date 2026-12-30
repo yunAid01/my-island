@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {fishForms} from '../../src/render/fish-forms.ts'
-import {patterns} from '../../src/render/patterns.ts'
-import {faunaData} from '../../src/render/fauna-data.ts'
+import {fishForms} from '../../src/render/fishing/fish-forms.ts'
+import {patterns} from '../../src/render/parts/patterns.ts'
+import {faunaData} from '../../src/render/wildlife/fauna-data.ts'
 
 function digest(records){
  const hash=createHash('sha256')

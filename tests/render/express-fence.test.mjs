@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {expressRail as r,expressGate} from '../../src/world/homestead/west-express.ts'
-import {westStation,westStationDoor} from '../../src/world/homestead/west-station.ts'
-import {stationBlocked,setWestStationLayout,nearStation} from '../../src/world/city.ts'
-import {joiner} from '../../src/render/house-kit.ts'
+import {westStation,westStationDoor} from '../../src/world/homestead/west-station-geometry.js'
+import {stationBlocked,setWestStationLayout,nearStation} from '../../src/world/city/city.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
 import {expressFence} from '../../src/render/grand-station/express-fence.ts'
 
 test('only the express has two continuous fences inside its existing collision margin',()=>{

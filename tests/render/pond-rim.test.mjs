@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Mesh} from 'three'
-import {fishingPool} from '../../src/render/pond.ts'
-import {basins,rim} from '../../src/world/basins.ts'
+import {fishingPool} from '../../src/render/sea/pond.ts'
+import {basins,rim} from '../../src/world/land/basins.ts'
 
 const named=(scene,name)=>{const out=[];scene.traverse(o=>{if(o.name===name)out.push(o)});return out}
 test('pond rims are one merged ring of varied, half-sunk rocks with no wide gaps',()=>{

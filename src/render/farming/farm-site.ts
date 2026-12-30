@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {meadows} from '../../world/farming/meadow.ts'
-import {batch,box,group,oval,shape} from '../toys.ts'
-import {tuft} from '../wild-grass.ts'
-import {softNormals} from '../woodland.ts'
+import {batch,box,group,oval,shape} from '../pets/toys.ts'
+import {tuft} from '../land/wild-grass.ts'
+import {softNormals} from '../plants/woodland.ts'
 
 export const expansionSeconds=6
 const site=meadows[1],cream=0xfff0c5,amber=0xffb927,iron=0x34454b,coral=0xe65532

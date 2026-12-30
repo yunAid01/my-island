@@ -1,6 +1,6 @@
 import {stepGarden} from './hill-steps.ts'
 import {railStair,stairFlights} from '../../world/homestead/rail-stairs.ts'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 
 // A limestone flight with darker cheeks, timber rails and brass post caps.
 export function railStairs(k:Joiner){

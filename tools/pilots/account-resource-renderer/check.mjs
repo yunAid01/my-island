@@ -6,7 +6,7 @@ import {passwordFixture} from '../account-private-entry/db.mjs'
 import {localPrivateEntry} from '../account-private-entry/server.mjs'
 import {resourceRendererAuthority} from './authority.mjs'
 import {guideFive} from '../account-movement/walk-five.mjs'
-import {accountSharedTree as site} from '../../../src/world/account-resource-site.ts'
+import {accountSharedTree as site} from '../../../src/world/accounts/account-resource-site.ts'
 const f=await passwordFixture(process.argv[2],{checkpointPilot:true,resourcePilot:true}),a=resourceRendererAuthority(f)
 const {outputFiles}=await build({entryPoints:['tools/pilots/account-resource-renderer/page.ts'],bundle:true,write:false,format:'esm',platform:'browser',logLevel:'warning'})
 const {server}=localPrivateEntry({fixture:f,html:await readFile(new URL('../account-private-entry/index.html',import.meta.url)),module:outputFiles[0].contents,domainPilot:a})

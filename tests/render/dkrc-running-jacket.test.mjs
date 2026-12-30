@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {clubModel} from '../../src/render/residents/club/model.ts'
 import {runningJacket} from '../../src/render/residents/club/running-jacket.ts'
-import {dkrcBadgeMaterial,dkrcBannerMaterial} from '../../src/render/dkrc-banner.ts'
+import {dkrcBadgeMaterial,dkrcBannerMaterial} from '../../src/render/plaza/dkrc-banner.ts'
 test('each native runner wears the fitted shell only while running, without replacing face, hair, hand or personal clothing',()=>{
  for(const id of ['beomjin','seoyeon','taeyoung']){
   const rig=clubModel(new T.Group(),id),{body,head,rightHand,leftHand}=rig

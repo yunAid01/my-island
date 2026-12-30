@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Vector3} from 'three'
-import {guideCat} from '../../src/render/guide-cat.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {guideCat} from '../../src/render/people/guide-cat.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 const shown=(guide,id)=>{
  guide.root.updateMatrixWorld(true)

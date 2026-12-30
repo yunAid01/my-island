@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {parkFerry,crossingSeconds} from '../../src/render/park-ferry.ts'
-import {fairground} from '../../src/render/park-festival.ts'
-import {parkClear,parkGoal,boardHouse} from '../../src/world/theme-park.ts'
-import {route} from '../../src/world/footpath.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {parkFerry,crossingSeconds} from '../../src/render/park/park-ferry.ts'
+import {fairground} from '../../src/render/park/park-festival.ts'
+import {parkClear,parkGoal,boardHouse} from '../../src/world/park/theme-park.ts'
+import {route} from '../../src/world/land/footpath.ts'
 
 test('the board pavilion has a clear approach from the landing, rink and every ride',()=>{
  const {x,z}=boardHouse

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Vector3,Matrix4} from 'three'
-import {parkClear} from '../../src/world/theme-park.ts'
-import {parkParade} from '../../src/render/park-parade.ts'
-import {parkGardens} from '../../src/render/park-gardens.ts'
+import {parkClear} from '../../src/world/park/theme-park.ts'
+import {parkParade} from '../../src/render/park/park-parade.ts'
+import {parkGardens} from '../../src/render/park/park-gardens.ts'
 test('four familiar hosts take different continuous walks and swing their legs in step',()=>{
  const scene=new Scene(),parade=parkParade(scene)
  const hosts=['chicken','toast','spoon','peace'].map(k=>scene.getObjectByName('stroll-'+k))
@@ -40,7 +40,7 @@ test('north palace, east fountain and west promenade mark the new walkable land'
  assert.equal(drops.material.uniforms.time.value,0)
 })
 test('the player can see through the entrance towers, castle and pavilion from the far side',async()=>{
- const {fairground}=await import('../../src/render/park-festival.ts')
+ const {fairground}=await import('../../src/render/park/park-festival.ts')
  const scene=new Scene(),fair=fairground(scene)
  const get=k=>scene.getObjectByName('park-'+k)
  for(const [key,x,z] of [['palace',0,-31],['board-house',6,1.56],['guardhouse-east',4,13]]){
@@ -52,8 +52,8 @@ test('the player can see through the entrance towers, castle and pavilion from t
 })
 
 test('the horizon moves outside the tram clearance and water spans the entire approach',async()=>{
- const {parkHorizon}=await import('../../src/render/park-horizon.ts')
- const {fairground}=await import('../../src/render/park-festival.ts')
+ const {parkHorizon}=await import('../../src/render/park/park-horizon.ts')
+ const {fairground}=await import('../../src/render/park/park-festival.ts')
  const scene=new Scene(),fair=fairground(scene)
  for(let n=0;n<30;n++){
   fair.tick(n,0)

@@ -1,14 +1,14 @@
 import {baitModel,floatModel,gripModel,lineLooks,lineOutlet,reelModel,rodLooks} from '../gear/fishing-gear-look.ts'
 import {starterGear,type Gear} from '../../../world/fishing/gear/fishing-gear.ts'
 import {rodBlank} from '../gear/rod-blank.ts'
-import {trophy} from '../../trophy.ts'
+import {trophy} from '../../shops/trophy.ts'
 import {mysteryFish} from '../catalog/mystery-fish.ts'
 import {castAction} from './cast-action.ts'
 import {scoopNet} from './cast-net.ts'
-import {bugModel} from '../../insect-model.ts'
+import {bugModel} from '../../wildlife/insect-model.ts'
 import * as T from 'three'
-import {group,oval} from '../../toys.ts'
-import {carve} from '../../carvings.ts'
+import {group,oval} from '../../pets/toys.ts'
+import {carve} from '../../parts/carvings.ts'
 import {fish as speciesCatalog,fishRequirement} from '../../../world/fishing/catalog/fishing.ts'
 const bigScale=new Map(speciesCatalog.filter(f=>fishRequirement(f.name)).map(f=>[f.name,Math.min(1.9,1.18+f.size*.0011)]))
 const fishScale=(name:string)=>bigScale.get(name)??1

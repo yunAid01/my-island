@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Matrix4,Quaternion} from 'three'
-import {playerHandForm} from '../../src/render/player-hand.ts'
-import {shell} from '../../src/render/tailoring.ts'
-import {friend} from '../../src/render/friends.ts'
-import {applyAvatar} from '../../src/render/player-avatar.ts'
-import {friendAvatars} from '../../src/world/avatar.ts'
+import {playerHandForm} from '../../src/render/people/player-hand.ts'
+import {shell} from '../../src/render/wardrobe/tailoring.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {applyAvatar} from '../../src/render/people/player-avatar.ts'
+import {friendAvatars} from '../../src/world/wardrobe/avatar.ts'
 
 test('one smooth closed mirrored hand integrates thumb and fingertips with fewer triangles than the two old mitts',()=>{
  const old=shell('mitt'),left=playerHandForm(1),right=playerHandForm(-1)

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {FishingChallenge,fishingTargets,wildness} from '../../../../src/world/fishing-challenge.ts'
+import {FishingChallenge,fishingTargets,wildness} from '../../../../src/world/fishing/encounter/fishing-challenge.ts'
 const scan=(c,start=0,end=18)=>Array.from({length:Math.ceil((end-start)*100)},(_,i)=>[start+i/100,c.snapshot(start+i/100)])
 const readyAt=(c,start=0)=>{for(let t=start;t<18;t+=.01)if(c.snapshot(t).ready)return t;throw Error('no ready target')}
 test('timing course has white oval opportunities and random yellow bonuses',()=>{

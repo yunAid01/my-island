@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {validProfile} from '../server/profile-state.js'
-import {openProfile} from '../src/render/profile.ts'
-import {yardBook} from '../src/render/yard-book.ts'
-import {publicPose,readPose} from '../src/world/pair.ts'
-import {vehicles} from '../src/world/garage.ts'
-import {starterYard} from '../src/world/yard.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {yardBook} from '../src/render/homes/yard-book.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
+import {vehicles} from '../src/world/vehicles/garage.ts'
+import {starterYard} from '../src/world/homes/yard.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 
 test('winter purchases and both expansions survive loading while old yard savings still buy new items',async()=>{
  const profile=await openProfile(0,null,{getItem:()=>null,setItem(){}},()=>{})

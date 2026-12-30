@@ -1,5 +1,5 @@
 import {Color} from 'three'
-import {playerHandForm} from '../../player-hand.ts'
+import {playerHandForm} from '../../people/player-hand.ts'
 
 type Batch={positions:number[],colors:number[],indices:number[],uv:number[],clothUV?:number[]}
 // Bake the same continuous palm as the player into the resident's existing

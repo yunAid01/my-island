@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {forecast,validGoing,walkForecast} from '../src/world/social/walk-forecast.ts'
 import {peerMotion} from '../src/world/social/peer-motion.ts'
 import {budgetedPose,onFoot} from '../src/world/pose-budget.ts'
-import {publicPose,readPose} from '../src/world/pair.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
 const pose=(role=0,x=0)=>({role,zone:'home',seed:0,x,y:0,z:0,yaw:0,wave:false,action:'',age:0})
 // A sender on its 60 ms timer; returns the messages with their times.
 function walk(place,seconds,peers=[pose(1)]){

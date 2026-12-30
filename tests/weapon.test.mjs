@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {isWeapon,canStrike,availableTool} from '../src/world/equipment.ts'
-import {readPose} from '../src/world/pair.ts'
-import {toolShortcut} from '../src/world/bag.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {isWeapon,canStrike,availableTool} from '../src/world/forge/equipment.ts'
+import {readPose} from '../src/world/talk/pair.ts'
+import {toolShortcut} from '../src/world/wardrobe/bag.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
-import {openProfile} from '../src/render/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 test('a monster needs an equipped sword or spear, including after a reload',async()=>{
  const s=settlement(null)
  for(const item of ['','hammer','can','shovel','axe','rod','net','bad',null]){

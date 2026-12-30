@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {dkrcHandheldBannerMaterial,dkrcBannerAspect} from '../../dkrc-banner.ts'
+import {dkrcHandheldBannerMaterial,dkrcBannerAspect} from '../../plaza/dkrc-banner.ts'
 import {highlandTrees} from '../../../world/homestead/highland.ts'
 import {relativeRunAir,runCloth} from './run-cloth.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'

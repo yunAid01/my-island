@@ -1,4 +1,4 @@
-import type {animalFigure} from '../animal-crew.ts'
+import type {animalFigure} from '../people/animal-crew.ts'
 const {sin,cos,PI}=Math
 type Figure=ReturnType<typeof animalFigure>
 type Point={x:number,z:number}

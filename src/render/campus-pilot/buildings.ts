@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {modernAcademic,twinAcademic} from './architecture-variants.ts'
-import {kit,soft,signBoard,type Kit} from '../city-kit.ts'
-import {finish,made} from '../city-finish.ts'
+import {kit,soft,signBoard,type Kit} from '../city/city-kit.ts'
+import {finish,made} from '../city/city-finish.ts'
 import {campusHall,campusBlocks,campusGround} from '../../world/campus-pilot/layout.ts'
 const ivory=0xf3eee3,white=0xf9f4e8,col=0xf9f8ed,slate=0x3b5059,glass=0x6a9eac,dark=0x3e697b,stone=0xc1b7a5
 const material=()=>finish(new T.MeshStandardMaterial({vertexColors:true,roughness:.86}),false)

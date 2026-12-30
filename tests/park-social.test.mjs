@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parkClear,parkGoal} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
-import {parkAttendants,nearParkAttendant,nearParkHost,parkGreeting,parkReply,pickParkGreeting,pickParkReply,parkQuestions,parkHostRoutes} from '../src/world/park-social.ts'
+import {parkClear,parkGoal} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {parkAttendants,nearParkAttendant,nearParkHost,parkGreeting,parkReply,pickParkGreeting,pickParkReply,parkQuestions,parkHostRoutes} from '../src/world/park/park-social.ts'
 
 test('park attendants stand off the passenger routes on clear ground',()=>{
  for(const a of parkAttendants){

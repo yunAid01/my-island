@@ -5,9 +5,9 @@ import {highlandLevel} from '../src/world/homestead/highland.ts'
 import {wideBlocked,wideReserved} from '../src/world/homestead/reserved.ts'
 import {railNear} from '../src/world/island-rail/line.ts'
 import {railScale} from '../src/world/island-rail/size.ts'
-import {railLevel} from '../src/world/home.ts'
-import {walkingGround} from '../src/world/journey.ts'
-import {terrainMesh} from '../src/render/garden-terrain-sample.ts'
+import {railLevel} from '../src/world/homes/home.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {terrainMesh} from '../src/render/land/garden-terrain-sample.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 
 const ground=(x,z)=>walkingGround('home',0,x,z)

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,Vector3,Matrix4} from 'three'
-import {span,rise} from '../../src/world/harbor.ts'
-import {farmContact,farmDuration} from '../../src/world/farm-motion.ts'
-import {settlement,perform,regrowth} from '../../src/world/settlement.ts'
-import {treeFall} from '../../src/render/settlement-view.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
+import {farmContact,farmDuration} from '../../src/world/farming/farm-motion.ts'
+import {settlement,perform,regrowth} from '../../src/world/land/settlement.ts'
+import {treeFall} from '../../src/render/homes/settlement-view.ts'
 
 function orchard(){
  const home=new Scene(),trees=[new Group(),new Group()],state=settlement(null)

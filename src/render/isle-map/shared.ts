@@ -1,8 +1,8 @@
-import {worldNames} from '../island-storage.ts'
-import {ids,names,type Region} from '../../world/terrain.ts'
-import {expeditionScale} from '../../world/scale.ts'
-import type {Pose} from '../../world/pair.ts'
-import type {Walk} from '../autowalk.ts'
+import {worldNames} from '../online/island-storage.ts'
+import {ids,names,type Region} from '../../world/land/terrain.ts'
+import {expeditionScale} from '../../world/land/scale.ts'
+import type {Pose} from '../../world/talk/pair.ts'
+import type {Walk} from '../hud/autowalk.ts'
 
 export type Point={x:number,z:number}
 export type Actor={position:Point,visible:boolean}

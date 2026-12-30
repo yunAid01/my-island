@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {pack,unpack} from '../server/village-rows.js'
-import {openProfile} from '../src/render/profile.ts'
-import {mainHomes} from '../src/world/main-homes.ts'
-import {firstSpace} from '../src/world/furniture.ts'
-import {housePlan} from '../src/world/house-plan.ts'
+import {openProfile} from '../src/render/online/profile.ts'
+import {mainHomes} from '../src/world/homes/main-homes.ts'
+import {firstSpace} from '../src/world/furniture/furniture.ts'
+import {housePlan} from '../src/world/homes/house-plan.ts'
 const {open,rows,errors,close}=await import('./seats-harness.mjs')
 const out='.local-only/room-hand';await mkdir(out,{recursive:true})
 const plan=housePlan(0),set=[];for(const i of [3,6,2])set.push(firstSpace(plan,set,i))

@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {advance,walkingGround} from '../../src/world/journey.ts'
-import {planBridge,bridgeFloor,linkSurvey} from '../../src/world/custom-links.ts'
+import {advance,walkingGround} from '../../src/world/travel/journey.ts'
+import {planBridge,bridgeFloor,linkSurvey} from '../../src/world/vehicles/custom-links.ts'
 test('existing directional walking crosses the validated actual terrain bridge only with local overlay',()=>{
  const region='amazon',seed=0,x=-51,z=-24,result=planBridge(linkSurvey(region,seed),{x,z},{x:-5,z},1.3,'timber')
  assert.ok(result.ok)

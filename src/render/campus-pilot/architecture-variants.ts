@@ -1,5 +1,5 @@
-import {soft,type Kit} from '../city-kit.ts'
-import {made} from '../city-finish.ts'
+import {soft,type Kit} from '../city/city-kit.ts'
+import {made} from '../city/city-finish.ts'
 type Block={x:number;z:number;w:number;d:number;h:number;base:number}
 const stone=0xeee9db,trim=0xf7f4e8,ink=0x344b55,glass=0x66a7b9
 // Invented compact silhouettes inspired by contrasting pale-stone modern

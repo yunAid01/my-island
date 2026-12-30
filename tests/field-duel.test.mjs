@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fieldDuel} from '../src/world/field-duel.ts'
-import {ids} from '../src/world/terrain.ts'
+import {fieldDuel} from '../src/world/monsters/field-duel.ts'
+import {ids} from '../src/world/land/terrain.ts'
 
 test('walk the ring in every direction, stop at its fence and never hit out of reach',()=>{
  const b=fieldDuel('lava','sword')

@@ -7,10 +7,10 @@ import {newcomer} from '../../src/render/residents/newcomers/newcomer.ts'
 import {inSight} from '../../src/render/residents/newcomers/sight.ts'
 import {greeting,crewVoice} from '../../src/render/residents/newcomers/greeting.ts'
 import {crowd} from '../../src/render/residents/newcomers/crowd.ts'
-import {releaseRemote} from '../../src/render/atlas-resources.ts'
+import {releaseRemote} from '../../src/render/atlas/atlas-resources.ts'
 import {newcomersDay} from '../../src/world/residents/newcomers/day.ts'
-import {settle} from '../../src/world/community.ts'
-import {ground} from '../../src/world/journey.ts'
+import {settle} from '../../src/world/talk/community.ts'
+import {ground} from '../../src/world/travel/journey.ts'
 
 const isles=['lava','ice','desert','amazon','sky','deep','moon','squirrel']
 
@@ -77,7 +77,7 @@ test('a crowd arrives one by one, stays on land and leaves nothing behind',()=>{
 })
 
 test('newcomers come with the later part of the game',async()=>{
- for(const file of ['community.ts','errands.ts','residents/newcomers/arrive.ts']){
+ for(const file of ['talk/community.ts','talk/errands.ts','residents/newcomers/arrive.ts']){
   const text=await readFile(new URL('../../src/render/'+file,import.meta.url),'utf8')
   assert.doesNotMatch(text,/import \{[^}]*\} from '[^']*newcomers\/(crowd|cast|newcomer|greeting|kit)/,file)
  }

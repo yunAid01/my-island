@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {shape,group} from '../toys.ts'
-import {bakePaint} from '../bake-paint.ts'
+import {shape,group} from '../pets/toys.ts'
+import {bakePaint} from '../parts/bake-paint.ts'
 export {T,group}
 export const warm=0xfff3db,ink=0x343345,chrome=0x9ab1bc,glass=0x7299a6,wood=0xa96549,brass=0xf1c269
 const rounded=new RoundedBoxGeometry(1,1,1,2,.15),ball=new T.SphereGeometry(1,20,12)

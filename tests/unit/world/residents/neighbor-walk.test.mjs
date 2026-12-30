@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {residents} from '../../../../src/world/residents/roster/neighbors.ts'
 import {lanes,walkAt,neighborWalk} from '../../../../src/world/residents/life/neighbor-walk.ts'
-import {ground,span} from '../../../../src/world/journey.ts'
-import {depthAt} from '../../../../src/world/basins.ts'
-import {settle} from '../../../../src/world/community.ts'
-import {inPlaza} from '../../../../src/world/plaza.ts'
-import {places,trees} from '../../../../src/world/walk.ts'
+import {ground,span} from '../../../../src/world/travel/journey.ts'
+import {depthAt} from '../../../../src/world/land/basins.ts'
+import {settle} from '../../../../src/world/talk/community.ts'
+import {inPlaza} from '../../../../src/world/plaza/plaza.ts'
+import {places,trees} from '../../../../src/world/land/walk.ts'
 
 test('five neighbors spend the day round the big square on dry, unobstructed walking paths',()=>{
  assert.equal(lanes.length,5)
@@ -91,7 +91,7 @@ test('online neighbors have the same position across different join times, visit
 })
 
 test('plants stay off the five paths and conversation frames keep foreground heads apart',async()=>{
- const {habitat}=await import('../../../../src/world/biome.ts')
+ const {habitat}=await import('../../../../src/world/land/biome.ts')
  const {greetingView}=await import('../../../../src/world/residents/life/neighbor-walk.ts')
  const points=habitat('home',0)
  for(const lane of lanes){

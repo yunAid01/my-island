@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {joiner,type Joiner} from '../house-kit.ts'
-import {litGlass} from '../window-glow.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import {litGlass} from '../parts/window-glow.ts'
 
 // The iron, timber and brass that every piece of the island railway shares.
 export const iron=0x3d4247,steel=0xaeb6b8,brass=0xe3ab49,cream=0xfbf0d9,oak=0x9a6640,darkOak=0x6d452f,stone=0xe6dcc8,stoneShade=0xb9ad9c,red=0xc94f3d

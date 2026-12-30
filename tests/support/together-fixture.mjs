@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import {together} from '../../src/render/together.ts'
-import {partyFare} from '../../src/world/travel-fares.ts'
+import {together} from '../../src/render/people/together.ts'
+import {partyFare} from '../../src/world/travel/travel-fares.ts'
 
 export function group(count,legacy=false,paid=false){
  const clients=[]

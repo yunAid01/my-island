@@ -1,4 +1,4 @@
-import {homeward} from '../island-ride.ts'
+import {homeward} from '../travel/island-ride.ts'
 
 // The liner between 언덕항구 and 꾸버랜드, as pure numbers. She lies at x=0 and
 // sails along +x; a slow connection only makes the open sea longer.

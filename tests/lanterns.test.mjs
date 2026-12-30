@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {chapters,readTale,hear,summary} from '../src/world/island-tale.ts'
-import {bond,progress,record,redeem,readJourney,stages,friendLine} from '../src/world/lanterns.ts'
-import {validJourney} from '../src/world/lantern-save.js'
+import {chapters,readTale,hear,summary} from '../src/world/quests/island-tale.ts'
+import {bond,progress,record,redeem,readJourney,stages,friendLine} from '../src/world/homes/lanterns.ts'
+import {validJourney} from '../src/world/homes/lantern-save.js'
 
 test('squirrel is an ordinary destination, only the home festival opens the new letter',()=>{
  let j=readJourney(null)

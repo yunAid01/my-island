@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {rosters} from '../src/world/pet-looks.ts'
-import {skillFor,skillClock,skillSpot,performanceAt} from '../src/world/pet-skills.ts'
+import {rosters} from '../src/world/pets/pet-looks.ts'
+import {skillFor,skillClock,skillSpot,performanceAt} from '../src/world/pets/pet-skills.ts'
 
 test('each of the eight companions has its own trick, including both dragons',()=>{
  const names=new Set()

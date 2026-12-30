@@ -1,4 +1,4 @@
-import type { fishForms } from '../../fish-forms.ts'
+import type { fishForms } from '../fish-forms.ts'
 export type Kind=keyof typeof fishForms
 export const shark=(name:string)=>name.includes('상어')&&!name.includes('철갑상어')
 const families:[RegExp,Kind][]=[

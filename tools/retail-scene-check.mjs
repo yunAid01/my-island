@@ -5,8 +5,8 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {shops} from '../src/world/high-street.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {shops} from '../src/world/plaza/high-street.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={place(x,z,yaw){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},metrics(){return {...renderer.info.render}},stock(){return {miles:studio.state().miles,furniture:studio.state().furniture}}};renderer.setAnimationLoop(frame)`
 assert.ok(src.includes('renderer.setAnimationLoop(frame)'))

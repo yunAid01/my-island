@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {toolGuide} from '../../src/render/equip-menu.ts'
-import {toolPhoto} from '../../src/render/tool-photo.ts'
-import {order} from '../../src/world/bag.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {toolGuide} from '../../src/render/forge/equip-menu.ts'
+import {toolPhoto} from '../../src/render/icons/tool-photo.ts'
+import {order} from '../../src/world/wardrobe/bag.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 
 test('tool hints point at the actual action button even when a weapon has been upgraded',t=>{
  const stock=settlement(null)

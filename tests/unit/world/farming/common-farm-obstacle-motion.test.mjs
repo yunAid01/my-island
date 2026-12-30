@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../../../../src/world/settlement.ts'
+import {settlement} from '../../../../src/world/land/settlement.ts'
 import {commonFarmObstacle} from '../../../../src/world/farming/common-farm-obstacle.ts'
 import {commonFarmMotion,workDuration} from '../../../../src/world/farming/farm-motion.ts'
-import {publicPose,readPose} from '../../../../src/world/pair.ts'
+import {publicPose,readPose} from '../../../../src/world/talk/pair.ts'
 test('persisted decor footprint and private crop are blocked on their own terrain only',()=>{
  const home=settlement(null)
  home.decor=[['bench',-30,-39,0]]

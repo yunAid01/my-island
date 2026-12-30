@@ -5,8 +5,8 @@ import {chromium} from 'playwright'
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {commandStage} from './src/render/pet-commands/stage.ts'
- import {companionModel} from './src/render/travel-pet-follow.ts'
- import {contactShade} from './src/render/daylight.ts'
+ import {companionModel} from './src/render/travel/travel-pet-follow.ts'
+ import {contactShade} from './src/render/sky/daylight.ts'
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),camera=new T.PerspectiveCamera(24,2,.1,60)
  renderer.setSize(640,320);document.body.append(renderer.domElement)
  scene.background=new T.Color(0x9fc777);camera.position.set(0,2.6,11);camera.lookAt(0,.75,.4)

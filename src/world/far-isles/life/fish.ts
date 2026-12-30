@@ -1,4 +1,4 @@
-import type {IsleId} from '../../station-lines.ts'
+import type {IsleId} from '../../travel/station-lines.ts'
 import {pondFish} from './pond-fish.ts'
 
 export type Water='pond'|'sea'

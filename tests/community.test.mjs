@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {ground} from '../src/world/journey.ts'
-import {settle,phenomenon} from '../src/world/community.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {settle,phenomenon} from '../src/world/talk/community.ts'
 test('island communities have four travelling neighbors or five home neighbors, two wild species and occasional rare variants',()=>{
  for(const id of ids){
   let rare=0

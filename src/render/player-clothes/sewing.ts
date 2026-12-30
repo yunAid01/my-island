@@ -1,6 +1,6 @@
 import * as T from 'three'
-import type {Outfit} from '../../world/player-clothes.ts'
-import {bend,curveShirts,softTorso} from '../soft-body.ts'
+import type {Outfit} from '../../world/wardrobe/player-clothes.ts'
+import {bend,curveShirts,softTorso} from '../parts/soft-body.ts'
 
 // Combine a cut into one vertex-coloured draw, reused by each player and the mirror.
 export const cut=(build:(p:T.Group,o:Outfit)=>void,o:Outfit)=>sewn(p=>build(p,o))

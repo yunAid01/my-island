@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {keeperFigure,prepareKeepers,visitShop} from '../../src/render/shop-crew.ts'
-import {shopCrew} from '../../src/world/shop-crew.ts'
+import {keeperFigure,prepareKeepers,visitShop} from '../../src/render/people/shop-crew.ts'
+import {shopCrew} from '../../src/world/shops/shop-crew.ts'
 test('approaching a shop only prepares its indoor meshes and never creates an outdoor actor',()=>{
  const builds=[],warm=prepareKeepers(Object.values(shopCrew),animal=>{builds.push(animal);return builds.length>=2})
  warm.tick(0,{x:500,z:500})

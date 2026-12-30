@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
-import {openProfile} from '../src/render/profile.ts'
-import {transfer,prepare,maxPrepareQuantity,eat,serveFruit} from '../src/world/kitchen.js'
+import {openProfile} from '../src/render/online/profile.ts'
+import {transfer,prepare,maxPrepareQuantity,eat,serveFruit} from '../src/world/homes/kitchen.js'
 
 test('drawer, fridge, counter and table keep real inventory through reconnect',async()=>{
  const db=new Map(),store={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)}

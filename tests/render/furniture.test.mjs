@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {furnishings} from '../../src/world/furniture.ts'
-import {isRug} from '../../src/world/furniture-sets.ts'
-import {furnitureModel,indoorPieces} from '../../src/render/furniture.ts'
+import {furnishings} from '../../src/world/furniture/furniture.ts'
+import {isRug} from '../../src/world/furniture/furniture-sets.ts'
+import {furnitureModel,indoorPieces} from '../../src/render/furniture/furniture.ts'
 import {islandSets} from '../../src/render/furniture-sets/index.ts'
 await islandSets
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {questBook} from '../../src/render/quest-book.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {questBook} from '../../src/render/quests/quest-book.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 
 test('switching characters before the quest pages arrive cancels the pending dialog',async()=>{
  let owner=0

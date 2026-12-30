@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {tower} from '../../../src/world/homestead/lighthouse.ts'
-import {walkingGround} from '../../../src/world/journey.ts'
+import {walkingGround} from '../../../src/world/travel/journey.ts'
 import {capeGap,capes} from '../../../src/world/homestead/capes.ts'
 import {roadBridges,roadDeck} from '../../../src/world/homestead/roads.ts'
-import {freeGround} from '../../../src/world/village-decor.ts'
+import {freeGround} from '../../../src/world/plaza/village-decor.ts'
 
 // Same 2 m survey on 68b044e, in square metres. Count walking surfaces including
 // piers and platforms, before movable furniture and temporary obstructions.

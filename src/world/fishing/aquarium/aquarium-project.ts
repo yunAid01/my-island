@@ -1,4 +1,4 @@
-import type {Settlement} from '../../settlement.ts'
+import type {Settlement} from '../../land/settlement.ts'
 
 export const aquariumPlans=[
  {name:'산호 전시관',species:2,miles:300,wood:6,feature:'2층 산호 수조와 바다 터널의 기증 물고기 3마리 추가'},

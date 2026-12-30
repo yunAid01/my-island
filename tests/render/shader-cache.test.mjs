@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {breeze} from '../../src/render/breeze.ts'
-import {woodland,woodlandGeometry} from '../../src/render/woodland.ts'
-import {sight} from '../../src/render/sight.ts'
-import {plazaFir} from '../../src/render/plaza-fir.ts'
+import {breeze} from '../../src/render/sky/breeze.ts'
+import {woodland,woodlandGeometry} from '../../src/render/plants/woodland.ts'
+import {sight} from '../../src/render/hud/sight.ts'
+import {plazaFir} from '../../src/render/plants/plaza-fir.ts'
 
 test('breeze deduplicates cloned leaf materials and sets a stable shader cache key',()=>{
  const scene=new T.Scene()

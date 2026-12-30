@@ -1,5 +1,5 @@
 import {capeAt,capeShifts,firstCape} from './capes.ts'
-import type {Region} from '../terrain.ts'
+import type {Region} from '../land/terrain.ts'
 
 // The four home islands were moved out to sea with everything on them. Saved
 // ornaments, beds and places keep the numbers they were saved with, counted

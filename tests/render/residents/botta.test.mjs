@@ -2,10 +2,10 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Box3} from 'three'
 import {botta} from '../../../src/render/residents/botta/botta.ts'
-import {ground} from '../../../src/world/journey.ts'
-import {settle} from '../../../src/world/community.ts'
-import {depthAt} from '../../../src/world/basins.ts'
-import {route} from '../../../src/world/footpath.ts'
+import {ground} from '../../../src/world/travel/journey.ts'
+import {settle} from '../../../src/world/talk/community.ts'
+import {depthAt} from '../../../src/world/land/basins.ts'
+import {route} from '../../../src/world/land/footpath.ts'
 
 test('four distinct visiting guests share a single food shoot near the home garden',()=>{
  const scene=new Scene(),shoot=botta(scene)

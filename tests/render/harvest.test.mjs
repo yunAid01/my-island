@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {workDuration,validHarvestCrop} from '../../src/world/farm-motion.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {workDuration,validHarvestCrop} from '../../src/world/farming/farm-motion.ts'
 function worker(){
  const actor=friend(new Scene(),false)
  const find=name=>actor.root.getObjectByName(name)

@@ -1,4 +1,4 @@
-import {readPose,type Pose} from '../../world/pair.ts'
+import {readPose,type Pose} from '../../world/talk/pair.ts'
 
 // Housemates see each other's yard and rooms. Poses in a shared world stay
 // small, so that scenery travels by itself and only when it has changed.

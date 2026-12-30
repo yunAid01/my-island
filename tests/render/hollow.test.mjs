@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {BoxGeometry,Color,Fog,InstancedMesh,MeshBasicMaterial,Scene,Vector2,Vector3} from 'three'
-import {hollowRules} from '../../src/world/hollow.ts'
-import {hollow} from '../../src/render/hollow.ts'
-import {ids} from '../../src/world/terrain.ts'
-import {ground} from '../../src/world/journey.ts'
+import {hollowRules} from '../../src/world/monsters/hollow.ts'
+import {hollow} from '../../src/render/monsters/hollow.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {ground} from '../../src/world/travel/journey.ts'
 
 test('combat samples exact weapon contact once, a tell can be evaded and a counter receives bonus damage',()=>{
  const game=hollowRules('sky','sword')

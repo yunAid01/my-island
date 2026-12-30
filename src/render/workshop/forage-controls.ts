@@ -1,8 +1,8 @@
 import {islandNow} from '../../island-time.ts'
-import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft} from '../../world/forage.ts'
-import {trees} from '../../world/walk.ts'
-import {span} from '../../world/harbor.ts'
-import {harvested as harvestEvent} from '../harvest-events.ts'
+import {finds,forageSites,gather as pickPlant,nearFind,remaining as regrowthLeft} from '../../world/nature/forage.ts'
+import {trees} from '../../world/land/walk.ts'
+import {span} from '../../world/harbor/harbor.ts'
+import {harvested as harvestEvent} from '../online/harvest-events.ts'
 import type {Host,WorkshopState} from './contracts.ts'
 type Controls={ctx:Host,s:WorkshopState,panel:HTMLDialogElement,working:()=>boolean,resourceState:()=>WorkshopState,save:()=>boolean,
  temporary:()=>boolean,distance:(x:number,z:number)=>number,blocked:(x:number,z:number)=>boolean,begin:(kind:'flower'|'mushroom',slot:number)=>void}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../../../src/world/terrain.ts'
+import {ids} from '../../../src/world/land/terrain.ts'
 import {scores} from '../../../src/world/music/scores.ts'
 import {arrange,readTune} from '../../../src/world/music/arrange.ts'
 import {purseWatch} from '../../../src/world/music/purse.ts'

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {nativeToolEffects,extraWood} from '../src/world/gear-dungeon/native-tools.ts'
 import {specialty} from '../src/world/gear-dungeon/specialty-craft.ts'
 import {nativeEquippedSpecialty} from '../src/app/local-specialty.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {breakVein} from '../src/world/mine.ts'
-import {nearBug,catchBug,bugAt} from '../src/world/insects.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {breakVein} from '../src/world/forge/mine.ts'
+import {nearBug,catchBug,bugAt} from '../src/world/nature/insects.ts'
 const c=(island,kind,tier=10)=>({island,kind,tier}),x=(region,weather='clear',hour=12)=>({region,weather,hour})
 test('every region grants its own distinct owned tool effect and fit, cross-region stays weaker',()=>{
  const regions=['lava','sky','ice','amazon','deep','desert','squirrel','moon'],climates=['heat','wind','snow','rain','clear','dust','clear','night']

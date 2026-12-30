@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {clearTownGround,nearTown,town,townBlocked,townDoor,townKeys,townReserved} from '../src/world/new-town.ts'
-import {ground} from '../src/world/journey.ts'
-import {homePath} from '../src/world/placement.ts'
-import {districtLane,districtLanes} from '../src/world/harbor-district.ts'
-import {storeBlocked} from '../src/world/high-street.ts'
-import {tailorBlocked} from '../src/world/tailor-shop.ts'
-import {stageBlocked} from '../src/world/concert.ts'
+import {clearTownGround,nearTown,town,townBlocked,townDoor,townKeys,townReserved} from '../src/world/plaza/new-town.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {homePath} from '../src/world/plaza/placement.ts'
+import {districtLane,districtLanes} from '../src/world/harbor/harbor-district.ts'
+import {storeBlocked} from '../src/world/plaza/high-street.ts'
+import {tailorBlocked} from '../src/world/shops/tailor-shop.ts'
+import {stageBlocked} from '../src/world/plaza/concert.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 test('every new building has dry level ground, a paved door and room to pass',()=>{
  for(const k of townKeys){
@@ -28,9 +28,9 @@ test('ornaments and beds under the new buildings go back to their owner once',()
  assert.equal(clearTownGround(s),3);assert.deepEqual(s.decor,[[1],[2],[3,30,-20,0],[4]]);assert.equal(s.freePlots.length,2);assert.deepEqual(s.seeds,[1,2,1]);assert.equal(clearTownGround(s),0)
 })
 
-import {settlement,refreshSettlement} from '../src/world/settlement.ts'
-import {noShares,trade} from '../src/world/stock-market.ts'
-import {emptyBag,breakVein} from '../src/world/mine.ts'
+import {settlement,refreshSettlement} from '../src/world/land/settlement.ts'
+import {noShares,trade} from '../src/world/shops/stock-market.ts'
+import {emptyBag,breakVein} from '../src/world/forge/mine.ts'
 test('old saves and their land remain unchanged, valid new balances round-trip and invalid data stays outside save schema',()=>{
  const old=settlement(null),copy=structuredClone(old)
  assert.deepEqual(settlement(JSON.stringify(old)),copy)

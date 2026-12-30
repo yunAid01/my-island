@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ballAt,courseAt,sledAt,snowHeight,gymHeight} from '../src/world/nursery-course.ts'
-import {nursery,nurseryBlocked,yardCenter} from '../src/world/boksul-yard.ts'
+import {ballAt,courseAt,sledAt,snowHeight,gymHeight} from '../src/world/homes/nursery-course.ts'
+import {nursery,nurseryBlocked,yardCenter} from '../src/world/homes/boksul-yard.ts'
 
 test('yard has fenced wings for the sled and climbing frame',()=>{
  assert.ok(nursery.side>=8.5)

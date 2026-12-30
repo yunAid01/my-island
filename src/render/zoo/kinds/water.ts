@@ -1,5 +1,5 @@
-import {ball,both,curl,limb,melt} from '../../soft-form.ts'
-import {mix} from '../../soft-parts.ts'
+import {ball,both,curl,limb,melt} from '../../parts/soft-form.ts'
+import {mix} from '../../parts/soft-parts.ts'
 import {eyes,smile,thin,type Bone,type Leg,type P3,type Plan} from '../plan.ts'
 
 /** Two stilts, a neck of five joints and a bent beak held upside down to feed. */

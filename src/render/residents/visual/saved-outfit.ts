@@ -1,4 +1,4 @@
-import {islandStorage} from '../../island-storage.ts'
+import {islandStorage} from '../../online/island-storage.ts'
 
 export function savedOutfit(key:string,count:number){
  try{

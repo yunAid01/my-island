@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {laterDesigner} from '../src/world/designer-clothes.ts'
+import {laterDesigner} from '../src/world/wardrobe/designer-clothes.ts'
 import {isleClothes} from '../src/world/far-isles/wares.ts'
-import {changeClothes,clothes} from '../src/world/player-clothes.ts'
-import {cutting,gradeSizes,seasonClothes,seasonOf,seasons} from '../src/world/season-clothes.ts'
-import {prices} from '../src/world/settlement.ts'
+import {changeClothes,clothes} from '../src/world/wardrobe/player-clothes.ts'
+import {cutting,gradeSizes,seasonClothes,seasonOf,seasons} from '../src/world/wardrobe/season-clothes.ts'
+import {prices} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
-import {openProfile} from '../src/render/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 
 // What a set costs, with crops counted at the price the island pays for them.
 const worth=o=>o.miles+o.wood*30+o.stock.reduce((sum,n,i)=>sum+n*prices.sale[i],0)

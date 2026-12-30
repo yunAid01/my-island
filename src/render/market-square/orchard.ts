@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {slope,type Joiner} from '../house-kit.ts'
+import {slope,type Joiner} from '../parts/house-kit.ts'
 import {lamps} from '../grand-station/kit.ts'
-import {wallSign} from '../shop-room.ts'
+import {wallSign} from '../shops/shop-room.ts'
 import {bed} from './hall.ts'
 import {crop} from './produce.ts'
 

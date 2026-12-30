@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {harbor} from '../src/world/harbor.ts'
-import {ground,advance} from '../src/world/journey.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {ground,advance} from '../src/world/travel/journey.ts'
 test('real west harbor terrace is reached by a continuous graded path and has blocked sea edges',()=>{
  const dock=harbor('home',0),z=dock.start+15.4
  assert.equal(ground('home',0,0,z),dock.y)

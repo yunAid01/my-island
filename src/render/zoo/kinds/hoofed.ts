@@ -1,5 +1,5 @@
-import {ball,both,limb,melt} from '../../soft-form.ts'
-import {mix} from '../../soft-parts.ts'
+import {ball,both,limb,melt} from '../../parts/soft-form.ts'
+import {mix} from '../../parts/soft-parts.ts'
 import {eyes,fourLegs,hoof,lining,thin,type Plan} from '../plan.ts'
 
 /** Black hooves, a brush of a mane, and stripes that turn from the ribs round the rump and down the legs. */

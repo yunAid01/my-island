@@ -1,5 +1,5 @@
-import {ball,both,curl,limb,melt,type Field} from '../../soft-form.ts'
-import {mix} from '../../soft-parts.ts'
+import {ball,both,curl,limb,melt,type Field} from '../../parts/soft-form.ts'
+import {mix} from '../../parts/soft-parts.ts'
 import {eyes,fourLegs,lining,smile,type Part,type Plan} from '../plan.ts'
 
 const paws=(x:number,z:number,r:number,paint:number,claw?:number):Part[]=>[1,-1].flatMap(s=>[-1,0,1].map(i=>({form:ball(s*x+i*r*.56,r*.5,z+r*(i?.78:.92),r*.36,r*.42,r*.42),paint,cell:r*.3,bind:'foot',plain:1 as const,near:true})).concat(claw===undefined?[]:[-1,0,1].map(i=>({form:ball(s*x+i*r*.56,r*.34,z+r*(i?1.14:1.3),r*.1,r*.12,r*.24),paint:claw,cell:r*.14,bind:'foot',plain:1 as const,near:true}))))

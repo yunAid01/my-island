@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import type {Walk} from '../../autowalk.ts'
+import type {Walk} from '../../hud/autowalk.ts'
 import type {Understudies} from '../../../world/residents/couple/presence.ts'
 import type {Enter} from './newcomers.ts'
 import type {WorldResidentRoster} from '../../../world/residents/club/world-roster.ts'

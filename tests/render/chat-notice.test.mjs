@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {chatNotice} from '../../src/render/chat-notice.ts'
+import {chatNotice} from '../../src/render/talk/chat-notice.ts'
 
 test('unread preview stays actionable while hovered or focused, and still expires when unattended',t=>{
  const saved={document:globalThis.document,window:globalThis.window,getComputedStyle:globalThis.getComputedStyle,innerWidth:globalThis.innerWidth,innerHeight:globalThis.innerHeight}

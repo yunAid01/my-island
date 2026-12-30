@@ -1,7 +1,7 @@
 import {islandNow} from '../../island-time.ts'
 import type * as T from 'three'
-import {walkingHosts} from '../botta.ts'
-import {duty} from '../../world/high-street.ts'
+import {walkingHosts} from '../residents/botta/botta.ts'
+import {duty} from '../../world/plaza/high-street.ts'
 
 export const coffeeBar={machineX:-1.82,hostX:-1.16,keeperX:.24}
 export function cafeTeam(scene:T.Scene){

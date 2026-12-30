@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {linkSurvey,planBridge,planPath,planFence} from '../../../src/world/custom-links.ts'
-import {customLink,customFence} from '../../../src/render/custom-links.ts'
-import {height} from '../../../src/world/terrain.ts'
-import {spanFor} from '../../../src/world/scale.ts'
-import {rise} from '../../../src/world/harbor.ts'
-import {tideLine} from '../../../src/world/marina.ts'
+import {linkSurvey,planBridge,planPath,planFence} from '../../../src/world/vehicles/custom-links.ts'
+import {customLink,customFence} from '../../../src/render/vehicles/custom-links.ts'
+import {height} from '../../../src/world/land/terrain.ts'
+import {spanFor} from '../../../src/world/land/scale.ts'
+import {rise} from '../../../src/world/harbor/harbor.ts'
+import {tideLine} from '../../../src/world/harbor/marina.ts'
 const W=1200,H=850
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.setPixelRatio(1);renderer.setSize(W,H)

@@ -2,7 +2,7 @@ import {pierOutfit} from './pier-outfit.ts'
 import {pileWash} from '../island-wide/pile-wash.ts'
 import {BoxGeometry,type Object3D} from 'three'
 import {coastBed,coastRocks,coastPierPileBottom} from './shore-stairs-rocks.ts'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {boardwalks} from '../../world/homestead/long-shore.ts'
 import {coastDescent,descentTreads,descentGradeY,hillPier,hillShelter} from '../../world/homestead/hill-park.ts'
 const granite=[0xb9b5aa,0xc8c2b5,0xaaa99f,0xd0c8b6],stone=0x9d9a90,wood=0xa46943,oak=0xc18b57,iron=0x5d645b

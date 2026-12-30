@@ -7,7 +7,7 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {guestPassword} from '../server/guest-ticket.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 
 const pass='test-only-village-entry'
 const state=i=>({version:1,role:i%2,home:settlement(null),fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}})

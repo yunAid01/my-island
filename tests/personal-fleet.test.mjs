@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {personalFleet,validFleet,personalCraftOrder,personalBoats,buyPersonalBoat,selectPersonalBoat,personalBerth,departPersonalDock,returnPersonalDock,cruiseWater,allowedWater} from '../src/world/personal-fleet.ts'
+import {personalFleet,validFleet,personalCraftOrder,personalBoats,buyPersonalBoat,selectPersonalBoat,personalBerth,departPersonalDock,returnPersonalDock,cruiseWater,allowedWater} from '../src/world/boats/personal-fleet.ts'
 test('personal progression purchases once, preserves balances, and rejects invalid or unaffordable purchases',()=>{
  const a=personalFleet(12000),b=personalFleet(12000)
  assert.equal(buyPersonalBoat(a,'cruise'),false)

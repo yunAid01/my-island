@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {noise} from '../city-sky.ts'
-import {keyLight,type NightGrade} from '../nightfall.ts'
+import {noise} from '../city/city-sky.ts'
+import {keyLight,type NightGrade} from '../sky/nightfall.ts'
 
 // Open water under the sea line. The surface follows the train while its waves
 // stay put in the world, so the crossing can last as long as it has to.

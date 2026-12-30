@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {weather} from '../../src/render/weather.ts'
-import {weatherClock} from '../../src/world/island-weather.ts'
+import {weather} from '../../src/render/sky/weather.ts'
+import {weatherClock} from '../../src/world/sky/island-weather.ts'
 test('drifting sand follows the shared gust, rests out of sight, and reuses its GPU data',()=>{
  const land=new Group(),tick=weather(land,'desert',42)
  const sheet=land.getObjectByName('dune-wind')

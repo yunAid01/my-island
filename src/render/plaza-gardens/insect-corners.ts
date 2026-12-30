@@ -1,6 +1,6 @@
 import type * as T from 'three'
-import {joiner,type Joiner} from '../house-kit.ts'
-import {group} from '../toys.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import {group} from '../pets/toys.ts'
 import {crown,greens,lathe,leaf,rocks} from './plants.ts'
 import {bed,type Bed} from './room-kit.ts'
 

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {shape} from '../../toys.ts'
+import {shape} from '../../pets/toys.ts'
 import type {Shell} from './surface.ts'
 
 type Line=readonly (readonly [number,number])[]

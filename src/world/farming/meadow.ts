@@ -1,4 +1,4 @@
-import {perform,type Settlement} from '../settlement.ts'
+import {perform,type Settlement} from '../land/settlement.ts'
 
 type Soil={crop:number,watered:number,dug:boolean}
 type Point={x:number,z:number}

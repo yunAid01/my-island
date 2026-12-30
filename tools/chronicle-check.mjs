@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 const out='.local-only/chronicle-review';await mkdir(out,{recursive:true})
 const {outputFiles}=await build({stdin:{contents:`
-import {taleBook} from './src/render/tale-book.ts'
-import {clueFor} from './src/world/island-tale.ts'
-import {settlement} from './src/world/settlement.ts'
+import {taleBook} from './src/render/quests/tale-book.ts'
+import {clueFor} from './src/world/quests/island-tale.ts'
+import {settlement} from './src/world/land/settlement.ts'
 const s=settlement(null)
 const book=taleBook(()=>0,()=>{}, {profile:null,where:()=> 'home',home:()=>s,save:()=>{},celebrate:()=>{}})
 window.talk=(id,i)=>book.talk(clueFor(id,i))

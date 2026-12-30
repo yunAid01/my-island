@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {enrollment} from '../../src/render/enrollment.ts'
-import {selectGuestStorage} from '../../src/render/island-storage.ts'
+import {enrollment} from '../../src/render/hud/enrollment.ts'
+import {selectGuestStorage} from '../../src/render/online/island-storage.ts'
 test('daycare persists locally, mirrors peer enrollment and keeps guests separate',()=>{
  const memory=new Map()
  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage')

@@ -1,14 +1,14 @@
 import {islandNow} from '../../island-time.ts'
 import {visibleCommonPlots} from '../../world/farming/personal-farm-view.ts'
 import {freeSpot,findFree,canTill,freeExpansionPlan,type Point} from '../../world/farming/free-farm.ts'
-import {stage,produceName,type Settlement} from '../../world/settlement.ts'
+import {stage,produceName,type Settlement} from '../../world/land/settlement.ts'
 import type {FreeFieldCommand} from '../../world/farming/shared-free-field.ts'
-import {atWorkReach} from '../../world/work-stance.ts'
+import {atWorkReach} from '../../world/forge/work-stance.ts'
 import {savedIn,worldIn} from '../../world/homestead/isle-frame.ts'
 import {commonFarmObstacle,coversBed} from '../../world/farming/common-farm-obstacle.ts'
 import {farmContact,commonFarmMotion} from '../../world/farming/farm-motion.ts'
 import type {FreePlot} from '../../world/farming/free-farm-save.js'
-import {seatRole,worldNames} from '../island-storage.ts'
+import {seatRole,worldNames} from '../online/island-storage.ts'
 import type {Host} from './contracts.ts'
 
 export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElement,working:()=>boolean,begin:(action:string,crop:number|undefined)=>void){

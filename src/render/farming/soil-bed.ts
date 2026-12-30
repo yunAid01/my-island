@@ -1,5 +1,5 @@
 import {BoxGeometry,Float32BufferAttribute,MeshStandardMaterial,type Group} from 'three'
-import {shape} from '../toys.ts'
+import {shape} from '../pets/toys.ts'
 import {tilledSoilGrain} from './soil-grain.ts'
 
 // Shared thin soil section. Dark cut sides and a gently mottled, warm upper

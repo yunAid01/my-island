@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene,Vector3} from 'three'
-import {tailorShop} from '../../src/render/tailor-shop.ts'
-import {tailorCenter,tailorBlocked} from '../../src/world/tailor-shop.ts'
-import {span,rise} from '../../src/world/journey.ts'
+import {tailorShop} from '../../src/render/wardrobe/tailor-shop.ts'
+import {tailorCenter,tailorBlocked} from '../../src/world/shops/tailor-shop.ts'
+import {span,rise} from '../../src/world/travel/journey.ts'
 
 test('the boutique including its awning fits its lot and displays two different outfits',()=>{
  const home=new Scene()

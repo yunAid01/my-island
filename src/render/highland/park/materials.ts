@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Joiner} from '../../house-kit.ts'
+import type {Joiner} from '../../parts/house-kit.ts'
 
 // Two small tiles made in code: clipped leaves and fine granite. They only
 // lighten or darken the painted colours, and double as relief.

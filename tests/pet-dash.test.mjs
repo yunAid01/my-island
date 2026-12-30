@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {publicPose,readPose} from '../src/world/pair.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
 import {caughtPet,scoopPet,dashWinner,tagCarrier} from '../src/world/social/pet-dash.ts'
 const pose=(role,x=0,game)=>({role,x,y:0,z:0,zone:'home',seed:0,yaw:0,wave:false,action:'',age:0,game})
 const pet={slot:5,x:.2,y:0,z:0},now=50000

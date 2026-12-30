@@ -1,13 +1,13 @@
-import {spanFor} from '../../src/world/scale.ts'
+import {spanFor} from '../../src/world/land/scale.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Scene,Matrix4,Vector3} from 'three'
-import {autoWalk} from '../../src/render/autowalk.ts'
-import {landmarks} from '../../src/render/landmarks.ts'
-import {skyGarden} from '../../src/render/sky.ts'
-import {life} from '../../src/render/life.ts'
-import {span as homeSpan} from '../../src/world/harbor.ts'
-import {retreatSites,retreatBlocked} from '../../src/world/retreat-sites.ts'
+import {autoWalk} from '../../src/render/hud/autowalk.ts'
+import {landmarks} from '../../src/render/quests/landmarks.ts'
+import {skyGarden} from '../../src/render/sky/sky.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {span as homeSpan} from '../../src/world/harbor/harbor.ts'
+import {retreatSites,retreatBlocked} from '../../src/world/travel/retreat-sites.ts'
 
 for(const [id,draw] of [
  ['lava',scene=>landmarks(scene,'lava',0)],

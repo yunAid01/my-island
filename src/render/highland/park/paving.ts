@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {parkBeds,parkCourt,parkFountain,parkSwing,parkTrees} from '../../../world/homestead/hill-park.ts'
-import type {Joiner} from '../../house-kit.ts'
+import type {Joiner} from '../../parts/house-kit.ts'
 
 const slab=[0xf0e7d6,0xe3d8c4],edge=0xcdbfa9,soil=0x7d5a40,joint=0xb9ab95,pitch=.76
 // Square slabs in straight rows between two kerbs, two quiet tones in turn.

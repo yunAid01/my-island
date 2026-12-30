@@ -1,11 +1,11 @@
 import * as T from 'three'
-import type {friend} from '../friends.ts'
-import type {parkPanel} from '../park-panel.ts'
-import type {Attraction} from '../../world/ride-party.ts'
-import {rideNames} from '../../world/theme-park.ts'
-import {boardingStage,boardingSteps,boardingPrep,restraintFor} from '../../world/ride-boarding.ts'
-import {guideCheck} from '../../world/park-voices.ts'
-import {restraint} from '../ride-restraint.ts'
+import type {friend} from '../people/friends.ts'
+import type {parkPanel} from '../park/park-panel.ts'
+import type {Attraction} from '../../world/park/ride-party.ts'
+import {rideNames} from '../../world/park/theme-park.ts'
+import {boardingStage,boardingSteps,boardingPrep,restraintFor} from '../../world/park/ride-boarding.ts'
+import {guideCheck} from '../../world/park/park-voices.ts'
+import {restraint} from '../vehicles/ride-restraint.ts'
 import {rideHead} from './ride-head.ts'
 
 type ParkActor=ReturnType<typeof friend>

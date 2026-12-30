@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {box,shape} from '../toys.ts'
+import {box,shape} from '../pets/toys.ts'
 import {islandGear,islandIds} from '../../world/gear-dungeon/gear.ts'
 import {icon} from './motifs.ts'
 import type {Specialty} from '../../world/gear-dungeon/specialty-craft.ts'

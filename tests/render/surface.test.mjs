@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Scene} from 'three'
-import {tailored,shell} from '../../src/render/tailoring.ts'
-import {walker} from '../../src/render/walker.ts'
-import {petForms} from '../../src/render/pet-forms.ts'
-import {monster} from '../../src/render/monster.ts'
-import {life} from '../../src/render/life.ts'
-import {anatomy} from '../../src/render/anatomy.ts'
+import {tailored,shell} from '../../src/render/wardrobe/tailoring.ts'
+import {walker} from '../../src/render/people/walker.ts'
+import {petForms} from '../../src/render/pets/pet-forms.ts'
+import {monster} from '../../src/render/monsters/monster.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {anatomy} from '../../src/render/people/anatomy.ts'
 
 function shaded(m){
  const {position,color}=m.geometry.attributes
@@ -60,8 +60,8 @@ test('regional monsters and wildlife receive distinct finishes without extra wil
 })
 
 test('both dragon rigs share a glazed coat and feather finish while the eyes keep their ink',async()=>{
- const {companion}=await import('../../src/render/companion.ts')
- const {plazaDragon}=await import('../../src/render/plaza-dragon.ts')
+ const {companion}=await import('../../src/render/pets/companion.ts')
+ const {plazaDragon}=await import('../../src/render/plaza/plaza-dragon.ts')
  const models=[companion(new Scene(),true),plazaDragon(new Scene())]
  const coats=models.map(({root})=>{
   const parts=[]

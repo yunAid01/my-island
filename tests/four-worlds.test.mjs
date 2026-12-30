@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {scryptSync} from 'node:crypto'
 import {mkdtemp,mkdir,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
-import {fourWorlds} from '../src/world/four-worlds.js'
+import {fourWorlds} from '../src/world/accounts/four-worlds.js'
 import {oldRows,passwords,run,saveKeyHex} from '../tools/four-worlds/scenario.mjs'
 import {installSql,readSchema} from '../tools/four-worlds/install.mjs'
 

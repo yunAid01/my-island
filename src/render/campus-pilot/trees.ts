@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {woodlandGeometry} from '../woodland.ts'
+import {woodlandGeometry} from '../plants/woodland.ts'
 import {repaint} from '../trees/repaint.ts'
-import {kit} from '../city-kit.ts'
-import {finish,made} from '../city-finish.ts'
+import {kit} from '../city/city-kit.ts'
+import {finish,made} from '../city/city-finish.ts'
 import {campusGround,campusBuilding,campusPath,campusPlaza} from '../../world/campus-pilot/layout.ts'
 import {landscapeHeight} from './grounds.ts'
 const rand=(i:number)=>{const x=Math.sin(i*91.7+23.5)*43758.5453;return x-Math.floor(x)}

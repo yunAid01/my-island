@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Raycaster,Scene,Vector3,Group} from 'three'
-import {townFront} from '../../src/render/town-fronts.ts'
-import {town,townDoor,townBlocked,nearTown} from '../../src/world/new-town.ts'
-import {span,rise} from '../../src/world/journey.ts'
-import {interior,interiorClear,entrance} from '../../src/world/shop-interiors.ts'
-import {tradingFloor} from '../../src/render/exchange-hall.ts'
-import {joiner} from '../../src/render/house-kit.ts'
+import {townFront} from '../../src/render/town-fronts/town-fronts.ts'
+import {town,townDoor,townBlocked,nearTown} from '../../src/world/plaza/new-town.ts'
+import {span,rise} from '../../src/world/travel/journey.ts'
+import {interior,interiorClear,entrance} from '../../src/world/shops/shop-interiors.ts'
+import {tradingFloor} from '../../src/render/shops/exchange-hall.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
 
 test('exchange masonry joins the gable on all three enclosed sides within the existing lot',()=>{
  const world=new Scene();world.scale.set(span,rise,span)

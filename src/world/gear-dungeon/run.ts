@@ -1,4 +1,4 @@
-import type {IslandId} from '../islands.ts'
+import type {IslandId} from '../land/islands.ts'
 import {dungeon,type NodeId,type Response} from './routes.ts'
 export type DungeonRun={worldId:string,island:IslandId,members:readonly string[],revision:number,positions:Readonly<Record<string,NodeId>>,solved:readonly NodeId[],discoveries:readonly NodeId[],cue:number,complete:boolean}
 type Input={worldId:string,actor:string,revision:number}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright'
-import {islandCalendar} from '../src/world/life-calendar.js'
+import {islandCalendar} from '../src/world/quests/life-calendar.js'
 const dir='.local-only/life-calendar-review'
 await mkdir(dir,{recursive:true})
 const html=await readFile('dist/index.html','utf8'),bundle=await readFile('private/game.txt','utf8')

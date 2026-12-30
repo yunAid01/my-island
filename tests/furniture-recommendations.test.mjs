@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {furnishings,buyFurniture} from '../src/world/furniture.ts'
-import {furnitureRecommendations,furnitureShopDay} from '../src/world/furniture-recommendations.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {furnishings,buyFurniture} from '../src/world/furniture/furniture.ts'
+import {furnitureRecommendations,furnitureShopDay} from '../src/world/furniture/furniture-recommendations.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 
 test('same six recommendations for both accounts until 06:00 KST, then rotate',()=>{
  const before=Date.parse('2026-12-24T20:59:59.999Z'),after=before+1

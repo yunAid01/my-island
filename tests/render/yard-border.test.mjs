@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {span,rise} from '../../src/world/harbor.ts'
-import {yardCell} from '../../src/world/yard.ts'
-import {yardBorder} from '../../src/render/yard-border.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
+import {yardCell} from '../../src/world/homes/yard.ts'
+import {yardBorder} from '../../src/render/homes/yard-border.ts'
 test('the grass edge and daisies leave a clear grid and an open door',()=>{
  const home=new T.Scene()
  home.scale.set(span,rise,span)

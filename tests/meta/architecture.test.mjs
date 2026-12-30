@@ -78,11 +78,17 @@ test('world game rules do not import render, server, third-party or browser depe
 
 test('refactored domain modules stay readable and original coordinators cannot regrow',()=>{
  const project=fileURLToPath(new URL('../../',import.meta.url))
- const budgets={'src/main.ts':710,'src/render/theme-park.ts':620,'src/render/workshop.ts':610,
-  'src/render/isle-map.ts':12,'src/render/voyage-vistas.ts':12,'src/render/player-clothes.ts':12}
+ const budgets={'src/main.ts':710,'src/render/theme-park/theme-park.ts':620,'src/render/workshop/workshop.ts':610,
+  'src/render/isle-map.ts':12,'src/render/player-clothes.ts':12}
  const size=file=>readFileSync(file,'utf8').trimEnd().split(/\r?\n/).length
  for(const [file,maximum] of Object.entries(budgets))assert.ok(size(resolve(project,file))<=maximum,file+' exceeded its refactor budget; split responsibilities')
  for(const domain of ['src/app','src/render/isle-map','src/render/voyage-vistas','src/render/player-clothes','src/render/theme-park','src/render/workshop']){
-  for(const file of sources(resolve(project,domain)))assert.ok(size(file)<=350,relative(project,file)+' exceeds modular source budget')
+  for(const file of sources(resolve(project,domain)))if(!(relative(project,file) in budgets))assert.ok(size(file)<=350,relative(project,file)+' exceeds modular source budget')
  }
+})
+
+test('new files go into a domain folder, not loose into src/render or src/world',()=>{
+ const loose=area=>readdirSync(new URL('../../src/'+area+'/',import.meta.url),{withFileTypes:true}).filter(e=>e.isFile()&&/\.(ts|js)$/.test(e.name)&&!e.name.endsWith('.d.ts')).map(e=>e.name)
+ assert.ok(loose('render').length<=4,'src/render: '+loose('render').join(' '))
+ assert.ok(loose('world').length<=5,'src/world: '+loose('world').join(' '))
 })

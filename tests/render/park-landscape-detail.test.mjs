@@ -2,11 +2,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Matrix4,Vector3} from 'three'
-import {parkGardens} from '../../src/render/park-gardens.ts'
-import {parkClear,parkGoal} from '../../src/world/theme-park.ts'
-import {parkPaving} from '../../src/render/park-paths.ts'
-import {parkAttendants} from '../../src/world/park-social.ts'
-import {route} from '../../src/world/footpath.ts'
+import {parkGardens} from '../../src/render/park/park-gardens.ts'
+import {parkClear,parkGoal} from '../../src/world/park/theme-park.ts'
+import {parkPaving} from '../../src/render/park/park-paths.ts'
+import {parkAttendants} from '../../src/world/park/park-social.ts'
+import {route} from '../../src/world/land/footpath.ts'
 
 const scene=new Scene()
 parkGardens(scene)

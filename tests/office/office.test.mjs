@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement,duration,rice} from '../../src/world/settlement.ts'
+import {settlement,duration,rice} from '../../src/world/land/settlement.ts'
 import {stockRows,formula,orders,refusal,states} from '../../src/world/office/ledger.ts'
 import {plainRows,plainHeads} from '../../src/world/office/plain.ts'
 import {workQueue} from '../../src/world/office/queue.ts'

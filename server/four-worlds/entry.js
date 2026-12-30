@@ -4,7 +4,7 @@ import {accountPasswordMatches,validAccountPassword} from '../account-preview-pa
 import {gameFile} from '../game-file.js'
 import {saveKey} from '../profile-token.js'
 import {issueVisit} from '../visit-ticket.js'
-import {fourWorlds} from '../../src/world/four-worlds.js'
+import {fourWorlds} from '../../src/world/accounts/four-worlds.js'
 import {noteEntry,noteFailure} from '../admin/note.js'
 import {fourRpc,transact} from './store.js'
 import {firstSave} from './save.js'

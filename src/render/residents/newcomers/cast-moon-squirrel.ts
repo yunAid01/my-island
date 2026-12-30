@@ -1,5 +1,5 @@
 import {shade,soft,type Newcomer} from './kit.ts'
-import {skin} from '../../folk-spec.ts'
+import {skin} from '../../people/folk-spec.ts'
 const night=0x34406f,lilac=0xb3a5e0,silver=0xd5d9e6,gold=0xf4cf62
 export const moon:readonly Newcomer[]=[
  {name:'초승',build:{top:lilac,bottom:0x8f80c4,shoe:0x5f5494,style:'toga',legs:'bare',pose:'free',girth:.94,head:[.92,1.03],sleeve:skin},

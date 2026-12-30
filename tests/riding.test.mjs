@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {lean,motion,seats} from '../src/world/riding.ts'
-import {ids} from '../src/world/terrain.ts'
+import {lean,motion,seats} from '../src/world/park/riding.ts'
+import {ids} from '../src/world/land/terrain.ts'
 test('a coordinated turn banks toward the curve and stays bounded',()=>{
  const q=motion(16,'ice')
  assert.ok(q.bank>0&&q.bank<.45)

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {meadowView,meadowPanel,expansionSeconds} from '../../src/render/meadow.ts'
-import {bedSites,railSites,turnRail,tend} from '../../src/world/meadow.ts'
-import {settlement} from '../../src/world/settlement.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {meadowView,meadowPanel,expansionSeconds} from '../../src/render/farming/meadow.ts'
+import {bedSites,railSites,turnRail,tend} from '../../src/world/farming/meadow.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 
 test('east site clears in phases with a moving grader before the survey pins are visible',()=>{
  const scene=new Scene(),s=settlement(null),draw=meadowView(scene)

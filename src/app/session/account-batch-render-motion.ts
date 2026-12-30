@@ -1,9 +1,9 @@
 // Preview-only controller; public pose must come from accepted checkpoint.
 import {batchedMovement,movementSlotMs,type BatchMovementPort,type VisualFoot} from '../network/account-batched-movement.ts'
-import {accountHomePass,staticAccountWalk} from '../../world/account-home-movement.ts'
-import {accountHousePass} from '../../world/account-home-navigation.ts'
+import {accountHomePass,staticAccountWalk} from '../../world/accounts/account-home-movement.ts'
+import {accountHousePass} from '../../world/accounts/account-home-navigation.ts'
 import type {AccountWorld} from '../../world/residents/club/world-roster.ts'
-import {walkingGround} from '../../world/journey.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
 import type {PublicBody} from '../network/world-presence-client.ts'
 type Away={region:'lava',pass:typeof accountHomePass}
 const pose=(p:VisualFoot):PublicBody=>({zone:p.region==='lava'?'lava':'home',seed:0,x:p.x,y:p.y,z:p.z,yaw:p.yaw,wave:false,action:'',age:0})

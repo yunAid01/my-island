@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {spanFor} from '../src/world/scale.ts'
-import {span,ground} from '../src/world/journey.ts'
-import {harbor} from '../src/world/harbor.ts'
-import {pond} from '../src/world/waters.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {spanFor} from '../src/world/land/scale.ts'
+import {span,ground} from '../src/world/travel/journey.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {pond} from '../src/world/waterpark/waters.ts'
 
 test('the eight expeditions cover twice the area at unchanged avatar and home scale',()=>{
  assert.equal(spanFor('home'),2*Math.sqrt(10))

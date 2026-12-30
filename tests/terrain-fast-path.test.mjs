@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {basins,depthAt,ratio} from '../src/world/basins.ts'
-import {districtPlots,districtGrade} from '../src/world/harbor-district.ts'
-import {drySoil,homePath,habitatPlacement} from '../src/world/placement.ts'
+import {basins,depthAt,ratio} from '../src/world/land/basins.ts'
+import {districtPlots,districtGrade} from '../src/world/harbor/harbor-district.ts'
+import {drySoil,homePath,habitatPlacement} from '../src/world/plaza/placement.ts'
 
 test('basin bounding prune preserves the exact rim for every basin',()=>{
  for(const b of basins)for(let a=0;a<Math.PI*2;a+=.014)for(const scale of [.85,.99,1,1.05,1.15,1.8]){

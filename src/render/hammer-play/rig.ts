@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {HammerAct} from '../../world/toy-hammer.ts'
+import type {HammerAct} from '../../world/monsters/toy-hammer.ts'
 import {crushPose} from './crush.ts'
 import {dizzyStars,malletModel,pangEffects} from './models.ts'
 import {hammerSound} from './sound.ts'

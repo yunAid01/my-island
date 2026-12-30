@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {railLoop,railStops,railCrossings} from '../../../../src/world/island-rail/route.ts'
-import {homeHeight} from '../../../../src/world/home.ts'
-import {span} from '../../../../src/world/harbor.ts'
+import {homeHeight} from '../../../../src/world/homes/home.ts'
+import {span} from '../../../../src/world/harbor/harbor.ts'
 import {railAt,railLength,railNear} from '../../../../src/world/island-rail/line.ts'
 import {railScale} from '../../../../src/world/island-rail/size.ts'
 import {stops,trackAt} from '../../../../src/world/island-rail/stops.ts'
-import {depthAt} from '../../../../src/world/basins.ts'
+import {depthAt} from '../../../../src/world/land/basins.ts'
 
 const gap=([x,z])=>Math.min(...railLoop.map(([a,b])=>Math.hypot(a-x,b-z)))
 test('the loop closes on itself with even steps and bends a coach can follow',()=>{

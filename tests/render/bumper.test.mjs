@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Scene} from 'three'
-import {bumper} from '../../src/render/bumper.ts'
-import {friend} from '../../src/render/friends.ts'
+import {bumper} from '../../src/render/vehicles/bumper.ts'
+import {friend} from '../../src/render/people/friends.ts'
 
 test('rink fits its footprint, mounts a real rider and releases them without duplicating cars',()=>{
  const outside=new Scene(),island=new Group(),actor=friend(outside,false)

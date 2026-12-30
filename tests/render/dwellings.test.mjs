@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Vector3} from 'three'
-import {ids} from '../../src/world/terrain.ts'
-import {dwelling} from '../../src/render/dwellings.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {dwelling} from '../../src/render/homes/dwellings.ts'
 
 test('every expedition home meets its landing, fits the lot and has a distinct roofline',()=>{
  const profiles=new Set()

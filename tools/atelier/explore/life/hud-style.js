@@ -1,5 +1,5 @@
 // Dress for everything to do on an island, in the same cream paper and mint as the rest of the walk.
-import { coinPhoto } from '../../../../src/render/collectible-photo-data.ts';
+import { coinPhoto } from '../../../../src/render/icons/collectible-photo-data.ts';
 
 export const css = `#explore .quests{position:absolute;left:12px;top:calc(68px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;max-width:min(270px,calc(100vw - 120px))}
 #explore .quests article{padding:9px 14px 10px;border-radius:16px;background:#fffaeaf0;color:#5f4636;box-shadow:0 3px 0 #d8c09699;font-size:13px;line-height:1.45;font-weight:700;word-break:keep-all}#explore .quests b{display:block;color:#2c7468;font-size:14.5px}#explore .quests article.ready{background:#ffefb8f5}#explore .quests span{display:flex;justify-content:space-between;gap:12px}#explore .quests span.ok{color:#8a9c7c;text-decoration:line-through}

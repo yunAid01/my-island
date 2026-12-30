@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {buildCommunityArt,type CommunityArtId} from '../render/community-art/index.ts'
-import {box} from '../render/toys.ts'
+import {box} from '../render/pets/toys.ts'
 import {constructionLift} from './local-construction-motion.ts'
 import {facility,scaffold} from '../render/construction-prototype/facilities.ts'
 import {itemModel} from '../render/construction-prototype/kit.ts'

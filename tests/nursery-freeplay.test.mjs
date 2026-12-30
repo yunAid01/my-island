@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {freePlay} from '../src/world/nursery-freeplay.ts'
-import {snowHeight,courseAt} from '../src/world/nursery-course.ts'
+import {freePlay} from '../src/world/homes/nursery-freeplay.ts'
+import {snowHeight,courseAt} from '../src/world/homes/nursery-course.ts'
 const gap=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)
 test('pup hops off to investigate snow, tows the empty sled up, and boards again',()=>{
  const sample=freePlay(42)

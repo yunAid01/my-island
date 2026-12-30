@@ -1,7 +1,7 @@
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {highlandLevel,northGuardConnectorPaths} from '../../world/homestead/highland.ts'
 import {browRails} from '../../world/homestead/hill-brow.ts'
-import {terrainMesh} from '../garden-terrain-sample.ts'
+import {terrainMesh} from '../land/garden-terrain-sample.ts'
 const stone=0xbb634b,cap=0xe9dcc2,wood=0xa46943,oak=0xc18b57,iron=0x5d645b
 // Use the triangulated terrain that actually reaches the screen. The
 // analytic bank can be several metres higher along the cut edge.

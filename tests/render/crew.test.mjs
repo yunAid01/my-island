@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {guestPass} from '../../src/render/crew.ts'
+import {guestPass} from '../../src/render/people/crew.ts'
 
 test('both owners can reveal the common guest password, guests cannot request it',async()=>{
  let calls=0

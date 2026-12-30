@@ -1,5 +1,5 @@
-import {basins,ratio} from '../basins.ts'
-import {walkingGround} from '../journey.ts'
+import {basins,ratio} from '../land/basins.ts'
+import {walkingGround} from '../travel/journey.ts'
 export type TrapWorld='dkrc'|'janghowon'|'healing'|'boksul'
 export const trapCapacity={dkrc:5,janghowon:4,healing:4,boksul:2} as const
 export type Spot={x:number,z:number}

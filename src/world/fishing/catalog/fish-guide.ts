@@ -1,5 +1,5 @@
-import type {CatchRow} from '../../bag.ts'
-import {names,ids} from '../../terrain.ts'
+import type {CatchRow} from '../../wardrobe/bag.ts'
+import {names,ids} from '../../land/terrain.ts'
 
 export const catchSize=(size:number,roll:number)=>Math.round(size*(.65+.8*roll))
 import {lavaFishSpec} from './lava-fish.ts'

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {platformScale,railScale} from '../../../world/island-rail/size.ts'
-import type {Joiner} from '../../house-kit.ts'
+import type {Joiner} from '../../parts/house-kit.ts'
 import {brass,darkOak,disc,hoop,iron,oak,panes,stone,stoneShade,turned,type Panes,railJoiner} from '../parts.ts'
 
 // Station space: x runs along the line, the platform edge is z 0 and the

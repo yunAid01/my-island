@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {shape,group} from '../toys.ts'
-import {bakePaint} from '../bake-paint.ts'
+import {shape,group} from '../pets/toys.ts'
+import {bakePaint} from '../parts/bake-paint.ts'
 export {T,group}
 export const cream=0xffefd4,wood=0xa96e48,dark=0x674c43,blue=0x6c9da6,sage=0x8ba477,soil=0xcfad85,stone=0xaeb7ad,brick=0xc88068,gold=0xf1c26d
 const cube=new T.BoxGeometry(1,1,1),tube=new T.CylinderGeometry(1,1,1,12),sphere=new T.SphereGeometry(1,16,8)

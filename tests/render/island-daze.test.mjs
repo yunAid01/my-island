@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Group,Vector3} from 'three'
 import {dazeSeconds,tossSeconds,trainDaze} from '../../src/render/island-wide/daze.ts'
-import {publicPose,readPose} from '../../src/world/pair.ts'
+import {publicPose,readPose} from '../../src/world/talk/pair.ts'
 
 test('a knock from the train carries you clear, dazes you for ten seconds and then wears off',()=>{
  const said=[],daze=trainDaze(text=>said.push(text)),p=new Vector3(0,0,0)

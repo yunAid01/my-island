@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {textured} from '../../material-grain.ts'
+import {textured} from '../../parts/material-grain.ts'
 
 // Measured neutral player 'home-outfit' and stride-boot in rig units.
 // Keep the shoulder line fixed; retarget the original clothing above and

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parkTrees,treeGoal,nearTree,readParkCuts,chopParkTree} from '../src/world/park-timber.ts'
-import {parkClear,parkGoal} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
-import {settlement,regrowth} from '../src/world/settlement.ts'
+import {parkTrees,treeGoal,nearTree,readParkCuts,chopParkTree} from '../src/world/park/park-timber.ts'
+import {parkClear,parkGoal} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {settlement,regrowth} from '../src/world/land/settlement.ts'
 
 test('all trees leave the paths free with a reachable woodcutting spot and all five ride gates clear',()=>{
  assert.ok(new Set(parkTrees.map(t=>t.kind)).size>=5)

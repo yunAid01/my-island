@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {harborTown} from '../../src/render/harbor-town/index.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 import {quayGround} from '../../src/world/harbor-town/quay.ts'
-import {townDoor} from '../../src/world/new-town.ts'
+import {townDoor} from '../../src/world/plaza/new-town.ts'
 
 test('actual native quay masonry can build before aquarium facade, dry continuous door footing and no duplication',()=>{
  const home=new T.Group();home.scale.set(span,rise,span);const harbor=harborTown(home)

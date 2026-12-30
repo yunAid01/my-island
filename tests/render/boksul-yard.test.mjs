@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Matrix4,Scene,Vector3} from 'three'
-import {boksulYard} from '../../src/render/boksul-yard.ts'
-import {yardCenter,nurseryReserved} from '../../src/world/boksul-yard.ts'
-import {span,rise} from '../../src/world/harbor.ts'
-import {life} from '../../src/render/life.ts'
-import {breeze} from '../../src/render/breeze.ts'
+import {boksulYard} from '../../src/render/homes/boksul-yard.ts'
+import {yardCenter,nurseryReserved} from '../../src/world/homes/boksul-yard.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {breeze} from '../../src/render/sky/breeze.ts'
 
 test('the kindergarten has world scale, a gabled school, toys, and unobstructed play space',()=>{
  const home=new Scene()

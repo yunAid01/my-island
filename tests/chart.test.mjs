@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {chart} from '../src/world/chart.ts'
-import {connections} from '../src/world/island-stories.ts'
-import {ids} from '../src/world/terrain.ts'
+import {chart} from '../src/world/travel/chart.ts'
+import {connections} from '../src/world/quests/island-stories.ts'
+import {ids} from '../src/world/land/terrain.ts'
 test('all islands have a place, opposite rivals face across home',()=>{
  assert.deepEqual(Object.keys(chart).sort(),[...ids].sort())
  for(const axis of ['x','y'])assert.equal((chart.ice[axis]+chart.lava[axis])/2,chart.home[axis])

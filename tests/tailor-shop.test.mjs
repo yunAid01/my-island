@@ -1,12 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {tailorCenter,tailorSpot,nearTailor,tailorBlocked,tailorReserved} from '../src/world/tailor-shop.ts'
-import {route} from '../src/world/footpath.ts'
-import {ground} from '../src/world/journey.ts'
-import {homeLots} from '../src/world/community.ts'
-import {nearStage,stageBlocked} from '../src/world/concert.ts'
-import {barbecueReserved,barbecueBlocked} from '../src/world/barbecue.ts'
-import {depthAt} from '../src/world/basins.ts'
+import {tailorCenter,tailorSpot,nearTailor,tailorBlocked,tailorReserved} from '../src/world/shops/tailor-shop.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {homeLots} from '../src/world/talk/community.ts'
+import {nearStage,stageBlocked} from '../src/world/plaza/concert.ts'
+import {barbecueReserved,barbecueBlocked} from '../src/world/plaza/barbecue.ts'
+import {depthAt} from '../src/world/land/basins.ts'
 
 test('the tailor has a protected entrance accessible from the plaza without crossing homes or picnic tables',()=>{
  const {x,z}=tailorCenter

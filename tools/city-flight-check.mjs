@@ -7,7 +7,7 @@ import {chromium} from 'playwright'
 // A local harness enters the real city controller/scene without logging in or
 // asking an actual account to play. The fixture exposes position read-only.
 const peek={name:'peek',setup(b){b.onLoad({filter:/render\/city-tour\.ts$/},async a=>({loader:'ts',contents:(await readFile(a.path,'utf8')).replace(' return {enter,',' return {place:(x:number,z:number)=>{point={x,z}},enter,')}))}}
-const result=await build({plugins:[peek],stdin:{contents:`import * as T from 'three';import {cityTour} from './src/render/city-tour.ts';
+const result=await build({plugins:[peek],stdin:{contents:`import * as T from 'three';import {cityTour} from './src/render/city/city-tour.ts';
 const renderer=new T.WebGLRenderer({antialias:false});renderer.setSize(innerWidth,innerHeight);document.getElementById('game').append(renderer.domElement);
 const tour=cityTour({role:()=>0,avatar:()=>undefined,wearing:()=>0,hat:()=>undefined,online:false,openChat:()=>{},reset:()=>{},leave:()=>{document.body.dataset.left='yes'}});
 window.cityTest=tour;let prev=performance.now();function frame(t){const dt=Math.min(.05,(t-prev)/1000);prev=t;tour.frame(renderer,dt,t/1000,[]);requestAnimationFrame(frame)}requestAnimationFrame(frame);tour.enter();`,resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'esm',platform:'browser',logLevel:'silent'})

@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {supportingCommunity,supportLocal} from '../../src/render/supporting-community.ts'
+import {supportingCommunity,supportLocal} from '../../src/render/people/supporting-community.ts'
 import {cast} from '../../src/render/residents/newcomers/cast.ts'
 import {newcomer} from '../../src/render/residents/newcomers/newcomer.ts'
 import {crowdReady} from '../../src/render/residents/newcomers/arrive.ts'
 import {newcomersDay} from '../../src/world/residents/newcomers/day.ts'
-import {supportingOffer} from '../../src/render/supporting-offer.ts'
-import {supportingRoster} from '../../src/world/supporting-residents.ts'
-import {talkReady} from '../../src/render/travel-talk-now.ts'
+import {supportingOffer} from '../../src/render/people/supporting-offer.ts'
+import {supportingRoster} from '../../src/world/talk/supporting-residents.ts'
+import {talkReady} from '../../src/render/travel/travel-talk-now.ts'
 const triangles=root=>{let n=0;root.traverse(o=>{if(o.isMesh)n+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});return n}
 test('all 48 original Claude newcomer rigs have bounded real geometry',()=>{
  let max=0

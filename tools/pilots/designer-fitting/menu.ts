@@ -1,5 +1,5 @@
-import {tailorMenu} from '../../../src/render/tailor-menu.ts'
-import {settlement} from '../../../src/world/settlement.ts'
+import {tailorMenu} from '../../../src/render/wardrobe/tailor-menu.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 const home=settlement(null);home.miles=1000
 let active=0,saves=0
 const menu=tailorMenu(null,()=>active,home,()=>{saves++;document.body.dataset.saves=String(saves);document.body.dataset.miles=String(home.miles)},()=>{})

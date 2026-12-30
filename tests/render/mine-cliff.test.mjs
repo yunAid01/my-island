@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {terrainMesh} from '../../src/render/garden-terrain-sample.ts'
+import {terrainMesh} from '../../src/render/land/garden-terrain-sample.ts'
 import {mineCrag} from '../../src/render/town-fronts/mine-crag.ts'
-import {ravine} from '../../src/render/home-ravine.ts'
+import {ravine} from '../../src/render/sea/home-ravine.ts'
 import {assertHomeRoute} from '../support/home-walk-fixture.mjs'
-import {districtLanes} from '../../src/world/harbor-district.ts'
-import {town,townBlocked,townDoor,nearTown} from '../../src/world/new-town.ts'
-import {walkingGround} from '../../src/world/journey.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {districtLanes} from '../../src/world/harbor/harbor-district.ts'
+import {town,townBlocked,townDoor,nearTown} from '../../src/world/plaza/new-town.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 
 test('mine mouth meets the waterfall bank at ground level, leaving the stair approach open',()=>{
  const s=town.mine,world=new T.Group(),banks=new T.Group();banks.scale.set(span,rise,span)

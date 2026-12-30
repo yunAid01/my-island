@@ -1,8 +1,8 @@
 import type {cityVisit} from './city-visit.ts'
-import type {LapId,PlayId} from '../world/station-lines.ts'
+import type {LapId,PlayId} from '../world/travel/station-lines.ts'
 import {shipClock} from '../world/cruise/ports.ts'
-import {frontPort} from '../world/port-names.ts'
-import {canBoardCity,stationClosedMessage,stationDoor} from '../world/city.ts'
+import {frontPort} from '../world/shops/port-names.ts'
+import {canBoardCity,stationClosedMessage,stationDoor} from '../world/city/city.ts'
 type StationActions={
  city:ReturnType<typeof cityVisit>
  baseReady:()=>boolean

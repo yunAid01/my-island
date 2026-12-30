@@ -2,9 +2,9 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Matrix4,Vector3} from 'three'
 import {gardenDesk,gardenWork,gardenDeskWork,gardenHelperWork} from '../../src/render/plaza-gardens/garden-work.ts'
-import {gardenHelpers,gardenRoom} from '../../src/world/plaza-gardens.ts'
-import {animalFigure} from '../../src/render/animal-crew.ts'
-import {joinLateAnimals} from '../../src/render/town-animals.ts'
+import {gardenHelpers,gardenRoom} from '../../src/world/plaza/plaza-gardens.ts'
+import {animalFigure} from '../../src/render/people/animal-crew.ts'
+import {joinLateAnimals} from '../../src/render/plaza/town-animals.ts'
 
 test('gardener work phase is deterministic and eases back to greetings',()=>{
  assert.equal(gardenWork(0),0);assert.equal(gardenWork(4),.5);assert.equal(gardenWork(6),1)

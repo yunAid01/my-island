@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids,names} from '../../src/world/terrain.ts'
-import {settle} from '../../src/world/community.ts'
-import {fieldMonster} from '../../src/world/field-monsters.ts'
-import {retreatStore} from '../../src/render/retreat-store.ts'
-import {guideLinks} from '../../src/render/insect-book.ts'
+import {ids,names} from '../../src/world/land/terrain.ts'
+import {settle} from '../../src/world/talk/community.ts'
+import {fieldMonster} from '../../src/world/monsters/field-monsters.ts'
+import {retreatStore} from '../../src/render/travel/retreat-store.ts'
+import {guideLinks} from '../../src/render/quests/insect-book.ts'
 import {islandPages} from '../../src/render/bestiary/pages.ts'
 
 test('도감 번호는 원정 8개 섬의 실제 몬스터 64종과 일대일로 대응한다',()=>{

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {ClerkId} from '../../../world/residents/family/clerks.ts'
-import type {Expressions} from '../../folk-rig.ts'
+import type {Expressions} from '../../people/folk-rig.ts'
 
 // The three family faces, line for line from the owner's drawings and in the
 // drawings' own pixels. `turn` sets a tilted head straight again.

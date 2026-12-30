@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {islandEvaluation,homeEvaluation} from '../src/world/life-evaluation.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {roomDefaults,roomTheme} from '../src/world/room-decor.ts'
-import {starterYard} from '../src/world/yard.ts'
+import {islandEvaluation,homeEvaluation} from '../src/world/quests/life-evaluation.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {roomDefaults,roomTheme} from '../src/world/homes/room-decor.ts'
+import {starterYard} from '../src/world/homes/yard.ts'
 
 test('island evaluation starts at one welcoming star and only saved activity earns criteria',()=>{
  const home=settlement(null)

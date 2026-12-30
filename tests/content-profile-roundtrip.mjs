@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import {settlement} from '../src/world/settlement.ts'
-import {fish} from '../src/world/fishing.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {fish} from '../src/world/fishing/catalog/fishing.ts'
 import {validProfile} from '../server/profile-state.js'
 
 export async function checkContentProfile({getToken,request,state}){

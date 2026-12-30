@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {batch,group} from '../../src/render/toys.ts'
+import {batch,group} from '../../src/render/pets/toys.ts'
 test('batching keeps the size and number of parts that were already instanced',()=>{
  const root=new T.Group(),rod=group(root,2,1,0),eyes=new T.InstancedMesh(new T.TorusGeometry(1,.2,4,8),new T.MeshBasicMaterial(),3)
  for(let i=0;i<3;i++)eyes.setMatrixAt(i,new T.Matrix4().makeScale(.03,.03,.03).setPosition(0,i,0))

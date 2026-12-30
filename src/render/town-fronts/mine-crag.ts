@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {block,carveOut,melt,sculpt,type Field} from '../soft-form.ts'
-import {mix} from '../animal-crew.ts'
+import {block,carveOut,melt,sculpt,type Field} from '../parts/soft-form.ts'
+import {mix} from '../people/animal-crew.ts'
 
 // The lintel and jambs are cut into the waterfall’s east wall.
 const stoneSkin=new T.MeshStandardMaterial({vertexColors:true,roughness:.93})

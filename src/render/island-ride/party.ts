@@ -1,15 +1,15 @@
 import * as T from 'three'
-import type {TravelPetVisitor} from '../../world/travel-pet-visitors.ts'
-import {friend} from '../friends.ts'
-import {guestStyle} from '../guest-style.ts'
-import {applyAvatar} from '../player-avatar.ts'
+import type {TravelPetVisitor} from '../../world/pets/travel-pet-visitors.ts'
+import {friend} from '../people/friends.ts'
+import {guestStyle} from '../people/guest-style.ts'
+import {applyAvatar} from '../people/player-avatar.ts'
 import {dressPlayer} from '../player-clothes.ts'
 import {travelBasics,type Act} from './basics.ts'
 import {letGo} from './let-go.ts'
-import {travelPetFollowers} from '../travel-pet-follow.ts'
-import type {FishingPose} from '../../world/pair.ts'
-import type {Snack} from '../../world/snack.ts'
-import {isWeapon,type Tool} from '../../world/equipment.ts'
+import {travelPetFollowers} from '../travel/travel-pet-follow.ts'
+import type {FishingPose} from '../../world/talk/pair.ts'
+import type {Snack} from '../../world/plaza/snack.ts'
+import {isWeapon,type Tool} from '../../world/forge/equipment.ts'
 
 export type Traveller={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,pets:()=>readonly TravelPetVisitor[],tool?:()=>Tool}
 /** What the traveller is busy with: fishing, swinging, eating, cheering or at the wheel. */

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {joiner,type Joiner} from '../house-kit.ts'
-import {litGlass} from '../window-glow.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import {litGlass} from '../parts/window-glow.ts'
 import {bricks} from './hall.ts'
 import {copper,cream,gold,navy,trim,warm} from './kit.ts'
 

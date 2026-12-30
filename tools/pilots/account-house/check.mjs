@@ -3,8 +3,8 @@ import {randomBytes,randomUUID} from 'node:crypto'
 import {passwordFixture} from '../account-private-entry/db.mjs'
 import {accountHousePilot} from '../../../server/account-house/adapter.mjs'
 import {accountHouseEditor} from '../../../server/account-house/editor.mjs'
-import {firstSpace} from '../../../src/world/furniture.ts'
-import {housePlan} from '../../../src/world/house-plan.ts'
+import {firstSpace} from '../../../src/world/furniture/furniture.ts'
+import {housePlan} from '../../../src/world/homes/house-plan.ts'
 import {accountProfileTransaction} from '../../../server/account-profile-store.js'
 const fixture=await passwordFixture(process.argv[2],{housePilot:true})
 const env={VERCEL_ENV:'preview',ISLAND_ACCOUNT_HOUSE_PILOT:'1'}

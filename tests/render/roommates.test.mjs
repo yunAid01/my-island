@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,PerspectiveCamera,Scene,Vector3} from 'three'
-import {roomCamera} from '../../src/render/room.ts'
-import {housePlan} from '../../src/world/house-plan.ts'
-import {cottagePlan} from '../../src/world/cottage-plan.ts'
-import {indoorPose,roommates} from '../../src/render/roommates.ts'
+import {roomCamera} from '../../src/render/room/room.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
+import {cottagePlan} from '../../src/world/residents/home/cottage-plan.ts'
+import {indoorPose,roommates} from '../../src/render/people/roommates.ts'
 
 function room(key='house:0'){
  const scene=new Scene(),actor=new Group(),camera=new PerspectiveCamera(46,.46,.1,90)

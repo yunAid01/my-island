@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Matrix4,Color,Vector3} from 'three'
-import {bed} from '../../../src/render/crops.ts'
-import {forms} from '../../../src/render/forms.ts'
+import {bed} from '../../../src/render/farming/crops.ts'
+import {forms} from '../../../src/render/parts/forms.ts'
 
 function fixture(i=0){
  const root=new Group()

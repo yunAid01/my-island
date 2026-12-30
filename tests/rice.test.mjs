@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {duration,perform,prices,settlement,stage} from '../src/world/settlement.ts'
-import {buySeeds,tend} from '../src/world/meadow.ts'
-import {supplies} from '../src/world/bag.ts'
+import {duration,perform,prices,settlement,stage} from '../src/world/land/settlement.ts'
+import {buySeeds,tend} from '../src/world/farming/meadow.ts'
+import {supplies} from '../src/world/wardrobe/bag.ts'
 import {validProfile} from '../server/profile-state.js'
-import {gardenSync} from '../src/render/garden-sync.ts'
-import {openProfile} from '../src/render/profile.ts'
+import {gardenSync} from '../src/render/farming/garden-sync.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 
 const valid=home=>validProfile({version:1,role:0,home,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1.6,yaw:0}},0)
 

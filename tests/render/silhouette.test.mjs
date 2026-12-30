@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,Box3} from 'three'
-import {satchel} from '../../src/render/satchel.ts'
-import {walker} from '../../src/render/walker.ts'
-import {ride} from '../../src/render/ride.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {satchel} from '../../src/render/hud/satchel.ts'
+import {walker} from '../../src/render/people/walker.ts'
+import {ride} from '../../src/render/vehicles/ride.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 test('both satchels have a fitted flap, anchor, strap and clasp',()=>{
  for(const park of [false,true]){
@@ -34,7 +34,7 @@ test('all rides have a pair of padded seats with separate handgrips',()=>{
  }
 })
 
-import {monster} from '../../src/render/monster.ts'
+import {monster} from '../../src/render/monsters/monster.ts'
 test('the eighteen monster torsos differ without their crests, colours or scales',()=>{
  const shapes=new Set()
  for(const id of ids)for(const variant of [0,1]){

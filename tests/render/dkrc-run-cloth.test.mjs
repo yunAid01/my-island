@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {runCloth} from '../../src/render/residents/club/run-cloth.ts'
-import {dkrcPlayerBannerMaterial,dkrcHandheldBannerMaterial} from '../../src/render/dkrc-banner.ts'
-import {dkrcMonoTexture} from '../../src/render/dkrc-mono-texture.ts'
+import {dkrcPlayerBannerMaterial,dkrcHandheldBannerMaterial} from '../../src/render/plaza/dkrc-banner.ts'
+import {dkrcMonoTexture} from '../../src/render/plaza/dkrc-mono-texture.ts'
 test('running cloth is pinned, continuous and deterministic, with a traveling free-edge wave and no folded self-crossing',()=>{
  const g=new T.PlaneGeometry(2.98,1.41,16,8),p=g.getAttribute('position'),uv=g.getAttribute('uv')
  const snapshot=(t,fold=1)=>{runCloth(g,2.98,1.41,.55,t,1,fold);return Array.from(p.array)}

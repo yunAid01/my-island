@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {rise,span} from '../../world/harbor.ts'
-import {homeHeight} from '../../world/home.ts'
-import {surfaceLift,tideUniform} from '../surf.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
+import {homeHeight} from '../../world/homes/home.ts'
+import {surfaceLift,tideUniform} from '../sea/surf.ts'
 
 type Pile=readonly [x:number,z:number,radius:number]
 export function pileWash(root:T.Object3D,piles:Pile[],time:{value:number}){

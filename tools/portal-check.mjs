@@ -42,17 +42,17 @@ export async function checkPortal(browser,out='.'){
  const layout=(await readFile('web/index.html','utf8')).split('<script>')[0]+'</body></html>'
  const built=await build({stdin:{contents:`
  import * as T from 'three'
- import {retreatPanel} from './src/render/retreat-panel.ts'
- import {retreatStore} from './src/render/retreat-store.ts'
- import {retreatSites} from './src/world/retreat-sites.ts'
- import {forgeSite} from './src/world/forge-site.ts'
- import {settlement} from './src/world/settlement.ts'
- import {retreatState} from './src/world/retreat.ts'
- import {forgeRecipe} from './src/world/rare-weapons.ts'
- import {logBook} from './src/world/forage.ts'
- import {ground,rise,span} from './src/world/journey.ts'
- import {landscape} from './src/render/land.ts'
- import {friend} from './src/render/friends.ts'
+ import {retreatPanel} from './src/render/travel/retreat-panel.ts'
+ import {retreatStore} from './src/render/travel/retreat-store.ts'
+ import {retreatSites} from './src/world/travel/retreat-sites.ts'
+ import {forgeSite} from './src/world/forge/forge-site.ts'
+ import {settlement} from './src/world/land/settlement.ts'
+ import {retreatState} from './src/world/travel/retreat.ts'
+ import {forgeRecipe} from './src/world/forge/rare-weapons.ts'
+ import {logBook} from './src/world/nature/forage.ts'
+ import {ground,rise,span} from './src/world/travel/journey.ts'
+ import {landscape} from './src/render/land/land.ts'
+ import {friend} from './src/render/people/friends.ts'
  window.boot=(id)=>{
   const seed=17
   document.getElementById('login').hidden=true

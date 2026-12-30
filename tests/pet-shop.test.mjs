@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {buyCharm,equipCharm,visibleCharms} from '../src/world/pet-shop.ts'
-import {validPetRack} from '../src/world/new-town-save.js'
+import {buyCharm,equipCharm,visibleCharms} from '../src/world/pets/pet-shop.ts'
+import {validPetRack} from '../src/world/plaza/new-town-save.js'
 test('buying an accessory unlocks it once, moves it between owned pets, never touches old wardrobe',()=>{
  const wallet={miles:500,petRack:{owned:[1],trails:[0],wearing:{dragon:1},trail:0}}
  assert.equal(buyCharm(wallet,46),true)

@@ -1,13 +1,13 @@
 import * as T from 'three'
 import {greenLanes,jetty,outside} from '../../../world/homestead/harbor-green.ts'
 import {longShoreGap} from '../../../world/homestead/long-shore.ts'
-import {homeHeight} from '../../../world/home.ts'
-import {rise,span} from '../../../world/harbor.ts'
+import {homeHeight} from '../../../world/homes/home.ts'
+import {rise,span} from '../../../world/harbor/harbor.ts'
 import {lamps} from '../../grand-station/kit.ts'
-import {joiner,type Joiner} from '../../house-kit.ts'
-import {wallSign} from '../../shop-room.ts'
-import {atelierMesh} from '../../atelier.ts'
-import {batch,group} from '../../toys.ts'
+import {joiner,type Joiner} from '../../parts/house-kit.ts'
+import {wallSign} from '../../shops/shop-room.ts'
+import {atelierMesh} from '../../atelier/atelier.ts'
+import {batch,group} from '../../pets/toys.ts'
 
 const oak=0xb9814f,white=0xfff8ec,stones=[0xe6dcc8,0xd2c6b2,0xb9ad9c,0xcbbfae]
 const floor=(x:number,z:number)=>homeHeight(x/span,z/span)*rise

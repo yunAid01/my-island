@@ -1,16 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {hillHamletHomes,hillHamletMode,selectHillHamlet,hillHousePlan,hillHamletConflicts,hillHamletSolid,hillResidentVisible,hamletLanes,hillFarm} from '../src/world/residents/club/hill-hamlet.ts'
-import {mainHomes} from '../src/world/main-homes.ts'
+import {mainHomes} from '../src/world/homes/main-homes.ts'
 import {clubHomes,currentClubHomes,clubBlocked,nearClubHome} from '../src/world/residents/club/homes.ts'
 import {clubAt,clubStay} from '../src/world/residents/club/days.ts'
-import {cottageKey} from '../src/world/indoor-presence.ts'
-import {townBlocked} from '../src/world/new-town.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {cottageKey} from '../src/world/homes/indoor-presence.ts'
+import {townBlocked} from '../src/world/plaza/new-town.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 import {wanderPass} from '../src/world/residents/life/resident-ground.ts'
 import {residentCanRest} from '../src/world/residents/life/resident-rail.ts'
-import {route} from '../src/world/footpath.ts'
-import {selectGuestStorage,storageKey} from '../src/render/island-storage.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {selectGuestStorage,storageKey} from '../src/render/online/island-storage.ts'
 test('local solo layout flag isolates save storage, existing player houses and NPC identities unchanged by default',()=>{
  assert.equal(hillHamletMode(),0)
  const before=structuredClone(mainHomes)

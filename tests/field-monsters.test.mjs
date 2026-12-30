@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {settle} from '../src/world/community.ts'
-import {fieldMonster,fieldFooting} from '../src/world/field-monsters.ts'
-import {ground} from '../src/world/journey.ts'
-import {fieldSpawns} from '../src/world/field-spawns.ts'
-import {islandTrees} from '../src/world/island-trees.ts'
-import {spanFor} from '../src/world/scale.ts'
-import {harbor} from '../src/world/harbor.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {settle} from '../src/world/talk/community.ts'
+import {fieldMonster,fieldFooting} from '../src/world/monsters/field-monsters.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {fieldSpawns} from '../src/world/monsters/field-spawns.ts'
+import {islandTrees} from '../src/world/land/island-trees.ts'
+import {spanFor} from '../src/world/land/scale.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
 
 test('each expedition has three encounter variants and multiple size and health tiers without adding monsters',()=>{
  for(const id of ids){

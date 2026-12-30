@@ -1,4 +1,4 @@
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {brass,cream,darkOak,iron,oak,turned,type Panes} from '../island-rail/parts.ts'
 
 type Point=[number,number,number]

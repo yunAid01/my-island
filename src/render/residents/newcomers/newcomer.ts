@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import {folkRig} from '../../folk-rig.ts'
+import {folkRig} from '../../people/folk-rig.ts'
 import {newFace} from './face.ts'
 import {kit,type Newcomer} from './kit.ts'
 

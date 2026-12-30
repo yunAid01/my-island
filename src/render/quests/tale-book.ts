@@ -1,0 +1,225 @@
+import {bookShell} from './tale-book-shell.ts'
+import {chronicleProgress} from '../../world/quests/island-chronicle.ts'
+import {islandAfterword} from '../../world/quests/island-afterword.ts'
+import {chapters,epilogue,finale,notebooks,seaNotes,summary,type Clue} from '../../world/quests/island-tale.ts'
+import {connections} from '../../world/quests/island-stories.ts'
+import {friends,bond,friendLine,progress,stages} from '../../world/homes/lanterns.ts'
+import {taleStore,type Festival} from './tale-store.ts'
+
+import {taleBookCss} from './tale-book-style.ts'
+import {supperBook} from '../supper/arrive.ts'
+import {landmarkJournal} from './landmark-journal.ts'
+import {landmarkEpisodes,type LandmarkEpisode} from '../../world/quests/landmark-episodes.ts'
+import {landmarkLayers,landmarkMystery} from '../../world/quests/landmark-layers.ts'
+
+type Offer={text:string,run:()=>void}
+export function taleBook(active:()=>number,reset:()=>void,ctx:Festival){
+ const notes=taleStore(active,undefined,ctx),landmarks=landmarkJournal(active)
+ const style=document.createElement('style')
+ style.textContent=taleBookCss
+ const panel=document.createElement('dialog')
+ panel.id='islandTale'
+ panel.setAttribute('aria-labelledby','taleTitle')
+ panel.innerHTML=bookShell
+ document.head.append(style)
+ document.body.append(panel)
+ const get=(selector:string)=>panel.querySelector<HTMLElement>(selector)!
+ const tabs=get('.tabs'),pages=get('.pages'),actions=get('.choices')
+ const supper=supperBook(panel,active,ctx,notes,landmarks)
+ get('.heading button').onclick=()=>panel.close()
+ panel.onclose=reset
+ function button(parent:HTMLElement,label:string,run:()=>void,primary=false){
+  const el=document.createElement('button')
+  el.textContent=label
+  el.onclick=run
+  if(primary)el.className='primary'
+  parent.append(el)
+  return el
+ }
+ function article(title:string,line?:string,reply?:string){
+  const item=document.createElement('article')
+  if(line){
+   const who=document.createElement('b')
+   who.textContent=title
+   item.append(who)
+   for(const sentence of [line,reply])if(sentence){
+    const text=document.createElement('p')
+    text.textContent=sentence
+    item.append(text)
+   }
+  }else{
+   item.className='unheard'
+   item.textContent=title+' · 아직 듣지 못한 이야기'
+  }
+  pages.append(item)
+ }
+ function show(clue?:Clue,offer?:Offer,episode?:LandmarkEpisode){
+  reset()
+  supper.reset()
+  const notesHere=notes.read()
+  const {islands,total,ending,epilogue:bonus}=summary(notesHere)
+  const heard=(v:Clue)=>notesHere.heard.includes(v.key)
+  const find=(id:string)=>notebooks.find(c=>c.id===id)!
+  const speaker=(v:Clue)=>v.role?v.who+' · '+v.role:v.who
+  get('.totals').textContent='섬 '+islands+'/7   ·   주민 '+total+'/28'
+  get('.device').textContent=notes.temporary()?'저장할 수 없어 이번 접속 동안만 기록해.':''
+  get('.hint').textContent=notesHere.oldLetter!=='none'&&islands<7?'전에 열었던 편지는 그대로 간직했어. 달나라섬에서 새 이야기를 들어 봐.':
+   bonus?'편지 뒷면도 읽어 봐!':
+   ending?'주민 28명의 이야기를 모두 들으면 편지 뒷면을 읽을 수 있어.':
+   '탐험 기록은 차곡차곡 쌓여. 꾸익섬에 돌아와 등불을 켜면 보상을 받을 수 있어.'
+  function pair(left:string,right:string,title:string,paper:string,ink:string){
+   const row=document.createElement('div'),label=document.createElement('b')
+   row.className='pair'
+   row.style.setProperty('--paper',paper)
+   row.style.setProperty('--ink',ink)
+   label.textContent=title
+   row.append(label)
+   function add(id:string){
+    const chapter=find(id)
+    button(row,chapter.name+(chapter.clues.some(heard)?' ✓':''),()=>view(id))
+   }
+   add(left)
+   row.append('↔');add(right)
+   pages.append(row)
+  }
+  function view(page:string){
+   pages.replaceChildren()
+   actions.replaceChildren()
+   tabs.hidden=page==='talk'
+   for(const el of tabs.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.island===page))
+   if(page==='landmarks'){
+    article('발견한 명소 '+landmarks.read().length+'/9','현장에서 이야기를 읽으면 이 기기의 명소 기록에 남아요. 주민 퀘스트와는 별개예요.')
+    for(const entry of Object.values(landmarkEpisodes)){
+     if(landmarks.read().includes(entry.id))button(pages,entry.name+' · '+entry.title,()=>view('landmark:'+entry.id))
+     else article(entry.name,undefined)
+    }
+   }else if(page.startsWith('landmark:')){
+    const entry=Object.values(landmarkEpisodes).find(e=>page==='landmark:'+e.id)
+    if(entry&&landmarks.read().includes(entry.id)){
+     article(entry.name+' · '+entry.title,entry.inscription,entry.story)
+     supper.link(entry.id)
+     for(const beat of landmarkLayers(entry.id,notesHere.heard))article(beat.title,beat.text??beat.hint)
+     if(entry.id==='home'){
+      const mystery=landmarkMystery(notesHere.heard)
+      if(mystery.final&&landmarks.finalSeen())article(mystery.final.title,mystery.final.text,mystery.final.reply)
+      else if(mystery.complete)article('연결된 기억 4/4','꾸익섬 광장 나무에 돌아가 마지막 이야기를 읽어 보세요.')
+      else article('연결된 기억 '+mystery.connections+'/4','여덟 섬의 주민 이야기를 듣고 연결된 후일담을 마치면 마지막 장이 열려요.')
+     }
+     article('잠시 생각해 보기',entry.reflection)
+    }
+    else article('아직 방문하지 않은 명소예요.',undefined)
+    get('.device').textContent=landmarks.temporary()?'저장하지 못해 이번 접속 동안만 기록됩니다.':'이 기기에만 저장되는 명소 기록입니다.'
+    button(actions,'명소 기록으로',()=>view('landmarks'))
+   }else if(page==='talk'&&clue){
+    article(find(clue.id).name+' · '+speaker(clue),clue.line,clue.reply)
+    supper.link(clue.id,clue.key)
+    const after=islandAfterword(clue,notesHere.heard)
+    if(after)article('다시 만난 뒤 · '+speaker(clue),after)
+    const story=chronicleProgress(clue.id,notesHere.heard)
+    button(actions,'섬의 기억 · '+(story.acts.filter(a=>a.part).length+(story.coda?1:0))+'/4장',()=>view(clue.id))
+    if(offer)button(actions,offer.text,()=>{panel.close();offer.run()},true)
+   }else{
+    const j=notes.journey(),step=j.step
+    if(page==='home'){
+     const {stage,goals,ready}=progress(j)
+     if(stage){
+      article('등불 '+(step+1)+' / '+stages.length+'  ·  '+stage.title,stage.lead)
+      for(const {label,target,value} of goals){
+       const row=document.createElement('div')
+       row.style.cssText='display:flex;justify-content:space-between;padding:6px 10px;font-size:14px;font-weight:700'
+       row.style.color=value===target?'#267355':'#83552d'
+       const count=document.createElement('span')
+       count.textContent=value+' / '+target
+       row.append((value===target?'✓ ':'○ ')+label,count)
+       pages.append(row)
+      }
+      const claim=button(actions,ready&&ctx.where()!=='home'?'꾸익섬에서 불 켜기':'등불 켜기  ·  +'+stage.miles+'마일',()=>{
+       const done=notes.claim(step)
+       if(!done){get('.device').textContent='저장 상태를 확인하고 수첩을 다시 열어 줘.';return}
+       pages.replaceChildren();actions.replaceChildren()
+       article(done.title+'  ·  +'+done.miles+'마일',done.result)
+       if(j.tale.ending&&j.step===stages.length)article('광장에 도착한 편지',finale)
+       if(notes.temporary())get('.device').textContent='이번 접속 동안만 기록해.'
+       button(actions,j.step===stages.length?'축제 보러 가기':'다음 이야기',()=>{
+        if(j.step===stages.length){panel.close();ctx.celebrate()}else view('home')
+       },true)
+      },ready)
+      claim.disabled=!ready||ctx.where()!=='home'||!!ctx.profile?.locked()
+      if(claim.disabled)claim.style.opacity='.7'
+     }else{
+      article('아홉 개의 등불을 모두 켰어!',stages.at(-1)!.result)
+      if(ctx.where()==='home')button(actions,'축제 다시 보기',()=>{panel.close();ctx.celebrate()})
+     }
+    }else if(page==='friends'){
+     article('마음을 여는 세 가지 방법','인사, 차 한 잔, 쿠키 한 입마다 하트가 하나씩 쌓여. 서로 다른 추억을 둘 이상 모아 봐.')
+     for(const [i,[id,name]] of friends.entries()){
+      const mask=j.bonds[i]!,n=bond(j,id)
+      const list=['인사','차','쿠키'].map((action,bit)=>((mask&(1<<bit))?'✓ ':'○ ')+action).join('  ·  ')
+      article(name+'   '+'♥'.repeat(n)+'♡'.repeat(3-n),list,friendLine(j,id))
+     }
+    }else if(page==='album'){
+     if(!step)article('축제 앨범','첫 등불을 켜면 친구들과의 추억이 여기에 남아.')
+     for(const s of stages.slice(0,step).reverse())article(s.title,s.result)
+    }else if(page==='end'&&ending){
+     article('거목에 남긴 편지',finale)
+     if(bonus)article('편지 뒷면',epilogue)
+    }else if(page==='links'){
+     pair(...connections[0],'#e7e5f8','#51478c')
+     pair(...connections[1],'#deefdb','#256446')
+     pair(...connections[2],'#f8dfd3','#914929')
+     pair('squirrel','deep','도토리 악보를 찾아서','#f5e5c8','#71431c')
+     button(actions,'심해섬 별책 · '+seaNotes.clues.filter(heard).length+'/4',()=>view('deep'))
+    }else{
+     const chapter=find(page),intro=document.createElement('p')
+     intro.className='intro'
+     intro.textContent=chapter.intro
+     pages.append(intro)
+     supper.link(chapter.id)
+     const story=chronicleProgress(chapter.id,notesHere.heard)
+     const heading=document.createElement('h3')
+     heading.textContent='섬의 기억 · '+(story.acts.filter(a=>a.part).length+(story.coda?1:0))+'/4장'
+     heading.style.cssText='color:#326759;margin:15px 3px 8px;font-size:16px'
+     pages.append(heading)
+     for(const [i,act] of story.acts.entries()){
+      if(act.part)article(act.part.title,act.part.text)
+      else article('제'+(i+1)+'장 · 주민 '+act.required+'명 만나기',undefined)
+     }
+     if(story.coda)article(story.coda.title,story.coda.text)
+     else article('후일담 · 두 섬의 기억 (이 섬 주민 4명, '+find(story.partner).name+' 주민 2명)',undefined)
+     for(const entry of chapter.clues)article(speaker(entry),heard(entry)?entry.line:undefined,entry.reply)
+     if(story.coda){
+      const heading=document.createElement('h3');heading.textContent='다시 만난 주민들의 이야기'
+      heading.style.cssText='color:#326759;margin:20px 3px 8px;font-size:16px';pages.append(heading)
+      for(const entry of chapter.clues){const line=islandAfterword(entry,notesHere.heard);if(line)article(speaker(entry),line)}
+     }
+    }
+    if(clue)button(actions,'대화로 돌아가기',()=>view('talk'))
+   }
+   if(ending&&page!=='end')button(actions,bonus?'편지와 후일담':'마지막 편지',()=>view('end'),true)
+   panel.scrollTop=0
+  }
+  const nav=get('nav')
+  nav.replaceChildren()
+  get('.links').onclick=()=>view('links')
+  for(const c of chapters){
+   const tab=button(nav,c.name,()=>view(c.id))
+   tab.dataset.island=c.id
+   const number=document.createElement('span')
+   number.textContent=c.clues.filter(heard).length+'/4'
+   tab.append(number)
+  }
+  for(const id of ['home','friends','album','landmarks'])get('[data-island='+id+']').onclick=()=>view(id)
+  view(episode?'landmark:'+episode.id:clue?'talk':'home')
+  if(episode?.id==='home'&&ctx.where()==='home'&&supper.ready())supper.atTree()
+  panel.showModal()
+ }
+ function talk(clue:Clue,offer?:Offer){
+  notes.listen(clue)
+  show(clue,offer)
+ }
+ return {talk,landmark:(episode:LandmarkEpisode)=>{
+  landmarks.discover(episode)
+  if(episode.id==='home'&&ctx.where()==='home'&&landmarkMystery(notes.read().heard).complete)landmarks.revealFinal()
+  show(undefined,undefined,episode)
+ },landmarkFinalReady:()=>supper.ready()||!landmarks.finalSeen()&&landmarkMystery(notes.read().heard).complete,landmarkHeard:(episode:LandmarkEpisode)=>landmarks.read().includes(episode.id),heard:(clue:Clue)=>notes.read().heard.includes(clue.key),heardKeys:()=>notes.read().heard,step:()=>notes.journey().step,meet:notes.meet,harvest:notes.harvest,browse:()=>show(),open:()=>panel.open}
+}

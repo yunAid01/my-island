@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {strategySession,patience,pace} from '../../../../src/world/strategy/session.ts'
-import {publicPose,readPose} from '../../../../src/world/pair.ts'
+import {publicPose,readPose} from '../../../../src/world/talk/pair.ts'
 import {passing} from '../../../../src/world/strategy/types.ts'
 
 let time=1e12

@@ -1,4 +1,4 @@
-import {turnCueCss} from '../../turn-cue.ts'
+import {turnCueCss} from '../../talk/turn-cue.ts'
 // While a round is on, the whole dialog is the table and the controls float on
 // it. Shared by every card room so they look and behave alike.
 export const tableRoomCss=(id:string)=>`

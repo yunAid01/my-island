@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {change,chart,headlines,listings,minute,mostAffordable,noShares,opening,portfolio,price,quote,trade} from '../src/world/stock-market.ts'
-import {shareKinds,shareLimit,validShares} from '../src/world/new-town-save.js'
+import {change,chart,headlines,listings,minute,mostAffordable,noShares,opening,portfolio,price,quote,trade} from '../src/world/shops/stock-market.ts'
+import {shareKinds,shareLimit,validShares} from '../src/world/plaza/new-town-save.js'
 const now=Date.parse('2026-12-25T05:20:30Z'),hour=60*minute
 test('thirty made-up companies, each with its own name and at least two stories',()=>{
  assert.equal(listings.length,shareKinds)

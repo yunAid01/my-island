@@ -2,8 +2,8 @@ import * as T from 'three'
 import {fish} from '../../world/fishing/catalog/fishing.ts'
 import {pickedProduce} from '../farming/crops.ts'
 import {fishStage,sideView} from '../fishing/catalog/fish-stage.ts'
-import {menuPhoto} from '../menu-photo.ts'
-import {previewStage} from '../preview-stage.ts'
+import {menuPhoto} from '../icons/menu-photo.ts'
+import {previewStage} from '../draw/preview-stage.ts'
 import {photograph} from './barrel-photo.ts'
 
 const taken=new Map<string,string>()

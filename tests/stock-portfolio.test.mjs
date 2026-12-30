@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {change,holdingMetrics,portfolioMetrics,portfolio,price,quote,trade} from '../src/world/stock-market.ts'
+import {change,holdingMetrics,portfolioMetrics,portfolio,price,quote,trade} from '../src/world/shops/stock-market.ts'
 const t=Date.parse('2026-12-25T05:20:30Z'),later=t+24*60*60*1000
 test('selected holding shows fee-inclusive cost basis, value and unrealized return separately from daily movement',()=>{
  const s={miles:10000},q=quote(s,0,3,t),q2=quote(s,0,2,later)

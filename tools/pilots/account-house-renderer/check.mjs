@@ -7,8 +7,8 @@ import {passwordFixture} from '../account-private-entry/db.mjs'
 import {localPrivateEntry} from '../account-private-entry/server.mjs'
 import {accountHousePilot} from '../../../server/account-house/adapter.mjs'
 import {accountHouseEditor} from '../../../server/account-house/editor.mjs'
-import {housePlan} from '../../../src/world/house-plan.ts'
-import {firstSpace} from '../../../src/world/furniture.ts'
+import {housePlan} from '../../../src/world/homes/house-plan.ts'
+import {firstSpace} from '../../../src/world/furniture/furniture.ts'
 if(process.env.VERCEL_ENV==='production')throw Error('Local only')
 const fixture=await passwordFixture(process.argv[2],{housePilot:true}),env={VERCEL_ENV:'preview',ISLAND_ACCOUNT_HOUSE_PILOT:'1'}
 const editor=accountHouseEditor({verify:fixture.verify,rpc:fixture.rpc,env}),view=accountHousePilot({verify:fixture.verify,rpc:fixture.houseRpc,key:randomBytes(32).toString('hex'),env})

@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
-import {insects,bugAt,catchBug,donateBug,readyAfter,nearBug} from '../src/world/insects.ts'
-import {readPose,publicPose} from '../src/world/pair.ts'
-import {ground} from '../src/world/journey.ts'
-import {forageSites,homeReserved} from '../src/world/forage.ts'
+import {insects,bugAt,catchBug,donateBug,readyAfter,nearBug} from '../src/world/nature/insects.ts'
+import {readPose,publicPose} from '../src/world/talk/pair.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {forageSites,homeReserved} from '../src/world/nature/forage.ts'
 
 test('walk-up spots lead to six distinct, reachable bugs at every wing phase',()=>{
  const s=settlement(null)

@@ -1,6 +1,6 @@
 import {distantView} from '../distant-view.ts'
 import * as T from 'three'
-import {isCover} from '../walker-window.ts'
+import {isCover} from '../people/walker-window.ts'
 import {copied,lookOfPaint,partable,shapeVersion,smallShape} from './family.ts'
 import {partPool,type PartPool} from './pool.ts'
 

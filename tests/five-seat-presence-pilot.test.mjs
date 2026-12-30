@@ -5,10 +5,10 @@ import {worlds,membership} from '../tools/pilots/account-admission/catalog.mjs'
 import {issueSyntheticSession,verifySyntheticSession} from '../tools/pilots/account-admission/session.mjs'
 import {syntheticPresence,presenceLeaseMs,presencePoseMs,syntheticPoseTraffic} from '../tools/pilots/account-admission/presence.mjs'
 import {readPublicBody} from '../tools/pilots/account-admission/public-pose.mjs'
-import {isRole,readPose} from '../src/world/pair.ts'
+import {isRole,readPose} from '../src/world/talk/pair.ts'
 import {validWorldSeat,verifyWorldSession} from '../server/world-membership.js'
 import {verifyProfile} from '../server/profile-token.js'
-import {cityEntry} from '../src/world/city.ts'
+import {cityEntry} from '../src/world/city/city.ts'
 const pose=(x=2)=>({zone:'home',seed:0,x,y:0,z:4,yaw:0,wave:false,action:'',age:0})
 function fixture(){
  const signing=randomBytes(32)

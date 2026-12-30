@@ -6,7 +6,7 @@ import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {commonFarm} from '../server/common-farm-transaction.js'
 import {pack,unpack} from '../server/village-rows.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {tendFree} from '../src/world/farming/free-farm.ts'
 
 // Use already installed local-only WASM via argument; never add deploy dependencies.

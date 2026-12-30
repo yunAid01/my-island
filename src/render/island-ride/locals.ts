@@ -1,6 +1,6 @@
 import {localsOn,type Local} from '../../world/far-isles/locals.ts'
 import {converse} from '../../world/far-isles/talk.ts'
-import type {IsleId} from '../../world/station-lines.ts'
+import type {IsleId} from '../../world/travel/station-lines.ts'
 import {figures,type Figure} from './figures.ts'
 import {letGo} from './let-go.ts'
 

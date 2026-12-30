@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {buyParkPass,leavePark} from './travel-pass.mjs'
-import {avatarRoster} from '../src/render/avatar-roster.ts'
+import {avatarRoster} from '../src/render/people/avatar-roster.ts'
 
 export async function checkNewActivities(page,width){
   // Watching ends by itself after 14 seconds. On a slow software GPU the

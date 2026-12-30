@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {yardBook} from '../src/render/yard-book.ts'
-import {starterYard,yardCell} from '../src/world/yard.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {openProfile} from '../src/render/profile.ts'
+import {yardBook} from '../src/render/homes/yard-book.ts'
+import {starterYard,yardCell} from '../src/world/homes/yard.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {validProfile} from '../server/profile-state.js'
 
 test('local resources and two personal layouts round trip in one homestead without leaking local fields into a profile',async()=>{

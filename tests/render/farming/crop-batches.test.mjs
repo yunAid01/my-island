@@ -4,7 +4,7 @@ import {Matrix4,Scene,Vector3} from 'three'
 import {homeSites} from '../../../src/world/homestead/sites.ts'
 import {savedIn} from '../../../src/world/homestead/isle-frame.ts'
 import {canTill} from '../../../src/world/farming/free-farm.ts'
-import {settlement} from '../../../src/world/settlement.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 import {freeFarmView} from '../../../src/render/farming/free-farm-view.ts'
 
 const h=homeSites[0],bare=settlement(null),cells=[]

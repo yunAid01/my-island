@@ -1,7 +1,7 @@
 // Four seats around one shared monster, with replies that can be lost.
-import {huntSync} from '../../src/render/hunt-sync.ts'
-import {openProfile} from '../../src/render/profile.ts'
-import {settlement} from '../../src/world/settlement.ts'
+import {huntSync} from '../../src/render/monsters/hunt-sync.ts'
+import {openProfile} from '../../src/render/online/profile.ts'
+import {settlement} from '../../src/world/land/settlement.ts'
 import {monsterCatalog,locatedMonster} from '../../server/shared-monster-catalog.mjs'
 export const region='lava',seed=0,slot=monsterCatalog(region,seed).find(m=>m.hp===12).slot,maximum=12,now0=Date.now()
 export const position=()=>{const m=locatedMonster(region,seed,slot,now0);return {x:m.x,z:m.z,yaw:0}}

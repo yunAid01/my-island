@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../src/world/settlement.ts'
-import {ground} from '../src/world/journey.ts'
-import {route} from '../src/world/footpath.ts'
-import {bedSites,railSites,turnRail,railBlocks,tend,buySeeds,validMeadow,eastOpen,expandFarm,expansionCost} from '../src/world/meadow.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {bedSites,railSites,turnRail,railBlocks,tend,buySeeds,validMeadow,eastOpen,expandFarm,expansionCost} from '../src/world/farming/meadow.ts'
 import {validProfile} from '../server/profile-state.js'
 
 test('the west meadow is free, the east charges once and existing farms stay unlocked',()=>{

@@ -1,8 +1,8 @@
 import type {Shape} from './profiles.ts'
-import type {Sculpture} from '../monster-sculpt.ts'
-import {vane} from '../monster-vane.ts'
-import {ivory,ink,sides} from '../monster-species.ts'
-import {hide} from '../monster-hide.ts'
+import type {Sculpture} from '../monsters/monster-sculpt.ts'
+import {vane} from '../monsters/monster-vane.ts'
+import {ivory,ink,sides} from '../monsters/monster-species.ts'
+import {hide} from '../monsters/monster-hide.ts'
 import * as T from 'three'
 
 const {sin,cos,PI}=Math

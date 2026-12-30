@@ -2,11 +2,11 @@ import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
 import {copyFile,mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises'
 import {brotliCompressSync,brotliDecompressSync,constants} from 'node:zlib'
-import {lineOpen} from '../src/world/station-lines.ts'
+import {lineOpen} from '../src/world/travel/station-lines.ts'
 
 // The far islands' look-around pages and packed models, laid out for api/islands.js.
 // They stay in private/ like the game: only an admitted player can fetch them.
-// Closed islands (src/world/station-lines.ts) keep their sources and are not packed.
+// Closed islands (src/world/travel/station-lines.ts) keep their sources and are not packed.
 export const visits=['dankook','kkuber-land','future-city']
 export const openVisits=visits.filter(lineOpen)
 const replyLimit=4_400_000

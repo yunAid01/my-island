@@ -1,4 +1,4 @@
-import {span} from '../scale.ts'
+import {span} from '../land/scale.ts'
 
 // The great lighthouse stands on its own stone island beside the sea end of the
 // pier. Boats leave straight out from the pier and the moon train crosses just

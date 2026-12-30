@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {workJournal} from '../../src/render/work-journal.ts'
-import {toolTiles} from '../../src/render/tool-menu.ts'
+import {workJournal} from '../../src/render/quests/work-journal.ts'
+import {toolTiles} from '../../src/render/hud/tool-menu.ts'
 
 test('the journal installs once before the game builds the tool menu and inventory', t=>{
  const sheets=[]

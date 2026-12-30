@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {parts,triangles} from '../../src/render/pet-meshes.ts'
+import {parts,triangles} from '../../src/render/pets/pet-meshes.ts'
 
 const sha=b=>createHash('sha256').update(b).digest('hex')
 test('pet topology, ids and millimetre coordinates retain the original values',()=>{

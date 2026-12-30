@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readPark,parkClear,parkGoal,concessions,buySnack} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
-import {validSnack} from '../src/world/snack.ts'
+import {readPark,parkClear,parkGoal,concessions,buySnack} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {validSnack} from '../src/world/plaza/snack.ts'
 
 test('expanded gardens connect both coasts and the rear promenade to each activity',()=>{
  const goals=[{x:0,z:13},...[0,1,2,3,4,6,7,8].map(parkGoal),{x:36,z:-31},{x:-36,z:-31}]

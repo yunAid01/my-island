@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {fieldDuel} from '../src/world/field-duel.ts'
-import {ids} from '../src/world/terrain.ts'
-import {inMark} from '../src/world/attack-marks.ts'
+import {fieldDuel} from '../src/world/monsters/field-duel.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {inMark} from '../src/world/monsters/attack-marks.ts'
 
 function first(id,level){
  const g=fieldDuel(id,'sword',level)

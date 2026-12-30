@@ -1,4 +1,4 @@
-import type {Pose} from '../pair.ts'
+import type {Pose} from '../talk/pair.ts'
 import {thinker,type Level} from './computer.ts'
 import {begin,legal,play,replay,type Match} from './match.ts'
 import {readMoves,writeMoves,type StrategyPacket} from './packet.ts'

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {hauntedSite,hauntDuration,hauntView} from '../src/world/park-haunt.ts'
-import {parkClear,parkGoal} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
+import {hauntedSite,hauntDuration,hauntView} from '../src/world/park/park-haunt.ts'
+import {parkClear,parkGoal} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
 test('haunted entrance is reachable and building interior is not walkable on outer map',()=>{
  assert.equal(parkClear(hauntedSite.x,hauntedSite.z),false)
  const goal=parkGoal(13)

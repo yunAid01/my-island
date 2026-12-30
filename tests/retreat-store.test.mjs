@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {retreatStore} from '../src/render/retreat-store.ts'
-import {openProfile} from '../src/render/profile.ts'
+import {retreatStore} from '../src/render/travel/retreat-store.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {validProfile} from '../server/profile-state.js'
-import {settlement} from '../src/world/settlement.ts'
-import {retreatState} from '../src/world/retreat.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {retreatState} from '../src/world/travel/retreat.ts'
 function memory(){
  const db=new Map()
  return {getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)}

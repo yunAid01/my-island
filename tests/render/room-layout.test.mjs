@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
-import {housePlan} from '../../src/world/house-plan.ts'
-import {roomDefaults} from '../../src/world/room-decor.ts'
-import {roomLayout} from '../../src/render/room-layout.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
+import {roomDefaults} from '../../src/world/homes/room-decor.ts'
+import {roomLayout} from '../../src/render/room/room-layout.ts'
 
 test('rooms expand with intact ornaments, floor, and cumulative furniture',()=>{
  for(let i=0;i<=3;i++){

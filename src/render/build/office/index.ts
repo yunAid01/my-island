@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {ground} from '../../../world/journey.ts'
-import {span,rise} from '../../../world/harbor.ts'
+import {ground} from '../../../world/travel/journey.ts'
+import {span,rise} from '../../../world/harbor/harbor.ts'
 import {foreman,officeSite,officeYard} from '../../../world/build/office.ts'
-import {animalFigure,sculptAhead} from '../../animal-crew.ts'
-import {contactShade} from '../../daylight.ts'
+import {animalFigure,sculptAhead} from '../../people/animal-crew.ts'
+import {contactShade} from '../../sky/daylight.ts'
 import {railJoiner} from '../../island-rail/parts.ts'
-import {group} from '../../toys.ts'
+import {group} from '../../pets/toys.ts'
 import {helmet,jibModel,loadModel,officeModel,yardModel} from './model.ts'
 
 const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))

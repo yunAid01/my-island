@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {span,rise} from '../../world/harbor.ts'
+import {span,rise} from '../../world/harbor/harbor.ts'
 import {fruitTrees,orchardSites,orchardStart,treeStage,type Orchard} from '../../world/farming/orchard.ts'
 import {farmContact} from '../../world/farming/farm-motion.ts'
-import {group,shape,oval,box,batch} from '../toys.ts'
-import {treeFall} from '../settlement-view.ts'
+import {group,shape,oval,box,batch} from '../pets/toys.ts'
+import {treeFall} from '../homes/settlement-view.ts'
 
 import {fruitTree} from '../trees/fruits.ts'
 import {treePaint} from './tree-finish.ts'

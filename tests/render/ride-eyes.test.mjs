@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,Vector3,PerspectiveCamera} from 'three'
-import {parkRide} from '../../src/render/park-rides.ts'
-import {parkFrontier} from '../../src/render/park-frontier.ts'
-import {rideEyes,turnLook} from '../../src/render/ride-eyes.ts'
+import {parkRide} from '../../src/render/park/park-rides.ts'
+import {parkFrontier} from '../../src/render/park/park-frontier.ts'
+import {rideEyes,turnLook} from '../../src/render/vehicles/ride-eyes.ts'
 const check=(kind,ride,advance)=>{
  for(let i=0;i<80;i++){
   advance(i*.12)

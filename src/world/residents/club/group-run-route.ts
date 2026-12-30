@@ -1,6 +1,6 @@
-import {routing} from '../../footpath.ts'
+import {routing} from '../../land/footpath.ts'
 import {finish,type Slow} from '../../slow-work.ts'
-import {walkingGround} from '../../journey.ts'
+import {walkingGround} from '../../travel/journey.ts'
 import {gap,wanderPass,type Point,type Path} from '../life/resident-ground.ts'
 import {residentCanRest,residentRailPass} from '../life/resident-rail.ts'
 import {hillYard} from './hill-hamlet.ts'

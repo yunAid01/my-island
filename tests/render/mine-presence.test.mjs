@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,PerspectiveCamera,Scene} from 'three'
-import {roommates,indoorPose} from '../../src/render/roommates.ts'
-import {publicPose,readPose} from '../../src/world/pair.ts'
-import {validRoomKey,sameRoom} from '../../src/world/indoor-presence.ts'
-import {advanceMineSwing,validMineMotion,mineFrom,mineUntil} from '../../src/world/mine-motion.ts'
-import {emptyBag,breakVein,veinReady} from '../../src/world/mine.ts'
-import {noShares,trade,price} from '../../src/world/stock-market.ts'
+import {roommates,indoorPose} from '../../src/render/people/roommates.ts'
+import {publicPose,readPose} from '../../src/world/talk/pair.ts'
+import {validRoomKey,sameRoom} from '../../src/world/homes/indoor-presence.ts'
+import {advanceMineSwing,validMineMotion,mineFrom,mineUntil} from '../../src/world/forge/mine-motion.ts'
+import {emptyBag,breakVein,veinReady} from '../../src/world/forge/mine.ts'
+import {noShares,trade,price} from '../../src/world/shops/stock-market.ts'
 const pose=(role,room,action='',age=0)=>({role,room,zone:'room',seed:0,x:role*2,y:0,z:0,yaw:0,wave:false,action,age})
 const packet=p=>JSON.parse(JSON.stringify(publicPose(p)))
 test('each of four roles shares identical new room identities, but cannot send forged mining phases elsewhere',()=>{

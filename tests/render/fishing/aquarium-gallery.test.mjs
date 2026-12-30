@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {tankDesign,tankKey,cycleDesign,choices} from '../../../src/world/aquarium-design.ts'
-import {oceanGallery} from '../../../src/render/aquarium-gallery.ts'
-import {fish} from '../../../src/world/fishing.ts'
+import {tankDesign,tankKey,cycleDesign,choices} from '../../../src/world/fishing/aquarium/aquarium-design.ts'
+import {oceanGallery} from '../../../src/render/fishing/aquarium/aquarium-gallery.ts'
+import {fish} from '../../../src/world/fishing/catalog/fishing.ts'
 
 test('each aquarium owner keeps independent, bounded decor choices even after a malformed restore',()=>{
  const defaults=tankDesign(null)

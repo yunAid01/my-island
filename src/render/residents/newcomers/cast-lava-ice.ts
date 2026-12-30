@@ -1,5 +1,5 @@
 import {shade,soft,type Newcomer} from './kit.ts'
-import {skin} from '../../folk-spec.ts'
+import {skin} from '../../people/folk-spec.ts'
 const char=0x3a3034,ember=0xe8552f,coal=0x2b2428
 export const lava:readonly Newcomer[]=[
  {name:'화롱',build:{top:0xf2743a,bottom:0xb8372c,shoe:0x6b2a28,style:'dress',legs:'socks',pose:'free',girth:.92,tall:.84,head:[1.08,.95]},

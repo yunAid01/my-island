@@ -1,16 +1,16 @@
 import * as T from 'three'
 import {currentAllHomes,type HomeId} from '../../../world/residents/club/homes.ts'
 import {archWindow,lamps} from '../../grand-station/kit.ts'
-import {slope,type Joiner} from '../../house-kit.ts'
+import {slope,type Joiner} from '../../parts/house-kit.ts'
 import {placed} from '../../market-square/index.ts'
-import {wallSign} from '../../shop-room.ts'
-import {litGlass} from '../../window-glow.ts'
+import {wallSign} from '../../shops/shop-room.ts'
+import {litGlass} from '../../parts/window-glow.ts'
 
 import {friendHouses} from '../couple/houses.ts'
 import {seoyeonHouse} from './seoyeon-house.ts'
 import {hillHome,hillHamletMode} from '../../../world/residents/club/hill-hamlet.ts'
 import {highlandLevel} from '../../../world/homestead/highland.ts'
-import {rise} from '../../../world/harbor.ts'
+import {rise} from '../../../world/harbor/harbor.ts'
 import {hillTaeyoungHouse,hillHamletGround} from './hill-hamlet-view.ts'
 
 const white=0xfff8ec,glow=0xffe6ae

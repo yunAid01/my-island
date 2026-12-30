@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {shops,storeBlocked,marketLane} from '../src/world/high-street.ts'
-import {tailorCenter,tailorSpot,tailorBlocked} from '../src/world/tailor-shop.ts'
-import {town} from '../src/world/new-town.ts'
-import {homePath} from '../src/world/placement.ts'
-import {inPlaza} from '../src/world/plaza.ts'
+import {shops,storeBlocked,marketLane} from '../src/world/plaza/high-street.ts'
+import {tailorCenter,tailorSpot,tailorBlocked} from '../src/world/shops/tailor-shop.ts'
+import {town} from '../src/world/plaza/new-town.ts'
+import {homePath} from '../src/world/plaza/placement.ts'
+import {inPlaza} from '../src/world/plaza/plaza.ts'
 import {campfireBlocked} from '../src/world/homestead/campfire.ts'
-import {ground} from '../src/world/journey.ts'
-import {nearStage,stageBlocked} from '../src/world/concert.ts'
-import {nearMeadow} from '../src/world/meadow.ts'
-import {nearOrchard} from '../src/world/orchard.ts'
-import {route} from '../src/world/footpath.ts'
-import {freeGround} from '../src/world/village-decor.ts'
-import {nurseryLayout,nurseryBlocked,yardCenter} from '../src/world/boksul-yard.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {nearStage,stageBlocked} from '../src/world/plaza/concert.ts'
+import {nearMeadow} from '../src/world/farming/meadow.ts'
+import {nearOrchard} from '../src/world/farming/orchard.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {freeGround} from '../src/world/plaza/village-decor.ts'
+import {nurseryLayout,nurseryBlocked,yardCenter} from '../src/world/homes/boksul-yard.ts'
 
 test('the shops stand in one row along the shopping street, and the market lane stays open',()=>{
  const sites=[shops[0],tailorCenter,shops[1],town.pets]
@@ -41,8 +41,8 @@ test('nursery has separate safety pads and an open central arrival path',()=>{
 })
 
 test('the tackle shop stands on level dry land clear of the market and opens onto the lane',async()=>{
- const {fishingStoreSite:s,fishingStoreDoor:d,fishingStoreReserved,fishingStoreBlocked}=await import('../src/world/fishing-store.ts')
- const {homeReserved}=await import('../src/world/forage.ts')
+ const {fishingStoreSite:s,fishingStoreDoor:d,fishingStoreReserved,fishingStoreBlocked}=await import('../src/world/fishing/market/fishing-store.ts')
+ const {homeReserved}=await import('../src/world/nature/forage.ts')
  for(let x=s.x-2;x<=s.x+2;x++)for(let z=s.z-2;z<=s.z+2;z++){
   assert.ok(Math.abs(ground('home',0,x,z))<.03)
   assert.ok(!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!nearOrchard(x,z)&&!nearMeadow(x,z))

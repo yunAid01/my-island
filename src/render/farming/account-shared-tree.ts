@@ -1,4 +1,4 @@
-import {accountSharedTree} from '../../world/account-resource-site.ts'
+import {accountSharedTree} from '../../world/accounts/account-resource-site.ts'
 import type {homeStand} from '../timber/stand.ts'
 // The one shared tree of the account preview stands among the island's own.
 export function accountSharedTreeView(stand:ReturnType<typeof homeStand>){

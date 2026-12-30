@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3,Vector3} from 'three'
-import {ids} from '../../src/world/terrain.ts'
-import {ground,span,rise} from '../../src/world/journey.ts'
-import {skylineBlocked,skylineSite} from '../../src/world/skyline.ts'
-import {skyline} from '../../src/render/skyline.ts'
+import {ids} from '../../src/world/land/terrain.ts'
+import {ground,span,rise} from '../../src/world/travel/journey.ts'
+import {skylineBlocked,skylineSite} from '../../src/world/sky/skyline.ts'
+import {skyline} from '../../src/render/sky/skyline.ts'
 import {mapGuides} from '../../src/render/isle-map.ts'
-import {autoWalk} from '../../src/render/autowalk.ts'
+import {autoWalk} from '../../src/render/hud/autowalk.ts'
 
 test('each landmark sits on its map marker with an embedded base and a distinct, animated silhouette',()=>{
  const scene=new Group(),forms=new Set()
@@ -68,7 +68,7 @@ test('walking to the map marker routes around the back wall to the front terrace
 })
 
 test('the monument reveals a walker behind it only during an island visit',async()=>{
- const {sight}=await import('../../src/render/sight.ts')
+ const {sight}=await import('../../src/render/hud/sight.ts')
  const scene=new Group(),actors=[new Group(),new Group()]
  skyline(scene,'sky',0)
  const monument=scene.getObjectByName(skylineSite('sky',0).name)

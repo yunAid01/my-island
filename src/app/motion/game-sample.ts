@@ -1,6 +1,6 @@
 import type { Game } from '../../world/social/game-pose.ts'
 import { dashWinner,dashClaimKey,observedTags,ownerOf,petAt,type Follower,type Player } from '../../world/social/pet-dash.ts'
-import { enabled } from '../../render/toy-hammer.ts'
+import { enabled } from '../../render/pets/toy-hammer.ts'
 import type { islandGames } from './island-games.ts'
 export function gameSample(ctx:Parameters<typeof islandGames>[0],local:(Game|undefined)[],people:Player[],pets:Follower[],tagged:Set<string>,time:()=>number){
  const {actors,active}=ctx

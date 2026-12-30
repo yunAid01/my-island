@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
-import {fish,record} from '../../src/world/fishing.ts'
-import {mainHomes} from '../../src/world/main-homes.ts'
-import {housePlan} from '../../src/world/house-plan.ts'
-import {homeTankView} from '../../src/render/home-tank-view.ts'
-import {aquariumInfo,tankSnapshot,otherHouseAquarium} from '../../src/render/home-aquarium.ts'
-import {transferTank} from '../../src/world/home-tank.ts'
+import {fish,record} from '../../src/world/fishing/catalog/fishing.ts'
+import {mainHomes} from '../../src/world/homes/main-homes.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
+import {homeTankView} from '../../src/render/homes/home-tank-view.ts'
+import {aquariumInfo,tankSnapshot,otherHouseAquarium} from '../../src/render/homes/home-aquarium.ts'
+import {transferTank} from '../../src/world/homes/home-tank.ts'
 const name=fish[0].name,second=fish[1].name
 test('only the authenticated role can mutate its own aquarium; visitor sees the claimed live display without write access',()=>{
  for(const owner of [0,1,2,3]){const p={state:{role:owner%2,fish:{}},ready:()=>true,locked:()=>false};record(p.state.fish,name,20);assert.ok(transferTank(p.state,'deposit',name));assert.deepEqual(tankSnapshot(p),[name]);assert.deepEqual(aquariumInfo(owner,owner,p),{tank:[name],editable:true});

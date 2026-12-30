@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ground} from '../src/world/journey.ts'
+import {ground} from '../src/world/travel/journey.ts'
 import {highlandBlocked,highlandLanes,highlandLevel,stairs} from '../src/world/homestead/highland.ts'
 import {crossing} from '../src/world/homestead/lighthouse.ts'
-import {nearStation,stationBlocked,stationDoor} from '../src/world/city.ts'
-import {townBlocked} from '../src/world/new-town.ts'
+import {nearStation,stationBlocked,stationDoor} from '../src/world/city/city.ts'
+import {townBlocked} from '../src/world/plaza/new-town.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 
 test('one can stroll from the road up the stairs, past the terminal and over the sea bridge',()=>{

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {tableSession,finish,jumps} from '../../../../src/world/fair-table.ts'
-import {readPose,publicPose} from '../../../../src/world/pair.ts'
+import {tableSession,finish,jumps} from '../../../../src/world/fair/fair-table.ts'
+import {readPose,publicPose} from '../../../../src/world/talk/pair.ts'
 
 let time=0
 const now=()=>time

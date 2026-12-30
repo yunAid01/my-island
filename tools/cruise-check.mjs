@@ -4,9 +4,9 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {setWestStationLayout} from '../src/world/city.ts'
+import {setWestStationLayout} from '../src/world/city/city.ts'
 import {callAt,shipAt} from '../src/world/cruise/timetable.ts'
-import {interior} from '../src/world/shop-interiors.ts'
+import {interior} from '../src/world/shops/shop-interiors.ts'
 import {waitingAt} from '../src/world/cruise/ports.ts'
 // The ships round the island in the real game: choose at 언덕항구, wait on the
 // pier, sail, get off at 리스항구, wait there and sail home. Run `npm run build` first.

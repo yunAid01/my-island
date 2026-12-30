@@ -3,10 +3,10 @@ import {passwordFixture} from '../account-private-entry/db.mjs'
 import {accountCheckpointAuthority} from '../../../server/account-movement/checkpoint-authority.mjs'
 import {joinAccountProfile,accountWireSlot} from '../../../server/account-profile-fields.js'
 import {batchedMovement} from '../../../src/app/network/account-batched-movement.ts'
-import {accountHousePass} from '../../../src/world/account-home-navigation.ts'
+import {accountHousePass} from '../../../src/world/accounts/account-home-navigation.ts'
 import {worldHousePlan} from '../../../src/world/residents/club/world-roster.ts'
 import {worlds} from '../account-admission/catalog.mjs'
-import {bufferedRoute} from '../../../src/world/footpath.ts'
+import {bufferedRoute} from '../../../src/world/land/footpath.ts'
 import {walk} from '../../../server/account-movement/ground.mjs'
 const f=await passwordFixture(process.argv[2],{checkpointPilot:true})
 let now=Date.now(),tickets=[]

@@ -1,13 +1,13 @@
 import type * as T from 'three'
 import {emotionLabel,emotions,type Emotion} from '../../world/reactions/reaction.ts'
-import {petNames} from '../../world/pet-looks.ts'
-import {isPlay,playNames,type Play} from '../../world/play.ts'
-import {dances,isDance} from '../../world/dance.ts'
-import {travelPetSlot,type TravelPetVisitor} from '../../world/travel-pet-visitors.ts'
-import type {friend} from '../friends.ts'
-import {menuPhoto,photoFill,type MenuPhoto} from '../menu-photo.ts'
+import {petNames} from '../../world/pets/pet-looks.ts'
+import {isPlay,playNames,type Play} from '../../world/fair/play.ts'
+import {dances,isDance} from '../../world/quests/dance.ts'
+import {travelPetSlot,type TravelPetVisitor} from '../../world/pets/travel-pet-visitors.ts'
+import type {friend} from '../people/friends.ts'
+import {menuPhoto,photoFill,type MenuPhoto} from '../icons/menu-photo.ts'
 import {startLocalReaction,supportsLocalReaction} from '../reactions/local-reaction.ts'
-import {enabled} from '../toy-hammer.ts'
+import {enabled} from '../pets/toy-hammer.ts'
 
 /** What the traveller is up to on the island: a toy or the hammer and for how long, and the pet in their arms. */
 export type Act={game:Play|'',age:number,carry:number}

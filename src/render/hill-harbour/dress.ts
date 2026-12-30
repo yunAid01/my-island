@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {harbourLamps,harbourTubs,harbourWalls} from '../../world/homestead/harbour-dress.js'
 import {highlandLevel as y} from '../../world/homestead/highland.ts'
-import {rise,span} from '../../world/harbor.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
 import {brick,cream,gold,lamps,lathe,navy,trim,warm} from '../grand-station/kit.ts'
-import {joiner,type Joiner} from '../house-kit.ts'
-import {group} from '../toys.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import {group} from '../pets/toys.ts'
 import {soot} from './masonry.ts'
 
 const petals=[0xff8fae,0xffd55f,0xfff6ec],tones=[brick,0xc05f47,0xd67a5c,soot]

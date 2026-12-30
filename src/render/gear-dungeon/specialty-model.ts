@@ -1,7 +1,7 @@
 import {detailedRod,detailedInsectNet,detailedPick} from './detailed-tools.ts'
 import {squareScoop} from './square-scoop.ts'
 import * as T from 'three'
-import {batch,box,group,shape} from '../toys.ts'
+import {batch,box,group,shape} from '../pets/toys.ts'
 import {gearModel} from './gear-model.ts'
 import {icon,jewel} from './motifs.ts'
 import {islandGear} from '../../world/gear-dungeon/gear.ts'

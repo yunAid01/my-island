@@ -1,5 +1,5 @@
 import {still,type Act} from '../pet-commands/acts.ts'
-import {nurseryLayout,yardCenter} from '../boksul-yard.ts'
+import {nurseryLayout,yardCenter} from '../homes/boksul-yard.ts'
 
 // What visiting pets do at the kindergarten: a train round the ball players,
 // then a row along the front that watches the ball and puts up its paws.

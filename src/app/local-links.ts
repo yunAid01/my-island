@@ -1,7 +1,7 @@
 import { type Context,type State } from './local-workshop-save.ts'
-import { seatRole } from '../render/island-storage.ts'
+import { seatRole } from '../render/online/island-storage.ts'
 import { cost } from '../world/construction/catalog.ts'
-import { linkSurvey,planPath,planFence,planBridge,bridgeFloor,type Point } from '../world/custom-links.ts'
+import { linkSurvey,planPath,planFence,planBridge,bridgeFloor,type Point } from '../world/vehicles/custom-links.ts'
 import { capePermission } from './local-content-state.ts'
 export function localLinks(c:Context,read:()=>State,save:(s:State)=>boolean,transact:(s:State,delta:ReturnType<typeof cost>,sign:number)=>boolean,onHome:()=>boolean,say:(msg:string)=>void,style:HTMLSelectElement,capeSurface:(zone:'route')=>{blocked:(x:number,z:number)=>boolean},rebuild:()=>void){
  let marks:Point[]=[]

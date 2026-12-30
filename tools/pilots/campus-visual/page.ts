@@ -3,7 +3,7 @@ import {masterplanHeight,masterplanSurfaceY} from '../../../src/render/campus-pi
 import {masterplanArt} from '../../../src/render/campus-pilot/masterplan-art.ts'
 import {masterplanAvoid} from '../../../src/render/campus-pilot/masterplan-layout.ts'
 import {campusScene} from '../../../src/render/campus-pilot/index.ts'
-import {friend} from '../../../src/render/friends.ts'
+import {friend} from '../../../src/render/people/friends.ts'
 import {drawnReady} from '../../../src/render/avatar/arrive.ts'
 const angle=new URLSearchParams(location.search).get('view')??'overview'
 const {scene,root}=campusScene({low:angle==='mobile'||angle==='masterplan',overview:angle==='masterplan'?{height:masterplanHeight,treeHeight:masterplanSurfaceY,avoid:masterplanAvoid,decorate:masterplanArt}:undefined})

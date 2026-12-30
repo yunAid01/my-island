@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {drive,clearance} from '../src/world/driving.ts'
-import {vehicles} from '../src/world/garage.ts'
-import {advance,ground} from '../src/world/journey.ts'
-import {stageBlocked,stageCenter} from '../src/world/concert.ts'
+import {drive,clearance} from '../src/world/city/driving.ts'
+import {vehicles} from '../src/world/vehicles/garage.ts'
+import {advance,ground} from '../src/world/travel/journey.ts'
+import {stageBlocked,stageCenter} from '../src/world/plaza/concert.ts'
 
 const free=()=>false
 const approx=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' should match '+b)

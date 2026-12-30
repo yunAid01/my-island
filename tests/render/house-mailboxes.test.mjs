@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Box3,Group,Raycaster} from 'three'
-import {houseMailboxes} from '../../src/render/house-mailboxes.ts'
-import {mailboxAt,mailboxBlocked,mailStop} from '../../src/world/mailbox.ts'
-import {span,rise} from '../../src/world/harbor.ts'
-import {selectGuestStorage} from '../../src/render/island-storage.ts'
-import {neighborCottage} from '../../src/render/neighbor-cottage.ts'
-import {homeLots} from '../../src/world/community.ts'
-import {viewYaw} from '../../src/world/view.ts'
+import {houseMailboxes} from '../../src/render/homes/house-mailboxes.ts'
+import {mailboxAt,mailboxBlocked,mailStop} from '../../src/world/mail/mailbox.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
+import {selectGuestStorage} from '../../src/render/online/island-storage.ts'
+import {neighborCottage} from '../../src/render/residents/home/neighbor-cottage.ts'
+import {homeLots} from '../../src/world/talk/community.ts'
+import {viewYaw} from '../../src/world/land/view.ts'
 
 function village(full=false){
  const home=new Scene()

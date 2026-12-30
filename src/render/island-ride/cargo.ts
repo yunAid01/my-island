@@ -1,4 +1,4 @@
-import type {IsleId} from '../../world/station-lines.ts'
+import type {IsleId} from '../../world/travel/station-lines.ts'
 import type {islandLocals} from './locals.ts'
 import type {ShopCounter} from './life/counter.ts'
 import type {LifeKeeper} from './life/keeper.ts'

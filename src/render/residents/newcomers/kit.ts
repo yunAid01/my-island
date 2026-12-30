@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {clay,type Point} from './clay.ts'
-import {cloth,hairFinish} from '../../folk-materials.ts'
-import {skin,type Build} from '../../folk-spec.ts'
+import {cloth,hairFinish} from '../../people/folk-materials.ts'
+import {skin,type Build} from '../../people/folk-spec.ts'
 import type {Face} from './face.ts'
 
 // Modelling helpers for the newcomers. Everything one person wears is pressed

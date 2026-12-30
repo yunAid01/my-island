@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {spray,ribbon,waterSheet} from '../vfx.ts'
+import {spray,ribbon,waterSheet} from '../draw/vfx.ts'
 import {sin,PI,signs,honey,lemon,wood,umber,coral,jade,lime,gem,platform,arch,lantern,wheel,palm,liquid,type XYZ,type Part,type Builder,type Stop} from './geometry.ts'
 
 function bank(p:Part){

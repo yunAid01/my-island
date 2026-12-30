@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {kit,type Kit} from '../city-kit.ts'
-import {catenary,ink,track} from '../journey-country.ts'
-import {lightsUp} from '../nightfall.ts'
+import {kit,type Kit} from '../city/city-kit.ts'
+import {catenary,ink,track} from '../atlas/journey-country.ts'
+import {lightsUp} from '../sky/nightfall.ts'
 
 // Scenery of the crossing. The viaduct repeats every 126 (piers every 9, lamps
 // every 18, masts every 14) and the islets every 240, so both can be moved

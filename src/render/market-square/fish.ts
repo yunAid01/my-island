@@ -1,7 +1,7 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
-import {litGlass} from '../window-glow.ts'
-import {wallSign} from '../shop-room.ts'
+import type {Joiner} from '../parts/house-kit.ts'
+import {litGlass} from '../parts/window-glow.ts'
+import {wallSign} from '../shops/shop-room.ts'
 import {bed,marketHall} from './hall.ts'
 
 const blue=0x2a7fb0,white=0xf8f4e8,rope=0xd9c08c,ice=0xdff3f7

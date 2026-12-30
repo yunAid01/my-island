@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cardRooms,cardRequest,cardView} from '../src/world/online-cards.ts'
+import {cardRooms,cardRequest,cardView} from '../src/world/cards/rooms/online-cards.ts'
 const id='0123456789abcdef',now=1000,rand=()=>.27
 function opened(mode='one',members=[0,1]){
  const rooms=[]

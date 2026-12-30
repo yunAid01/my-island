@@ -8,9 +8,9 @@ import {buildSite} from '../src/world/build/site.ts'
 import {buildSession} from '../src/world/build/session.ts'
 import {isleInbox,packIsle,readIsle,tagOf} from '../src/world/build/mail.ts'
 import {shareIsles} from '../src/render/build/share.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {toSaved} from '../src/world/homestead/isle-frame.ts'
-import {starterYard} from '../src/world/yard.ts'
+import {starterYard} from '../src/world/homes/yard.ts'
 
 const h=homeSites[0],[WALL,TOP]=[7,10]
 const at=(code,dx,dz,turn=0)=>grid(0,{code,tint:0,x:h.x-13+dx,z:h.z+4+dz,turn})

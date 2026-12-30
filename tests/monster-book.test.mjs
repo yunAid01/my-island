@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {fieldMonster} from '../src/world/field-monsters.ts'
-import {defeat,monsterNumber,unlocked} from '../src/world/monster-book.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {fieldMonster} from '../src/world/monsters/field-monsters.ts'
+import {defeat,monsterNumber,unlocked} from '../src/world/monsters/monster-book.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
 const profile=home=>({version:1,role:0,home,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}})
 

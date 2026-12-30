@@ -1,4 +1,4 @@
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {parkBenches,parkTables} from '../../world/homestead/hill-park.ts'
 const oak=0xb67c4c,cream=0xfff3d8,green=0x779e72
 export function hillPicnic(k:Joiner,level:number){

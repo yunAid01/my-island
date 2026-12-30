@@ -1,7 +1,7 @@
 # 꾸익역에서 가는 세 섬
 
 > **지금은 닫혀 있다 (2026-12-29, 소유자 결정).** 꾸익역은 언덕항구로 바뀌었고 원래 꾸버랜드에는 유람선으로 간다. 단국섬, 에버랜드를 본뜬 꾸버랜드, 미래도시, 예전 미래도시 화면은 게임에 나오지 않고, 꾸익역에서는 원래 꾸버랜드(놀이공원)로만 간다. 코드와 섬 파일은 그대로 있다.
-> 여닫는 곳은 `src/world/station-lines.ts`의 `openLines` 한 줄이다. 이름을 넣고 다시 빌드하면 행선지, 섬 파일 내려받기, 친구 따라가기, 이발소 안내가 함께 돌아온다. 닫힌 섬의 파일은 `private/islands/`에 넣지 않고, `api/islands.js`는 404로 답한다.
+> 여닫는 곳은 `src/world/travel/station-lines.ts`의 `openLines` 한 줄이다. 이름을 넣고 다시 빌드하면 행선지, 섬 파일 내려받기, 친구 따라가기, 이발소 안내가 함께 돌아온다. 닫힌 섬의 파일은 `private/islands/`에 넣지 않고, `api/islands.js`는 404로 답한다.
 > 섬에서 산 옷·가구·장비와 `home.isles` 기록은 저장과 검사 규칙에 그대로 있어 계속 쓸 수 있다. 섬 검사 도구는 닫혀 있으면 `NOT RUN`을 알리고 끝난다.
 
 꾸익역에서 단국섬, 꾸버랜드, 미래도시를 고르면 열차가 들판과 바다를 건너는 동안 블렌더로 만든 새 섬을 불러온다. 섬의 역에 내리면 내 캐릭터(옷·머리·모자 그대로)와 펫으로 꾸익섬처럼 걸어 다닌다. 하늘에서 보기, 실제 시각과 날씨도 지원한다. 농사·저장·친구 동행은 아직 없다. 놀이기구와 자동차 임무가 있는 기존 꾸버랜드·미래도시는 같은 화면의 아래쪽 단추로 간다.
@@ -14,8 +14,8 @@
 | 줄여서 저장소에 넣기 | `node tools/atelier/pack/pack.mjs <섬>` → `assets/islands/<섬>.<번호>.br` |
 | 빌드 | `tools/island-visits.mjs` → `private/islands/` (공개 폴더 `dist/`에는 넣지 않는다) |
 | 받기 | `api/islands.js`, 입장권 `server/visit-ticket.js` (입장한 사람에게 하루 동안) |
-| 화면 | `src/app/far-islands.ts`, `src/render/station-choice.ts`, `src/render/island-trip.ts` |
-| 기차 여행 | 순수 규칙 `src/world/island-ride.ts`, 장면·안내·일행·내려받기 `src/render/island-ride/` |
+| 화면 | `src/app/far-islands.ts`, `src/render/city/station-choice.ts`, `src/render/travel/island-trip.ts` |
+| 기차 여행 | 순수 규칙 `src/world/travel/island-ride.ts`, 장면·안내·일행·내려받기 `src/render/island-ride/` |
 | 도착과 산책 | `tools/atelier/explore/` (세 섬이 함께 쓴다) |
 
 - 섬을 다시 만들면 **반드시 pack을 다시 돌려** 함께 커밋한다. 안 하면 게임에는 이전 모습이 남는다.
@@ -86,7 +86,7 @@ npm run build && node tools/islands-check.mjs dankook 390
 | 탈것·거리의 차·술래잡기·배달·태우기 | rides, drive | wheels, garage, street, patrol, jobs |
 | 지하철 | | subway, cabin |
 | DKRC 러닝, 학식, 추억, 지각 달리기 | track, meals, memories | crew-run, campus |
-| 상점 (옷·펫 옷·가구·머리) | ../wares, `src/world/hair.ts` isleCuts, `furniture-sets.ts` islandStart 이후 | shop, shop-shapes |
+| 상점 (옷·펫 옷·가구·머리) | ../wares, `src/world/wardrobe/hair.ts` isleCuts, `furniture-sets.ts` islandStart 이후 | shop, shop-shapes |
 
 - 저장은 집 기록의 `isles` 한 칸(짧은 이름과 정수의 목록, 최대 420개)이다. 이름은 바꾸지 않고 더하기만 한다. 고치면 `node tools/farm-runtime.mjs`로 서버 묶음을 다시 만든다.
 - 보상과 결제는 `src/render/island-ride/life/keeper.ts`, 상점은 `counter.ts`가 꾸익섬 가게와 같은 함수로 처리한다. 입어 보기(`fitting.ts`)는 저장하지 않는다.

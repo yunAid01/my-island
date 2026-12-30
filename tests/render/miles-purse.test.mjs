@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {milesChange,milesPurse,milesText} from '../../src/render/miles-purse.ts'
+import {milesChange,milesPurse,milesText} from '../../src/render/hud/miles-purse.ts'
 import {lifeHud} from '../../tools/atelier/explore/life/hud.js'
 
 test('miles read in groups of three and a change says which way it went',()=>{

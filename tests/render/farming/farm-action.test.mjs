@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {friend} from '../../../src/render/friends.ts'
-import {plotCenters} from '../../../src/render/homestead.ts'
-import {settlementView} from '../../../src/render/settlement-view.ts'
-import {settlement} from '../../../src/world/settlement.ts'
+import {friend} from '../../../src/render/people/friends.ts'
+import {plotCenters} from '../../../src/render/homes/homestead.ts'
+import {settlementView} from '../../../src/render/homes/settlement-view.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 
 test('farm actions meet the selected bed at contact while both feet stay planted',()=>{
  for(const park of [false,true]){

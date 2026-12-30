@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {shops,storeBlocked,atStore,duty,order} from '../src/world/high-street.ts'
-import {ground} from '../src/world/journey.ts'
-import {route} from '../src/world/footpath.ts'
-import {freeGround} from '../src/world/village-decor.ts'
+import {shops,storeBlocked,atStore,duty,order} from '../src/world/plaza/high-street.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {freeGround} from '../src/world/plaza/village-decor.ts'
 test('neither display case nor counter can be covered or walked through',()=>{
  for(const s of shops){
   assert.ok(storeBlocked(s.x,s.z))

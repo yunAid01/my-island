@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {selectGuestStorage,storageKey} from '../../src/render/island-storage.ts'
+import {selectGuestStorage,storageKey} from '../../src/render/online/island-storage.ts'
 import {supperJournal} from '../../src/render/supper/journal.ts'
 
 test('local decisions survive reload, respect world and seat, and reject stale offers',()=>{

@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import {personAngles,petAngles,seaAt,seaBench,seaLamps,seaTerrace} from '../../world/homestead/sea-bench.ts'
 import {blue,brass,lampPost,lamps,stone,turned} from '../harbor-town/masonry.ts'
-import {joiner,type Joiner} from '../house-kit.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
 
 const wood=[0xd8ab77,0xc79361,0xd0a06a],leaf=[0x6f9f4a,0x86b257],petal=[0xffffff,0x67a6dd,0xf3c65c]
 const around=(k:Joiner,a:number,r:number,y:number,build:()=>void)=>{const [x,z]=seaAt(a,r);k.within(x,y,z,{ry:a},build)}

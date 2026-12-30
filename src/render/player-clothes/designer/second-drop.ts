@@ -1,6 +1,6 @@
 import * as T from 'three'
-import type {DesignerOutfit} from '../../../world/designer-clothes.ts'
-import {box,group,shape} from '../../toys.ts'
+import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
+import {box,group,shape} from '../../pets/toys.ts'
 import {clothShell,cord,hoop,lid,panel,panels,plain,rib,type Rows,type Shell,type Spot} from './surface.ts'
 import {skirt} from './skirt.ts'
 import {t1Mark} from './t1-mark.ts'

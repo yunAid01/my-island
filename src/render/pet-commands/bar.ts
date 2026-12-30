@@ -1,5 +1,5 @@
 import {commandIds,petCommands,toyIds,toys,type PetCommand,type Toy} from '../../world/pet-commands/data.ts'
-import {islandStorage} from '../island-storage.ts'
+import {islandStorage} from '../online/island-storage.ts'
 
 const key='kkuik.pet-commands.open'
 const css=`

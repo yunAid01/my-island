@@ -1,7 +1,7 @@
 import {islandNow} from '../../../island-time.ts'
-import {islandStorage} from '../../island-storage.ts'
+import {islandStorage} from '../../online/island-storage.ts'
 import {relationshipLedger,relationshipDay,recordGreeting,priorGreeting,type Greetings} from '../../../world/residents/dialogue/resident-relations.ts'
-import {groupTalk} from '../../travel-talk-now.ts'
+import {groupTalk} from '../../travel/travel-talk-now.ts'
 import {overheard} from '../../../world/residents/dialogue/resident-chatter.ts'
 const relationKey='kkuik.resident-pairs.v1',greetingKey='kkuik.resident-greetings.v1'
 function read(key:string):unknown{

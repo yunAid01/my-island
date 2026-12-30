@@ -1,10 +1,10 @@
 import * as T from 'three'
-import type {IslandId} from '../../world/islands.ts'
-import {woodKinds,type IslandTree} from '../../world/island-trees.ts'
-import {rise,span} from '../../world/harbor.ts'
-import {islandWood} from '../island-wood.ts'
-import {sceneryBatch} from '../scenery-pass.ts'
-import {treeFall} from '../settlement-view.ts'
+import type {IslandId} from '../../world/land/islands.ts'
+import {woodKinds,type IslandTree} from '../../world/land/island-trees.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
+import {islandWood} from '../land/island-wood.ts'
+import {sceneryBatch} from '../draw/scenery-pass.ts'
+import {treeFall} from '../homes/settlement-view.ts'
 
 // The woods of one expedition island: a batch for each kind of tree, and the
 // hinges that let any one of them come down.

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {soft,type Kit} from '../city-kit.ts'
-import {made} from '../city-finish.ts'
+import {soft,type Kit} from '../city/city-kit.ts'
+import {made} from '../city/city-finish.ts'
 import {masterplanSurfaceY as landscapeHeight} from './masterplan-terrain.ts'
 import {masterplanSignature} from './masterplan-signatures.ts'
 import {campusDistricts,type District} from './masterplan-layout.ts'

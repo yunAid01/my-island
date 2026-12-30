@@ -1,4 +1,4 @@
-import type {Clue} from '../island-tale.ts'
+import type {Clue} from '../quests/island-tale.ts'
 
 export type Isle=Clue['id']
 type Seat=0|1|2|3

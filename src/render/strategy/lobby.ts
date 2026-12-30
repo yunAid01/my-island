@@ -5,7 +5,7 @@ import type {Kind,Side} from '../../world/strategy/types.ts'
 import {lessons,sideName} from '../../world/strategy/words.ts'
 import {teachers} from '../../world/cards/rooms/card-guide.ts'
 import {teacherFace} from '../cards/rooms/teacher-faces.ts'
-import {worldNames} from '../island-storage.ts'
+import {worldNames} from '../online/island-storage.ts'
 import {covers} from './covers.ts'
 
 export type Choice={kind:Kind,with:'pet'|'local'|'online',level:Level,side:Side,mine:number,theirs:number,hangul:boolean}

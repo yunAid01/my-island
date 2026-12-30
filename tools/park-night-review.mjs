@@ -6,12 +6,12 @@ import {mkdir,writeFile} from 'node:fs/promises'
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
- import {themePark} from './src/render/theme-park.ts'
- import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {themePark} from './src/render/theme-park/theme-park.ts'
+ import {selectGuestStorage} from './src/render/online/island-storage.ts'
  import {passInPage} from './tools/travel-pass.mjs'
- import {settlement} from './src/world/settlement.ts'
- import {parkClear,parkGoal,readPark} from './src/world/theme-park.ts'
- import {buntingPosts} from './src/world/park-footprints.ts'
+ import {settlement} from './src/world/land/settlement.ts'
+ import {parkClear,parkGoal,readPark} from './src/world/park/theme-park.ts'
+ import {buntingPosts} from './src/world/park/park-footprints.ts'
  selectGuestStorage(0)
  let clock=Date.UTC(2026,11,25,13),scene,camera
  const none=()=>{},stock=settlement(null),park=themePark({online:false,seat:()=>0,now:()=>clock,wearing:()=>0,avatar:none,inventory:()=>stock,reset:none,begin:none,leave:none,save:none,locked:()=>false,openBait:none,openBoard:none})

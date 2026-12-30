@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 import {close,errors,mail,open} from './seats-harness.mjs'
 // 혜린's seat owns one pet set: 시루 puts it on, a friend's page hears of it, and
 // it is still on after coming back.

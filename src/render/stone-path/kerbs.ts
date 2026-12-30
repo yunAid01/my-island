@@ -1,6 +1,6 @@
 // Edging stones along the paths.
 import * as T from 'three'
-import type {Spot} from '../stone-path.ts'
+import type {Spot} from './stone-path.ts'
 
 export type Kerb={x:number,z:number,yaw:number,length:number}
 export function kerbs(loops:readonly Spot[][],size:number){

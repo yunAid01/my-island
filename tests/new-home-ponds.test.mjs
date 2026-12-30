@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {basins,depthAt,rim} from '../src/world/basins.ts'
-import {homeHeight} from '../src/world/home.ts'
-import {homePath} from '../src/world/placement.ts'
-import {walkingGround} from '../src/world/journey.ts'
-import {waterTarget} from '../src/world/waters.ts'
-import {span} from '../src/world/scale.ts'
+import {basins,depthAt,rim} from '../src/world/land/basins.ts'
+import {homeHeight} from '../src/world/homes/home.ts'
+import {homePath} from '../src/world/plaza/placement.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {waterTarget} from '../src/world/waterpark/waters.ts'
+import {span} from '../src/world/land/scale.ts'
 
 test('two new surveyed ponds have distinct stable ids and real water, shore and casting',()=>{
  const old=basins.filter(b=>b.id==='home').slice(0,2)

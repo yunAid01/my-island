@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {bedUnder,bridgeHalf,bridgeTop,drift,iceBridge} from '../../world/expedition/ice-bridge.ts'
-import {rise,span} from '../../world/harbor.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
 
 type P=[number,number,number]
 const snow=0xf6fbff,shade=0xd8ebf7,pale=0xbfe3f4,ice=0x8fcdea,deep=0x5fa9d6

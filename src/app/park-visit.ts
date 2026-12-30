@@ -1,11 +1,11 @@
-import type {themePark} from '../render/theme-park.ts'
+import type {themePark} from '../render/theme-park/theme-park.ts'
 import {laterRoom} from './later-room.ts'
 
 type Park=ReturnType<typeof themePark>
 // The platform opens only when the park, its controls and chat are ready.
 export function parkVisit(options:Parameters<typeof themePark>[0],toggle:HTMLElement,notice:(s:string)=>void):Park&{ready:()=>boolean,lost:()=>boolean}{
  const park=laterRoom(async()=>{
-  const {themePark}=await import('../render/theme-park.ts')
+  const {themePark}=await import('../render/theme-park/theme-park.ts')
   const visit=themePark(options)
   document.querySelector('#funfair .bar .return')!.before(toggle)
   return visit

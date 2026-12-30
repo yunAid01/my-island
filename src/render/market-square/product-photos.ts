@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {previewStage} from '../preview-stage.ts'
+import {previewStage} from '../draw/preview-stage.ts'
 import {productModel} from './product-model.ts'
 
 function studio(size:number,drag?:{get:()=>number,set:(angle:number)=>void}){

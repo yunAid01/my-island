@@ -1,9 +1,9 @@
 import {validPersonalFields,visiblePersonalPlots,type PersonalField} from '../../world/farming/personal-farm-view.ts'
-import {seatsOf} from '../../world/four-worlds.js'
-import {memberFetch} from '../session-over.ts'
+import {seatsOf} from '../../world/accounts/four-worlds.js'
+import {memberFetch} from '../hud/session-over.ts'
 import type {FreePlot} from '../../world/farming/free-farm-save.js'
 import {coversBed} from '../../world/farming/common-farm-obstacle.ts'
-import type {Region} from '../../world/terrain.ts'
+import type {Region} from '../../world/land/terrain.ts'
 export function personalFarmClient(token:string,world:string,clock=Date.now,endpoint:'/api/common-farm'|'/api/personal-farm'='/api/common-farm'){
  let fields:PersonalField[]=[],pending:Promise<boolean>|undefined,next=0,lastRead=-Infinity,confirmed=-Infinity,failed=true,wasHint=false,pendingHint=false
  const ready=()=>!failed&&clock()-confirmed<=45000

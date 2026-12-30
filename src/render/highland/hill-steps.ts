@@ -1,8 +1,8 @@
 import type {Group} from 'three'
 import {stairs,hillSteps,stepGrade,stepCentre,stairY} from '../../world/homestead/hill-steps.ts'
 import {lamps} from '../grand-station/kit.ts'
-import {wallSign} from '../shop-room.ts'
-import type {Joiner} from '../house-kit.ts'
+import {wallSign} from '../shops/shop-room.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 
 const slate=[0xa69983,0xb7a88e,0x918679,0x928d78]
 const flags=[0xe3d4b4,0xd8c8a8,0xd4c5ae,0xe1cdb0]

@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {homeBreezeClock,homeBreezeDirection,homeBreezeFlow} from '../home-breeze-clock.ts'
-import {dkrcBannerAspect} from '../dkrc-banner.ts'
-import {dkrcMonoTexture} from '../dkrc-mono-texture.ts'
-import {span} from '../../world/harbor.ts'
+import {homeBreezeClock,homeBreezeDirection,homeBreezeFlow} from '../sky/home-breeze-clock.ts'
+import {dkrcBannerAspect} from '../plaza/dkrc-banner.ts'
+import {dkrcMonoTexture} from '../plaza/dkrc-mono-texture.ts'
+import {span} from '../../world/harbor/harbor.ts'
 export const dkrcFlagWidth=3.6,dkrcFlagHeight=3.35
 export const dkrcArtWidth=.94,dkrcArtHeight=dkrcArtWidth*dkrcFlagWidth/dkrcFlagHeight/dkrcBannerAspect
 const d=homeBreezeDirection

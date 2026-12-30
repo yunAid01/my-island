@@ -6,14 +6,14 @@ const out=process.env.CHECK_DIR??'.local-only/dkrc-run-join';await mkdir(out,{re
 // Actual player + NPC models, synthetic local stage only, no gameplay wiring.
 const js=await build({bundle:true,write:false,format:'iife',platform:'browser',stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
 import * as T from 'three'
-import {selectGuestStorage} from './src/render/island-storage.ts'
-import {friend} from './src/render/friends.ts'
+import {selectGuestStorage} from './src/render/online/island-storage.ts'
+import {friend} from './src/render/people/friends.ts'
 import {newcomers} from './src/render/residents/club/newcomers.ts'
 import {clubAt,clubStay} from './src/world/residents/club/days.ts'
 import {groupRunTiming} from './src/world/residents/club/group-run.ts'
 import {runJoinPilot} from './src/world/residents/club/run-join-pilot.ts'
 import {playerRunFlagPilot} from './src/render/residents/club/player-run-flag-pilot.ts'
-import {dkrcMonoTexture} from './src/render/dkrc-mono-texture.ts'
+import {dkrcMonoTexture} from './src/render/plaza/dkrc-mono-texture.ts'
 selectGuestStorage(-1)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);scene.background=new T.Color(0xb9dde2)

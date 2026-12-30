@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {habitat} from '../world/biome.ts'
-import {harbor} from '../world/harbor.ts'
-import {walkingGround} from '../world/journey.ts'
-import {drySoil} from '../world/placement.ts'
+import {habitat} from '../world/land/biome.ts'
+import {harbor} from '../world/harbor/harbor.ts'
+import {walkingGround} from '../world/travel/journey.ts'
+import {drySoil} from '../world/plaza/placement.ts'
 import {species,wildPlantVisible,type Species,type Weather} from '../world/construction/garden.ts'
 import {botanicalPlant} from '../render/construction-prototype/botany.ts'
-import type {Region} from '../world/terrain.ts'
+import type {Region} from '../world/land/terrain.ts'
 export type SourceSite={species:Species,x:number,y:number,z:number}
 export function botanicalSites(region:Region,seed:number,blocked:(x:number,z:number)=>boolean=()=>false){
  if(region==='home')return []

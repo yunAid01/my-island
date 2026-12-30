@@ -1,6 +1,6 @@
-import type {Region} from '../../../world/terrain.ts'
-import type {Voice,travelDialogue} from '../../travel-dialogue.ts'
-import {groupTalk,personalTalk} from '../../travel-talk-now.ts'
+import type {Region} from '../../../world/land/terrain.ts'
+import type {Voice,travelDialogue} from '../../travel/travel-dialogue.ts'
+import {groupTalk,personalTalk} from '../../travel/travel-talk-now.ts'
 
 // Newcomers speak through the same round window as everybody else. Their
 // numbers there start at ten, so the first four never answer for them.

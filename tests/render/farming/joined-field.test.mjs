@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Scene} from 'three'
-import {joinedField,plotSize} from '../../../src/render/joined-field.ts'
-import {homestead} from '../../../src/render/homestead.ts'
-import {meadowView} from '../../../src/render/meadow.ts'
-import {fields} from '../../../src/world/fields.ts'
-import {bedSites} from '../../../src/world/meadow.ts'
-import {span,rise} from '../../../src/world/harbor.ts'
+import {joinedField,plotSize} from '../../../src/render/farming/joined-field.ts'
+import {homestead} from '../../../src/render/homes/homestead.ts'
+import {meadowView} from '../../../src/render/farming/meadow.ts'
+import {fields} from '../../../src/world/farming/fields.ts'
+import {bedSites} from '../../../src/world/farming/meadow.ts'
+import {span,rise} from '../../../src/world/harbor/harbor.ts'
 
 const grid={pitchX:3,pitchZ:2.8,width:plotSize,depth:plotSize}
 const count=root=>root.children.reduce((n,m)=>n+m.count,0)

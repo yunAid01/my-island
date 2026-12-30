@@ -1,5 +1,5 @@
 import {shade,soft,type Newcomer} from './kit.ts'
-import {skin} from '../../folk-spec.ts'
+import {skin} from '../../people/folk-spec.ts'
 const honey=0xf2b632,brown=0x6b4630
 export const desert:readonly Newcomer[]=[
  {name:'선인',build:{top:0x5f9d52,bottom:0x4c8445,shoe:0xb87443,style:'tee',legs:'pants',pose:'spread',girth:.98,head:[.96,1]},

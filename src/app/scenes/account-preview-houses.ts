@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {cottage} from '../../render/village.ts'
-import {wallSign} from '../../render/shop-room.ts'
-import {span,rise,walkingGround} from '../../world/journey.ts'
+import {cottage} from '../../render/plaza/village.ts'
+import {wallSign} from '../../render/shops/shop-room.ts'
+import {span,rise,walkingGround} from '../../world/travel/journey.ts'
 import type {worldHousePlan} from '../../world/residents/club/world-roster.ts'
 type Plan=NonNullable<ReturnType<typeof worldHousePlan>>
 const names:Record<string,string>={jiwon:'윤꾸익',yejin:'박꾸익',taeyoung:'태영',beomjin:'범진',seoyeon:'서연',hyoseon:'효선',hyerin:'혜린',kyungmin:'경민',jinju:'진주'}

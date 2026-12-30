@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3,Vector3} from 'three'
-import {islandFolk} from '../../src/render/island-folk.ts'
+import {islandFolk} from '../../src/render/people/island-folk.ts'
 import {townsfolk} from '../../src/render/residents/townsfolk/townsfolk.ts'
 import {neighborModel} from '../../src/render/residents/visual/neighbor-model.ts'
 import {neighborProps} from '../../src/render/residents/visual/neighbor-props.ts'
 import {residents} from '../../src/world/residents/roster/neighbors.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 test('every island resident is a person with separate animated feet, face and left/right sleeves',()=>{
  for(const id of ids.filter(id=>id!=='home'))for(let i=0;i<4;i++){

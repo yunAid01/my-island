@@ -7,14 +7,14 @@ import {chromium} from 'playwright'
 const dir='.local-only/crowd-batch';await mkdir(dir,{recursive:true})
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
-import {friend} from './src/render/friends.ts'
-import {petModel} from './src/render/pet-model.ts'
-import {neighborModel} from './src/render/neighbor-model.ts'
-import {residents} from './src/world/neighbors.ts'
+import {friend} from './src/render/people/friends.ts'
+import {petModel} from './src/render/pets/pet-model.ts'
+import {neighborModel} from './src/render/residents/visual/neighbor-model.ts'
+import {residents} from './src/world/residents/roster/neighbors.ts'
 import {siruModel} from './src/render/residents/visual/siru.ts'
-import {fieldRig} from './src/render/monster.ts'
-import {fieldMonster} from './src/world/field-monsters.ts'
-import {daylight} from './src/render/daylight.ts'
+import {fieldRig} from './src/render/monsters/monster.ts'
+import {fieldMonster} from './src/world/monsters/field-monsters.ts'
+import {daylight} from './src/render/sky/daylight.ts'
 import {crowdBatch} from './src/render/crowd-batch/index.ts'
 const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true}),scene=new T.Scene()
 renderer.setSize(960,600);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;document.body.append(renderer.domElement)

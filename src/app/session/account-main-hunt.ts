@@ -1,5 +1,5 @@
-import type {FieldHP,SharedHunt} from '../../render/hunt-sync.ts'
-import type {Settlement} from '../../world/settlement.ts'
+import type {FieldHP,SharedHunt} from '../../render/monsters/hunt-sync.ts'
+import type {Settlement} from '../../world/land/settlement.ts'
 
 type Result={worldId:string,worldRevision:number,nextSequence:number,monsters:FieldHP[],
  pending:{kills:number,miles:number},home?:Settlement}

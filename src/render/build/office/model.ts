@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {slope,type Joiner} from '../../house-kit.ts'
+import {slope,type Joiner} from '../../parts/house-kit.ts'
 import {railJoiner,hoop,panes,turned} from '../../island-rail/parts.ts'
 import {windowFrame} from '../../town-fronts/parts.ts'
-import {wallSign} from '../../shop-room.ts'
+import {wallSign} from '../../shops/shop-room.ts'
 
 const wall=0xf7d58a,trim=0xfff6e2,teal=[0x2f7f79,0x2a736e,0x3a8d86],yellow=0xf6bf3f,ink=0x3c3a42,oak=0xb98352,pale=0xe2b27c,stone=0xe0d5c1,steel=0x8f9aa3,orange=0xee7a45
 // Slanted warning stripes along a flat board.

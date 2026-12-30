@@ -1,5 +1,5 @@
-import * as T from 'three'; import {roundPosterior} from '../../posterior-head.ts'
-import {skullPower,skullRows} from '../../folk-rig.ts'
+import * as T from 'three'; import {roundPosterior} from '../../people/posterior-head.ts'
+import {skullPower,skullRows} from '../../people/folk-rig.ts'
 import {onHead,type Sheet} from './ink.ts'
 
 const columns=128

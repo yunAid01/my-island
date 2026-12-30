@@ -1,7 +1,7 @@
-import {selectGuestStorage,selectLocalAccount} from '../../render/island-storage.ts'
+import {selectGuestStorage,selectLocalAccount} from '../../render/online/island-storage.ts'
 import {requireLocalGame,type MainPort} from './account-main-port.ts'
-import {startProfile} from '../../render/profile.ts'
-import {isFourWorld} from '../../world/four-worlds.js'
+import {startProfile} from '../../render/online/profile.ts'
+import {isFourWorld} from '../../world/accounts/four-worlds.js'
 import {admitMember} from './member-admission.ts'
 
 // Admission data is consumed once and removed from the DOM before world setup.

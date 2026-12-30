@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {rideParty,validRide} from '../src/world/ride-party.ts'
-import {publicPose,readPose} from '../src/world/pair.ts'
+import {rideParty,validRide} from '../src/world/park/ride-party.ts'
+import {publicPose,readPose} from '../src/world/talk/pair.ts'
 const pose=(role,fair)=>({role,zone:'travel',seed:0,park:true,x:0,y:0,z:0,yaw:0,action:'',wave:false,age:0,fair})
 test('simultaneous ride requests agree on one host and one start time, even with reversed snapshots',()=>{
  for(const count of [2,3,4]){

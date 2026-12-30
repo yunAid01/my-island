@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {presentHunt} from '../../src/app/present-hunt.ts'
-import {span} from '../../src/world/journey.ts'
+import {span} from '../../src/world/travel/journey.ts'
 import {emptyRounds,presentCommand,presentMiles,presentRest} from '../../src/world/presents/present-round.js'
 
 const settle=()=>new Promise(setImmediate)

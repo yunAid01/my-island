@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {slimGeometry,HalfFloatPaint} from '../../src/render/slim-geometry.ts'
+import {slimGeometry,HalfFloatPaint} from '../../src/render/draw/slim-geometry.ts'
 
 const shape=paint=>new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(9),3))
  .setAttribute('normal',new T.BufferAttribute(new Float32Array([0,1,0,-1,0,0,.6,-.8,0]),3)).setAttribute('color',new T.BufferAttribute(new Float32Array(paint),3)).setIndex(new T.BufferAttribute(new Uint32Array([0,1,2]),1))

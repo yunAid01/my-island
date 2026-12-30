@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {shape} from '../../toys.ts'
+import {shape} from '../../pets/toys.ts'
 import type {Rows} from './surface.ts'
 export function clothRadius(rows:Rows,y:number){
  for(let i=1;i<rows.length;i++)if(y<=rows[i]![0]){

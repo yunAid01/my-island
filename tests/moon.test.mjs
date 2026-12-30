@@ -1,10 +1,10 @@
-import {spanFor} from '../src/world/scale.ts'
+import {spanFor} from '../src/world/land/scale.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {airtime,jumpHeight} from '../src/world/moon.ts'
-import {chart} from '../src/world/chart.ts'
-import {ground} from '../src/world/journey.ts'
-import {mode} from '../src/world/harbor.ts'
+import {airtime,jumpHeight} from '../src/world/land/moon.ts'
+import {chart} from '../src/world/travel/chart.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {mode} from '../src/world/harbor/harbor.ts'
 test('moon rail, rival powers and a walkable crater with a symmetric jump',()=>{
  assert.equal(mode('moon'),'rail')
  assert.equal(chart.moon.rival,'sky')

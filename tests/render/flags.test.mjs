@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {ids,names} from '../../src/world/terrain.ts'
+import {ids,names} from '../../src/world/land/terrain.ts'
 import {flagPoles,flagRow} from '../../src/render/harbor-town/flag-row.ts'
-import {cloths} from '../../src/render/island-flags.ts'
-import {walkingGround} from '../../src/world/journey.ts'
-import {islandBanner} from '../../src/render/island-banner.ts'
+import {cloths} from '../../src/render/land/island-flags.ts'
+import {walkingGround} from '../../src/world/travel/journey.ts'
+import {islandBanner} from '../../src/render/land/island-banner.ts'
 test('all nine flags are cut to one size and fly from a fixed hoist',()=>{
  for(const [i,id] of ids.entries()){
   const root=new Group(),tick=islandBanner(root,id,10)

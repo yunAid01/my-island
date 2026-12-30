@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {boarding} from '../src/world/boarding.ts'
+import {boarding} from '../src/world/park/boarding.ts'
 
 test('both riders settle before departure and leave only after docking',()=>{
  for(const i of [0,1]){

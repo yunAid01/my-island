@@ -6,7 +6,7 @@ const js=await build({bundle:true,write:false,format:'iife',platform:'browser',s
 import * as T from 'three'
 import {newcomers} from './src/render/residents/club/newcomers.ts'
 import {clubAt} from './src/world/residents/club/days.ts'
-import {selectGuestStorage} from './src/render/island-storage.ts'
+import {selectGuestStorage} from './src/render/online/island-storage.ts'
 import {validatedWorldRoster} from './src/world/residents/club/world-roster.ts'
 selectGuestStorage(-1)
 const scene=new T.Scene(),actors=newcomers(scene,()=>{},()=>{}),ids=['jiwon','yejin','taeyoung','beomjin','seoyeon'],time=80

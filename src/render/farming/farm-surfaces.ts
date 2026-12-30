@@ -1,5 +1,5 @@
 import {BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,type Group} from 'three'
-import {shape} from '../toys.ts'
+import {shape} from '../pets/toys.ts'
 import {tilledSoilGrain} from './soil-grain.ts'
 
 // A gently banked soil row with real shallow planting hollows. Shared meshes

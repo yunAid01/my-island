@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {roofNativeData} from '../../src/render/park-roof-native-data.ts'
-import {parkRoofGeometry,parkNativeRoof} from '../../src/render/park-roof-native.ts'
+import {roofNativeData} from '../../src/render/park/park-roof-native-data.ts'
+import {parkRoofGeometry,parkNativeRoof} from '../../src/render/park/park-roof-native.ts'
 
 test('native roof retains all Blender faces and bounds, and shares one cached mesh',()=>{
  const data=Buffer.from(roofNativeData,'base64')

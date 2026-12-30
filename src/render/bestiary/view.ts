@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {fieldRig,braceMonster} from '../monster.ts'
+import {fieldRig,braceMonster} from '../monsters/monster.ts'
 import {islandPages as rows} from './pages.ts'
 import {layout} from './layout.ts'
 import {studio} from './studio.ts'

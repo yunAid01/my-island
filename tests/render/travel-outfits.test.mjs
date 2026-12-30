@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene} from 'three'
-import {petModel} from '../../src/render/pet-model.ts'
-import {rosters} from '../../src/world/pet-looks.ts'
+import {petModel} from '../../src/render/pets/pet-model.ts'
+import {rosters} from '../../src/world/pets/pet-looks.ts'
 
 function visible(pet){
  const parts=[]

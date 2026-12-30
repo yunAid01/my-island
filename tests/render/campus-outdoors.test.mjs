@@ -4,7 +4,7 @@ const now=Date.parse('2026-12-26T23:07:25Z')
 
 test('the public clock, outdoor scene and travel scenes respond to the same changing weather',async()=>{
  const {Scene}=await import('three')
- const {outdoorWeather}=await import('../../src/render/outdoor-weather.ts')
+ const {outdoorWeather}=await import('../../src/render/sky/outdoor-weather.ts')
  const {islandNow}=await import('../../src/island-time.ts')
  const scene=new Scene(),update=outdoorWeather(scene)
  let sample={code:61,cloud:98}
@@ -27,8 +27,8 @@ test('the public clock, outdoor scene and travel scenes respond to the same chan
 })
 
 test('pet and tailor displays switch seasons together at the Korean island day rollover',async()=>{
- const {windowSets}=await import('../../src/render/pet-shop-room.ts')
- const {interior,boutique,nearestStand}=await import('../../src/world/shop-interiors.ts')
+ const {windowSets}=await import('../../src/render/pets/pet-shop-room.ts')
+ const {interior,boutique,nearestStand}=await import('../../src/world/shops/shop-interiors.ts')
  const start=Date.parse('2027-02-28T20:00:00Z')
  assert.equal(windowSets(start-1)[0],31)
  assert.equal(windowSets(start)[0],1)

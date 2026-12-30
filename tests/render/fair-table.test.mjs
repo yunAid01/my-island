@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {stickers,portrait,dice,cardBack} from '../../src/render/fair-toys.ts'
-import {raceSpot,raceSteps} from '../../src/render/fair-track.ts'
-import {finish,jumps} from '../../src/world/fair-table.ts'
+import {stickers,portrait,dice,cardBack} from '../../src/render/fair/fair-toys.ts'
+import {raceSpot,raceSteps} from '../../src/render/fair/fair-track.ts'
+import {finish,jumps} from '../../src/world/fair/fair-table.ts'
 
 test('the eight original memory stickers and reverse can be reused without SVG id collisions',()=>{
  assert.equal(stickers.length,8)

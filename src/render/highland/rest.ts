@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {highlandLevel} from '../../world/homestead/highland.ts'
 import {seatAt,tower} from '../../world/homestead/lighthouse.ts'
-import type {friend} from '../friends.ts'
+import type {friend} from '../people/friends.ts'
 
 export type Actor=Pick<ReturnType<typeof friend>,'root'|'ridePose'>&Partial<Pick<ReturnType<typeof friend>,'cheer'>>
 const upright=new T.Quaternion()

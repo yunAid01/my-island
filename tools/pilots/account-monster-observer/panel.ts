@@ -1,7 +1,7 @@
 // Protected local-only browser panel. Browser sends intent, not HP, coordinates,
 // damage, reward amounts or account identity. Read snapshots come from SQL.
 import {validAccountTicket,type AccountEntryTicket} from '../../../src/app/session/account-preview-session.ts'
-import {accountMonsterObserver} from '../../../src/render/account-monster-observer.ts'
+import {accountMonsterObserver} from '../../../src/render/monsters/account-monster-observer.ts'
 type Monster={slot:number,hp:number,maxHp:number,generation:number}
 type View={worldId:string,monsters:Monster[],nextSequence:number,pending:{kills:number,miles:number,gear:number[]},home?:{miles:number},observed?:Parameters<ReturnType<typeof accountMonsterObserver>['sample']>[0]}
 type Command={op:'attack',region:string,seed:number,slot:number,generation:number,sequence:number}|{op:'redeem',sequence:number}

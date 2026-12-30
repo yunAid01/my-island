@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group,Vector3} from 'three'
-import {community,local} from '../../src/render/community.ts'
-import {errands} from '../../src/render/errands.ts'
-import {span,rise} from '../../src/world/journey.ts'
-import {settle} from '../../src/world/community.ts'
-import {healthOf} from '../../src/render/wild-health.ts'
+import {community,local} from '../../src/render/talk/community.ts'
+import {errands} from '../../src/render/talk/errands.ts'
+import {span,rise} from '../../src/world/travel/journey.ts'
+import {settle} from '../../src/world/talk/community.ts'
+import {healthOf} from '../../src/render/wildlife/wild-health.ts'
 
 function field(id='ice'){
  const root=new Group(),actor=new Group()

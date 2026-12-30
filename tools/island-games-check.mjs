@@ -8,11 +8,11 @@ import {mkdir} from 'node:fs/promises'
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
  import {islandGames} from './src/app/motion/island-games.ts'
- import {friend} from './src/render/friends.ts'
- import {guestStyle} from './src/render/guest-style.ts'
- import {petModel} from './src/render/pet-model.ts'
- import {publicPose,readPose} from './src/world/pair.ts'
- import {selectGuestStorage} from './src/render/island-storage.ts'
+ import {friend} from './src/render/people/friends.ts'
+ import {guestStyle} from './src/render/people/guest-style.ts'
+ import {petModel} from './src/render/pets/pet-model.ts'
+ import {publicPose,readPose} from './src/world/talk/pair.ts'
+ import {selectGuestStorage} from './src/render/online/island-storage.ts'
  window.setup=role=>{
   selectGuestStorage(role)
   const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})

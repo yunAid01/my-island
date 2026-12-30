@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {fitOutfit,visibleOutfitBounds} from '../../src/render/outfit-framing.ts'
-import {friend} from '../../src/render/friends.ts'
-import {applyAvatar} from '../../src/render/player-avatar.ts'
+import {fitOutfit,visibleOutfitBounds} from '../../src/render/wardrobe/outfit-framing.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {applyAvatar} from '../../src/render/people/player-avatar.ts'
 import {dressPlayer,outfitSample} from '../../src/render/player-clothes.ts'
-import {previewRunningGear,runningShopPilot,wardrobeCabinet} from '../../src/render/running-gear-pilot.ts'
+import {previewRunningGear,runningShopPilot,wardrobeCabinet} from '../../src/render/people/running-gear-pilot.ts'
 test('full standing avatar from four sides fits preview and hidden rigs do not enlarge it',()=>{
  const scene=new T.Scene(),actor=friend(scene,false),camera=new T.OrthographicCamera(-1,1,1,-1,.05,16)
  const giant=new T.Mesh(new T.BoxGeometry(100,100,100));giant.visible=false;actor.root.add(giant)

@@ -5,8 +5,8 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {harbor} from '../src/world/harbor.ts'
-import {waterparkGoal,waterparkLadder,waterparkSlideEnd,waterparkDeck as deck} from '../src/world/waterpark.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {waterparkGoal,waterparkLadder,waterparkSlideEnd,waterparkDeck as deck} from '../src/world/waterpark/waterpark.ts'
 
 // Isolated review: actual game source, normal map/keyboard/touch controls. The
 // fixture only stages the initial character at the existing harbor entrance;

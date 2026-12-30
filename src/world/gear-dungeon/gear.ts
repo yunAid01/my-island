@@ -1,5 +1,5 @@
-import type {IslandId} from '../islands.ts'
-import {rarePlans} from '../rare-weapons.ts'
+import type {IslandId} from '../land/islands.ts'
+import {rarePlans} from '../forge/rare-weapons.ts'
 import {rods,type Rod} from '../fishing/gear/fishing-rods.ts'
 export const islandIds=['lava','sky','ice','amazon','deep','desert','squirrel','moon'] as const satisfies readonly IslandId[]
 export const gearKinds=['sword','spear','axe','shovel','rod'] as const

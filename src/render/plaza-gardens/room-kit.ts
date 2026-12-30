@@ -1,7 +1,7 @@
 import {islandWeather} from '../../island-time.ts'
 import * as T from 'three'
-import {nightfall} from '../../world/sunlight.ts'
-import type {Joiner} from '../house-kit.ts'
+import {nightfall} from '../../world/sky/sunlight.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {lathe} from './plants.ts'
 
 // What the glasshouse and the insect house share indoors: light that follows

@@ -1,6 +1,6 @@
 import type {FarmView,SupplyCommand} from '../network/account-farm-preview.ts'
 import {seedPrices} from '../../world/farming/meadow.ts'
-import {prices} from '../../world/settlement.ts'
+import {prices} from '../../world/land/settlement.ts'
 
 type Item=SupplyCommand['item']
 const label=(button:HTMLButtonElement,value:string)=>{if(button.textContent!==value)button.textContent=value}

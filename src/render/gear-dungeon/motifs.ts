@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {box,group,oval,shape} from '../toys.ts'
+import {box,group,oval,shape} from '../pets/toys.ts'
 import {islandGear} from '../../world/gear-dungeon/gear.ts'
-import type {IslandId} from '../../world/islands.ts'
+import type {IslandId} from '../../world/land/islands.ts'
 const gem=new T.IcosahedronGeometry(1,0),ring=new T.TorusGeometry(1,.09,8,24)
 function starGeometry(){
  const s=new T.Shape()

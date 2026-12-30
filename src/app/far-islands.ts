@@ -1,8 +1,8 @@
-import {islesOpen,lineOpen,type LapId,type PlayId} from '../world/station-lines.ts'
+import {islesOpen,lineOpen,type LapId,type PlayId} from '../world/travel/station-lines.ts'
 import type {WebGLRenderer} from 'three'
 import type {Traveller} from '../render/island-ride/party.ts'
 import type {Till} from '../render/island-ride/life/counter.ts'
-import type {Terminal} from '../render/park-express.ts'
+import type {Terminal} from '../render/park/park-express.ts'
 import {laterRoom} from './later-room.ts'
 
 // The departure board and the trips behind it arrive just after the island.
@@ -10,7 +10,7 @@ import {laterRoom} from './later-room.ts'
 export function farIslands(reset:()=>void,notice:(text:string)=>void,who:Traveller,till:Till){
  const ticket=document.body.dataset.visit??'';delete document.body.dataset.visit
  const room=laterRoom(async()=>{
-  const [{stationChoice},{parkExpress},far]=await Promise.all([import('../render/station-choice.ts'),import('../render/park-express.ts'),islesOpen()?import('../render/island-trip.ts'):undefined])
+  const [{stationChoice},{parkExpress},far]=await Promise.all([import('../render/city/station-choice.ts'),import('../render/park/park-express.ts'),islesOpen()?import('../render/travel/island-trip.ts'):undefined])
   return {board:stationChoice(reset),express:parkExpress(who,reset,notice),trip:far?.islandTrip(ticket,reset,notice,who,till)}
  },notice)
  return {

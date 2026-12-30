@@ -1,7 +1,7 @@
 // A heavily built islet: castle walls, towers, fences and garden pieces, laid by
 // the same rules as in the game until close to the 500 pieces one islet can hold.
 import {homeSites} from '../../src/world/homestead/sites.ts'
-import {ground} from '../../src/world/journey.ts'
+import {ground} from '../../src/world/travel/journey.ts'
 import {encode} from '../../src/world/build/pieces.ts'
 import {line,tryPiece} from '../../src/world/build/rules.ts'
 import {buildSite} from '../../src/world/build/site.ts'

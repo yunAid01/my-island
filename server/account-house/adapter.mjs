@@ -1,8 +1,8 @@
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import {validActor} from '../account-hunt/state.mjs'
 import {validAccountSeat} from '../account-preview-token.js'
-import {validFurnitureRooms} from '../../src/world/furniture-stock.js'
-import {validRoomFinish} from '../../src/world/room-finish-save.js'
+import {validFurnitureRooms} from '../../src/world/furniture/furniture-stock.js'
+import {validRoomFinish} from '../../src/world/homes/room-finish-save.js'
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 const positive=n=>Number.isSafeInteger(n)&&n>0
 const hash=h=>createHash('sha256').update(h).digest('hex')

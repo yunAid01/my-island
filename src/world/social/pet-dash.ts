@@ -1,7 +1,7 @@
-import type {Pose} from '../pair.ts'
-import {seatLimit} from '../house-lots.ts'
-import {withinReach} from '../play.ts'
-import {rosters,type DressId} from '../pet-looks.ts'
+import type {Pose} from '../talk/pair.ts'
+import {seatLimit} from '../homes/house-lots.ts'
+import {withinReach} from '../fair/play.ts'
+import {rosters,type DressId} from '../pets/pet-looks.ts'
 /** until is the immutable legacy wire claim token (start + offset), NOT an expiry. */
 export type Dash={kind:'dash',slot:number,until:number,scoop?:true}
 export const dashStarted=(g:Dash)=>g.until-12000

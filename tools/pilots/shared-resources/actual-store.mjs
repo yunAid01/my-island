@@ -2,7 +2,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {actualCatalog} from './actual-catalog.mjs'
 import {fresh,valid,propose,redeem,ledger,regrowth} from './rules.mjs'
 import {verifyWorldSession,leaseDecision,LEASE_MS,WORLD_SEATS,isPilotWorld} from '../../../server/world-membership.js'
-import {settlement} from '../../../src/world/settlement.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 
 // Local-only, preview/test synthetic accounts. No hosted API, no production
 // account access. DB is one transaction so stock, receipt and claim agree.

@@ -11,8 +11,8 @@ function stubCanvas(t){
 
 test('street vehicles are modelled at the size the traffic rules drive them',async t=>{
  stubCanvas(t)
- const {vehicleModel}=await import('../../src/render/city-vehicles.ts')
- const {vehicleSize}=await import('../../src/world/city-traffic.ts')
+ const {vehicleModel}=await import('../../src/render/city/city-vehicles.ts')
+ const {vehicleSize}=await import('../../src/world/city/city-traffic.ts')
  for(const kind of Object.keys(vehicleSize)){
   const spec={length:vehicleSize[kind][0],width:vehicleSize[kind][1]},m=vehicleModel(kind)
   m.geometry.computeBoundingBox();const b=m.geometry.boundingBox
@@ -28,8 +28,8 @@ test('street vehicles are modelled at the size the traffic rules drive them',asy
 
 test('only vehicles out of the tunnels are drawn, braking ones light their tail lamps',async t=>{
  stubCanvas(t)
- const {cityFleetView}=await import('../../src/render/city-vehicles.ts')
- const {cityFleet,vehicleAt,trafficLap}=await import('../../src/world/city-traffic.ts')
+ const {cityFleetView}=await import('../../src/render/city/city-vehicles.ts')
+ const {cityFleet,vehicleAt,trafficLap}=await import('../../src/world/city/city-traffic.ts')
  const s=new Scene(),f=cityFleetView(s)
  const bodies=[];f.root.traverse(m=>{if(m instanceof InstancedMesh&&m.name.startsWith('city-fleet-')&&!/wheels|shade|beams/.test(m.name))bodies.push(m)})
  const wheels=f.root.getObjectByName('city-fleet-wheels')
@@ -48,9 +48,9 @@ test('only vehicles out of the tunnels are drawn, braking ones light their tail 
 
 test('streets: signals follow the controller, signs share one face sheet, sidewalks stay off buildings',async t=>{
  stubCanvas(t)
- const {cityDistrict}=await import('../../src/render/city-district.ts')
- const {cityBlocks}=await import('../../src/world/city-district.ts')
- const {signalAt}=await import('../../src/world/city-traffic.ts')
+ const {cityDistrict}=await import('../../src/render/city/city-district.ts')
+ const {cityBlocks}=await import('../../src/world/city/city-district.ts')
+ const {signalAt}=await import('../../src/world/city/city-traffic.ts')
  const s=new Scene(),d=cityDistrict(s)
  const lenses=d.root.getObjectByName('city-signal-lenses')
  assert.ok(lenses&&lenses.geometry.getAttribute('sig')&&lenses.geometry.getAttribute('slot'))
@@ -86,9 +86,9 @@ test('streets: signals follow the controller, signs share one face sheet, sidewa
 })
 
 test('passers-by are one instanced mesh at adult height and the train is real size with sliding doors',async()=>{
- const {cityWalkersView,walkerGeometry}=await import('../../src/render/city-walkers.ts')
- const {cityWalkers}=await import('../../src/world/city-walkers.ts')
- const {cityMetro,metro,metroLength}=await import('../../src/render/city-metro.ts')
+ const {cityWalkersView,walkerGeometry}=await import('../../src/render/city/city-walkers.ts')
+ const {cityWalkers}=await import('../../src/world/city/city-walkers.ts')
+ const {cityMetro,metro,metroLength}=await import('../../src/render/city/city-metro.ts')
  const g=walkerGeometry();g.computeBoundingBox()
  assert.ok(Math.abs(g.boundingBox.max.y-1.75)<.03&&g.boundingBox.min.y>=-.01,'1.75 m before per-walker scale')
  const root=new Group(),view=cityWalkersView(root)
@@ -107,8 +107,8 @@ test('passers-by are one instanced mesh at adult height and the train is real si
 
 test('every low-rise face on the avenue and the street opens as a shop with a lit sign',async t=>{
  stubCanvas(t)
- const {cityFrontage}=await import('../../src/render/city-frontage.ts')
- const {cityBlocks}=await import('../../src/world/city-district.ts')
+ const {cityFrontage}=await import('../../src/render/city/city-frontage.ts')
+ const {cityBlocks}=await import('../../src/world/city/city-district.ts')
  const root=new Group(),f=cityFrontage(root,cityBlocks)
  assert.deepEqual(root.children.map(c=>c.name).sort(),['city-shop-glass','city-shop-signs','city-shopfronts'])
  const rows=cityBlocks.filter(b=>b.kind==='shop'||b.kind==='cafe')
@@ -122,9 +122,9 @@ test('every low-rise face on the avenue and the street opens as a shop with a li
 
 test('after dark the lamps, windows, signs and headlights come on and the sky turns to night',async t=>{
  stubCanvas(t)
- const {cityDistrict}=await import('../../src/render/city-district.ts')
- const {cityFleetView}=await import('../../src/render/city-vehicles.ts')
- const {nightGrade,nightGlow}=await import('../../src/render/nightfall.ts')
+ const {cityDistrict}=await import('../../src/render/city/city-district.ts')
+ const {cityFleetView}=await import('../../src/render/city/city-vehicles.ts')
+ const {nightGrade,nightGlow}=await import('../../src/render/sky/nightfall.ts')
  const s=new Scene(),d=cityDistrict(s);cityFleetView(s)
  const glow=nightGlow(s),at=h=>Date.UTC(2026,11,25,h-9)
  const pools=s.getObjectByName('city-lamp-pools'),beams=s.getObjectByName('city-fleet-beams'),signs=s.getObjectByName('city-shop-signs').material

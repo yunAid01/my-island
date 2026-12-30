@@ -1,4 +1,4 @@
-import type {Profile} from '../../render/profile.ts'
+import type {Profile} from '../../render/online/profile.ts'
 export type FarmHint={role:number,stamp:number}
 
 // A refresh hint, not a claim. No inventory, crop positions, general save

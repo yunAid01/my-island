@@ -1,8 +1,8 @@
-import {wrapHeading} from '../../world/stride.ts'
-import {readSpot,routeVersion} from '../../world/resume.ts'
-import {nearestSafe,type SafeGround} from '../../world/safe-spot.ts'
-import type {Region} from '../../world/terrain.ts'
-import type {Profile} from '../../render/profile.ts'
+import {wrapHeading} from '../../world/land/stride.ts'
+import {readSpot,routeVersion} from '../../world/talk/resume.ts'
+import {nearestSafe,type SafeGround} from '../../world/land/safe-spot.ts'
+import type {Region} from '../../world/land/terrain.ts'
+import type {Profile} from '../../render/online/profile.ts'
 import type {Object3D} from 'three'
 type Context={profile:Pick<Profile,'state'|'locked'|'change'|'stroll'>|null,blocked:()=>boolean,riding:()=>boolean,safe:SafeGround,player:()=>Object3D,zone:()=>Region,seed:()=>number}
 export function resumeCapture({profile,blocked,riding,safe,player,zone:where,seed:seedAt}:Context){

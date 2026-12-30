@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {homeBreezeFlow} from '../../home-breeze-clock.ts'
+import {homeBreezeFlow} from '../../sky/home-breeze-clock.ts'
 
 export type RunAir={localX:number,localZ:number,pressure:number}
 type Wind={readonly x:number,readonly z:number}

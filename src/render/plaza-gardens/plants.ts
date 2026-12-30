@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 
 // Leaves and plants shared by the glasshouse, its rooms and the insect house.
 // One bending blade makes palms, ferns, banana leaves and lilies alike.

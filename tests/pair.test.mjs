@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readPose,samePlace,islandClock,peerLift} from '../src/world/pair.ts'
-import {jumpHeight,airtime} from '../src/world/moon.ts'
-import {phenomenon} from '../src/world/community.ts'
+import {readPose,samePlace,islandClock,peerLift} from '../src/world/talk/pair.ts'
+import {jumpHeight,airtime} from '../src/world/land/moon.ts'
+import {phenomenon} from '../src/world/talk/community.ts'
 const p={role:1,zone:'home',seed:0,x:1,y:2,z:3,yaw:0,wave:true,action:'',age:0}
 test('ignore own packets and invalid coordinates',()=>{
  assert.ok(readPose(p,0))

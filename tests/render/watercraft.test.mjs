@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {watercraftModel} from '../../src/render/watercraft-model.ts'
-import {watercraft,craftOrder} from '../../src/world/watercraft.js'
+import {watercraftModel} from '../../src/render/boats/watercraft-model.ts'
+import {watercraft,craftOrder} from '../../src/world/boats/watercraft.js'
 test('four distinct craft have actual geometry, grounded seats and fit the safe waterway clearance',()=>{
  const extents=[]
  for(const id of craftOrder){

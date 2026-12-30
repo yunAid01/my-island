@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {squareSeats} from '../../src/render/island-wide/court.ts'
-import {plazaBenches,plazaPlanters} from '../../src/world/plaza.ts'
-import {sceneryPass} from '../../src/render/scenery-pass.ts'
+import {plazaBenches,plazaPlanters} from '../../src/world/plaza/plaza.ts'
+import {sceneryPass} from '../../src/render/draw/scenery-pass.ts'
 
 test('plaza furniture shares models, stays within its footprint and follows the seats facing the plaza',()=>{
  const group=squareSeats(),matrix=new T.Matrix4()

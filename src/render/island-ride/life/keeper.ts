@@ -1,4 +1,4 @@
-import {islandCalendar} from '../../../world/life-calendar.js'
+import {islandCalendar} from '../../../world/quests/life-calendar.js'
 import {isleFish} from '../../../world/far-isles/life/fish.ts'
 import {gearOf} from '../../../world/fishing/gear/fishing-gear.ts'
 import {boons,buyTackle,stockOf,tackleOf,useBait,wearTackle,type Slot} from '../../../world/far-isles/life/gear.ts'
@@ -8,8 +8,8 @@ import {albumMiles,memories,memoryMiles} from '../../../world/far-isles/life/mem
 import {add,keep,sellAll} from '../../../world/far-isles/life/purse.ts'
 import {advance,handIn,questOf,take,type Event} from '../../../world/far-isles/life/quests.ts'
 import {ownsRide,rideOf} from '../../../world/far-isles/life/rides.ts'
-import type {Settlement} from '../../../world/settlement.ts'
-import type {IsleId} from '../../../world/station-lines.ts'
+import type {Settlement} from '../../../world/land/settlement.ts'
+import type {IsleId} from '../../../world/travel/station-lines.ts'
 
 export type Purse={home:()=>Settlement,save:()=>void,locked:()=>boolean,now:()=>number}
 /** Keeps the player's own record of the far islands. The island's page only

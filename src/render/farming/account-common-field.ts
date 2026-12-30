@@ -1,10 +1,10 @@
 import {Group,type Scene} from 'three'
 import {plotCenters} from '../../world/farming/fields.ts'
-import {walkingGround} from '../../world/journey.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
 import {joinedField,plotSize,dugRows} from './joined-field.ts'
 import {bed} from './crops.ts'
-import {group,batch} from '../toys.ts'
-import type {Settlement} from '../../world/settlement.ts'
+import {group,batch} from '../pets/toys.ts'
+import type {Settlement} from '../../world/land/settlement.ts'
 // Only the four canonical common beds. Private estate plots never appear.
 export function accountCommonField(scene:Scene){
  const root=new Group();root.name='account-common-field';scene.add(root)

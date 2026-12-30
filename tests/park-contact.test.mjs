@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parkClear,parkGoal,readPark,parkPads} from '../src/world/theme-park.ts'
-import {promenadePlanters,buntingPosts,emptyPotCenters,activePlotBlocked} from '../src/world/park-footprints.ts'
-import {parkFootstep,solidRect} from '../src/world/park-contact.ts'
-import {stride} from '../src/world/footpath.ts'
-import {gardenRoute,gardenBeds,gardenPosts} from '../src/world/park-garden-district.ts'
-import {parkTrees,parkTreeBlocked} from '../src/world/park-timber.ts'
-import {parkEntryClear} from '../src/world/park-entry.ts'
+import {parkClear,parkGoal,readPark,parkPads} from '../src/world/park/theme-park.ts'
+import {promenadePlanters,buntingPosts,emptyPotCenters,activePlotBlocked} from '../src/world/park/park-footprints.ts'
+import {parkFootstep,solidRect} from '../src/world/park/park-contact.ts'
+import {stride} from '../src/world/land/footpath.ts'
+import {gardenRoute,gardenBeds,gardenPosts} from '../src/world/park/park-garden-district.ts'
+import {parkTrees,parkTreeBlocked} from '../src/world/park/park-timber.ts'
+import {parkEntryClear} from '../src/world/park/park-entry.ts'
 
 test('a real central promenade gap opens, but the visible masonry and post bases remain solid',()=>{
  assert.equal(parkClear(0,-15.78),true)

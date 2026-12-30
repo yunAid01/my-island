@@ -1,5 +1,5 @@
-import {furnitureBlocks,type RoomPiece} from '../../world/furniture.ts'
-import type {HousePlan} from '../../world/house-plan.ts'
+import {furnitureBlocks,type RoomPiece} from '../../world/furniture/furniture.ts'
+import type {HousePlan} from '../../world/homes/house-plan.ts'
 export function roomRefreshPosition(plan:HousePlan,pieces:RoomPiece[],x:number,z:number){
  const clear=(u:number,v:number)=>plan.clear(u,v)&&!furnitureBlocks(pieces,u,v)
  if(clear(x,z))return {x,z}

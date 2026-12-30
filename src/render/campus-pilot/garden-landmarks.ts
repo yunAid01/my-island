@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {kit,soft} from '../city-kit.ts'
-import {finish,made} from '../city-finish.ts'
+import {kit,soft} from '../city/city-kit.ts'
+import {finish,made} from '../city/city-finish.ts'
 import {campusGround,campusFountain} from '../../world/campus-pilot/layout.ts'
 import {campusBearCourt} from '../../world/campus-pilot/walk.ts'
 const green=0x50766b,patina=0x779587

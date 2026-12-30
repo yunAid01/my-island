@@ -9,8 +9,8 @@ const bytes=(await stat(png)).size
 const url='data:image/png;base64,'+(await readFile(png)).toString('base64')
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
  import * as T from 'three'
- import {dwelling} from './src/render/dwellings.ts'
- import {daylight} from './src/render/daylight.ts'
+ import {dwelling} from './src/render/homes/dwellings.ts'
+ import {daylight} from './src/render/sky/daylight.ts'
  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  renderer.setSize(innerWidth,innerHeight)
  renderer.shadowMap.enabled=true

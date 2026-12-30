@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {campusAvenue,campusGround,campusPlaza,campusFountain,campusHall,campusBlocks} from '../../world/campus-pilot/layout.ts'
 import {campusConnector} from '../../world/campus-pilot/walk.ts'
-import {kit,soft,type Kit} from '../city-kit.ts'
-import {finish,made} from '../city-finish.ts'
+import {kit,soft,type Kit} from '../city/city-kit.ts'
+import {finish,made} from '../city/city-finish.ts'
 const stone=0xe4dbcc,cream=0xf6ede0,brick=0xb96e55,paver=0xcebb9c,ink=0x52666a
 const green=0x74a65d
 const mat=()=>finish(new T.MeshStandardMaterial({vertexColors:true,roughness:.86}),false)

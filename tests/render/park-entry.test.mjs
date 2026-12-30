@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3} from 'three'
-import {rideAttendants} from '../../src/render/park-attendants.ts'
-import {parkAttendants} from '../../src/world/park-social.ts'
+import {rideAttendants} from '../../src/render/people/park-attendants.ts'
+import {parkAttendants} from '../../src/world/park/park-social.ts'
 
 test('entrance and attendant visibility agree; canopy stays beside the walking lane',()=>{
  const s=new Scene(),tick=rideAttendants(s)

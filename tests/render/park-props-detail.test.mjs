@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Vector3} from 'three'
-import {parkGardens} from '../../src/render/park-gardens.ts'
-import {parkClear} from '../../src/world/theme-park.ts'
+import {parkGardens} from '../../src/render/park/park-gardens.ts'
+import {parkClear} from '../../src/world/park/theme-park.ts'
 
 test('sculpted Blender fountain and photo booth have detailed bounded indexed meshes',()=>{
  const scene=new Scene(),tick=parkGardens(scene)
@@ -27,7 +27,7 @@ test('sculpted Blender fountain and photo booth have detailed bounded indexed me
 })
 
 test('fountain water is live: no rigid baked streams between the upper bowl and the basin',async()=>{
- const {atelierGeometry}=await import('../../src/render/atelier.ts')
+ const {atelierGeometry}=await import('../../src/render/atelier/atelier.ts')
  const p=atelierGeometry('fountain').getAttribute('position')
  let solid=0
  for(let i=0;i<p.count;i++){

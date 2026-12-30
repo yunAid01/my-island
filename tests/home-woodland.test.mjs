@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {homeWoodlandSites,woodlandCuts,nearestWoodland,fellWoodland} from '../src/world/home-woodland.ts'
-import {treeHour} from '../src/world/orchard.ts'
+import {homeWoodlandSites,woodlandCuts,nearestWoodland,fellWoodland} from '../src/world/homes/home-woodland.ts'
+import {treeHour} from '../src/world/farming/orchard.ts'
 import {homeStand} from '../src/render/timber/stand.ts'
-import {ground} from '../src/world/journey.ts'
-import {axeReach} from '../src/world/island-trees.ts'
-import {townBlocked} from '../src/world/new-town.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {axeReach} from '../src/world/land/island-trees.ts'
+import {townBlocked} from '../src/world/plaza/new-town.ts'
 import {capeTreeBlocked} from '../src/world/homestead/cape-trees.ts'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 test('new woodland slots do not change existing fruit-tree identities',()=>{
  // Preserve all 47 original slots. The 41 trees added by #68 append after them.
  assert.equal(homeWoodlandSites.length,88)

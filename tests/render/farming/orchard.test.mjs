@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {fruitTree} from '../../../src/render/trees/fruits.ts'
 import {Scene} from 'three'
-import {settlement} from '../../../src/world/settlement.ts'
-import {orchardAction,fruitTrees} from '../../../src/world/orchard.ts'
-import {orchardView} from '../../../src/render/orchard-view.ts'
-import {orchardPage,treeSale} from '../../../src/render/orchard-page.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
+import {orchardAction,fruitTrees} from '../../../src/world/farming/orchard.ts'
+import {orchardView} from '../../../src/render/farming/orchard-view.ts'
+import {orchardPage,treeSale} from '../../../src/render/farming/orchard-page.ts'
 
 test('seed shop, planting prompts and orchard timers follow the saved trees',()=>{
  const home=settlement(null)

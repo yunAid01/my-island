@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {joiner,type Joiner} from '../house-kit.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
 import {arch,brick,copper,cream,gold,navy,trim} from '../grand-station/kit.ts'
-import {wallSign} from '../shop-room.ts'
+import {wallSign} from '../shops/shop-room.ts'
 
 const half=1.2,high=2.95,spring=high-half
 /** The arched opening as one sheet, its picture stretched over it once. */

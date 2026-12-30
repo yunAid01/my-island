@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 import {longLanes} from '../src/world/homestead/long-shore.ts'
 import {capeTrees} from '../src/world/homestead/cape-trees.ts'
 import {restSeatAt} from '../src/world/homestead/rest-seats.ts'

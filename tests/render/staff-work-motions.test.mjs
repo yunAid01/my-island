@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
 import {jobs,jobPose,roomStaff,staffMotion} from '../../src/render/staff/work-motions.ts'
-import {shopCrew} from '../../src/world/shop-crew.ts'
-import {gardenHelpers} from '../../src/world/plaza-gardens.ts'
+import {shopCrew} from '../../src/world/shops/shop-crew.ts'
+import {gardenHelpers} from '../../src/world/plaza/plaza-gardens.ts'
 import {gardenHelperWork} from '../../src/render/plaza-gardens/garden-work.ts'
 
 const rig=()=>({model:new Group(),head:new Group(),eyes:new Group(),arms:[new Group(),new Group()]})
@@ -26,7 +26,7 @@ test('all roles have distinct deterministic bounded work signatures and no trave
 
 test('the espresso machine leaves the barista’s face clear beside the keeper',async()=>{
  const {cafeTeam,coffeeBar}=await import('../../src/render/staff/cafe-shift.ts')
- const {interiorClear}=await import('../../src/world/shop-interiors.ts')
+ const {interiorClear}=await import('../../src/world/shops/shop-interiors.ts')
  const scene=new Group()
  cafeTeam(scene)(2)
  const host=scene.children.find(h=>h.visible&&h.name.startsWith('stroll-'))
@@ -37,7 +37,7 @@ test('the espresso machine leaves the barista’s face clear beside the keeper',
 })
 
 test('counter hosts use both working forearms while the two feet stay planted',async()=>{
- const {walkingHosts}=await import('../../src/render/botta.ts')
+ const {walkingHosts}=await import('../../src/render/residents/botta/botta.ts')
  const {cafeShift}=await import('../../src/render/staff/cafe-shift.ts')
  const hosts=walkingHosts(new Group(),true)
  for(const [i,host] of hosts.entries()){
@@ -96,8 +96,8 @@ test('garden helper stops turning to plant while visitor approaches, without mov
 })
 
 test('ride staff alternate real working arms and boarding paddle without duplicating the hand',async()=>{
- const {rideAttendants}=await import('../../src/render/park-attendants.ts')
- const {parkAttendants}=await import('../../src/world/park-social.ts')
+ const {rideAttendants}=await import('../../src/render/people/park-attendants.ts')
+ const {parkAttendants}=await import('../../src/world/park/park-social.ts')
  const scene=new Group(),tick=rideAttendants(scene)
  tick(5,undefined)
  for(const a of parkAttendants){

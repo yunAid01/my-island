@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {capacity,accepted,localOffers,nearDriver,validCarpool} from '../src/world/carpool.ts'
-import {readPose,publicPose} from '../src/world/pair.ts'
+import {capacity,accepted,localOffers,nearDriver,validCarpool} from '../src/world/vehicles/carpool.ts'
+import {readPose,publicPose} from '../src/world/talk/pair.ts'
 
 const pose=(role,x=0,z=0)=>({role,x,z,y:0,yaw:0,zone:'home',seed:0,wave:false,action:'',age:0})
 const seats=[{role:1,token:11},{role:2,token:12},{role:3,token:13}]
@@ -57,7 +57,7 @@ test('the public pose only transmits narrowly validated offers, seats and replie
  }
 })
 
-import {carpoolSession} from '../src/world/carpool.ts'
+import {carpoolSession} from '../src/world/vehicles/carpool.ts'
 
 test('two-player agreement, refusal, retry, capacity and disconnection are reversible',()=>{
  const hosts=carpoolSession(),passenger=carpoolSession()

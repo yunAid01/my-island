@@ -1,5 +1,5 @@
-import {ball,both,limb,melt,trim} from '../soft-form.ts'
-import {apron,brow,cheeks,cloth,mix,nose,patch,pocket,sleeve,smile,trunk,type Plan} from '../animal-crew.ts'
+import {ball,both,limb,melt,trim} from '../parts/soft-form.ts'
+import {apron,brow,cheeks,cloth,mix,nose,patch,pocket,sleeve,smile,trunk,type Plan} from '../people/animal-crew.ts'
 
 // 새순이: a fawn who gardens. Straw hat with a flower, two buds of antler that
 // have really sprouted leaves, white spots down the back.

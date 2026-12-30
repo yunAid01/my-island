@@ -1,9 +1,9 @@
 import * as T from 'three'
 import {campusScene} from './index.ts'
 import {campusEntry,campusWalk,campusWalkY,type CampusPoint} from '../../world/campus-pilot/walk.ts'
-import {friend} from '../friends.ts'
-import {guestStyle} from '../guest-style.ts'
-import {applyAvatar} from '../player-avatar.ts'
+import {friend} from '../people/friends.ts'
+import {guestStyle} from '../people/guest-style.ts'
+import {applyAvatar} from '../people/player-avatar.ts'
 import {dressPlayer} from '../player-clothes.ts'
 import {campusVisitHud} from './visit-hud.ts'
 export type CampusOptions={role:()=>number,avatar:()=>string|undefined,wearing:()=>number,hat:()=>number|undefined,reset:()=>void,leave:()=>void}

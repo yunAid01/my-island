@@ -1,11 +1,11 @@
 import {accountFarmClient,type FarmOp,type FarmPort} from '../network/account-farm-preview.ts'
 import {accountFieldKit} from './account-field-kit.ts'
 import {plotCenters} from '../../world/farming/fields.ts'
-import {bufferedRoute} from '../../world/footpath.ts'
-import {accountHomePass} from '../../world/account-home-movement.ts'
-import {atWorkReach} from '../../world/work-stance.ts'
+import {bufferedRoute} from '../../world/land/footpath.ts'
+import {accountHomePass} from '../../world/accounts/account-home-movement.ts'
+import {atWorkReach} from '../../world/forge/work-stance.ts'
 import {commonFarmMotion,workDuration} from '../../world/farming/farm-motion.ts'
-import {produceName} from '../../world/settlement.ts'
+import {produceName} from '../../world/land/settlement.ts'
 import type {PublicBody} from '../network/world-presence-client.ts'
 type Point={x:number,z:number}
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)

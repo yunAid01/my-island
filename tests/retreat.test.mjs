@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {retreats,retreatState,validRetreats,retreatAct,retreatStage,retreatPrice,retreatRewards} from '../src/world/retreat.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {retreats,retreatState,validRetreats,retreatAct,retreatStage,retreatPrice,retreatRewards} from '../src/world/travel/retreat.ts'
 
 const now=1_000_000
 const empty={built:false,style:0,planted:0,watered:0,stock:0,wins:0}

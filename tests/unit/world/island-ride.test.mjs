@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {crossing,cruise,homeAt,homeward,mayLand,rideAt,rideCoast,rideShot,rideStart,treadmill} from '../../../src/world/island-ride.ts'
+import {crossing,cruise,homeAt,homeward,mayLand,rideAt,rideCoast,rideShot,rideStart,treadmill} from '../../../src/world/travel/island-ride.ts'
 
 test('the train waits for its doors, pulls away and never runs backwards or jumps',()=>{
  assert.equal(rideAt(0),rideStart);assert.equal(rideAt(1),rideStart)

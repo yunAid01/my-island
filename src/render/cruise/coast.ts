@@ -3,7 +3,7 @@ import {highlandLevel,highlandOutside,highlandTrees} from '../../world/homestead
 import type {Berth} from '../../world/cruise/route.ts'
 import {seaLevel} from '../../world/cruise/route.ts'
 import {terminal} from '../grand-station/index.ts'
-import {kit} from '../city-kit.ts'
+import {kit} from '../city/city-kit.ts'
 import {liner} from './liner.ts'
 
 // The hill of 꾸익섬 behind the departing ship: its real outline as a cliff,

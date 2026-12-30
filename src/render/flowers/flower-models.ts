@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {joiner,type Joiner} from '../house-kit.ts'
-import type {FlowerKind} from '../../world/flower-decor.ts'
+import {joiner,type Joiner} from '../parts/house-kit.ts'
+import type {FlowerKind} from '../../world/nature/flower-decor.ts'
 
 // The florist's pieces. All blossoms come from these few hand-shaped heads,
 // so a bed and an arch are one family.

@@ -1,4 +1,4 @@
-import type {Region} from '../../world/terrain.ts'
+import type {Region} from '../../world/land/terrain.ts'
 import type {Options} from './shared.ts'
 import {groupGuides,type Guide} from './guides.ts'
 

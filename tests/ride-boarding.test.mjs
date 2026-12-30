@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {boardingPrep,boardingStage,boardingSteps,restraintFor} from '../src/world/ride-boarding.ts'
+import {boardingPrep,boardingStage,boardingSteps,restraintFor} from '../src/world/park/ride-boarding.ts'
 test('every ride waits for boarding, seating, the restraint and the staff check before it moves',()=>{
  assert.deepEqual(boardingSteps.map(s=>s.id),['step','sit','bar','check'])
  let last=-1

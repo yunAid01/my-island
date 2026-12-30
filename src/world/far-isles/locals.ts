@@ -1,4 +1,4 @@
-import type {IsleId} from '../station-lines.ts'
+import type {IsleId} from '../travel/station-lines.ts'
 
 // Who you meet on the far islands: our own friends, out for the day, and the
 // people who live there. Nobody else. Places are the island's own metres,

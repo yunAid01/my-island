@@ -1,9 +1,9 @@
 // The mine mouth and its ore cart.
 import * as T from 'three'
-import {shape} from '../toys.ts'
-import {joiner} from '../house-kit.ts'
-import {litGlass} from '../window-glow.ts'
-import {wallSign} from '../shop-room.ts'
+import {shape} from '../pets/toys.ts'
+import {joiner} from '../parts/house-kit.ts'
+import {litGlass} from '../parts/window-glow.ts'
+import {wallSign} from '../shops/shop-room.ts'
 import {snow,wood,disc,gem} from './parts.ts'
 
 import {mineCrag} from './mine-crag.ts'

@@ -2,8 +2,8 @@ import {build} from 'esbuild'
 import assert from 'node:assert/strict'
 import {writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
-import {lap} from '../src/world/star-run.ts'
-import {boardingPrep} from '../src/world/ride-boarding.ts'
+import {lap} from '../src/world/monsters/star-run.ts'
+import {boardingPrep} from '../src/world/park/ride-boarding.ts'
 
 const prep=boardingPrep*1000
 
@@ -12,10 +12,10 @@ const prep=boardingPrep*1000
 export async function checkRides(browser,capture=false,output='.'){
  const {outputFiles}=await build({stdin:{contents:`
   import {WebGLRenderer} from 'three'
-  import {themePark} from './src/render/theme-park.ts'
-  import {selectGuestStorage} from './src/render/island-storage.ts'
+  import {themePark} from './src/render/theme-park/theme-park.ts'
+  import {selectGuestStorage} from './src/render/online/island-storage.ts'
   import {passInPage} from './tools/travel-pass.mjs'
-  import {publicPose,readPose} from './src/world/pair.ts'
+  import {publicPose,readPose} from './src/world/talk/pair.ts'
   window.visit=role=>{
    selectGuestStorage(role)
    let clock=1e8,scene,camera,frameFog

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement,perform} from '../src/world/settlement.ts'
-import {tackle,changeTackle,equippedTackle,validFishingKit} from '../src/world/fishing-kit.js'
-import {buyRod,equipRod,rodWindow,rods} from '../src/world/fishing-rods.ts'
-import {Cast} from '../src/world/fishing.ts'
-import {FishingChallenge} from '../src/world/fishing-challenge.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
+import {tackle,changeTackle,equippedTackle,validFishingKit} from '../src/world/fishing/gear/fishing-kit.js'
+import {buyRod,equipRod,rodWindow,rods} from '../src/world/fishing/gear/fishing-rods.ts'
+import {Cast} from '../src/world/fishing/catalog/fishing.ts'
+import {FishingChallenge} from '../src/world/fishing/encounter/fishing-challenge.ts'
 import {validProfile} from '../server/profile-state.js'
 const profile=home=>({version:1,role:0,home,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}})
 test('old profiles start with free gear; new gear purchases are independent, one-time and persistent',()=>{

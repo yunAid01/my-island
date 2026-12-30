@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {landing,span} from '../src/world/journey.ts'
-import {readSpot} from '../src/world/resume.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {landing,span} from '../src/world/travel/journey.ts'
+import {readSpot} from '../src/world/talk/resume.ts'
 
 const home={zone:'home',seed:0,x:-.86,z:1.6,yaw:0}
 
@@ -33,7 +33,7 @@ test('invalid saves, special scenes, ocean, buildings and volcanic craters are n
 })
 
 test('untagged old landscapes use the new port once, then resume the exact saved spot',async()=>{
- const {resumeOnMap,routeVersion}=await import('../src/world/resume.ts')
+ const {resumeOnMap,routeVersion}=await import('../src/world/talk/resume.ts')
  for(const zone of ids.slice(1)){
   const [a,b]=landing(zone,0)
   const old={zone,seed:0,x:b.x,z:b.z,yaw:.7}

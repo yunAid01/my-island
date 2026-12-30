@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Matrix4,Vector3,OrthographicCamera} from 'three'
-import {span,rise} from '../../src/world/harbor.ts'
-import {sceneryPass} from '../../src/render/scenery-pass.ts'
-import {streetLamps} from '../../src/world/high-street.ts'
-import {streetLamp} from '../../src/render/street-light.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
+import {sceneryPass} from '../../src/render/draw/scenery-pass.ts'
+import {streetLamps} from '../../src/world/plaza/high-street.ts'
+import {streetLamp} from '../../src/render/plaza/street-light.ts'
 const time=h=>(h-9)*3600000
 test('warm street lamps fade together; only a single light follows the walker',()=>{
  const scene=new Scene(),tick=streetLamp(scene)

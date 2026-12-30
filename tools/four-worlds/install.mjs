@@ -4,7 +4,7 @@ import {randomBytes,randomInt,scryptSync} from 'node:crypto'
 import {existsSync} from 'node:fs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
-import {fourWorlds,memberNames} from '../../src/world/four-worlds.js'
+import {fourWorlds,memberNames} from '../../src/world/accounts/four-worlds.js'
 // No look-alikes (0/o, 1/l/i), easy to type on a phone: 20 letters, about 98 bits.
 const letters='abcdefghjkmnpqrstuvwxyz23456789'
 export const newPassword=()=>Array.from({length:4},()=>Array.from({length:5},()=>letters[randomInt(letters.length)]).join('')).join('-')

@@ -1,8 +1,8 @@
 import * as T from 'three'
-import type {Outfit} from '../../world/player-clothes.ts'
-import {carve} from '../carvings.ts'
-import {group} from '../toys.ts'
-import {tailored} from '../tailoring.ts'
+import type {Outfit} from '../../world/wardrobe/player-clothes.ts'
+import {carve} from '../parts/carvings.ts'
+import {group} from '../pets/toys.ts'
+import {tailored} from '../wardrobe/tailoring.ts'
 import {sin,cos,PI,cream,leaf,gold,rose,ink,sew,piping,button,flower,bark,clover} from './geometry.ts'
 
 export function seasonalHat(hat:T.Group,{color,trim,id}:Outfit){

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {sculptPiece,assemble} from '../soft-form.ts'
+import {sculptPiece,assemble} from '../parts/soft-form.ts'
 import type {Bone,Part,Plan} from './plan.ts'
 
 export type Pelt={geometry:T.BufferGeometry,triangles:number}

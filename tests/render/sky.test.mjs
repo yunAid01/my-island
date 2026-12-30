@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {landscape} from '../../src/render/land.ts'
-import {skyGarden} from '../../src/render/sky.ts'
+import {landscape} from '../../src/render/land/land.ts'
+import {skyGarden} from '../../src/render/sky/sky.ts'
 test('clouds drift independently and all three falls share the scene clock',()=>{
  const root=new Group()
  const drift=landscape(root,'sky',1)

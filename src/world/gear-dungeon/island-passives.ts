@@ -1,6 +1,6 @@
 import {islandIds,tiers} from './gear.ts'
 import {craftKinds,type Specialty,type Weather,type CraftKind} from './specialty-craft.ts'
-import type {Region} from '../terrain.ts'
+import type {Region} from '../land/terrain.ts'
 export type Activity='ore'|'insect'|'plant'|'forage'|'walk'|'sail'|'fish'
 type Terrain='land'|'slope'|'snow'|'sand'|'sea'|'deep'
 type Context={region:Region,activity:Activity,terrain:Terrain,weather:Weather,hour:number}

@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import {speechPlacement,type SpeechPlacement} from '../../speech-placement.ts'
+import {speechPlacement,type SpeechPlacement} from '../../talk/speech-placement.ts'
 type Talk={head:T.Object3D,root:T.Object3D}
 let current:Talk|undefined,balloon:(SpeechPlacement&{title:HTMLElement,line:HTMLElement})|undefined
 const place=speechPlacement()

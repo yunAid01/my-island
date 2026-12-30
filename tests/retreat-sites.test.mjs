@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ids} from '../src/world/terrain.ts'
-import {settle} from '../src/world/community.ts'
-import {depthAt} from '../src/world/basins.ts'
-import {route} from '../src/world/footpath.ts'
-import {ground,landing} from '../src/world/journey.ts'
-import {retreatSites,nearRetreat,retreatBlocked} from '../src/world/retreat-sites.ts'
+import {ids} from '../src/world/land/terrain.ts'
+import {settle} from '../src/world/talk/community.ts'
+import {depthAt} from '../src/world/land/basins.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {ground,landing} from '../src/world/travel/journey.ts'
+import {retreatSites,nearRetreat,retreatBlocked} from '../src/world/travel/retreat-sites.ts'
 
 for(const id of ids.slice(1))test(id+' has solid, reachable retreat sites with dry entrances',()=>{
  for(const seed of id==='sky'?[0,35,42,0xffffffff]:[0,42,0xffffffff]){

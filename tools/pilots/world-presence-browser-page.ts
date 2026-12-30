@@ -1,7 +1,7 @@
 // Local browser proof only. Real game character meshes and motion rig, synthetic transport.
 import * as T from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {applyAvatar} from '../../src/render/player-avatar.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {applyAvatar} from '../../src/render/people/player-avatar.ts'
 import {drawnReady} from '../../src/render/avatar/arrive.ts'
 import {previewPresence,type Lease,type PublicBody,type PublicPeer} from '../../src/app/network/world-presence-client.ts'
 

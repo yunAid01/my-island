@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {housePlan,houseSizes} from '../src/world/house-plan.ts'
+import {housePlan,houseSizes} from '../src/world/homes/house-plan.ts'
 
 test('each expansion opens usable floor space without letting players cross furniture',()=>{
  let available=0

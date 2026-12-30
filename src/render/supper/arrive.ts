@@ -1,5 +1,5 @@
 import type {supperPanel} from './panel.ts'
-import type {Region} from '../../world/terrain.ts'
+import type {Region} from '../../world/land/terrain.ts'
 
 // The main notebook, clues and original finale stay usable while the story loads.
 export function supperBook(...args:Parameters<typeof supperPanel>){

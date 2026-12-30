@@ -1,4 +1,4 @@
-import {matches,type Trip,type Pose} from '../pair.ts'
+import {matches,type Trip,type Pose} from '../talk/pair.ts'
 
 // An invitation covers one immutable itinerary and roster. A later arrival
 // cannot join a vote, and a departure never silently drops a missing voter.

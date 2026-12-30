@@ -6,8 +6,8 @@ import {chromium} from 'playwright'
 // Janggi and chess between two separate browsers, a PC and a phone. The actual
 // dialog, rules and public presence codec run; only the transport is local.
 const {outputFiles}=await build({stdin:{contents:`
- import {fairTable} from './src/render/fair-table.ts'
- import {readPose,publicPose} from './src/world/pair.ts'
+ import {fairTable} from './src/render/fair/fair-table.ts'
+ import {readPose,publicPose} from './src/world/talk/pair.ts'
  window.sit=role=>{
   const table=fairTable(role);let peers=[]
   table.open()

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {monster,braceMonster} from '../../src/render/monster.ts'
+import {monster,braceMonster} from '../../src/render/monsters/monster.ts'
 
 test('fore and hind feet span the chest and hips and alternate diagonally',()=>{
  for(const [id,n,rank] of [['ice',0],['sky',0,'heavy'],['desert',0],['ice',2],['amazon',2]]){

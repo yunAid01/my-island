@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {slope,type Joiner} from '../house-kit.ts'
-import {litGlass} from '../window-glow.ts'
+import {slope,type Joiner} from '../parts/house-kit.ts'
+import {litGlass} from '../parts/window-glow.ts'
 import {arch,lamps} from '../grand-station/kit.ts'
 
 export type Look={wall:number,post:number,trim:number,roof:readonly [number,number],glass:number,floor:number,lamp:number,shape?:'gable'}

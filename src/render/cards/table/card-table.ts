@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {previewRenderer} from '../../preview-stage.ts'
+import {previewRenderer} from '../../draw/preview-stage.ts'
 import {placeTags} from './name-tags.ts'
 import {cardAtlas,type Deck} from '../art/card-atlas.ts'
 import {cardGeometry,crownShape,halo,haloShape,shaded,thick} from './card-mesh.ts'

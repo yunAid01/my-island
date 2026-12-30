@@ -1,9 +1,9 @@
-import {forgeRecipe,forgeTimber,rarePlans,type RareRack} from '../rare-weapons.ts'
+import {forgeRecipe,forgeTimber,rarePlans,type RareRack} from '../forge/rare-weapons.ts'
 import {gearSpec,type Tier} from './gear.ts'
-import {lootItems} from '../monster-bonus-loot.ts'
-import type {LootBook} from '../local-monster-loot.ts'
-import type {Settlement} from '../settlement.ts'
-import type {IslandId} from '../islands.ts'
+import {lootItems} from '../monsters/monster-bonus-loot.ts'
+import type {LootBook} from '../monsters/local-monster-loot.ts'
+import type {Settlement} from '../land/settlement.ts'
+import type {IslandId} from '../land/islands.ts'
 export type RelicRanks=Partial<Record<IslandId,Tier>>
 export function readRanks(raw:unknown):RelicRanks{
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return {}

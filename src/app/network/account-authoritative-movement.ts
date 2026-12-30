@@ -1,4 +1,4 @@
-import {worldReach} from '../../world/home-bounds.js'
+import {worldReach} from '../../world/homes/home-bounds.js'
 import type {PublicBody} from './world-presence-client.ts'
 export type AccountMoveCommand={op:'move',sequence:number,dx:number,dz:number}
 export type AccountMoveReply={status:number,data:unknown}

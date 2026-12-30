@@ -1,4 +1,4 @@
-import {laneStop} from '../high-street.ts'
+import {laneStop} from '../plaza/high-street.ts'
 
 // New, connected entrances within the existing farm/orchard reservations.
 export const farmWalks=[

@@ -1,12 +1,12 @@
 import * as T from 'three'
-import {frontPort} from '../../world/port-names.ts'
+import {frontPort} from '../../world/shops/port-names.ts'
 import {quay,quayBenches,quayBenchZ} from '../../world/cruise/quay.ts'
 import {everyText} from '../../world/cruise/timetable.ts'
 import {brick,cream,gold,lamps,lathe,navy,warm} from '../grand-station/kit.ts'
 import {bench} from '../hill-harbour/pier.ts'
 import {pier} from '../../world/cruise/pier.ts'
-import {joiner} from '../house-kit.ts'
-import {wallSign} from '../shop-room.ts'
+import {joiner} from '../parts/house-kit.ts'
+import {wallSign} from '../shops/shop-room.ts'
 
 /** Where people wait for the ship at 리스항구: a small stage with two benches
  *  under the harbour's name and how often a ship calls. */

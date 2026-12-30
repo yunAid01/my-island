@@ -2,13 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {clerks,clerkBlocked,marketCounter,nearClerk} from '../../../../src/world/residents/family/clerks.ts'
 import {clerkLines,clerkTalk} from '../../../../src/world/residents/family/talk.ts'
-import {townBlocked,townReserved} from '../../../../src/world/new-town.ts'
-import {districtLane} from '../../../../src/world/harbor-district.ts'
-import {route} from '../../../../src/world/footpath.ts'
-import {ground} from '../../../../src/world/journey.ts'
+import {townBlocked,townReserved} from '../../../../src/world/plaza/new-town.ts'
+import {districtLane} from '../../../../src/world/harbor/harbor-district.ts'
+import {route} from '../../../../src/world/land/footpath.ts'
+import {ground} from '../../../../src/world/travel/journey.ts'
 import {fishMarketBlocked,fishMarketDoor} from '../../../../src/world/fishing/market/fish-market.ts'
 import {orchardDoor,produceDoor} from '../../../../src/world/farming/produce-market.ts'
-import {flowerDoor,nearFlowerShop} from '../../../../src/world/flower-shop.ts'
+import {flowerDoor,nearFlowerShop} from '../../../../src/world/shops/flower-shop.ts'
 
 test('each of the family stands on dry ground at an own shop, and can be walked up to',()=>{
  assert.deepEqual(clerks.map(c=>[c.name,c.shop]),[['박사장','농산물 시장'],['서여사','과수원 시장'],['쭌사장','수산시장']])

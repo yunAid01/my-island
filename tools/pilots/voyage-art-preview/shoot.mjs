@@ -7,7 +7,7 @@ import {relative,dirname} from 'node:path'
 const base=fileURLToPath(new URL('../../../',import.meta.url))
 const out=fileURLToPath(new URL('../../../.local-only/voyage-art/',import.meta.url))
 await mkdir(out,{recursive:true})
-const oldFiles=new Set(['src/render/crossing.ts','src/render/route-banks.ts','src/render/route-effects.ts','src/render/voyage-vistas/scene.ts'])
+const oldFiles=new Set(['src/render/land/crossing.ts','src/render/atlas/route-banks.ts','src/render/atlas/route-effects.ts','src/render/voyage-vistas/scene.ts'])
 async function bundle(before){
  return (await build({entryPoints:[fileURLToPath(new URL('entry.ts',import.meta.url))],bundle:true,format:'iife',write:false,platform:'browser',plugins:before?[{name:'baseline',setup(b){b.onLoad({filter:/\.ts$/},args=>{
   const path=relative(base,args.path).replaceAll('\\','/')

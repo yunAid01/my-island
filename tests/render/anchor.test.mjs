@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Matrix4,Vector3} from 'three'
-import {group,oval,batch} from '../../src/render/toys.ts'
+import {group,oval,batch} from '../../src/render/pets/toys.ts'
 test('changing islands does not bake parent scaling into scenery twice',()=>{
  const island=new Group()
  island.scale.set(2,1.4,2)

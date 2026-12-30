@@ -1,7 +1,7 @@
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {parkArch,parkGazebo,parkHedges,parkLamps,parkSwing} from '../../../world/homestead/hill-park.ts'
 import {gazeboBench,gazeboSides,swingBar} from '../../../world/homestead/park-seats.ts'
-import {slope,type Joiner} from '../../house-kit.ts'
+import {slope,type Joiner} from '../../parts/house-kit.ts'
 
 export const oak=0xb67c4c,dark=0x8a5c3c,cream=0xfff3d8,stone=[0xe6dcc8,0xd2c6b2,0xcbbfae,0xddd1bb] as const
 const leaf=[0x82b863,0x78ae5b] as const,rose=[0xff9fb0,0xffd37a,0xfff3e2],tiles=[0x5f9f93,0x69a99b,0x5a968b]

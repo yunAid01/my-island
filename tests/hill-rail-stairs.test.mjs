@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
-import {advance,walkingGround} from '../src/world/journey.ts'
-import {townBlocked} from '../src/world/new-town.ts'
+import {advance,walkingGround} from '../src/world/travel/journey.ts'
+import {townBlocked} from '../src/world/plaza/new-town.ts'
 import {stairs,stairY} from '../src/world/homestead/highland.ts'
 import {railNear} from '../src/world/island-rail/line.ts'
-import {terrainMesh} from '../src/render/garden-terrain-sample.ts'
+import {terrainMesh} from '../src/render/land/garden-terrain-sample.ts'
 
 const ground=(d,s=0)=>[49.5+.8*d+.6*s,-73.9+.6*d-.8*s]
 test('the eastern stone descent connects the hill path to the trackside beach in both directions',()=>{

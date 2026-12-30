@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Matrix4} from 'three'
-import {walker} from '../../src/render/walker.ts'
-import {plazaDragon} from '../../src/render/plaza-dragon.ts'
-import {life} from '../../src/render/life.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {walker} from '../../src/render/people/walker.ts'
+import {plazaDragon} from '../../src/render/plaza/plaza-dragon.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 
 test('walking pets plant alternating paws, roll their toes, counter-swing their arms and settle',()=>{
  for(const kind of ['tiger','pajamas','curl','wawa']){

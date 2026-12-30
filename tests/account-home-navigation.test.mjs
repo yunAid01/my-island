@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {accountHomePass} from '../src/world/account-home-movement.ts'
-import {accountHousePass} from '../src/world/account-home-navigation.ts'
+import {accountHomePass} from '../src/world/accounts/account-home-movement.ts'
+import {accountHousePass} from '../src/world/accounts/account-home-navigation.ts'
 import {worldHousePlan} from '../src/world/residents/club/world-roster.ts'
 import {worlds} from '../tools/pilots/account-admission/catalog.mjs'
-import {walkingGround} from '../src/world/journey.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 import {walk,pass} from '../server/account-movement/ground.mjs'
 import {hillHamletHomes} from '../src/world/residents/club/hill-hamlet.ts'
 test('canonical five/four/two lot ownership and reachable dry door positions',()=>{

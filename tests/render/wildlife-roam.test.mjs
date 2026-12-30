@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Matrix4,Vector3} from 'three'
-import {life} from '../../src/render/life.ts'
-import {span,rise} from '../../src/world/harbor.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {span,rise} from '../../src/world/harbor/harbor.ts'
 
 test('the existing instanced rabbit and sparrow actually translate through their surroundings',()=>{
  const scene=new Scene(),tick=life(scene,'home',0),m=new Matrix4()

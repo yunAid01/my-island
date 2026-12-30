@@ -1,7 +1,7 @@
 // One small original tune for every island. A bar is a run of scale steps, each
 // "step:eighths"; 8 is step 1 an octave up, a comma after a step drops it an
 // octave, and 0 is a rest. Chords are the scale step they are built on.
-import type {Region} from '../terrain.ts'
+import type {Region} from '../land/terrain.ts'
 export type Place=Region|'park'|'city'
 export type Voice='box'|'pluck'|'marimba'|'flute'|'bell'|'keys'|'harp'|'reed'|'glass'
 type Part={tune:string,chords:string}

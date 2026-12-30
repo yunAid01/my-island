@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {box,shape,group} from '../toys.ts'
-import {carve} from '../carvings.ts'
-import {waterparkDeck as deck} from '../../world/waterpark.ts'
-import {helter,helterClimb,helterDuration,helterLadder,helterPoint} from '../../world/waterpark-west.ts'
+import {box,shape,group} from '../pets/toys.ts'
+import {carve} from '../parts/carvings.ts'
+import {waterparkDeck as deck} from '../../world/waterpark/waterpark.ts'
+import {helter,helterClimb,helterDuration,helterLadder,helterPoint} from '../../world/waterpark/waterpark-west.ts'
 import {aqua,coral,cream,navy,teal,wood} from './parts.ts'
 
 // One moulded trough swept along the very path the rider takes.

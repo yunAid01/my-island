@@ -1,6 +1,6 @@
 import {chartPage,playChart} from '../../world/supper/chart.ts'
 import type {Choices,Supper} from '../../world/supper/quest.ts'
-import type {Region} from '../../world/terrain.ts'
+import type {Region} from '../../world/land/terrain.ts'
 
 export function renderChart(root:HTMLElement,s:Supper,visit:(id?:Region)=>void,save:(c:Choices)=>boolean){
  const page=chartPage(s),{scene,ending}=page

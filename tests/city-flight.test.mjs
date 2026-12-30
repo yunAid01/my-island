@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {CityFlight,cityHelipad,cruiseHeight} from '../src/world/city-flight.ts'
-import {cityClear} from '../src/world/city.ts'
-import {cityBounds,cityBlocks} from '../src/world/city-district.ts'
+import {CityFlight,cityHelipad,cruiseHeight} from '../src/world/city/city-flight.ts'
+import {cityClear} from '../src/world/city/city.ts'
+import {cityBounds,cityBlocks} from '../src/world/city/city-district.ts'
 test('sightseeing pad is ground-safe and inaccessible during a chase or other ride',()=>{
  const f=new CityFlight()
  assert.ok(cityClear(cityHelipad.x,cityHelipad.z))

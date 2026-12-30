@@ -2,9 +2,9 @@ import {railCrossings,railLoop} from './route.ts'
 import {ahead,along,railAt,railNear} from './line.ts'
 import {deckDepth,stops,stopSpace} from './stops.ts'
 import {platformScale,railScale} from './size.ts'
-import {span} from '../scale.ts'
+import {span} from '../land/scale.ts'
 import {eastSteps} from '../harbor-town/quay.ts'
-import {districtGrade} from '../harbor-district.ts'
+import {districtGrade} from '../harbor/harbor-district.ts'
 import {smooth} from '../smooth.ts'
 
 // Trains need an easy slope. The line takes a softened copy of the ground it

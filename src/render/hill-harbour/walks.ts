@@ -1,4 +1,4 @@
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {court,harbourWays,ring,stationCross} from '../../world/homestead/harbour-walks.ts'
 import {highlandLevel as y} from '../../world/homestead/highland.ts'
 import {brickLane,laneSlabs} from '../highland/park/paving.ts'

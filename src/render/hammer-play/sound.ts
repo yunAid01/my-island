@@ -1,5 +1,5 @@
-import {menuSound} from '../ui-feel.ts'
-import {effectContext} from '../room-sound.ts'
+import {menuSound} from '../hud/ui-feel.ts'
+import {effectContext} from '../room/room-sound.ts'
 import {popAt} from './crush.ts'
 
 const hear=18

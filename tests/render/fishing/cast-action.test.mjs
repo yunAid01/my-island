@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3,Matrix4} from 'three'
-import {angling} from '../../../src/render/angling.ts'
-import {friend} from '../../../src/render/friends.ts'
-import {celebrate} from '../../../src/world/celebrate.ts'
+import {angling} from '../../../src/render/fishing/angling/angling.ts'
+import {friend} from '../../../src/render/people/friends.ts'
+import {celebrate} from '../../../src/world/quests/celebrate.ts'
 
 function setup(park){
  const scene=new Scene(),actor=friend(scene,park),rod=angling(scene)
@@ -136,11 +136,11 @@ test('a late packet during the hand-off needs no hook coordinates from a previou
 })
 
 test('held rod leaves the shallows first, net approaches a walkable shoal and unsupported islands never consume bait',async()=>{
- const {castShortcut}=await import('../../../src/world/cast-quick.ts')
- const {basins,depthAt}=await import('../../../src/world/basins.ts')
- const {ground}=await import('../../../src/world/journey.ts')
- const {waterTarget}=await import('../../../src/world/waters.ts')
- const {settle}=await import('../../../src/world/community.ts')
+ const {castShortcut}=await import('../../../src/world/fishing/gear/cast-quick.ts')
+ const {basins,depthAt}=await import('../../../src/world/land/basins.ts')
+ const {ground}=await import('../../../src/world/travel/journey.ts')
+ const {waterTarget}=await import('../../../src/world/waterpark/waters.ts')
+ const {settle}=await import('../../../src/world/talk/community.ts')
  for(const pool of basins){
   const {id,x,z}=pool
   if(!pool.shallow){

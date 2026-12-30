@@ -1,5 +1,5 @@
-import {memberName,vacant} from '../house-lots.ts'
-import {hillPort} from '../port-names.ts'
+import {memberName,vacant} from '../homes/house-lots.ts'
+import {hillPort} from '../shops/port-names.ts'
 import {stops} from '../island-rail/stops.ts'
 import {standAt} from './bay.ts'
 import {bayLeaving,busAt,busHalf,busLength,roadPoint,type Place,type Way} from './lane.ts'

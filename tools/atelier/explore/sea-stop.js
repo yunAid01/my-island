@@ -1,8 +1,8 @@
 // The station at the end of the sea line: rails just over the water, a platform against the island's jetty, and the train that brings you in.
 import * as THREE from 'three';
-import { kit, signTexture } from '../../../src/render/city-kit.ts';
-import { carGap, carLength, cityTrain } from '../../../src/render/city-train.ts';
-import { catenary, track } from '../../../src/render/journey-country.ts';
+import { kit, signTexture } from '../../../src/render/city/city-kit.ts';
+import { carGap, carLength, cityTrain } from '../../../src/render/city/city-train.ts';
+import { catenary, track } from '../../../src/render/atlas/journey-country.ts';
 
 const BIG = 1.75, RAIL = 0.42 * BIG, HALF = 17, NEAR = 1.55, BACK = 7.5, PACE = 22, BRAKE = 5;
 const cream = 0xfff1dc, teal = 0x367f82, ink = 0x2f4a5c, stone = 0xcdc4b2, wood = 0x9a6a48;

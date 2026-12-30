@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {homeGardenNetwork} from '../src/render/garden-walk.ts'
+import {homeGardenNetwork} from '../src/render/online/garden-walk.ts'
 import {farmSigns,farmWalks,marketVerge} from '../src/world/farming/district-layout.ts'
 import {bedSites,railSites} from '../src/world/farming/meadow.ts'
-import {laneStop} from '../src/world/high-street.ts'
+import {laneStop} from '../src/world/plaza/high-street.ts'
 
 test('farm approaches join the actual village paving, not saved beds or rail rows',()=>{
  const {field}=homeGardenNetwork()

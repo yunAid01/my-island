@@ -1,6 +1,6 @@
 import {fish,fishRequirement,record,canCatch,type Journal} from './catalog/fishing.ts'
-import {islandCalendar} from '../life-calendar.js'
-import {validTankFor} from '../home-tank.ts'
+import {islandCalendar} from '../quests/life-calendar.js'
+import {validTankFor} from '../homes/home-tank.ts'
 import {commonPond,permittedPond,nearPond,trapActorOK,trapCapacity,type TrapWorld,type PondPermit} from './pond-trap-site.ts'
 export const trapCost=35,trapInterval=5*60*1000,trapMaxFish=3,trapStockLimit=3
 const safe=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0

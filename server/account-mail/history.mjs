@@ -1,7 +1,7 @@
 import {validActor} from '../account-hunt/state.mjs'
 import {validAccountSeat} from '../account-preview-token.js'
-import {validPost} from '../../src/world/post.js'
-import {validMailStyle} from '../../src/world/mail-style.js'
+import {validPost} from '../../src/world/mail/post.js'
+import {validMailStyle} from '../../src/world/mail/mail-style.js'
 const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x))
 const fail=status=>({status,data:null})
 export function accountMailHistory({verify,rpc,clock=Date.now,env=process.env}){

@@ -7,8 +7,8 @@ import {accountHuntPilot} from '../server/account-hunt/adapter.mjs'
 import {accountMovementAuthority} from '../server/account-movement/authority.mjs'
 import {plazaSpawn,dockSpawn,pass,walk,regions} from '../server/account-movement/ground.mjs'
 import {monsterCatalog} from '../server/shared-monster-catalog.mjs'
-import {townDoor,townBlocked} from '../src/world/new-town.ts'
-import {walkingGround} from '../src/world/journey.ts'
+import {townDoor,townBlocked} from '../src/world/plaza/new-town.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
 import {reachField} from '../tools/pilots/account-movement/walk-five.mjs'
 const valid=(a,e,r)=>!!joinAccountProfile(a,e,accountWireSlot(r))
 const target=monsterCatalog('lava',0).find(m=>m.hp>=10),read={op:'read',region:target.region,seed:0}

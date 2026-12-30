@@ -3,9 +3,9 @@ import {homeSites} from './sites.ts'
 import {curve} from './curve.ts'
 import type {Spot} from './wild-shore.ts'
 import {railCrossings} from '../island-rail/route.ts'
-import {homeHeight} from '../home.ts'
+import {homeHeight} from '../homes/home.ts'
 import {bayOut,bayWidth} from '../island-bus/bay.ts'
-import {rise,span} from '../harbor.ts'
+import {rise,span} from '../harbor/harbor.ts'
 
 // Where each road leaves the railway: just outside the level crossing.
 const gates=railCrossings.slice(0,4)

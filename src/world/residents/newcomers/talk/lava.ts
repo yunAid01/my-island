@@ -1,4 +1,4 @@
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 // 화롱 장난꾸러기 · 깜돌 씻기 싫은 광부 · 동백 다정한 꽃지기 · 고추 매운맛 대장 · 성냥 할머니 · 마그 덩치 큰 겁쟁이
 export const lava:IsleBook={
  caught:['앗, 비밀 얘기였는데!','어이, 거기 그림자! 나왔다!','어머, 듣고 있었구나. 이리 와.','엿들으면 혀가 매워진다!','거기 서 있으면 다리 아프단다.','꺅! …아, 너구나. 놀랐잖아.'],

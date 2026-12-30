@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,box,oval} from '../../toys.ts'
+import {group,box,oval} from '../../pets/toys.ts'
 const ink=0x211c22,honey=0xffb630
 import type {Host} from './botta-visit.ts'
 export function perform(bones:T.Bone[],id:Host['id'],time:number,walking:boolean,accent:number){

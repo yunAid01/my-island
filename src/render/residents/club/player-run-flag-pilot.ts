@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-import {dkrcPlayerBannerMaterial} from '../../dkrc-banner.ts'
+import {dkrcPlayerBannerMaterial} from '../../plaza/dkrc-banner.ts'
 import {relativeRunAir,runCloth} from './run-cloth.ts'
 const poleMat=new T.MeshStandardMaterial({color:0x87909c,metalness:.4,roughness:.5})
 const width=2.28,height=1.45,lean=.55

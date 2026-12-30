@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {woodKinds} from '../../../world/island-trees.ts'
-import type {Region} from '../../../world/terrain.ts'
-import {islandWood} from '../../island-wood.ts'
-import {vergePlant} from '../../verge-plants.ts'
-import {woodlandGeometry} from '../../woodland.ts'
+import {woodKinds} from '../../../world/land/island-trees.ts'
+import type {Region} from '../../../world/land/terrain.ts'
+import {islandWood} from '../../land/island-wood.ts'
+import {vergePlant} from '../../land/verge-plants.ts'
+import {woodlandGeometry} from '../../plants/woodland.ts'
 
 // The island's own trees and wayside plants, planted in batches.
 const bark=()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.89,side:T.DoubleSide})

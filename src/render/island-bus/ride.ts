@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {rise,span} from '../../world/harbor.ts'
-import {walkingGround} from '../../world/journey.ts'
+import {rise,span} from '../../world/harbor/harbor.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
 import {railClock} from '../../world/island-rail/footing.ts'
 import {gateAhead} from '../../world/island-bus/crossing.ts'
 import {friendRides,type Friend} from '../../world/island-bus/friends.ts'

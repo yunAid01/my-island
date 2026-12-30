@@ -1,10 +1,10 @@
 import test from 'node:test'
 import {isleClothes} from '../../src/world/far-isles/wares.ts'
 import assert from 'node:assert/strict'
-import {tailorBook} from '../../src/render/tailor-menu.ts'
-import {clothes} from '../../src/world/player-clothes.ts'
-import {settlement,refreshSettlement} from '../../src/world/settlement.ts'
-import {selectGuestStorage} from '../../src/render/island-storage.ts'
+import {tailorBook} from '../../src/render/wardrobe/tailor-menu.ts'
+import {clothes} from '../../src/world/wardrobe/player-clothes.ts'
+import {settlement,refreshSettlement} from '../../src/world/land/settlement.ts'
+import {selectGuestStorage} from '../../src/render/online/island-storage.ts'
 
 test('trying outfits does not spend materials and a solo purchase stays with its owner',t=>{
  const data=new Map(),old=globalThis.localStorage
@@ -74,7 +74,7 @@ test('the tailor rechecks the latest funds, profile owner and lock before sewing
 })
 
 test('every set hangs on exactly one rail, plain sets first',async()=>{
- const {rackItems,rackNames,rackOf,gradeOf}=await import('../../src/render/tailor-menu.ts')
+ const {rackItems,rackNames,rackOf,gradeOf}=await import('../../src/render/wardrobe/tailor-menu.ts')
  const all=rackNames.flatMap((_,r)=>rackItems(r))
  assert.deepEqual(all.slice().sort((a,b)=>a-b),[...clothes.keys()])
  assert.deepEqual(rackNames.map((_,r)=>rackItems(r).length),[6,28,28,28,28,1,14,isleClothes.length])

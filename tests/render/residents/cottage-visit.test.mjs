@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
 import {residents} from '../../../src/world/residents/roster/neighbors.ts'
 import {neighborModel} from '../../../src/render/residents/visual/neighbor-model.ts'
-import {friend} from '../../../src/render/friends.ts'
+import {friend} from '../../../src/render/people/friends.ts'
 import {visitScene,cottageVisit} from '../../../src/render/residents/home/cottage-visit.ts'
 
 test('Escape and free-floor Space leave a cottage once; held keys cannot skip a visit',t=>{

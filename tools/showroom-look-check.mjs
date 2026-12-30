@@ -6,8 +6,8 @@ const out=process.argv[2]??'.local-only/showroom-look'
 await mkdir(out,{recursive:true})
 const {outputFiles}=await build({stdin:{contents:`
  import * as T from 'three'
- import {furnitureShowroom} from './src/render/furniture-showroom.ts'
- import {showroomDisplay} from './src/world/furniture-showroom.ts'
+ import {furnitureShowroom} from './src/render/furniture/furniture-showroom.ts'
+ import {showroomDisplay} from './src/world/furniture/furniture-showroom.ts'
  const now=Date.parse('2026-12-25T17:10:00+09:00')
  Date.now=()=>now
  const shop=furnitureShowroom(),scene=shop.scene

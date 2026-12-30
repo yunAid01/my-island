@@ -1,5 +1,5 @@
 import {cast,initiallyKnown,type ResidentId} from './living-cast.ts'
-import type {CampusWeather} from '../../campus-time.ts'
+import type {CampusWeather} from '../../sky/campus-time.ts'
 export type Context={day:number,hour:number,weather:'clear'|'cloud'|'rain'|'snow'|'unknown',place:string,activity:string}
 const dayMs=86_400_000,hourMs=3_600_000
 export function contextAt(ms:number,weather:CampusWeather|null,place='',activity=''):Context{

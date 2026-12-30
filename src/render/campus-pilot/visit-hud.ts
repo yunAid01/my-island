@@ -1,4 +1,4 @@
-import {cityStick} from '../city-stick.ts'
+import {cityStick} from '../city/city-stick.ts'
 const css=`body.campus-playing #game>:not(canvas){visibility:hidden!important}
 #campusVisit{position:fixed;inset:0;z-index:20;pointer-events:none;color:#344e54;font:700 15px system-ui,sans-serif}
 #campusVisit[hidden]{display:none}#campusVisit header{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}

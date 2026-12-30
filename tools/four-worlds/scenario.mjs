@@ -1,7 +1,7 @@
 // The same story runs against the real SQL (check.mjs) and against a small
 // in-memory copy of it (tests): every request goes through the real handlers.
 import assert from 'node:assert/strict'
-import {fourWorlds,memberNames} from '../../src/world/four-worlds.js'
+import {fourWorlds,memberNames} from '../../src/world/accounts/four-worlds.js'
 import {initialAccountProfile} from '../../server/account-profile-fields.js'
 import {pack} from '../../server/village-rows.js'
 import {islandStory} from './island-life.mjs'

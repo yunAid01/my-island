@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {woodland} from '../../src/render/woodland.ts'
-import {terrainMesh} from '../../src/render/garden-terrain-sample.ts'
+import {woodland} from '../../src/render/plants/woodland.ts'
+import {terrainMesh} from '../../src/render/land/garden-terrain-sample.ts'
 import {homeTrees} from '../../src/world/timber/home-trees.ts'
 import {selectWestStation} from '../../src/world/homestead/station-layout.ts'
 import {fruitTree} from '../../src/render/trees/fruits.ts'
-import {rise,span} from '../../src/world/harbor.ts'
+import {rise,span} from '../../src/world/harbor/harbor.ts'
 import {orchardSites,fruitTrees} from '../../src/world/farming/orchard.ts'
 
 const sample=terrainMesh(false)

@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {questPool,questProgress,hourlyQuest,validQuests} from '../src/world/hourly-quests.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {gather} from '../src/world/forage.ts'
-import {catchBug,bugAt} from '../src/world/insects.ts'
+import {questPool,questProgress,hourlyQuest,validQuests} from '../src/world/quests/hourly-quests.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {gather} from '../src/world/nature/forage.ts'
+import {catchBug,bugAt} from '../src/world/nature/insects.ts'
 import {validProfile} from '../server/profile-state.js'
-import {openProfile} from '../src/render/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 const at=Date.parse('2026-12-24T12:00:00+09:00'),hour=3600000
 const row=(kind,topic,base=0,from=0)=>({from,accepted:at,kind,topic,base,done:false})
 test('every resident has at least 20 distinct playable objectives even before unlocking tools',()=>{

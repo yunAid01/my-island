@@ -1,7 +1,7 @@
 import * as T from 'three'
-import type {Floor} from '../../world/parade.ts'
+import type {Floor} from '../../world/park/parade.ts'
 import {aside,finished,petAct,type Act,type Order,type Owner} from '../../world/pet-commands/acts.ts'
-import type {CompanionModel} from '../travel-pet-follow.ts'
+import type {CompanionModel} from '../travel/travel-pet-follow.ts'
 
 type Point={x:number,z:number}
 export type Chasing={key:unknown,act:(place:number,pos:Point,spot:Point,settled:number)=>Act|undefined}

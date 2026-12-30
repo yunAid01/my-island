@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {cover} from '../walker-window.ts'
+import {cover} from '../people/walker-window.ts'
 
 // A stippled round window in a roof or a wall, only between the lens and the
 // friend behind it, so nobody disappears behind a station or under a coach roof.

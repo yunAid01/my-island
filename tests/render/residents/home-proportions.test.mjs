@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {friend} from '../../../src/render/friends.ts'
+import {friend} from '../../../src/render/people/friends.ts'
 import {neighborModel} from '../../../src/render/residents/visual/neighbor-model.ts'
 import {residents} from '../../../src/world/residents/roster/neighbors.ts'
 import {sisterModel} from '../../../src/render/residents/sister/model.ts'

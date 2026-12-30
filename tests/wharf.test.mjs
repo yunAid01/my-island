@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {harbor} from '../src/world/harbor.ts'
-import {ground} from '../src/world/journey.ts'
+import {harbor} from '../src/world/harbor/harbor.ts'
+import {ground} from '../src/world/travel/journey.ts'
 test('white quay connects beach, lighthouse terrace, ticket counter and berths',()=>{
  const {start,end,y}=harbor('home',0)
  const floor=(x,z)=>ground('home',0,x,start+z)

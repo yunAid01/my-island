@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {harbor} from '../../world/harbor.ts'
-import {ids,type Region} from '../../world/terrain.ts'
-import {flutter} from '../../world/view.ts'
-import {joiner} from '../house-kit.ts'
-import {cloths,drawFlag,flagSize} from '../island-flags.ts'
-import {duskLevel} from '../window-glow.ts'
+import {harbor} from '../../world/harbor/harbor.ts'
+import {ids,type Region} from '../../world/land/terrain.ts'
+import {flutter} from '../../world/land/view.ts'
+import {joiner} from '../parts/house-kit.ts'
+import {cloths,drawFlag,flagSize} from '../land/island-flags.ts'
+import {duskLevel} from '../parts/window-glow.ts'
 import {brass,stone,turned} from './masonry.ts'
 
 const wide=1.74,high=wide*flagSize[1]/flagSize[0],top=4.02,columns=9,rows=6,scale=.6

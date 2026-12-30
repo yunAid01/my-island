@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement,perform} from '../src/world/settlement.ts'
+import {settlement,perform} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
-import {validDecor} from '../src/world/village-decor.ts'
-import {fish,record,donate,restore} from '../src/world/fishing.ts'
-import {fishPrice,sellFish} from '../src/world/fish-sale.ts'
-import {forageSites,nearFind,gather,regrow,finds,sellFind,logBook,takeLog,buildKeepsake} from '../src/world/forage.ts'
-import {islands} from '../src/world/islands.ts'
-import {chopTree} from '../src/world/island-trees.ts'
+import {validDecor} from '../src/world/plaza/village-decor.ts'
+import {fish,record,donate,restore} from '../src/world/fishing/catalog/fishing.ts'
+import {fishPrice,sellFish} from '../src/world/fishing/market/fish-sale.ts'
+import {forageSites,nearFind,gather,regrow,finds,sellFind,logBook,takeLog,buildKeepsake} from '../src/world/nature/forage.ts'
+import {islands} from '../src/world/land/islands.ts'
+import {chopTree} from '../src/world/land/island-trees.ts'
 
 test('only a nearby, visible, grown plant can be picked, even after saving and selling',()=>{
  const sites=forageSites()

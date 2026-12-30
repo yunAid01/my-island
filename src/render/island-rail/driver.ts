@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {walkingHosts} from '../botta.ts'
+import {walkingHosts} from '../residents/botta/botta.ts'
 import {brass,hoop,turned,railJoiner} from './parts.ts'
 
 const stripe=[0x2f4f86,0xf3ead6]

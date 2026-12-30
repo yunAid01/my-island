@@ -1,8 +1,8 @@
 import {fruitRow,wholeRow} from '../timber/woods-save.js'
-import {changeFruit} from '../provisions.ts'
-export {fruitTrees} from '../provisions.ts'
-import {fruitTrees} from '../provisions.ts'
-import type {Settlement} from '../settlement.ts'
+import {changeFruit} from '../shops/provisions.ts'
+export {fruitTrees} from '../shops/provisions.ts'
+import {fruitTrees} from '../shops/provisions.ts'
+import type {Settlement} from '../land/settlement.ts'
 
 export const treeHour=60*60*1000
 export const orchardStart=6,orchardCost=180

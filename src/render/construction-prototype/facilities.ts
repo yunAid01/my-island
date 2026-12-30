@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {box,oval,group,batch,shape} from '../toys.ts'
+import {box,oval,group,batch,shape} from '../pets/toys.ts'
 import {displayTank,itemModel} from './kit.ts'
 import type {ProjectKind} from '../../world/construction/catalog.ts'
 const wood=0xa67a53,oak=0x6f4e39,cream=0xffe5bd,blue=0x649dab,roof=0x9cb493,glass=0x9cd5d4,stone=0x9eaaa4,green=0x72ac78,red=0xd69472

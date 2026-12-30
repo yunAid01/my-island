@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Group} from 'three'
-import {community,local,company} from '../../src/render/community.ts'
-import {errands} from '../../src/render/errands.ts'
-import {span,rise} from '../../src/world/journey.ts'
-import {healthOf} from '../../src/render/wild-health.ts'
+import {community,local,company} from '../../src/render/talk/community.ts'
+import {errands} from '../../src/render/talk/errands.ts'
+import {span,rise} from '../../src/world/travel/journey.ts'
+import {healthOf} from '../../src/render/wildlife/wild-health.ts'
 
 test('actual opted-in errands waits for contact, sends canonical slot, and never creates local loot even after failed response',()=>{
  const old=globalThis.document,mount={append(){}}

@@ -1,4 +1,4 @@
-import {islandStorage} from '../../island-storage.ts'
+import {islandStorage} from '../../online/island-storage.ts'
 import {cakeMystery,type CakeClue} from '../../../world/residents/dialogue/cake-mystery.ts'
 const storage='kkuik.resident-cake-mystery.v1'
 function load(){

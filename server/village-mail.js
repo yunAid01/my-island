@@ -1,7 +1,7 @@
 import {validLetter,withRow} from './village-rows.js'
 import {validWorldSeat} from './world-membership.js'
-import {seatsOf} from '../src/world/four-worlds.js'
-import {validMailStyle,mailStyle} from '../src/world/mail-style.js'
+import {seatsOf} from '../src/world/accounts/four-worlds.js'
+import {validMailStyle,mailStyle} from '../src/world/mail/mail-style.js'
 
 const seats=member=>member?.four?seatsOf(member.world):4
 const success={code:200,data:{ok:true}},invalid={code:400}

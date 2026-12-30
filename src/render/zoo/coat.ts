@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {finishes,grainTile} from '../material-grain.ts'
+import {finishes,grainTile} from '../parts/material-grain.ts'
 
 // Coats are drawn from where each bit of skin sits on the standing animal, so
 // stripes and patches stay sharp up close and stay put while the body bends.

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,box,oval,batch,shape} from '../toys.ts'
+import {group,box,oval,batch,shape} from '../pets/toys.ts'
 
 const cream=0xfff4ce,berry=0xf14b57,gold=0xffc633,mint=0x23aa9b
 /** Half the head's length, from its middle to either bellows cap. */

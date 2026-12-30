@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {joiner} from '../house-kit.ts'
+import {joiner} from '../parts/house-kit.ts'
 import {arch} from './kit.ts'
 import {expressGate as gate,expressGatePoint,expressGateYaw,expressWorld} from '../../world/homestead/west-express.ts'
-import {homeHeight} from '../../world/home.ts'
+import {homeHeight} from '../../world/homes/home.ts'
 import {highlandLevel} from '../../world/homestead/highland.ts'
-import {span,rise} from '../../world/harbor.ts'
+import {span,rise} from '../../world/harbor/harbor.ts'
 
 const obsidian=0x323f59,ash=0x586679,brass=0xcbb47c,glow=0x9bf4ff
 // Original dungeon-gate vocabulary: stone voussoirs, fluted piers, brass

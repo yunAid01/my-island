@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {daylight,contactShade} from '../daylight.ts'
-import {previewStage} from '../preview-stage.ts'
-import {companionModel} from '../travel-pet-follow.ts'
-import {shopLook,type DressId,type WornLook} from '../../world/pet-looks.ts'
-import type {DragonAction} from '../plaza-dragon.ts'
+import {daylight,contactShade} from '../sky/daylight.ts'
+import {previewStage} from '../draw/preview-stage.ts'
+import {companionModel} from '../travel/travel-pet-follow.ts'
+import {shopLook,type DressId,type WornLook} from '../../world/pets/pet-looks.ts'
+import type {DragonAction} from '../plaza/plaza-dragon.ts'
 
 // One lazy preview context for the whole roster. The preview has its own
 // pose, so turning a pet cannot steer it or disturb the walk animation.

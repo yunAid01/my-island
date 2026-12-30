@@ -1,4 +1,4 @@
-import type {IsleBook} from '../../../isle-talk.ts'
+import type {IsleBook} from '../../../talk/isle-talk.ts'
 // 설화 얼음꽃 조각가 · 호호 추위 타는 아이 · 꽁이 아기 · 썰매 속도광 · 함박 뜨개 할머니 · 얼쑤 흥 많은 소리꾼
 export const ice:IsleBook={
  caught:['…듣고 있었어? 괜찮아.','(목도리 사이로 봤어…)','까꿍! 찾았다!','거기! 출발선은 이쪽이야!','얘야, 추운데 이리 붙으렴.','어허, 관객이 있었구먼! 얼쑤!'],

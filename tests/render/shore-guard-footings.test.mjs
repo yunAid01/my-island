@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {terrainMesh} from '../../src/render/garden-terrain-sample.ts'
+import {terrainMesh} from '../../src/render/land/garden-terrain-sample.ts'
 import {northCliffConnectors,guardBase} from '../../src/render/highland/cliff-connectors.ts'
 import {highlandCliffGuards,highlandLevel,northGuardConnectorPaths} from '../../src/world/homestead/highland.ts'
 

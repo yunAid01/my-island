@@ -1,5 +1,5 @@
-import {ball,both,curl,limb,melt,type Field,type Piece} from '../../soft-form.ts'
-import {mix,nose,patch,smile} from '../../soft-parts.ts'
+import {ball,both,curl,limb,melt,type Field,type Piece} from '../../parts/soft-form.ts'
+import {mix,nose,patch,smile} from '../../parts/soft-parts.ts'
 
 // 시루, 혜린's shiba: as round as a rice cake. A wide soft head with full cream
 // cheeks sits on a pear of a body, with short legs and a tail like a bun.

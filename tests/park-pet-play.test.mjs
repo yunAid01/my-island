@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {petParkSite,petParkBlocked,petParkPose,parkPetVisitors,petParkSlot,allocateParkPets} from '../src/world/park-pet-play.ts'
-import {parkClear,parkGoal} from '../src/world/theme-park.ts'
-import {route} from '../src/world/footpath.ts'
-import {parkTrees} from '../src/world/park-timber.ts'
+import {petParkSite,petParkBlocked,petParkPose,parkPetVisitors,petParkSlot,allocateParkPets} from '../src/world/park/park-pet-play.ts'
+import {parkClear,parkGoal} from '../src/world/park/theme-park.ts'
+import {route} from '../src/world/land/footpath.ts'
+import {parkTrees} from '../src/world/park/park-timber.ts'
 test('pet-only pen has a paved public approach reachable from pier, separate from trees',()=>{
  const {x,z,halfWidth,halfDepth}=petParkSite
  // Coaster rear supports are at z=-37.1; keep the entire pen clear.

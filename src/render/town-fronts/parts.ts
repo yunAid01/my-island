@@ -1,8 +1,8 @@
 // Pieces the four new-town fronts share.
 import * as T from 'three'
-import {shape} from '../toys.ts'
-import {litGlass} from '../window-glow.ts'
-import type {Kit} from '../shop-room.ts'
+import {shape} from '../pets/toys.ts'
+import {litGlass} from '../parts/window-glow.ts'
+import type {Kit} from '../shops/shop-room.ts'
 
 // The outsides of the exchange, the pet shop, the mine and its shop. Each is
 // baked into one mesh, plus its lit glass and one painted sign.

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
-import {friend} from '../../src/render/friends.ts'
-import {mount} from '../../src/render/mount.ts'
-import {onlineVisitors} from '../../src/render/online-visitors.ts'
+import {friend} from '../../src/render/people/friends.ts'
+import {mount} from '../../src/render/wildlife/mount.ts'
+import {onlineVisitors} from '../../src/render/people/online-visitors.ts'
 
 const byPart=(root,name)=>root.children.find(child=>child.getObjectByName(name))
 

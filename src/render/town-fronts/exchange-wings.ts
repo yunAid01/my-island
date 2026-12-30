@@ -1,4 +1,4 @@
-import type {Joiner} from '../house-kit.ts'
+import type {Joiner} from '../parts/house-kit.ts'
 import {coin,gold,snow,windowFrame} from './parts.ts'
 
 // Lower ledger offices frame the central pediment. All the stone, sashes,

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {crowdBatch} from '../../src/render/crowd-batch/index.ts'
 import {family} from '../../src/render/crowd-batch/family.ts'
-import {textured} from '../../src/render/material-grain.ts'
-import {plush} from '../../src/render/idle-life.ts'
+import {textured} from '../../src/render/parts/material-grain.ts'
+import {plush} from '../../src/render/people/idle-life.ts'
 
 const paint=(color,more={})=>new T.MeshStandardMaterial({color,...more})
 function stage(){

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {housePlan} from '../src/world/house-plan.ts'
-import {roomTarget} from '../src/world/room-activities.ts'
+import {housePlan} from '../src/world/homes/house-plan.ts'
+import {roomTarget} from '../src/world/homes/room-activities.ts'
 
 test('Space only exits at the mat and all furnished corners can be reached from the entry',()=>{
  for(let i=0;i<=3;i++){

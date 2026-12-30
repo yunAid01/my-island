@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3} from 'three'
-import {extraFurniture} from '../../src/world/appliances.ts'
-import {applianceModel,animateAppliance} from '../../src/render/appliances.ts'
+import {extraFurniture} from '../../src/world/homes/appliances.ts'
+import {applianceModel,animateAppliance} from '../../src/render/homes/appliances.ts'
 
 test('the 13 furniture additions have unique names, finite geometry and a closed footprint matching placement',()=>{
  assert.equal(extraFurniture.length,13)

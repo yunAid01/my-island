@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parkWalker} from '../src/world/park-walker.ts'
+import {parkWalker} from '../src/world/park/park-walker.ts'
 import {peerMotion} from '../src/world/social/peer-motion.ts'
 
 test('remote walkers stride smoothly between sparse packets, take the short turn and stop at the last position',()=>{

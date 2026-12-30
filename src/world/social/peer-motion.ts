@@ -1,4 +1,4 @@
-import {wrapHeading} from '../stride.ts'
+import {wrapHeading} from '../land/stride.ts'
 import {forecast,type Going} from './walk-forecast.ts'
 
 type Position={x:number,y?:number,z:number}

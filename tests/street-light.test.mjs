@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {streetCorner,streetLight,storeBlocked} from '../src/world/high-street.ts'
+import {streetCorner,streetLight,storeBlocked} from '../src/world/plaza/high-street.ts'
 
 test('one street light fades at Korean dusk and dawn without obstructing the promenade',()=>{
  const light=h=>streetLight((h-9)*3600000)
@@ -9,9 +9,9 @@ test('one street light fades at Korean dusk and dawn without obstructing the pro
  for(const x of [-1,0,1,1.49])assert.ok(!storeBlocked(x,streetCorner.z))
 })
 
-import {streetLamps} from '../src/world/high-street.ts'
-import {ground} from '../src/world/journey.ts'
-import {freeGround} from '../src/world/village-decor.ts'
+import {streetLamps} from '../src/world/plaza/high-street.ts'
+import {ground} from '../src/world/travel/journey.ts'
+import {freeGround} from '../src/world/plaza/village-decor.ts'
 test('several promenade lamps are on dry ground and their bases are reserved',()=>{
  assert.ok(streetLamps.length>=6)
  for(const p of streetLamps){

@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fishingStoreSite as s,fishingStoreDoor as d,fishingStoreBlocked,fishingStoreReserved,nearFishingStore} from '../src/world/fishing-store.ts'
-import {walkingGround} from '../src/world/journey.ts'
-import {freeGround} from '../src/world/village-decor.ts'
-import {validRoomKey} from '../src/world/indoor-presence.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {changeTackle,equippedTackle,validFishingKit} from '../src/world/fishing-kit.js'
+import {fishingStoreSite as s,fishingStoreDoor as d,fishingStoreBlocked,fishingStoreReserved,nearFishingStore} from '../src/world/fishing/market/fishing-store.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {freeGround} from '../src/world/plaza/village-decor.ts'
+import {validRoomKey} from '../src/world/homes/indoor-presence.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {changeTackle,equippedTackle,validFishingKit} from '../src/world/fishing/gear/fishing-kit.js'
 import {validProfile} from '../server/profile-state.js'
 test('harbour store has a walkable entrance, bounded interior and a shared room key',()=>{
  assert.ok(fishingStoreBlocked(s.x,s.z));assert.ok(fishingStoreReserved(s.x,s.z))

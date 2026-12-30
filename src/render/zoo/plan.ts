@@ -1,5 +1,5 @@
 import type {Kind} from '../../world/zoo/habits.ts'
-import {ball,grow,limb,type Field,type Paint} from '../soft-form.ts'
+import {ball,grow,limb,type Field,type Paint} from '../parts/soft-form.ts'
 
 // What one kind of animal is made of. Metres, feet on y 0, nose towards +z,
 // left side x > 0. The sculpting is done once and shared by the whole herd.

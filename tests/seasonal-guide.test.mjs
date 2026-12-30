@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {monthlyGuide} from '../src/world/seasonal-guide.ts'
-import {settlement} from '../src/world/settlement.ts'
-import {attendanceStatus} from '../src/world/attendance.js'
-import {wishStatus} from '../src/world/life-calendar.js'
+import {monthlyGuide} from '../src/world/quests/seasonal-guide.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {attendanceStatus} from '../src/world/quests/attendance.js'
+import {wishStatus} from '../src/world/quests/life-calendar.js'
 const kst=s=>Date.parse(s+'+09:00')
 test('monthly invitations rotate exactly at the existing 05:00 KST island day',()=>{
  const earlier=monthlyGuide(kst('2027-01-01T04:59:59.999'))

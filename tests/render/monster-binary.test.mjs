@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {moulds} from '../../src/render/monster-data.ts'
-import {decodeMonster} from '../../src/render/monster-binary.ts'
+import {moulds} from '../../src/render/monsters/monster-data.ts'
+import {decodeMonster} from '../../src/render/monsters/monster-binary.ts'
 
 test('every monster mould id and original mesh byte remains unchanged',()=>{
  const hash=createHash('sha256')

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {box,group,shape,batch} from '../toys.ts'
+import {box,group,shape,batch} from '../pets/toys.ts'
 import {species,type Species,type Stage} from '../../world/construction/garden.ts'
 const soil=0x82634e,stem=0x5e9058,wood=0x8b684b,pot=0xbb9f75,cream=0xe9dcc2
 const cyl=new T.CylinderGeometry(.5,.5,1,10),cone=new T.ConeGeometry(.5,1,12)

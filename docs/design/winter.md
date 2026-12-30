@@ -23,4 +23,4 @@
 
 [첫 번째 참고 영상](https://www.youtube.com/watch?v=Mav3XN1OVaI)과 [두 번째 영상의 1분 31초](https://www.youtube.com/watch?v=gVteZaQGry0&t=91s)를 작업할 때 참고한다. 원본 영상과 캡처는 저장소에 포함하지 않는다.
 
-`blender -b --factory-startup -P tools/atelier/export.py -- winter.blend --festive`로 편집용 장면과 게임에 쓰이는 `src/render/festive-data.ts`를 함께 생성한다. 버텍스, 법선, 색을 보존한 소품별 메시를 한 번만 읽고 반복 배치는 공유한다. 눈의 굴곡과 나뭇가지 단면, 리본의 매듭과 고리, 털장갑과 종을 각기 다른 윤곽으로 만든다. 정면·측면·뒤에서 실루엣과 바닥 접지, 타일 간격을 확인한다.
+`blender -b --factory-startup -P tools/atelier/export.py -- winter.blend --festive`로 편집용 장면과 게임에 쓰이는 `src/render/plants/festive-data.ts`를 함께 생성한다. 버텍스, 법선, 색을 보존한 소품별 메시를 한 번만 읽고 반복 배치는 공유한다. 눈의 굴곡과 나뭇가지 단면, 리본의 매듭과 고리, 털장갑과 종을 각기 다른 윤곽으로 만든다. 정면·측면·뒤에서 실루엣과 바닥 접지, 타일 간격을 확인한다.

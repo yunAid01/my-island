@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {bufferedRoute} from '../../../src/world/footpath.ts'
+import {bufferedRoute} from '../../../src/world/land/footpath.ts'
 import {pass} from '../../../server/account-movement/ground.mjs'
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export async function walkTo(move,goal,p){

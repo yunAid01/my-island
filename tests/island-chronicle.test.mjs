@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {chronicle,chronicleProgress} from '../src/world/island-chronicle.ts'
+import {chronicle,chronicleProgress} from '../src/world/quests/island-chronicle.ts'
 test('eight islands contain distinct original stories with locked chapters based on actual resident encounters',()=>{
  assert.equal(Object.keys(chronicle).length,8)
  const all=new Set()

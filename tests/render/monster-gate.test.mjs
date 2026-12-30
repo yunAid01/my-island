@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gateChoice} from '../../src/render/gate-menu.ts'
+import {gateChoice} from '../../src/render/hud/gate-menu.ts'
 
 test('leaving the portal cancels a pending fight and the last difficulty wins',async()=>{
  let finish

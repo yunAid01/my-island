@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../../../src/world/settlement.ts'
+import {settlement} from '../../../src/world/land/settlement.ts'
 import {tendFree} from '../../../src/world/farming/free-farm.ts'
 import {renderWorkshopPanel,freePage,meadowPage} from '../../../src/render/workshop/panel-content.ts'
-import {selectGuestStorage} from '../../../src/render/island-storage.ts'
+import {selectGuestStorage} from '../../../src/render/online/island-storage.ts'
 
 function content(page,patch,profile,garden){
  const s=settlement(null),freeCell={x:-30,z:-39}

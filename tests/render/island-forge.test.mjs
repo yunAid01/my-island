@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Box3,Vector3} from 'three'
-import {islands} from '../../src/world/islands.ts'
-import {islandForge} from '../../src/render/island-forge.ts'
+import {islands} from '../../src/world/land/islands.ts'
+import {islandForge} from '../../src/render/forge/island-forge.ts'
 
 test('eight smithies fit the lot, with individually sculpted front-window weapon displays',()=>{
  const weapons=new Set()

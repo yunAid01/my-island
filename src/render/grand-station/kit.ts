@@ -1,6 +1,6 @@
 import * as T from 'three'
-import type {Joiner} from '../house-kit.ts'
-import {litGlass} from '../window-glow.ts'
+import type {Joiner} from '../parts/house-kit.ts'
+import {litGlass} from '../parts/window-glow.ts'
 
 export const cream=0xf7e8cd,trim=0xe3c793,brick=0xcf6a50,copper=0x2f8f86,gold=0xeab54c,navy=0x33475c,aqua=0x9adfe0,warm=0xffdf9c
 const bulb=new T.SphereGeometry(1,8,6),half=new T.CylinderGeometry(1,1,1,28,1,false,Math.PI/2,Math.PI)

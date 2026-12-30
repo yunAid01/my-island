@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {roomSyncCalls} from '../../src/app/network/room-sync-calls.ts'
-import {readRoomSnapshot} from '../../src/render/room-sync-client.ts'
+import {readRoomSnapshot} from '../../src/render/room/room-sync-client.ts'
 import {roomRefreshPosition} from '../../src/render/room/refresh-position.ts'
-import {housePlan} from '../../src/world/house-plan.ts'
-import {roomDefaults} from '../../src/world/room-decor.ts'
-import {furnitureBlocks,firstSpace} from '../../src/world/furniture.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
+import {roomDefaults} from '../../src/world/homes/room-decor.ts'
+import {furnitureBlocks,firstSpace} from '../../src/world/furniture/furniture.ts'
 const ticket='test.'+'x'.repeat(43)
 const plan=housePlan(0),piece=firstSpace(plan,[],3),finish={...roomDefaults(0),desk:1}
 function snapshot(revision){return {world:'kkuik',owner:0,level:0,revision,rooms:[{room:0,finish:{...finish,wall:revision},pieces:[piece]}]}}

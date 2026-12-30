@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Scene,Vector3} from 'three'
-import {fauna,isFauna} from '../../src/render/fauna.ts'
-import {wildlife,wildlifeGeometry} from '../../src/render/wildlife.ts'
-import {life} from '../../src/render/life.ts'
-import {ids} from '../../src/world/terrain.ts'
+import {fauna,isFauna} from '../../src/render/wildlife/fauna.ts'
+import {wildlife,wildlifeGeometry} from '../../src/render/wildlife/wildlife.ts'
+import {life} from '../../src/render/quests/life.ts'
+import {ids} from '../../src/world/land/terrain.ts'
 
 test('the motion exporter can resolve every part of a cloud hare and a sparrow',()=>{
  for(const species of ['구름토끼','참새']){

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {gardenCandidate,gardenInteriorCanPlace,gardenInteriorBlocks} from '../../src/world/construction/garden-interior.ts'
 import {gardenRoomScene} from '../../src/render/plaza-gardens/garden-room.ts'
-import {joinLateAnimals} from '../../src/render/town-animals.ts'
+import {joinLateAnimals} from '../../src/render/plaza/town-animals.ts'
 const valid=[];for(let x=-13.5;x<=13.5;x+=.25)for(let z=-14;z<=14;z+=.25)if(gardenInteriorCanPlace(x,z,[]))valid.push({x,z})
 test('native garden offers many free placement coordinates while preserving walkways and exhibits',()=>{
  assert.ok(valid.length>100,`valid points ${valid.length}`);assert.ok(valid.some(p=>p.x>0)&&valid.some(p=>p.x<0))

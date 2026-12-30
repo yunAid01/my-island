@@ -1,10 +1,10 @@
 import {createHash} from 'node:crypto'
 import {validActor} from '../account-hunt/state.mjs'
 import {joinAccountProfile,splitAccountProfile,accountWireSlot} from '../account-profile-fields.js'
-import {validRoomFinish} from '../../src/world/room-finish-save.js'
-import {validFurnitureRooms} from '../../src/world/furniture-stock.js'
-import {roomPieces} from '../../src/world/furniture.ts'
-import {housePlan} from '../../src/world/house-plan.ts'
+import {validRoomFinish} from '../../src/world/homes/room-finish-save.js'
+import {validFurnitureRooms} from '../../src/world/furniture/furniture-stock.js'
+import {roomPieces} from '../../src/world/furniture/furniture.ts'
+import {housePlan} from '../../src/world/homes/house-plan.ts'
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 const positive=n=>Number.isSafeInteger(n)&&n>0&&n<Number.MAX_SAFE_INTEGER
 const same=(a,b)=>a?.accountId===b.accountId&&a.worldId===b.worldId&&a.role===b.role

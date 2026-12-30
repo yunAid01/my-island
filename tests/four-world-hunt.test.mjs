@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {huntSync} from '../src/render/hunt-sync.ts'
+import {huntSync} from '../src/render/monsters/hunt-sync.ts'
 import {attack,fixture,hp,small} from './support/four-world-hunt-fixture.mjs'
 const read={op:'read'},redeem={op:'redeem'}
 for(const [world,capacity] of [['dkrc',5],['janghowon',4],['boksul',2]])

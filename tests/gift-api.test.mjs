@@ -5,7 +5,7 @@ import {syncBuiltinESMExports} from 'node:module'
 import game from '../api/game.js'
 import profile from '../api/profile.js'
 import {guestPassword} from '../server/guest-ticket.js'
-import {settlement} from '../src/world/settlement.ts'
+import {settlement} from '../src/world/land/settlement.ts'
 
 const pass='password-for-tests-only'
 const state={version:1,role:0,home:settlement(null),fish:{귤빛돔:{count:1,total:1,best:32}},gifts:[],tool:'rod',spot:{zone:'home',seed:0,x:-.86,z:1.6,yaw:0}}

@@ -1,4 +1,4 @@
-import type {Floor} from '../parade.ts'
+import type {Floor} from '../park/parade.ts'
 import {over,ready} from '../pet-commands/idle-acts.ts'
 import {dice,gags,games,roomy,shuffled,type Part,type Pet} from '../pet-commands/idle-plan.ts'
 import {petHouse} from './data.ts'

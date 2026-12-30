@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {coastBed,coastPierPileBottom,coastRockSites} from '../../src/render/highland/shore-stairs-rocks.ts'
 import {Raycaster,Vector3} from 'three'
-import {terrainMesh} from '../../src/render/garden-terrain-sample.ts'
+import {terrainMesh} from '../../src/render/land/garden-terrain-sample.ts'
 import {coastDescent,descentY,descentTreads,hillPier} from '../../src/world/homestead/hill-park.ts'
-import {joiner} from '../../src/render/house-kit.ts'
+import {joiner} from '../../src/render/parts/house-kit.ts'
 import {hillPicnic,shoreDescent} from '../../src/render/highland/picnic.ts'
 test('picnic furnishing and coastal descent bake finite lightweight 3D geometry',()=>{
  const p=joiner(941);hillPicnic(p,6.9);shoreDescent(p)

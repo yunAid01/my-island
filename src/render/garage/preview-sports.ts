@@ -1,5 +1,5 @@
 import {T,box,solid,wheel,finishRig,warm,ink,chrome,glass,type PreviewRig} from './preview-geometry.ts'
-import {shape} from '../toys.ts'
+import {shape} from '../pets/toys.ts'
 import type {PreviewVehicle} from '../../world/garage-preview/catalog.ts'
 type V=[number,number,number]
 /** Faceted closed cross sections with genuine scalloped wheel-arch side edges. */

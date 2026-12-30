@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {islandHeight,mountainRange,ricePaddies,movingSea} from '../../src/render/journey-scenery.ts'
+import {islandHeight,mountainRange,ricePaddies,movingSea} from '../../src/render/atlas/journey-scenery.ts'
 
 const flats=[{x0:-95,x1:92,z0:-6,z1:6}]
 test('the island ground stays level along the line and rolls into hills behind it',()=>{
@@ -32,7 +32,7 @@ test('the journey train has a glazed panorama car with a seat for the traveller'
  const original=globalThis.document
  globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})}
  t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document})
- const {cityTrain}=await import('../../src/render/city-train.ts')
+ const {cityTrain}=await import('../../src/render/city/city-train.ts')
  const {Box3,Vector3}=await import('three')
  const train=cityTrain(3,1),seat=train.userData.seat,glass=train.getObjectByName('city-train-panorama')
  assert.ok(seat&&glass&&glass.material.transparent)

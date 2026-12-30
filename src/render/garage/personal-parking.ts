@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {span,rise} from '../../world/harbor.ts'
+import {span,rise} from '../../world/harbor/harbor.ts'
 import {homeSites,homeSolid} from '../../world/homestead/sites.ts'
-import {landVariants,parkedVariant,transportEnabled,type Wallet,type LandVariant} from '../../world/local-transport.ts'
-import type {Vehicle} from '../../world/garage.ts'
-import {landVehicle} from '../land-vehicles.ts'
-import {box,batch} from '../toys.ts'
+import {landVariants,parkedVariant,transportEnabled,type Wallet,type LandVariant} from '../../world/vehicles/local-transport.ts'
+import type {Vehicle} from '../../world/vehicles/garage.ts'
+import {landVehicle} from '../vehicles/land-vehicles.ts'
+import {box,batch} from '../pets/toys.ts'
 export type ParkingSpot={x:number,y:number,z:number}
 const halfX=.9,halfZ=1.64
 export function chooseParking(role:number,ground:(x:number,z:number)=>number|null,clear:(x:number,z:number)=>boolean):ParkingSpot|undefined{

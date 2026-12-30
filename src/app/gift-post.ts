@@ -1,9 +1,9 @@
 import {islandNow} from '../island-time.ts'
-import {islandStorage} from '../render/island-storage.ts'
-import {memberFetch} from '../render/session-over.ts'
+import {islandStorage} from '../render/online/island-storage.ts'
+import {memberFetch} from '../render/hud/session-over.ts'
 import {emptyGifts,giftCommand,validGifts,type BarrelKind,type GiftCommand,type GiftReply,type Gifts,type Spot} from '../world/gifts/gift-store.js'
 import {giftLog,packGift,receiveGifts,settleGift} from '../world/gifts/gift-bag.ts'
-import type {Settlement} from '../world/settlement.ts'
+import type {Settlement} from '../world/land/settlement.ts'
 import type {Journal} from '../world/fishing/catalog/fishing.ts'
 
 export type GiftHost={

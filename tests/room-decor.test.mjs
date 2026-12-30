@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {roomDecor,roomDefaults,roomKey,roomOptions} from '../src/world/room-decor.ts'
-import {decorationBook} from '../src/render/room-book.ts'
-import {selectGuestStorage} from '../src/render/island-storage.ts'
+import {roomDecor,roomDefaults,roomKey,roomOptions} from '../src/world/homes/room-decor.ts'
+import {decorationBook} from '../src/render/room/room-book.ts'
+import {selectGuestStorage} from '../src/render/online/island-storage.ts'
 
 test('the two cottages and annex initially keep their three original fabrics',()=>{
  const rooms=[0,1,2].map(roomDefaults)

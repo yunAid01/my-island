@@ -4,7 +4,7 @@ import {rods,rodSpec,rodLandmarkTier,buyRod,validRods} from '../../../../src/wor
 import {baitKinds,consumeBait,selectBait,buyBait} from '../../../../src/world/fishing/gear/bait.ts'
 import {catchRarity,choose,fish,fishRequirement,canCatch} from '../../../../src/world/fishing/catalog/fishing.ts'
 import {FishingChallenge} from '../../../../src/world/fishing/encounter/fishing-challenge.ts'
-import {settlement} from '../../../../src/world/settlement.ts'
+import {settlement} from '../../../../src/world/land/settlement.ts'
 
 test('rod rarity bonuses increase by purchase rank independently of selected bait and preserve starter odds',()=>{
  const order=rods.filter(r=>r.id!=='lava').sort((a,b)=>a.cost-b.cost)

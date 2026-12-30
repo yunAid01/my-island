@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {CityPlay,policeHome} from '../src/world/city-play.ts'
-import {cityCarClear,cityDriveArea,cityRamps,cityRides} from '../src/world/city-rides.ts'
-import {cityClear,cityEntry} from '../src/world/city.ts'
-import {barber,cityStops} from '../src/world/city-district.ts'
-import {bumps} from '../src/world/city-props.ts'
-import {vehicleAt,cityFleet,trafficLap,vehicleSize} from '../src/world/city-traffic.ts'
-import {walkerAt,cityWalkers,walkerLap} from '../src/world/city-walkers.ts'
+import {CityPlay,policeHome} from '../src/world/city/city-play.ts'
+import {cityCarClear,cityDriveArea,cityRamps,cityRides} from '../src/world/city/city-rides.ts'
+import {cityClear,cityEntry} from '../src/world/city/city.ts'
+import {barber,cityStops} from '../src/world/city/city-district.ts'
+import {bumps} from '../src/world/city/city-props.ts'
+import {vehicleAt,cityFleet,trafficLap,vehicleSize} from '../src/world/city/city-traffic.ts'
+import {walkerAt,cityWalkers,walkerLap} from '../src/world/city/city-walkers.ts'
 const ride=id=>cityRides.find(r=>r.id===id)
 const drive=(g,x,z,seconds,each=()=>{})=>{for(let i=0;i<seconds*20;i++){g.drive(x,z,.05);g.tick(g.car(),.05);each(g.car())}}
 

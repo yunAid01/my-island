@@ -1,8 +1,8 @@
-import type {connect} from '../../render/live.ts'
-import type {Profile} from '../../render/profile.ts'
+import type {connect} from '../../render/online/live.ts'
+import type {Profile} from '../../render/online/profile.ts'
 import type {PublicBody} from '../network/world-presence-client.ts'
 import type {FarmView} from '../network/account-farm-preview.ts'
-import type {interior} from '../../render/room.ts'
+import type {interior} from '../../render/room/room.ts'
 
 // No credentials or general purpose writes in the legacy scene. The private
 // controller owns the lease, snapshots, server checkpoints and narrow commands.
@@ -11,7 +11,7 @@ export type MainPort={
  privateRequest?:import('../private-content.ts').PrivateRequest,
  look:Pick<PublicBody,'avatar'|'hair'>,
  role:number,worldId:string,capacity:number,profile:Profile,live:ReturnType<typeof connect>,
- hunt?:import('../../render/hunt-sync.ts').SharedHunt,
+ hunt?:import('../../render/monsters/hunt-sync.ts').SharedHunt,
  prepare:(phase:'compile'|'draw')=>Promise<void>,
  join:(room:ReturnType<typeof interior>,actor:Parameters<ReturnType<typeof interior>['visit']>[0],
   cross:()=>void,busy:()=>boolean,equip:()=>void)=>Promise<void>,input:(x:number,z:number)=>PublicBody,
