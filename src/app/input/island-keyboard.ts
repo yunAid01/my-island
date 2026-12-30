@@ -26,7 +26,7 @@ import type {handTools} from '../../render/hand-tools.ts'
 import type {walkCamera} from '../../render/walk-camera.ts'
 import type {movementInput} from '../movement-input.ts'
 
-/** `swing` marks what the weapon in hand does. While it is offered, Space is for swinging and F for the rest. */
+/** `swing` marks what the weapon in hand does. F is for what is in the hand, Space for whoever or whatever stands nearby. */
 export type InteractionAction={label:string,run:()=>void,swing?:boolean}
 type KeyboardContext={
  quality:Pick<ReturnType<typeof graphicsQuality>,'open'>,
@@ -34,7 +34,7 @@ type KeyboardContext={
  boats:Pick<ReturnType<typeof watercraftRide>,'inside'|'exit'>,
  chat:Pick<ReturnType<typeof islandChat>,'key'>,
  movement:Pick<ReturnType<typeof movementInput>,'press'>,
- gearShop:Pick<WalkInShops,'inside'|'exit'|'use'>,
+ gearShop:Pick<WalkInShops,'inside'|'exit'|'use'|'dig'>,
  room:Pick<ReturnType<typeof interior>,'inside'|'editing'|'exit'|'use'>,
  jobs:Pick<ReturnType<typeof errands>,'reading'>,specialMenu:()=>boolean,
  residents:Pick<ReturnType<typeof neighbors>,'open'|'cottage'>,
@@ -73,7 +73,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
   }
   if(gearShop.inside()){
    if(indoorInput(e)||chat.key(e))return
-   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat){if(e.code==='Escape')gearShop.exit();else gearShop.use()}}else movement.press(e.code)
+   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat){if(e.code==='Escape')gearShop.exit();else gearShop.use()}}else if(e.code==='KeyF'){e.preventDefault();if(!e.repeat)gearShop.dig()}else movement.press(e.code)
    return
   }
   if(room.editing()||jobs.reading()||specialMenu()||residents.cottage.inside())return
@@ -99,11 +99,10 @@ export function islandKeyboard(read:()=>KeyboardContext){
   if(studio.open()||studio.working())return
   if(hammer.key(e))return
   const swing=[action,shortcut].find(a=>a?.swing)
-  if(swing&&!angler.busy()&&(e.code==='Space'||e.code==='KeyF')){
+  if(swing&&!angler.busy()&&e.code==='KeyF'){
    e.preventDefault()
    // Tapped as fast as you like or simply held down, one swing follows the other.
-   if(e.code==='Space')swing.run()
-   else if(!e.repeat){if(swing!==action&&action)action.run();else if(tour.trip.where()==='moon')leap();else greet()}
+   swing.run()
    return
   }
   if(!angler.busy()&&e.code==='KeyF'&&shortcut){
@@ -126,7 +125,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
    return
   }
   movement.press(e.code)
-  if(e.code==='Space'){e.preventDefault();if(action)action.run();else if(tour.trip.where()==='moon')leap();else greet()}
+  if(e.code==='Space'){e.preventDefault();if(action&&!action.swing)action.run();else if(tour.trip.where()==='moon')leap();else greet()}
   if(e.code==='KeyQ')swap()
  }
 }

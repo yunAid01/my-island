@@ -78,7 +78,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(p.phase==='caught')return celebrate(seconds)
  }
  function moveTo(x:number,z:number){
-  ctx.walk(x,z,()=>{player().rotation.y=Math.PI;ctx.notice('물가에 도착했어! Space로 낚싯대를 던져 봐.')})
+  ctx.walk(x,z,()=>{player().rotation.y=Math.PI;ctx.notice('물가에 도착했어! F로 낚싯대를 던져 봐.')})
  }
  let net=false
  const shallows=()=>depthAt(ctx.region(),player().position.x,player().position.z)?.shallow
