@@ -47,8 +47,8 @@ test('CI runs every browser part and verify fails unless all of them passed',()=
  const parts=[...job('browser').match(/part: \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
  assert.deepEqual(parts,browserParts)
  for(const part of ['shows','together','together-trip'])assert.ok(check.includes(`'${part}'`),part)
- for(const size of [1280,390])for(const kind of ['','-work','-trip','-village','-outings'])assert.ok(browserParts.includes(size+kind))
- for(const kind of ['work','trip','village','outings'])assert.ok(check.includes(`[w+'-${kind}',${kind}]`),kind)
+ for(const size of [1280,390])for(const kind of ['','-work','-trip','-village','-outings','-shop'])assert.ok(browserParts.includes(size+kind))
+ for(const kind of ['work','trip','village','outings','shop'])assert.ok(check.includes(`[w+'-${kind}',${kind}]`),kind)
  assert.ok(check.includes('[String(w),alone]')&&check.includes('part===name'))
  assert.ok(job('browser').includes('node tools/check.mjs ${{ matrix.part }}'))
  // A skipped or cancelled part must turn verify red, so it always runs and looks.

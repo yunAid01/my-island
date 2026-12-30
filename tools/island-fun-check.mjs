@@ -59,7 +59,7 @@ export async function checkNewActivities(page,width){
   assert.equal(await page.locator('#game.shop-open').count(),0,'riding off leaves the garage')
   await page.waitForSelector('#garage',{state:'hidden'})
 }
-// The park by train and ferry, two rides, and the big fir. Starts at home as 윤꾸익.
+// The park by train and ferry, and two rides. Starts at home as 윤꾸익.
 export async function checkOutings(page,width){
   console.log('park',width)
   await page.click('#play')
@@ -91,6 +91,9 @@ export async function checkOutings(page,width){
   await leavePark(page)
   await page.waitForSelector('#funfair',{state:'hidden',timeout:85000})
   await page.locator('#place:visible').filter({hasText:'꾸익 섬'}).waitFor({timeout:120000}) // once the train is home
+}
+// The big fir on foot, before the furniture shop.
+export async function checkFir(page,width){
   await page.click('#openIsleMap')
   await page.click('[data-walk=fir]')
   await page.waitForSelector('#firBack:visible',{timeout:100000})

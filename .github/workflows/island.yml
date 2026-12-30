@@ -127,8 +127,8 @@ jobs:
       fail-fast: false
       matrix:
         part: ['shows', 'together', 'together-trip',
-               '1280', '1280-work', '1280-trip', '1280-village', '1280-outings',
-               '390', '390-work', '390-trip', '390-village', '390-outings']
+               '1280', '1280-work', '1280-trip', '1280-village', '1280-outings', '1280-shop',
+               '390', '390-work', '390-trip', '390-village', '390-outings', '390-shop']
     steps:
       - uses: actions/checkout@v4
         with:

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {settlement} from '../../src/world/settlement.ts'
 import {buyBait} from '../../src/world/bait.ts'
 import {checkVillageTour,checkFurnitureShop} from '../village-tour-check.mjs'
-import {checkOutings} from '../island-fun-check.mjs'
+import {checkOutings,checkFir} from '../island-fun-check.mjs'
 import {enterIsland} from './fixture.mjs'
 import {soloResidents} from './solo-residents.mjs'
 import {seedBestiary} from './monster-book.mjs'
@@ -58,7 +58,8 @@ export const village=(browser,port,width,height)=>visit(browser,port,width,heigh
   await second(page)
   await checkVillageTour(page,width)
 })
-export const outings=(browser,port,width,height)=>visit(browser,port,width,height,async page=>{
-  await checkOutings(page,width)
+export const outings=(browser,port,width,height)=>visit(browser,port,width,height,page=>checkOutings(page,width))
+export const shop=(browser,port,width,height)=>visit(browser,port,width,height,async page=>{
+  await checkFir(page,width)
   await checkFurnitureShop(page,width)
 })
