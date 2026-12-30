@@ -6,7 +6,10 @@ import {callPlace} from '../../world/island-bus/call.ts'
 import {busName,ends,signPlace,stationNames} from '../../world/island-bus/stand.ts'
 import {busDriver,driverHop,type BusDriver} from './driver.ts'
 import {islandBus,type IslandBus} from './model.ts'
+import {terminal} from '../../world/island-bus/terminal.ts'
+import {walkingGround} from '../../world/journey.ts'
 import {busStop} from './sign.ts'
+import {busTerminal,clerkAt} from './terminal.ts'
 
 type Spot={x:number,z:number}
 export type Look={at:Place,metres:number,speed:number,push:number,post:Place,aboard:number,wave:number}
@@ -14,6 +17,7 @@ const busSight=170,driverSight=60
 // What is drawn: a bus for each bridge and one to spare for a friend who is
 // driven the other way. Models are made when somebody first comes near.
 export function busFleet(root:T.Object3D){
+ let clerk:BusDriver|undefined,hall:T.Object3D|undefined
  const buses:IslandBus[]=[],drivers:BusDriver[]=[],jobs=busRoads().flatMap((_,i)=>ends.map(way=>()=>{
   const p=signPlace(i,way),sign=busStop(way>0?busName(i)+' 방면':stationNames[i]!+' 방면',i*2+(way>0?0:1))
   sign.position.set(p.x,p.y,p.z);sign.rotation.y=p.yaw+Math.PI/2;root.add(sign)
@@ -23,7 +27,14 @@ export function busFleet(root:T.Object3D){
   sign.position.set(p.x,p.y,p.z);sign.rotation.y=p.yaw+Math.PI/2;root.add(sign)
  })})
  jobs.push(()=>{for(let i=0;i<busRoads().length;i++){const b=buses[i]=islandBus();b.root.visible=false;root.add(b.root)}})
+ jobs.push(()=>{hall=busTerminal();hall.position.set(terminal.x,walkingGround('home',0,terminal.x+2,terminal.z+4)??0,terminal.z);hall.rotation.y=terminal.yaw;root.add(hall)})
  return {
+  // 복슬이 behind the counter, made when somebody comes near.
+  counter(t:number,dt:number,eye:Spot){
+   const close=!!hall&&Math.hypot(eye.x-terminal.x,eye.z-terminal.z)<driverSight
+   if(close&&!clerk){clerk=busDriver();clerk.root.position.set(...clerkAt);hall!.add(clerk.root)}
+   if(clerk&&(clerk.root.visible=close))clerk.tick(t,dt,Math.sin(t*.37)>.8?1:0)
+  },
   build(){const next=jobs.shift();next?.();return !!next},
   draw(i:number,look:Look|undefined,t:number,dt:number,eye:Spot){
    const far=look?Math.hypot(look.at.x-eye.x,look.at.z-eye.z):Infinity,seen=far<busSight

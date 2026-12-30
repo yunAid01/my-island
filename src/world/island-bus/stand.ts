@@ -6,6 +6,7 @@ import {bayLeaving,busAt,busHalf,busLength,roadPoint,type Place,type Way} from '
 import {callPlace} from './call.ts'
 import {busRoads} from './road.ts'
 import {hillLine} from './station-bay.ts'
+import {terminalBlocked} from './terminal.ts'
 
 // What stands in a lay-by: the bus, its driver and the sign of the stop.
 export const busName=(i:number)=>i===hillLine?(memberName(i)||'태영')+' 집':vacant(i)?'빈 섬':memberName(i)+' 섬'
@@ -37,6 +38,7 @@ const signs=()=>places??=busRoads().flatMap((r,i)=>ends.flatMap(way=>[signPlace(
 let places:Place[]|undefined
 export function busBlocked(x:number,z:number){
  if((Math.abs(x)<54||Math.abs(x)>215)&&z>-90)return false
+ if(terminalBlocked(x,z))return true
  for(const [i,way] of waiting){
   const p=standPlace(i,way)
   if(Math.abs(x-p.x)>6||Math.abs(z-p.z)>6)continue

@@ -13,6 +13,7 @@ import {nearHomeRoad,roadDeck} from './roads.ts'
 import {slopeReserved} from './hill-slope.ts'
 import {inTunnel} from '../island-rail/grade.ts'
 import {mouthBlocked,nearMouth} from '../island-rail/mouth.ts'
+import {terminalReserved} from '../island-bus/terminal.ts'
 import {railNear} from '../island-rail/line.ts'
 import {railScale} from '../island-rail/size.ts'
 import {nearStop} from '../island-rail/stops.ts'
@@ -20,7 +21,7 @@ import {nearStop} from '../island-rail/stops.ts'
 // Everything that came with the wider island: the line and its platforms, the
 // homes with their roads and bridges, and the neighbours' terraces.
 export function wideReserved(x:number,z:number,margin=0){
- return !inTunnel(z)&&(railNear(x,z)?.d??99)<2.7*railScale+margin||nearMouth(x,z,margin)||!!nearStop(x,z,.7+margin)||
+ return !inTunnel(z)&&(railNear(x,z)?.d??99)<2.7*railScale+margin||nearMouth(x,z,margin)||terminalReserved(x,z,margin)||!!nearStop(x,z,.7+margin)||
   highlandReserved(x,z,margin)||slopeReserved(x,z,margin)||homeSolid(x,z,1.1+margin)||nearCampfire(x,z,margin)||nearCapeTree(x,z,margin)||
   nearHomeRoad(x,z,1.7+margin)||nearLongLane(x,z,margin)||boardwalkY(x,z)!==undefined||longBenches.some(([a,b])=>Math.hypot(x-a,z-b)<1.5+margin)||seaBenchReserved(x,z,margin)||roadDeck(x,z)!==undefined||
   hamletLots.some(([a,b])=>Math.abs(x-a)<terrace.half+margin&&z>b-terrace.back-margin&&z<b+terrace.front+margin)

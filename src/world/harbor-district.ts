@@ -2,6 +2,7 @@ import {parkLanes} from './homestead/hill-park.ts'
 import {gateLanes} from './homestead/gate-lanes.ts'
 import {slopeWay} from './homestead/hill-slope.ts'
 import {hillBusLane,slopeFootLanes,slopeTopLane} from './homestead/hill-bus-lane.ts'
+import {squareLanes} from './island-bus/terminal.ts'
 import {bayLanes,hillBays} from './island-bus/station-bay.ts'
 import {platformScale} from './island-rail/size.ts'
 import {stops,stopPoint} from './island-rail/stops.ts'
@@ -56,7 +57,7 @@ export const districtLanes=[
  [[exchangeSite.x-3.4,-24.5],[exchangeSite.x+3.4,-24.5]],
  // Out to the four level crossings, passing the end steps of each platform.
  // Beside each platform lies the stop of a minibus.
- ...gateLanes,...bayLanes,
+ ...gateLanes,...bayLanes,...squareLanes,
  [[-19,62.5],[-22,64.2],[-23.4,66.6]],
  // Round the neighbours' terraces above the beach, and to the harbour station.
  [[-27,72.4],[-25.8,77.5],[-25.8,86]], [[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86],[-21,88]], [[1.2,86.2],[5,85.7],steps(4,1)],
