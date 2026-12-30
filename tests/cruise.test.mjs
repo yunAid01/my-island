@@ -1,3 +1,5 @@
+import {PerspectiveCamera,Vector3} from 'three'
+import {islandView} from '../src/render/cruise/island-view.ts'
 import {interior,interiorClear,nearestStand} from '../src/world/shops/shop-interiors.ts'
 import {doorAt,strideAt} from '../src/world/homestead/harbour-doors.ts'
 import {bearing,heart} from '../src/world/cruise/island-bearing.ts'
@@ -78,4 +80,17 @@ test('on board the lens keeps the island in the middle all the way round',()=>{
   last=a
  }
  assert.ok(Math.abs(Math.abs(turned)-2*Math.PI)<.2,'one full turn a round')
+})
+test('from outside, passengers the island and, on a wide screen, the ship stay in the picture all the way round',()=>{
+ for(const aspect of [390/844,1280/800]){
+  const lens=new PerspectiveCamera(aspect<1?52:42,aspect,.1,300),view=islandView(),seen=p=>{const v=new Vector3(p.x,p.y,p.z).project(lens);return v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1}
+  for(let t=0;t<turnTime*2+20;t+=.1){
+   const ship=shipAt(0,t),seat=aboard(0,t,riderSeat(0));lens.position.set(seat.x,seat.y+8,seat.z+12);lens.lookAt(seat.x,seat.y,seat.z)
+   view(lens,seat,ship,t,{yaw:0,pitch:0},true);lens.updateMatrixWorld()
+   if(t<5)continue
+   assert.ok(seen(seat),'the passenger at '+t);if(aspect>1)assert.ok(seen({x:ship.x,y:7,z:ship.z}),'the ship at '+t)
+   const away=lens.getWorldDirection(new Vector3()),to=bearing(seat.x,seat.z);assert.ok(away.x*Math.sin(to)+away.z*Math.cos(to)>.55,'toward the island at '+t)
+  }
+  view(lens,riderSeat(0),undefined,400,{yaw:0,pitch:0},true);assert.equal(lens.far,300)
+ }
 })

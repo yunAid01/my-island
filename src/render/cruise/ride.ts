@@ -3,6 +3,7 @@ import {walkingGround} from '../../world/travel/journey.ts'
 import {ashore,waitingAt,onFrontPier,passengerOf,portNames,shipClock,waitingPet,waitingSeat} from '../../world/cruise/ports.ts'
 import {aboard,callAt,petSeat,riderSeat,shipAt,type Place,type Port} from '../../world/cruise/timetable.ts'
 import {islandView,type Look} from './island-view.ts'
+import {viewChoice} from './view-choice.ts'
 import {quayView} from './quay-view.ts'
 import {fitPet,minibus,type Passenger} from '../island-wide/passengers.ts'
 import type {trainRide} from '../island-wide/ride.ts'
@@ -16,7 +17,7 @@ const level=new T.Quaternion(),hip=.4,petSize=.8
 // without a word to the server. Whoever comes too early waits on the pier.
 export function cruiseRide(notice:(text:string)=>void){
  let on:number|Port|undefined,left:Port|undefined,told='',mine=(_:number)=>true,role=0,live=false
- const view=quayView(),shore=islandView(),last=new T.Vector3(),now=()=>shipClock()??0,owner=(i:number)=>live?role:i
+ const view=quayView(),shore=islandView(),choice=viewChoice(),last=new T.Vector3(),now=()=>shipClock()??0,owner=(i:number)=>live?role:i
  const place=(q:{x:number,y:number,z:number,yaw:number},who:number,ship:number|Port):Place=>typeof ship==='string'?waitingSeat(ship,who):aboard(ship,now(),{...q,y:q.y-hip})
  function sit(actor:Passenger,who:number,ship:number|Port,t:number){
   const p=place(riderSeat(who),who,ship);actor.ridePose(t,level)
@@ -41,7 +42,8 @@ export function cruiseRide(notice:(text:string)=>void){
   frame:(lens:T.Camera,look:Look={yaw:0,pitch:0})=>{
    if(shipClock()===undefined)return
    if(on===undefined||on==='front')view(lens,last,on==='front',now())
-   shore(lens,last,typeof on==='number',now(),look)
+   const ship=typeof on==='number'?shipAt(on,now()):undefined
+   choice.show(!!ship);shore(lens,last,ship,now(),look,choice.outside())
   },
   riding:()=>on!==undefined,
   /** From the terminal: straight aboard, or to the bench until the next ship. */
