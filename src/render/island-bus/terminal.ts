@@ -1,8 +1,8 @@
 import * as T from 'three'
 import type {Joiner} from '../house-kit.ts'
-import {disc,hoop,panes,railJoiner} from '../island-rail/parts.ts'
+import {disc,hoop,panes,railJoiner,turned} from '../island-rail/parts.ts'
 import {busName,stationNames} from '../../world/island-bus/stand.ts'
-import {terminal,terminalBench} from '../../world/island-bus/terminal.ts'
+import {terminal,terminalBench,terminalLamps} from '../../world/island-bus/terminal.ts'
 import {cover} from '../walker-window.ts'
 import {shell} from './model.ts'
 import {routeMap} from './route-map.ts'
@@ -81,6 +81,10 @@ export function busTerminal(){
  walls(k);nook(k);planter(k,-(w-b)/2-.55,d-.12,1.9);k.within(w+.32,-.05,-.2,{ry:Math.PI/2},()=>planter(k,0,0,1.6))
  // Two lamps: one in the booth, one in the waiting room.
  for(const [x,z] of [[-.12,.4],[(b-w)/2,.25]] as const){k.pole(cocoa,x,2.34,z,.014,.34);k.cone(yolk,x,2.16,z,.2,.16);lamps.add(new T.SphereGeometry(.12,12,8),x,2.05,z)}
+ for(const [x,z] of terminalLamps){
+  turned(k,cocoa,x,0,z,[[.2,0],[.2,.06],[.12,.14],[.055,.24],[.045,2.05],[0,2.05]],12);k.box(cocoa,x,2.08,z,.26,.05,.26)
+  lamps.box(x,2.27,z,.2,.32,.2);for(const s of [-1,1])for(const e of [-1,1])k.box(cocoa,x+s*.11,2.27,z+e*.11,.03,.34,.03);k.cone(yolk,x,2.53,z,.23,.18)
+ }
  // Small bulbs on a wire along the front, for the evening.
  const front=d+.16,sag=(t:number)=>2.31-.13*Math.abs(Math.sin(t*Math.PI*3))
  k.tube(cocoa,.01,Array.from({length:25},(_,i)=>[(i/12-1)*w,sag(i/24),front]),4)
