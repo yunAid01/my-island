@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {bearing} from '../../world/cruise/island-bearing.ts'
-import {distantView} from '../distant-view.ts'
+import {distantView} from '../draw/distant-view.ts'
 
 export type Look={yaw:number,pitch:number}
 // On board one always looks across the rail at our own island: as the ship

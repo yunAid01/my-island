@@ -89,6 +89,6 @@ test('refactored domain modules stay readable and original coordinators cannot r
 
 test('new files go into a domain folder, not loose into src/render or src/world',()=>{
  const loose=area=>readdirSync(new URL('../../src/'+area+'/',import.meta.url),{withFileTypes:true}).filter(e=>e.isFile()&&/\.(ts|js)$/.test(e.name)&&!e.name.endsWith('.d.ts')).map(e=>e.name)
- assert.ok(loose('render').length<=4,'src/render: '+loose('render').join(' '))
+ assert.ok(loose('render').length<=2,'src/render: '+loose('render').join(' '))
  assert.ok(loose('world').length<=5,'src/world: '+loose('world').join(' '))
 })

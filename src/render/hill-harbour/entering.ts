@@ -4,7 +4,7 @@ import {walkingGround} from '../../world/travel/journey.ts'
 import {doorAt,entry,strideAt} from '../../world/homestead/harbour-doors.ts'
 import {smooth} from '../../world/smooth.ts'
 import {doorway} from '../grand-station/doors.ts'
-import {curtain} from '../curtain.ts'
+import {curtain} from '../draw/curtain.ts'
 import type {trainRide} from '../island-wide/ride.ts'
 import type {friend} from '../people/friends.ts'
 

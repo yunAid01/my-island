@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bySize,distantView,tooSmall,type Step} from '../distant-view.ts'
+import {bySize,distantView,tooSmall,type Step} from './distant-view.ts'
 import {detailTiles,stretches} from './detail-tiles.ts'
 
 type Tiles={spheres:T.Sphere[],starts:number[],counts:number[],steps:Step[][]}

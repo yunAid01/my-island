@@ -1,4 +1,4 @@
-import {distantView} from '../distant-view.ts'
+import {distantView} from '../draw/distant-view.ts'
 import * as T from 'three'
 import {isCover} from '../people/walker-window.ts'
 import {copied,lookOfPaint,partable,shapeVersion,smallShape} from './family.ts'
