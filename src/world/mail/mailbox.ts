@@ -1,4 +1,3 @@
-import {nearPoints} from '../land/near.ts'
 import {mainHomes} from '../homes/main-homes.ts'
 import {memberCount,memberWorld} from '../homes/house-lots.ts'
 
@@ -32,5 +31,11 @@ export function mailboxAt(x:number,z:number,full=false){
  return (full?allMailPosts:mailPosts).find(p=>Math.hypot(x-p.x,z-p.z)<2)?.owner
 }
 
-const posts=(full:boolean)=>nearPoints((full?allMailPosts:mailPosts).map(p=>[p.x,p.z])),nearAll=posts(true),nearFirst=posts(false)
-export const mailboxBlocked=(x:number,z:number,full=false)=>(full?nearAll:nearFirst)(x,z,.93)
+// The boxes change with the world that is entered, so look at them as they are now.
+export function mailboxBlocked(x:number,z:number,full=false){
+ for(const p of full?allMailPosts:mailPosts){
+  const u=x-p.x,v=z-p.z
+  if(u*u+v*v<.93*.93)return true
+ }
+ return false
+}
