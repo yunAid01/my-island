@@ -19,7 +19,7 @@ test('farm approaches join the actual village paving, not saved beds or rail row
 test('market crossroads is continuous and raised flowers stay clear of road',()=>{
  const {field}=homeGardenNetwork()
  for(let x=-38;x<=-28;x+=.25){
-  const z=x<-31?34.35+(-31-x)*2.65/13:34.35
+  const z=34.35
   assert.ok(field(x,z)<-.4,JSON.stringify({x,z}))
  }
  const sections=marketVerge(field)

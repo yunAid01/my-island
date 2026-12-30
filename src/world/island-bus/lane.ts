@@ -42,9 +42,10 @@ export function busAt(i:number,way:Way,d:number):Place{
  // Both axles keep to the ground, over the boards of the crossing too.
  return {...p,y:(a.y+c.y)/2,yaw:Math.atan2(f.x-e.x,f.z-e.z),pitch:-Math.atan2(c.y-a.y,flat)}
 }
-// The bus road under a point, with metres along it and to the right.
+// The bus road under a point, with metres along it and to the right. Where two
+// lines share the paving, `keep` is the one a bus was already on.
 export type OnRoad={i:number,s:number,l:number}
-export function onBusRoad(x:number,z:number):OnRoad|undefined{
+export function onBusRoad(x:number,z:number,keep=-1):OnRoad|undefined{
  if(Math.abs(x)<60&&z>-70&&(x<-68||x>-18||z>-30))return undefined
  let best:OnRoad|undefined,near=6.5
  busRoads().forEach(({line,bridge},i)=>{
@@ -57,7 +58,8 @@ export function onBusRoad(x:number,z:number):OnRoad|undefined{
    if(k===standAt-3&&t<-.05||k===line.length-standAt+3&&t>1.05)continue
    // On the outside of a bend a point may lie between two samples.
    const u=Math.max(0,Math.min(1,t)),d=Math.hypot(x-ax-u*dx,z-az-u*dz)
-   if(d<near){near=d;best={i,s:k-1+u,l:(z-az)*dx-(x-ax)*dz<0?-d:d}}
+   const felt=i===keep?d-.6:d
+   if(felt<near){near=felt;best={i,s:k-1+u,l:(z-az)*dx-(x-ax)*dz<0?-d:d}}
   }
  })
  return best

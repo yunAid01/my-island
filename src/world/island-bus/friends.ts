@@ -24,8 +24,8 @@ export function friendRides(){
   of:(role:number)=>fresh(all.get(role)),
   on:(i:number)=>[...all.values()].find(f=>f.i===i&&fresh(f)),
   track(role:number,x:number,z:number,yaw:number,t:number):Friend|undefined{
-   const q=riderSeat(role),s=Math.sin(yaw),c=Math.cos(yaw),road=onBusRoad(x-q.x*c-q.z*s,z+q.x*s-q.z*c)
-   const old=all.get(role)
+   const q=riderSeat(role),s=Math.sin(yaw),c=Math.cos(yaw),old=all.get(role)
+   const road=onBusRoad(x-q.x*c-q.z*s,z+q.x*s-q.z*c,old&&t-old.seen<1.5?old.i:-1)
    if(!road||Math.abs(road.l)>5||!(old&&t-old.seen<1.5)&&onTrain(x,z)){all.delete(role);return undefined}
    const r=busRoads()[road.i]!,again=old&&old.i===road.i&&t-old.seen<1.5?old:undefined
    const ahead=busAt(road.i,1,Math.max(0,Math.min(tripLength(r.length)-6,road.s-12))).yaw

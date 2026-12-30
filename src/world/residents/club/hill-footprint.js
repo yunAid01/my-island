@@ -8,9 +8,9 @@ export const hillYard=Object.freeze({left:29,right:54,back:-140,front:-120})
 export const hillFarm=Object.freeze({x:32,z:-136,half:2.8})
 export const hamletLanes=[
  [[16,-120],[25,-120],[40,-120],[40,-123.09]],
- // Two short approaches from the existing sloped park lane.
- [[0,-109.08],[0,-103.65]],
- [[11,-105.25],[11,-103.65]]
+ // Two short approaches from the straight park lane.
+ [[0,-111],[0,-103.65]],
+ [[11,-111],[11,-103.65]]
 ]
 export function hillHamletSolid(x,z,margin=0){
  return hillHamletHomes.some(h=>Math.abs(x-h.x)<h.half+margin&&z>h.z-h.back-margin&&z<h.z+h.front+margin)
