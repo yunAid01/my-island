@@ -2,6 +2,7 @@ import {parkLanes} from '../homestead/hill-park.ts'
 import {gateLanes} from '../homestead/gate-lanes.ts'
 import {slopeWay} from '../homestead/hill-slope.ts'
 import {hillBusLane,slopeFootLanes,slopeTopLane} from '../homestead/hill-bus-lane.ts'
+import {stationSquares} from '../island-bus/station-squares.ts'
 import {squareLanes} from '../island-bus/terminal.ts'
 import {bayLanes,hillBays} from '../island-bus/station-bay.ts'
 import {platformScale} from '../island-rail/size.ts'
@@ -63,8 +64,7 @@ export const districtLanes=[
  [[-27,72.4],[-25.8,77.5],[-25.8,86]], [[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86],[-21,88]], [[1.2,86.2],[5,85.7],steps(4,1)],
  // Doorsteps of the shops that line the high road, and Botta's market front.
  [[3.4,15.2],[9.4,15.2]], [[petSite.x,34.35],[petSite.x,petSite.z+2.85]], [[1,61.2],[20,61.2]],
- [[-85,39],steps(0,-1)],[[95,41],steps(1,1)],
- [[-90,-30.6],steps(2,1)],[[101,-33.6],steps(3,-1)],
+ [[-90,-30.6],steps(2,1)],...stationSquares,
  // Over the causeway to the friends' houses on the new lawn.
  ...greenLanes,
  // Up the stairs to the terminal on the hill, and on to the lighthouse.

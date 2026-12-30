@@ -19,7 +19,7 @@ test('the fifth member builds in the yard on the hill, and only there',()=>{
  assert.match(s.add([piece(m.x+30,m.z)]).error,/마당/)
  assert.match(s.add([piece(32,-136)]).error,/마당/,'the little farm stays free')
  assert.match(s.add([piece(40,-121.4)]).error,/길/,'the way to the door stays open')
- assert.match(s.add([piece(45.2,-133)]).error,/길/,'and so does the road to the north shore')
+ assert.match(s.add([piece(51.8,-133)]).error,/길/,'and so does the road to the north shore')
  const [back]=decode(hillLot,p.home.build)
  assert.ok(Math.hypot(back.x-spot.x,back.z-spot.z)<.04)
  assert.ok(validProfile(p,hillLot%2),'each world keeps it with the rest of the save')

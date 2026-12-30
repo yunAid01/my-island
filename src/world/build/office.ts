@@ -3,7 +3,7 @@
 export const officeSite={x:-41,z:29.4,w:4.35,d:3.05} as const
 export const officeYard={x:-48.3,z:29.7,w:2.35,d:2.35} as const
 export const foreman={x:officeSite.x+3.35,z:officeSite.z+3.95,yaw:-.18} as const
-export const officeLane=[[-41,36.35],[-41,33.4]] as const
+export const officeLane=[[-41,34.35],[-41,33.4]] as const
 const {abs}=Math
 export const officeBlocked=(x:number,z:number)=>x<-36&&x>-52&&(abs(x-officeSite.x)<officeSite.w+.05&&abs(z-officeSite.z)<officeSite.d+.05||
  abs(x-officeYard.x)<officeYard.w&&abs(z-officeYard.z)<officeYard.d||Math.hypot(x-foreman.x,z-foreman.z)<.5)
