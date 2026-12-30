@@ -1,5 +1,5 @@
 import {still,type Act} from './acts.ts'
-import {breathe,over,ready,yawn} from './idle-acts.ts'
+import {breathe,ready,yawn} from './idle-acts.ts'
 import type {Gag} from './idle-plan.ts'
 
 type Point={x:number,z:number}

@@ -1,4 +1,4 @@
-const clamp=(x:number)=>Math.min(1,Math.max(0,x))
+import {unit as clamp} from '../../smooth.ts'
 function ease(x:number){
  const p=clamp(x)
  return p*p*(3-2*p)

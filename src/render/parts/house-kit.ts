@@ -1,3 +1,4 @@
+import {rolled} from '../../world/land/chance.ts'
 import * as T from 'three'
 import {paintPart} from './bake-paint.ts'
 import {buildingPaint as finish} from './material-grain.ts'
@@ -45,8 +46,7 @@ export function slope(reach:number,rise:number,rows:number,flare=.35):Slope{
  return Array.from({length:rows+1},(_,i)=>{const t=i/rows;return [reach*t,rise*(1-t)**(1+flare)] as const})
 }
 export function joiner(seed:number){
- let n=(seed*7919+17)%2147483647
- const roll=()=>(n=n*16807%2147483647)/2147483647
+ const roll=rolled((seed*7919+17)%2147483647)
  const parts:Part[]=[],frames=[new T.Matrix4()]
  const mix=new T.Color(),other=new T.Color(),local=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
  const matrix=(x:number,y:number,z:number,r:Turn={},w=1,h=1,d=1)=>

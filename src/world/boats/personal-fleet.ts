@@ -31,7 +31,6 @@ export function selectPersonalBoat(f:Fleet,id:PersonalCraft):boolean{
 // The illustrative bay is separate from the production home island coordinate system.
 export const bay={x:55,z:48} as const
 export const bayIslands=[{x:0,z:0,r:18.8},{x:29,z:-25,r:6},{x:-30,z:-18,r:5.5}] as const
-export const dockDeckOffset=7.4
 export const personalDocks=Array.from({length:5},(_,seat)=>({seat,x:(seat-2)*12,z:30,yaw:Math.PI/2}))
 export const berthDeck={minX:-30,maxX:30,minZ:36.45,maxZ:38.35}
 export type WaterObstacle=Spot&{clearance:number}

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {box,group,shape} from '../pets/toys.ts'
 import {emptyPotCenters,emptyPotRadius} from '../../world/park/park-footprints.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 
 const terra=0xb76e51,cream=0xf8dfae,soil=0x7d5d42,leaf=0x4f9070
 const rim=new T.CylinderGeometry(1,1,1,24)

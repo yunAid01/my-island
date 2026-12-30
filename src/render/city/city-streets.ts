@@ -1,72 +1,14 @@
 import * as T from 'three'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {kit,type Kit} from './city-kit.ts'
 import {finish,made,type Made} from './city-finish.ts'
-import {lightsUp,poolMaterial} from '../sky/nightfall.ts'
 import {cityRoads,cityPlaza} from '../../world/city/city-district.ts'
 import {masts,signPosts,streetlights,walkPosts} from '../../world/city/city-props.ts'
 import {signalAt,walkAt,stopLineAt,laneOf,type Junction,type SignalGroup} from '../../world/city/city-traffic.ts'
+import {PI,sin,cos,white,kerb,pole,reach,lineY,cut} from './streets/paint.ts'
+import {roadway} from './streets/road.ts'
+import {Lenses,carHead,walkHead,streetlight,lamps} from './streets/lamps.ts'
+import {SignFaces,postSign} from './streets/signs.ts'
 
-// 미래도시 streets at real scale, laid out the way Korean roads are:
-// double yellow centre lines, white edge lines and stop lines, zebra
-// crossings striped along the traffic, turn arrows, granite kerbs with a
-// concrete gutter, storm drains and manholes; raised block sidewalks with
-// yellow tactile strips at the crossings; horizontal signal heads on mast
-// arms over the lanes, pedestrian signals at every signalled crossing,
-// blue guide signs, road name plates and 8 m LED streetlights.
-// The signal lenses and every sign face are one draw call each.
-const {PI,sin,cos,floor}=Math
-const asphalt=0x515b66,white=0xf1efe8,yellow=0xf0c03a,kerb=0xc9c5bc,gutter=0x979ba0,pole=0x6b7580
-const reach=95,lineY=.053
-
-const tar=new Set([asphalt,0x4a535d,0x5a646e,0x47515b])
-type Gap=readonly [number,number]
-function cut(a:number,b:number,gaps:readonly Gap[]){
- let parts:[number,number][]=[[a,b]]
- for(const [g0,g1] of gaps)parts=parts.flatMap(([p,q]):[number,number][]=>q<=g0||p>=g1?[[p,q]]:[...(p<g0?[[p,g0] as [number,number]]:[]),...(q>g1?[[g1,q] as [number,number]]:[])])
- return parts.filter(([p,q])=>q-p>.05)
-}
-// A strip running along a road: from a to b on the road axis, offset across it.
-function strip(k:Kit,alongX:boolean,c:number,centre:number,a:number,b:number,off:number,w:number,y:number,h=.006){
- k.as(tar.has(c)?made.asphalt:c===kerb||c===gutter?made.stone:made.paint)
- if(alongX)k.box(c,(a+b)/2,y,centre+off,b-a,h,w);else k.box(c,centre+off,y,(a+b)/2,w,h,b-a)
-}
-type Road={alongX:boolean,centre:number,a:number,b:number,half:number,double:boolean,marks:readonly Gap[],openings:readonly [side:-1|1,gap:Gap][]}
-function roadway(k:Kit,r:Road){
- const {alongX,centre,a,b,half}=r
- strip(k,alongX,asphalt,centre,a,b,0,half*2,.025,.05)
- for(const side of [-1,1] as const){
-  const open=r.openings.filter(([s])=>s===side).map(([,g])=>g)
-  for(const [p,q] of cut(a,b,open)){
-   strip(k,alongX,kerb,centre,p,q,side*(half+.125),.25,.075,.15)
-   strip(k,alongX,gutter,centre,p,q,side*(half-.15),.3,.051,.004)
-  }
-  for(const [p,q] of cut(a,b,[...open,...r.marks]))strip(k,alongX,white,centre,p,q,side*(half-.45),.15,lineY)
-  // Tyre polish: two darker bands where wheels run in each lane.
-  const lane=r.double?side*1.5:0
-  if(r.double||side>0)for(const w of [-.8,.8])for(const [p,q] of cut(a,b,r.marks))strip(k,alongX,0x4a535d,centre,p,q,lane+w,.42,.0505,.001)
- }
- if(r.double)for(const [p,q] of cut(a,b,r.marks))for(const s of [-1,1])strip(k,alongX,yellow,centre,p,q,s*.11,.12,lineY)
- // Patches of newer and older asphalt, manholes and drains at the kerb.
- const len=b-a,seed=centre*7.1+(alongX?3:9)
- for(let i=0;i<len/22;i++){
-  const u=a+((sin(seed+i*12.9898)*43758.5453)%1+1)%1*len,v=((sin(seed*2.3+i*78.233)*43758.5453)%1+1)%1
-  strip(k,alongX,v<.5?0x5a646e:0x47515b,centre,u,u+1.4+v*2.4,(v-.5)*half,1+v*1.2,.0503,.001)
- }
- for(let u=a+9;u<b-4;u+=31){
-  const off=(r.double?1.5:0)*(floor(u)%2?1:-1)
-  if(alongX){k.cyl(0x6b737a,u,.052,centre+off,.36,.004,10);k.cyl(0x3e454c,u,.054,centre+off,.3,.004,10)}
-  else{k.cyl(0x6b737a,centre+off,.052,u,.36,.004,10);k.cyl(0x3e454c,centre+off,.054,u,.3,.004,10)}
- }
- for(const side of [-1,1] as const){
-  const open=r.openings.filter(([s])=>s===side).map(([,g])=>g)
-  for(let u=a+4;u<b-2;u+=18){
-   if(open.some(([g0,g1])=>u>g0-1.5&&u<g1+1.5)||r.marks.some(([g0,g1])=>u>g0&&u<g1))continue
-   strip(k,alongX,0x2f353b,centre,u-.45,u+.45,side*(half-.2),.34,.053,.004)
-   for(let i=0;i<4;i++)strip(k,alongX,0x80878e,centre,u-.33+i*.22,u-.27+i*.22,side*(half-.2),.3,.056,.004)
-  }
- }
-}
 // Zebra crossing: bars 45 cm wide, 45 cm apart, running with the traffic.
 function zebra(k:Kit,alongX:boolean,at:number,centre:number,half:number,len=4){
  for(let u=-half+.4;u+.45<=half-.25;u+=.9){
@@ -84,59 +26,10 @@ function arrow(k:Kit,kind:'straight'|'right'|'left',x:number,z:number,yaw:number
  const g=new T.ShapeGeometry(s);g.rotateX(-PI/2)
  k.geo(g,white,x,lineY+.002,z,1,1,1,yaw-PI/2)
 }
-
 // Signal lenses: one mesh; each lens knows its signal group and colour slot.
 // state per group: car 0 red / 1 yellow / 2 green; walk 0 stop / 2 walk / 3 dark.
 const groups:[Junction,SignalGroup,'car'|'walk'][]=[['avenue','main','car'],['avenue','side','car'],['street','main','car'],['street','side','car'],['avenue','main','walk'],['avenue','side','walk'],['street','main','walk'],['street','side','walk']]
 const gid=(j:Junction,g:SignalGroup,kind:'car'|'walk')=>groups.findIndex(([a,b,c])=>a===j&&b===g&&c===kind)
-class Lenses{
- parts:T.BufferGeometry[]=[]
- add(g:T.BufferGeometry,color:number,sig:number,slot:number,x:number,y:number,z:number,yaw:number){
-  const p=g.clone().toNonIndexed();p.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,yaw,0)),new T.Vector3(1,1,1)))
-  p.deleteAttribute('uv');p.deleteAttribute('normal')
-  const n=p.getAttribute('position').count,c=new T.Color(color),rgb=new Float32Array(n*3),gs=new Float32Array(n).fill(sig),sl=new Float32Array(n).fill(slot)
-  for(let i=0;i<n;i++)c.toArray(rgb,i*3)
-  p.setAttribute('color',new T.BufferAttribute(rgb,3));p.setAttribute('sig',new T.BufferAttribute(gs,1));p.setAttribute('slot',new T.BufferAttribute(sl,1))
-  this.parts.push(p)
- }
- mesh(state:{value:number[]}){
-  const m=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})
-  m.onBeforeCompile=s=>{
-   s.uniforms.sigState=state
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float sig;attribute float slot;uniform float sigState[8];varying float vLit;')
-    .replace('#include <begin_vertex>','#include <begin_vertex>\nfloat st=0.;for(int i=0;i<8;i++)if(abs(float(i)-sig)<.5)st=sigState[i];\nvLit=abs(slot-st)<.5?1.:0.;')
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLit;')
-    .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.14,1.35,vLit);')
-  }
-  m.customProgramCacheKey=()=>'city-signal-lens'
-  const mesh=new T.Mesh(mergeGeometries(this.parts,false)!,m);mesh.name='city-signal-lenses'
-  return mesh
- }
-}
-// A horizontal head facing `yaw` (towards the drivers it serves): from the
-// driver's left, red, yellow, green, each under a visor, on a black backplate.
-function carHead(k:Kit,L:Lenses,x:number,y:number,z:number,yaw:number,sig:number){
- const fx=sin(yaw),fz=cos(yaw),lx=-cos(yaw),lz=sin(yaw)
- k.box(0x1f2429,x,y,z,1.32,.42,.26,yaw);k.box(0x14181c,x-fx*.14,y,z-fz*.14,1.5,.56,.03,yaw)
- const lens=new T.CircleGeometry(.12,14);
- [[0xff3b30,0],[0xffb21f,1],[0x2fd36b,2]].forEach(([c,slot],i)=>{
-  const u=(1-i)*.42,cx=x+lx*u+fx*.135,cz=z+lz*u+fz*.135
-  L.add(lens,c!,sig,slot!,cx,y,cz,yaw)
-  k.box(0x1f2429,cx+fx*.09,y+.15,cz+fz*.09,.3,.025,.2,yaw)
- })
-}
-function walkHead(k:Kit,L:Lenses,x:number,y:number,z:number,yaw:number,sig:number){
- const fx=sin(yaw),fz=cos(yaw)
- k.box(0x1f2429,x,y,z,.36,.72,.2,yaw)
- const lens=new T.PlaneGeometry(.26,.26)
- L.add(lens,0xff4a3a,sig,0,x+fx*.105,y+.17,z+fz*.105,yaw)
- L.add(lens,0x37e07a,sig,2,x+fx*.105,y-.17,z+fz*.105,yaw)
- // Little figures in the lenses: standing above, walking below.
- for(const [dy,dx,lean] of [[.17,0,0],[-.17,.02,.35]] as const){
-  k.box(0x1f2429,x+fx*.112-cos(yaw)*dx,y+dy-.02,z+fz*.112+sin(yaw)*dx,.035,.12,.004,yaw,0,lean)
-  k.box(0x1f2429,x+fx*.112,y+dy+.07,z+fz*.112,.05,.05,.004,yaw)
- }
-}
 // Pole with a mast arm reaching `arm` metres out along `armYaw`; the head hangs at its tip.
 function mast(k:Kit,L:Lenses,x:number,z:number,armYaw:number,arm:number,faceYaw:number,sig:number){
  k.box(0xb9b3a7,x,.18,z,.6,.36,.6)
@@ -152,125 +45,6 @@ function walkPost(k:Kit,L:Lenses,x:number,z:number,faceYaw:number,sig:number){
  // Push button for the crossing.
  k.box(0xf0c23a,x+sin(faceYaw)*.08,1.1,z+cos(faceYaw)*.08,.14,.22,.1,faceYaw)
 }
-// 8 m LED streetlight with a short rising arm over the carriageway.
-const lampHeads:[number,number,number][]=[]
-function streetlight(k:Kit,x:number,z:number,yaw:number){
- const ax=sin(yaw),az=cos(yaw)
- lampHeads.push([x+ax*1.85,z+az*1.85,yaw])
- k.box(0xb9b3a7,x,.2,z,.42,.16,.42)
- k.cyl(0x8a949d,x,.6,z,.13,.8,10)
- k.cyl(0x8a949d,x,4.6,z,.11,7.4,10,.6)
- k.box(0x8a949d,x+ax*.9,8.18,z+az*.9,.08,.08,1.9,yaw,-.12)
- k.box(0x6d767e,x+ax*1.85,8.27,z+az*1.85,.32,.09,.72,yaw)
-}
-// Lamp lenses (one mesh that glows after dark) and the pools of light they
-// throw on the road and pavement (one additive mesh, hidden by day).
-function lamps(root:T.Object3D){
- const faces=kit(),pools:T.BufferGeometry[]=[]
- for(const [x,z,yaw] of lampHeads){
-  faces.box(0xfff5d8,x,8.215,z,.26,.02,.6,yaw)
-  const g=new T.PlaneGeometry(11,11);g.rotateX(-PI/2);g.translate(x,.16,z);pools.push(g)
- }
- lampHeads.length=0
- root.add(faces.mesh('city-lamp-lenses',lightsUp(new T.MeshStandardMaterial({vertexColors:true,emissive:0xffe2a8,emissiveIntensity:.05}),{emissive:[.05,2.4]})))
- const pool=new T.Mesh(mergeGeometries(pools,false)!,poolMaterial(0xffc978,.55));pool.name='city-lamp-pools';pool.visible=false;pool.renderOrder=3;root.add(pool)
-}
-
-// Every painted sign face shares one canvas: guide signs, name plates,
-// speed limits, crossings, one-way and the bus stop plate.
-type Face={draw:(g:CanvasRenderingContext2D,w:number,h:number)=>void,w:number,h:number}
-const blue='#1f5fae'
-function rounded(g:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number){g.beginPath();g.roundRect(x,y,w,h,r)}
-function arrowGlyph(g:CanvasRenderingContext2D,x:number,y:number,size:number,dir:'up'|'left'|'right'|'upRight'){
- g.save();g.translate(x,y);g.rotate({up:0,left:-PI/2,right:PI/2,upRight:0}[dir])
- g.fillStyle='#fff';g.beginPath()
- if(dir==='upRight'){
-  g.moveTo(-size*.1,size*.6);g.lineTo(-size*.1,-size*.05);g.quadraticCurveTo(-size*.1,-size*.25,size*.15,-size*.25);g.lineTo(size*.15,-size*.45);g.lineTo(size*.55,-size*.15);g.lineTo(size*.15,size*.15);g.lineTo(size*.15,-size*.05);g.lineTo(size*.1,-size*.05);g.lineTo(size*.1,size*.6)
- }else{
-  g.moveTo(-size*.1,size*.6);g.lineTo(-size*.1,-size*.1);g.lineTo(-size*.38,-size*.1);g.lineTo(0,-size*.6);g.lineTo(size*.38,-size*.1);g.lineTo(size*.1,-size*.1);g.lineTo(size*.1,size*.6)
- }
- g.closePath();g.fill();g.restore()
-}
-const faces:Record<string,Face>={
- guideEast:{w:1024,h:384,draw(g,w,h){
-  g.fillStyle=blue;rounded(g,0,0,w,h,28);g.fill();g.strokeStyle='#fff';g.lineWidth=10;rounded(g,14,14,w-28,h-28,20);g.stroke()
-  g.fillStyle='#fff';g.font='bold 92px Jua,sans-serif';g.textBaseline='middle'
-  arrowGlyph(g,110,h/2,190,'up');g.textAlign='left';g.fillText('하늘 정원',190,h/2-40);g.font='bold 48px Jua,sans-serif';g.fillText('Sky Garden',192,h/2+52)
-  g.fillRect(w/2+40,50,6,h-100)
-  arrowGlyph(g,w/2+130,h/2,190,'upRight');g.font='bold 80px Jua,sans-serif';g.fillText('해변 · 기록관',w/2+210,h/2-36);g.font='bold 44px Jua,sans-serif';g.fillText('Beach · Archive',w/2+212,h/2+50)
- }},
- guideNorth:{w:1024,h:384,draw(g,w,h){
-  g.fillStyle=blue;rounded(g,0,0,w,h,28);g.fill();g.strokeStyle='#fff';g.lineWidth=10;rounded(g,14,14,w-28,h-28,20);g.stroke()
-  g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='center'
-  const col=(x:number,ko:string,en:string)=>{g.font='bold 60px Jua,sans-serif';g.fillText(ko,x,h/2-10,215);g.font='bold 34px Jua,sans-serif';g.fillText(en,x,h/2+56,215)}
-  arrowGlyph(g,70,h/2+4,120,'left');col(278,'시장 골목','Market')
-  g.fillRect(w/2-120,60,5,h-120);g.fillRect(w/2+115,60,5,h-120)
-  arrowGlyph(g,w/2,h/2-104,86,'up');col(w/2,'중앙역','Central Stn.')
-  arrowGlyph(g,w-70,h/2+4,120,'right');col(w-278,'하늘 정원','Sky Garden')
- }},
- nameAvenue:{w:512,h:128,draw:(g,w,h)=>namePlate(g,w,h,'미래대로','Mirae-daero')},
- nameSpine:{w:512,h:128,draw:(g,w,h)=>namePlate(g,w,h,'중앙로','Jungang-ro')},
- nameStreet:{w:512,h:128,draw:(g,w,h)=>namePlate(g,w,h,'바닷길','Badat-gil')},
- limit50:{w:256,h:256,draw:(g,w,h)=>limit(g,w,h,'50')},
- limit30:{w:256,h:256,draw:(g,w,h)=>limit(g,w,h,'30')},
- crossing:{w:256,h:256,draw(g,w,h){
-  g.fillStyle=blue;g.fillRect(0,0,w,h);g.fillStyle='#fff';g.beginPath();g.moveTo(w/2,26);g.lineTo(w-24,h-34);g.lineTo(24,h-34);g.closePath();g.fill()
-  g.fillStyle='#111';for(let i=0;i<5;i++)g.fillRect(58+i*30,h-70,18,22)
-  g.beginPath();g.arc(w/2+6,92,15,0,PI*2);g.fill();g.lineWidth=13;g.strokeStyle='#111';g.lineCap='round'
-  g.beginPath();g.moveTo(w/2+2,110);g.lineTo(w/2-8,150);g.lineTo(w/2-26,174);g.moveTo(w/2-8,150);g.lineTo(w/2+14,176);g.moveTo(w/2,120);g.lineTo(w/2-22,138);g.moveTo(w/2,120);g.lineTo(w/2+22,140);g.stroke()
- }},
- oneWay:{w:512,h:160,draw(g,w,h){g.fillStyle=blue;g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 58px Jua,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('일방통행',30,h/2);g.save();g.translate(w-130,h/2);g.rotate(PI/2);arrowGlyph(g,0,0,150,'up');g.restore()}},
- busStop:{w:256,h:512,draw(g,w,h){
-  g.fillStyle='#1d8a5c';rounded(g,0,0,w,h,24);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle'
-  g.font='bold 40px Jua,sans-serif';g.fillText('정류소',w/2,54);g.fillRect(28,90,w-56,4)
-  g.font='bold 34px Jua,sans-serif';g.fillText('미래도시',w/2,140);g.fillText('중앙역',w/2,182)
-  for(const [i,[n,c]] of ([['740','#2c64c6'],['1711','#4aa02c'],['05','#f2a12e']] as const).entries()){g.fillStyle=c;rounded(g,36,236+i*78,w-72,60,12);g.fill();g.fillStyle='#fff';g.font='bold 40px Jua,sans-serif';g.fillText(n,w/2,267+i*78)}
- }}
-}
-function namePlate(g:CanvasRenderingContext2D,w:number,h:number,ko:string,en:string){
- g.fillStyle=blue;g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(8,8,w-16,h-16)
- g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.font='bold 60px Jua,sans-serif';g.fillText(ko,30,h/2-6);g.font='bold 28px Jua,sans-serif';g.textAlign='right';g.fillText(en,w-26,h/2+28)
-}
-function limit(g:CanvasRenderingContext2D,w:number,h:number,n:string){
- g.fillStyle='#fff';g.beginPath();g.arc(w/2,h/2,w/2-2,0,PI*2);g.fill();g.strokeStyle='#d92b25';g.lineWidth=30;g.beginPath();g.arc(w/2,h/2,w/2-18,0,PI*2);g.stroke()
- g.fillStyle='#111';g.font='bold 108px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,w/2,h/2+6)
-}
-class SignFaces{
- canvas=document.createElement('canvas');rects=new Map<string,[number,number,number,number]>();parts:T.BufferGeometry[]=[]
- constructor(){
-  // Shelf-pack the faces into one 2048 x 1024 canvas.
-  const c=this.canvas;c.width=2048;c.height=1024;const g=c.getContext('2d')!
-  let x=0,y=0,row=0
-  for(const [name,f] of Object.entries(faces)){
-   if(x+f.w>c.width){x=0;y+=row;row=0}
-   g.save();g.translate(x,y);g.beginPath();g.rect(0,0,f.w,f.h);g.clip();f.draw(g,f.w,f.h);g.restore()
-   this.rects.set(name,[x,y,f.w,f.h]);x+=f.w+4;row=Math.max(row,f.h+4)
-  }
- }
- // A face of width w (height from its aspect) centred at x,y,z facing yaw.
- add(name:string,x:number,y:number,z:number,w:number,yaw:number){
-  const [rx,ry,rw,rh]=this.rects.get(name)!,h=w*rh/rw,g=new T.PlaneGeometry(w,h),uv=g.getAttribute('uv'),W=this.canvas.width,H=this.canvas.height
-  for(let i=0;i<uv.count;i++)uv.setXY(i,(rx+uv.getX(i)*rw)/W,1-(ry+(1-uv.getY(i))*rh)/H)
-  g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,yaw,0)),new T.Vector3(1,1,1)))
-  this.parts.push(g);return h
- }
- mesh(){
-  const t=new T.CanvasTexture(this.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
-  const m=new T.Mesh(mergeGeometries(this.parts,false)!,new T.MeshStandardMaterial({map:t,roughness:.55}))
-  m.name='city-sign-faces';return m
- }
-}
-// Sign on its own post (or several stacked), with a metal back.
-function postSign(k:Kit,S:SignFaces,x:number,z:number,yaw:number,stack:[string,number][],top=2.9){
- k.cyl(pole,x,top/2,z,.045,top,8);k.box(0xb9b3a7,x,.15,z,.22,.1,.22)
- let y=top
- for(const [name,w] of stack){
-  const h=S.add(name,x+sin(yaw)*.06,y-0,z+cos(yaw)*.06,w,yaw)
-  k.box(0x9aa2a8,x+sin(yaw)*.035,y,z+cos(yaw)*.035,w+.04,h+.04,.03,yaw)
-  y-=h+.12
- }
-}
-
 export function cityStreets(k:Kit,root:T.Object3D){
  const {avenue,street,spine,half}=cityRoads,sh=2
  // Carriageways. The spine is a T at the avenue and a crossroads at the street.

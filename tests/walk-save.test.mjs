@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {openProfile,walkSaveMs} from '../src/render/online/profile.ts'
+import {openProfile} from '../src/render/online/profile.ts'
 import {resumeCapture} from '../src/app/session/resume-capture.ts'
 import {nearestSafe} from '../src/world/land/safe-spot.ts'
 import {seesPeer,poseInterval,apartInterval} from '../src/world/pose-budget.ts'

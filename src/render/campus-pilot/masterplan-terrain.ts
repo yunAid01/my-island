@@ -1,9 +1,9 @@
+import {eased as smooth} from '../../world/smooth.ts'
 import {landscapeHeight} from './grounds.ts'
 import {campusGround} from '../../world/campus-pilot/layout.ts'
 import {campusDistricts,campusAthletics,campusGreen} from './masterplan-layout.ts'
 const plots=[...campusDistricts,{...campusAthletics,d:campusAthletics.d+9},{x:campusGreen.x,z:campusGreen.z,w:campusGreen.r*2,d:campusGreen.r*2}]
 export const mountainTerrain={width:480,depth:420,n:105,m:100,z:-18} as const
-const smooth=(t:number)=>{const n=Math.max(0,Math.min(1,t));return n*n*(3-2*n)}
 // Invented enclosing wooded mountain bowl. Broader shoulders rise to the
 // sides and rear, while the iconic civic forecourt keeps its native elevation.
 function scenic(x:number,z:number){

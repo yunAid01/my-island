@@ -1,3 +1,4 @@
+import {nearLines} from '../land/near.ts'
 import {capeGap} from './capes.ts'
 import {homeSites} from './sites.ts'
 import {curve} from './curve.ts'
@@ -77,16 +78,8 @@ export function roadDeck(x:number,z:number){
  }
  return undefined
 }
-const legs=(lines:readonly (readonly Spot[])[])=>lines.flatMap(l=>l.slice(1).map((p,i)=>[l[i]!,p] as const))
-const all=[...legs(homeRoads),...legs(doorPaths)]
-export function nearHomeRoad(x:number,z:number,width:number){
- if(Math.abs(x)<50-width)return false
- return all.some(([[a,b],[u,v]])=>{
-  if(x<Math.min(a,u)-width||x>Math.max(a,u)+width||z<Math.min(b,v)-width||z>Math.max(b,v)+width)return false
-  const dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
-  return (x-a-t*dx)**2+(z-b-t*dz)**2<width*width
- })
-}
+const beside=nearLines([...homeRoads,...doorPaths])
+export const nearHomeRoad=(x:number,z:number,width:number)=>Math.abs(x)>=50-width&&beside(x,z,width)
 // Public approach segment for planning. The built road and deck remain intact.
 export const presetRoadSurface=(x:number,z:number)=>capeGap(x,z)<2.4
 export const presetHomeRoads=homeRoads.map(road=>{

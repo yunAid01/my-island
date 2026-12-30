@@ -1,5 +1,4 @@
 // The traveller comes over from the game's own window: same figure, same clothes, same pets.
-import * as THREE from 'three';
 import { shade } from './shade.js';
 import { trip } from '../dankook/viewer/cargo.js';
 

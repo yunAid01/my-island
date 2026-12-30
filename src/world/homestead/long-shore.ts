@@ -1,3 +1,4 @@
+import {nearLines} from '../land/near.ts'
 import {smooth} from '../smooth.ts'
 import {curve} from './curve.ts'
 import {hillPier} from './hill-park.ts'
@@ -34,14 +35,8 @@ export const laneHalf=1.25
 // A look-out bench at the end of each road; the third number turns it. The road
 // beside the harbour has the big one of sea-bench.ts instead.
 export const longBenches=[[11,185.4,Math.PI/2],[4.8,-195.4,Math.PI/2],[54,-187.6,Math.PI]] as const
-const spans=longLanes.map(l=>{const xs=l.map(p=>p[0]),zs=l.map(p=>p[1]);return [Math.min(...xs)-6,Math.max(...xs)+6,Math.min(...zs)-6,Math.max(...zs)+6] as const})
-export const nearLongLane=(x:number,z:number,margin=0)=>longLanes.some((lane,n)=>{
- const [left,right,back,front]=spans[n]!
- return x>left&&x<right&&z>back&&z<front&&lane.some(([a,b],i)=>{
-  const [u,v]=lane[i+1]??[a,b],dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
-  return Math.hypot(x-a-t*dx,z-b-t*dz)<laneHalf+margin
- })
-})
+const beside=nearLines(longLanes)
+export const nearLongLane=(x:number,z:number,margin=0)=>beside(x,z,laneHalf+margin)
 // Their planks ease from the pier down to the sand they end on.
 export const boardwalks=[
  {from:hillPier.left,to:0,z:-162,half:1,foot:-.44},

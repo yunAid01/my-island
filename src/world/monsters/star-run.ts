@@ -1,3 +1,4 @@
+import {unit as ease} from '../smooth.ts'
 import {gardenLandRadius,gardenConnectorArea} from '../park/park-garden-district.ts'
 
 // Boarding remains at a real station, now on the western shoreline. The
@@ -26,7 +27,6 @@ function curve(u:number){
 }
 const resolution=48,peakIndex=6*resolution
 const samples=[{...curve(0),d:0,t:0,speed:0}]
-const ease=(q:number)=>Math.max(0,Math.min(1,q))
 for(let i=1;i<=knots.length*resolution;i++){
  const p=curve(i/resolution),a=samples[i-1]!
  const step=Math.hypot(p.x-a.x,p.y-a.y,p.z-a.z)

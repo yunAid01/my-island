@@ -1,4 +1,4 @@
-import {attachSpot,attack,blackjackValue,canMeld,canPlay,cardRank,cardText,mostRaises,pokerLabel,suitText,validMeld,type Card,type Suit} from '../../../world/cards/rules/standard-cards.ts'
+import {attachSpot,attack,blackjackValue,canMeld,canPlay,cardRank,cardText,mostRaises,pokerLabel,suitText,validMeld,type Card} from '../../../world/cards/rules/standard-cards.ts'
 import {faceId} from '../art/card-atlas.ts'
 import {standardScene} from '../table/card-scenes.ts'
 import type {GameOf,Shown,Turn} from './turn.ts'

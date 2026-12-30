@@ -1,3 +1,4 @@
+import {eased as fade} from '../smooth.ts'
 import type {DanceStep} from '../quests/dance.ts'
 import type {Floor} from '../park/parade.ts'
 
@@ -5,7 +6,6 @@ type Point={x:number,y:number,z:number}
 type SocialPet=Point&{index:number,dragon:boolean}
 type Cue={index:number,yaw:number,pose?:DanceStep}
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
-const fade=(v:number)=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u)}
 const pulse=(v:number)=>Math.max(0,1-v*v)**2
 export const socialDelay=4.2,socialPeriod=5.7
 

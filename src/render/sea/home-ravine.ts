@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import * as T from 'three'
 import {softNormals} from '../plants/woodland.ts'
 import {homeHeight} from '../../world/homes/home.ts'
@@ -8,8 +9,7 @@ const lip=(x:number)=>-10.14+.32*x+.033*Math.sin(x*10)
 // from it. Ring outlines fracture differently through each layer.
 export function ravine(parent:T.Object3D){
  const xyz:number[]=[],rgb:number[]=[],faces:number[]=[]
- let state=741
- const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+ const rnd=sown(741)
  function vertex(x:number,y:number,z:number,c:number,shade:number){
   const index=xyz.length/3
   xyz.push(x,y,z)

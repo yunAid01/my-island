@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import {homeReserved} from '../../world/nature/forage.ts'
 import {laneStop} from '../../world/plaza/high-street.ts'
 import {bottaReserved} from '../../world/botta-village.ts'
@@ -127,8 +128,7 @@ let clumps:LawnClump[]|undefined
 export function lawnClumps(){
  if(clumps)return clumps
  clumps=[]
- let state=4177
- const next=()=>{state=Math.imul(state,1664525)+1013904223>>>0;return state/4294967296}
+ const next=sown(4177)
  for(let k=0;k<9000&&clumps.length<150;k++){
   const u=next()*36-18,v=next()*36-18,turn=next()*6.283,kind=Math.floor(next()*3),edge=next(),x=u*span,z=v*span
   // Dense along the shore and thinning towards the village.
@@ -176,8 +176,7 @@ export function wildGrass(scene:T.Scene,time:{value:number},gust:string){
     #include <colorspace_fragment>
    }`
  })
- let seed=9402
- function random(){seed=Math.imul(seed,1664525)+1013904223>>>0;return seed/4294967296}
+ const random=sown(9402)
  const clusters:Record<Habit,{matrix:T.Matrix4,color:T.Color}[]>={sedge:[],plantain:[],foxtail:[],runner:[],plume:[]}
  const plant=new T.Object3D(),warm=new T.Color(0xffefb7)
  for(let k=0;k<5500;k++){

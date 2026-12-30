@@ -53,4 +53,3 @@ export function chessPiece(v:number){
  let g=made.get(v);if(!g)made.set(v,g=build(Math.abs(v),v>0?cream:grape))
  return g
 }
-export const chessTall=(type:number)=>[0,.74,1.02,.97,.77,1.1,1.27][type]!

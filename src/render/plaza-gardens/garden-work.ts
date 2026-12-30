@@ -1,10 +1,10 @@
+import {smooth} from '../../world/smooth.ts'
 import {greetingBlend,staffWeight} from '../staff/work-motions.ts'
 import * as T from 'three'
 import type {Helper} from '../../world/plaza/plaza-gardens.ts'
 import type {animalFigure} from '../people/animal-crew.ts'
 
 type Figure=ReturnType<typeof animalFigure>
-const smooth=(a:number,b:number,t:number)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
 // A slow shift: greet, turn toward the work, tend, and return to the public desk.
 // Pure sampling makes a room reopened halfway through the day deterministic.
 export function gardenWork(t:number,offset=0){

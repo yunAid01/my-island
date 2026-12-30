@@ -1,3 +1,4 @@
+import {unit as clamp} from '../smooth.ts'
 import { walkingGround } from '../travel/journey.ts'
 import { height,type Region } from '../land/terrain.ts'
 import { spanFor } from '../land/scale.ts'
@@ -21,7 +22,6 @@ const reject=(reason:Extract<Result<Link>,{ok:false}>['reason'])=>({ok:false as 
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const finite=(p:Point)=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<300&&Math.abs(p.z)<300
-const clamp=(v:number)=>Math.max(0,Math.min(1,v))
 const step=.28
 // Reuses the actual island walking and terrain APIs; a null walking floor on
 // a building is not water. Sky air gaps are not pilable seabed.

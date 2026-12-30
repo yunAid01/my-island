@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import {bankDetail,lush} from './pond-bank.ts'
 import * as T from 'three'
 import {softNormals} from '../plants/woodland.ts'
@@ -109,8 +110,7 @@ const boulders=[0,1,2,3].map(seed=>{
  return softNormals(g.index?g.toNonIndexed():g)
 })
 function rimRocks(site:Basin,depth:number){
- let seed=Math.round(site.x*31+site.z*17)>>>0
- const rnd=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
+ const rnd=sown(Math.round(site.x*31+site.z*17)>>>0)
  const base=new T.Color(site.stone),wet=base.clone().multiplyScalar(.52),dry=base.clone().lerp(new T.Color(0xfff6e2),.32)
  const moss=new T.Color(0x6f9f45),tint=new T.Color(),parts:T.BufferGeometry[]=[],rocks:{angle:number,size:number,anchor:boolean}[]=[]
  const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
@@ -144,8 +144,7 @@ function rimRocks(site:Basin,depth:number){
 }
 // Notched lily pads float in the calmer shallows, a few carrying a bloom.
 function lilies(site:Basin){
- let seed=Math.round(site.x*7+site.z*13+5)>>>0
- const rnd=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
+ const rnd=sown(Math.round(site.x*7+site.z*13+5)>>>0)
  const parts:T.BufferGeometry[]=[],green=[0x4f9a45,0x66ad4c,0x3f8a43],tint=new T.Color()
  const paint=(g:T.BufferGeometry,c:number,rim=0)=>{
   const p=g.getAttribute('position'),rgb=new Float32Array(p.count*3)

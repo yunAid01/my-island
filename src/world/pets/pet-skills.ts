@@ -1,3 +1,4 @@
+import {eased as smooth} from '../smooth.ts'
 import type {DanceStep} from '../quests/dance.ts'
 import type {Floor} from '../park/parade.ts'
 import {caresFor,type PetId} from './pet-looks.ts'
@@ -48,10 +49,6 @@ export function skillSpot(owner:{x:number,y:number,z:number},seat:Seat,floor:Flo
 }
 
 const {sin,cos,PI}=Math
-const smooth=(v:number)=>{
- const n=Math.max(0,Math.min(1,v))
- return n*n*(3-2*n)
-}
 const leap=(age:number,start:number,duration:number)=>{
  const u=(age-start)/duration
  return Math.max(0,4*u*(1-u))

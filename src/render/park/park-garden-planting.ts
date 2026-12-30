@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {gardenBeds,gardenConnectorArea,gardenLand,gardenLandRadius,gardenSite} from '../../world/park/park-garden-district.ts'
-import {groundBloom,hedgeGeometry} from './park-gardens.ts'
+import {groundBloom} from './gardens/flowers.ts'
+import {hedgeGeometry} from './gardens/hedges.ts'
 import {parkPaving} from './park-paths.ts'
 import {kerbGeometry} from '../stone-path/stone-path.ts'
 import {tuft} from '../land/wild-grass.ts'

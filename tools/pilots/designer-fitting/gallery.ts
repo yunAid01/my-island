@@ -1,7 +1,6 @@
 import * as T from 'three'
 import {friend} from '../../../src/render/people/friends.ts'
 import {dressPlayer} from '../../../src/render/player-clothes.ts'
-import {guestStyle} from '../../../src/render/people/guest-style.ts'
 import {designerClothes} from '../../../src/world/wardrobe/designer-clothes.ts'
 import {clothes} from '../../../src/world/wardrobe/player-clothes.ts'
 import {designerLogoReady} from '../../../src/render/player-clothes/designer/logo.ts'

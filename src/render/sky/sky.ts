@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import {spanFor} from '../../world/land/scale.ts'
 import {forgeSite,forgeReserved} from '../../world/forge/forge-site.ts'
 import {islandPaths} from '../../world/land/island-paths.ts'
@@ -25,8 +26,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
  const trunk=new T.CylinderGeometry(.72,1,1,9)
  const stone=boulderGeometry()
  const hoop=new T.TorusGeometry(1,.085,8,48)
- let n=seed+123
- const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+ const rand=sown(seed+123)
  for(const [x,z,r,h] of peaks){
   const phase=seed*2.4+x+z
   mesa(group(parent,x,h,z),r,phase,mask,{cx:x,cz:z,seed})

@@ -41,7 +41,8 @@ export const domeHouses=[
 export const belvedere={x:-41.4,z:91,r:2.2} as const
 export const tallShip={x:45.4,z:110.2} as const
 
-export const onQuay=(x:number,z:number)=>Object.values(quays).some(r=>inside(r,x,z))
+const decks=Object.values(quays)
+export const onQuay=(x:number,z:number)=>decks.some(r=>inside(r,x,z))
 const step=(foot:number,u:number,n=6)=>foot+(deck-foot)*Math.max(0,Math.min(1,Math.ceil(u*n)/n))
 // undefined is ordinary ground, null is a wall, a rail or something standing here.
 export function quayGround(x:number,z:number):number|null|undefined{

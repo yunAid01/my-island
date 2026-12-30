@@ -1,3 +1,4 @@
+import {legGap} from '../land/near.ts'
 import {smooth} from '../smooth.ts'
 // The three neighbours moved down together: stone terraces above the beach,
 // west of the harbour station. Order is their saved address order.
@@ -15,7 +16,7 @@ export function hamletGrade(x:number,z:number){
  }
  // The path between two terraces stays on firm ground as well.
  for(const [i,[a,b]] of path.slice(1).entries()){
-  const [c,d]=path[i]!,e=a-c,f=b-d,k=Math.max(0,Math.min(1,((x-c)*e+(z-d)*f)/(e*e+f*f))),off=Math.max(0,Math.hypot(x-c-k*e,z-d-k*f)-2.3)*.7
+  const [c,d]=path[i]!,off=Math.max(0,legGap(x,z,c,d,a,b)-2.3)*.7
   if(off<2)most=Math.max(most,smooth(2,.25,off))
  }
  return most

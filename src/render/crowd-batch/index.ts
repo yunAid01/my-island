@@ -3,6 +3,7 @@ import * as T from 'three'
 import {isCover} from '../people/walker-window.ts'
 import {copied,lookOfPaint,partable,shapeVersion,smallShape} from './family.ts'
 import {partPool,type PartPool} from './pool.ts'
+import {placeShown} from './place-shown.ts'
 
 // People, pets and small props are built from dozens of separately moving parts,
 // and each part was its own draw, twice with its shadow. Here every part keeps its
@@ -71,7 +72,7 @@ export function crowdBatch(renderer:T.WebGLRenderer,scene:T.Scene){
  }
  return (camera:T.Camera,light:T.Frustum|undefined,render:()=>void)=>{
   now++;lens=camera;shadow=light;mask=camera.layers.mask
-  scene.updateMatrixWorld();camera.updateWorldMatrix(true,false)
+  placeShown(scene);camera.updateWorldMatrix(true,false)
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   eye.setFromMatrixPosition(camera.matrixWorld)
   near=renderer.getDrawingBufferSize(size).y/2*camera.projectionMatrix.elements[5]!

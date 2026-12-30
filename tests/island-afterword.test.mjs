@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {chronicle,chronicleProgress} from '../src/world/quests/island-chronicle.ts'
+import {chronicle} from '../src/world/quests/island-chronicle.ts'
 import {clueFor,notebooks,readTale,summary} from '../src/world/quests/island-tale.ts'
 import {islandAfterword} from '../src/world/quests/island-afterword.ts'
 

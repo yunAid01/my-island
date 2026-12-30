@@ -1,10 +1,11 @@
+import {unit as clamp} from '../../../world/smooth.ts'
 import * as T from 'three'
 
 // Ground, rock and ice for the fishing arena, shaped from noise so that no two
 // edges repeat. Everything is painted into the vertices and needs no texture.
 const hash=(x:number,y:number,z:number)=>{const v=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return v-Math.floor(v)}
 const smooth=(t:number)=>t*t*(3-2*t),mix=(a:number,b:number,t:number)=>a+(b-a)*t
-export const clamp=(v:number)=>Math.max(0,Math.min(1,v))
+export {clamp}
 export function noise(x:number,y:number,z:number){
  const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=smooth(x-i),v=smooth(y-j),w=smooth(z-k)
  const row=(b:number,c:number)=>mix(hash(i,b,c),hash(i+1,b,c),u),sheet=(c:number)=>mix(row(j,c),row(j+1,c),v)

@@ -1,4 +1,4 @@
-import {T,group,strut,solid,finishRig,warm,ink,wood,brass,type PreviewRig} from './preview-geometry.ts'
+import {T,group,strut,solid,finishRig,warm,ink,brass,type PreviewRig} from './preview-geometry.ts'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {shape} from '../pets/toys.ts'
 import {teddyPack} from './teddy-pack.ts'

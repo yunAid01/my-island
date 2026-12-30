@@ -1,3 +1,4 @@
+import {legGap} from '../land/near.ts'
 import {smooth} from '../smooth.ts'
 
 // New ground won from the sea east of the harbour station: a lawn wide enough
@@ -29,8 +30,8 @@ export function greenGrade(x:number,z:number){
  // Behind the first row the ground is filled up to the railway bank.
  if(x>30&&x<74&&z<80)most=Math.max(most,smooth(3.6,.3,Math.hypot(Math.max(0,33-x,x-71),Math.max(0,77-z)*.45)))
  for(const [i,[a,b]] of causeway.slice(1).entries()){
-  const [c,d]=causeway[i]!,e=a-c,f=b-d,k=Math.max(0,Math.min(1,((x-c)*e+(z-d)*f)/(e*e+f*f)))
-  most=Math.max(most,smooth(3.4,1.5,Math.hypot(x-c-k*e,z-d-k*f)))
+  const [c,d]=causeway[i]!
+  most=Math.max(most,smooth(3.4,1.5,legGap(x,z,c,d,a,b)))
  }
  return most
 }

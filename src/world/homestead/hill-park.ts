@@ -1,3 +1,4 @@
+import {unit as clamp} from '../smooth.ts'
 // Public north lawn, independent of world membership and private house saves.
 // A future fifth lot is only a surveyed parcel; no fifth seat/door is activated.
 export const fifthHillLot={x:-24,z:-125,door:{x:-24,z:-120.09},bounds:{left:-34.8,right:-7,back:-134,front:-111}} as const
@@ -59,7 +60,6 @@ function gazeboSolid(x:number,z:number){
  const u=Math.abs(x-parkGazebo.x),v=Math.abs(z-parkGazebo.z),out=v*.866+u*.5,along=Math.abs(u*.866-v*.5)
  return out>1.28&&out<2.25&&along<(out<1.75?.95:1.2)||Math.hypot(v-1.15,u-1.99)<.33
 }
-const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 const ease=(n:number)=>{const t=clamp(n);return t*t*(3-2*t)}
 export const descentY=(z:number)=>descentTreads.find(t=>z<=t.top&&z>t.end)?.y??(z>=coastDescent.top?coastDescent.topY:coastDescent.bottomY)
 export function descentGradeY(z:number){

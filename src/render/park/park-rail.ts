@@ -2,7 +2,7 @@ import * as T from 'three'
 import {group,oval,shape} from '../pets/toys.ts'
 import {railSite,railPose,railRadius,railDuration} from '../../world/park/park-rail.ts'
 import {arch,block,cylinder,fancyWindow,gable,ring,stars} from './park-atelier.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 import {cut} from '../vehicles/transport.ts'
 
 const brass=0xe6b563,green=0x297c71,mint=0x95c9ac,red=0xb75957,cream=0xffebc6,wood=0x754a3d,rail=0x66737c,navy=0x374b58

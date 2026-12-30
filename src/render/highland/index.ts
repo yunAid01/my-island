@@ -1,3 +1,4 @@
+import {rolled} from '../../world/land/chance.ts'
 import {railStairs} from './rail-stairs.ts'
 import {railStair,stairPoint} from '../../world/homestead/rail-stairs.ts'
 import * as T from 'three'
@@ -68,7 +69,7 @@ export function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean
   m.position.set(x,sample(x,z),z);m.rotation.y=x*3+z;m.scale.multiplyScalar(size);garden.add(m)
  }
  // Flowers in loose drifts over the lawn, thicker beside the way.
- let seed=57;const roll=()=>(seed=seed*16807%2147483647)/2147483647
+ const roll=rolled(57)
  for(let i=0;i<60;i++){const x=(roll()-.5)*112,z=-74-roll()*68,n=2+Math.floor(roll()*3);for(let j=0;j<n;j++){const u=x+roll()*2.4,v=z+roll()*2.4;if(highlandOutside(u,v)<-3&&!highlandReserved(u,v,.4)&&!hillHamletReserved(u,v,.4)&&!stationReserved(u,v)&&!onHarbourWalk(u,v,.5)&&!extraReserved(u,v)&&!districtLane(u,v,1.9)){const size=.8+.4*roll();if(!onParkTrack(u,v))put(u,v,size)}}}
  batch(garden)
 }

@@ -1,3 +1,4 @@
+import {nearPoints} from '../land/near.ts'
 import {capes} from './capes.ts'
 import {groveScale,treeRadius,type TrunkKind} from '../land/tree-footprint.ts'
 import {span} from '../land/scale.ts'
@@ -34,6 +35,7 @@ export const capeTrees=[
  ...headlands.map(([x,z,kind])=>({x,z,kind}))
 ]
 const away=(x:number,z:number)=>Math.abs(x)>80||z>84||z<-160
-export const nearCapeTree=(x:number,z:number,margin=0)=>away(x,z)&&capeTrees.some(p=>Math.hypot(x-p.x,z-p.z)<1.7+margin)
+const nearTree=nearPoints(capeTrees.map(p=>[p.x,p.z]))
+export const nearCapeTree=(x:number,z:number,margin=0)=>away(x,z)&&nearTree(x,z,1.7+margin)
 const trunks=capeTrees.map(p=>[p.x,p.z,treeRadius(p.kind,groveScale(p.x/span,p.z/span))] as const)
 export const capeTreeBlocked=(x:number,z:number)=>away(x,z)&&trunks.some(([a,b,r])=>Math.abs(x-a)<r&&Math.hypot(x-a,z-b)<r)

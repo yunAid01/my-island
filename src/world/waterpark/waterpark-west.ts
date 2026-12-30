@@ -1,8 +1,8 @@
+import {eased as smooth} from '../smooth.ts'
 // The seaward half of the waterpark: a drifting river round a splash island,
 // and a tall helter-skelter that lands in the main pool. World metres.
 const deckY=.28
 const {cos,sin,PI}=Math
-const smooth=(t:number)=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u)}
 type Rect={left:number,right:number,back:number,front:number}
 export const lazyRiver={left:-41,right:-29,back:105.2,front:117.6,depth:.82} as const
 export const splashIsland={left:-38.8,right:-31.2,back:107.4,front:115.4} as const

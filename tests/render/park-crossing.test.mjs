@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Box3,Vector3} from 'three'
 import {friend} from '../../src/render/people/friends.ts'
-import {parkFerry,crossingSeconds} from '../../src/render/park/park-ferry.ts'
 import {fairground} from '../../src/render/park/park-festival.ts'
 import {parkClear,parkGoal,boardHouse} from '../../src/world/park/theme-park.ts'
 import {route} from '../../src/world/land/footpath.ts'
@@ -15,31 +14,6 @@ test('the board pavilion has a clear approach from the landing, rink and every r
   assert.ok(q.z>z+2&&q.x===x&&parkClear(q.x,q.z))
   assert.ok(route(p,q,parkClear).length&&route(q,p,parkClear).length)
  }
-})
-test('the ferry follows its bow, lands alongside the pier, and leaves going forward',()=>{
- const scene=new Scene(),ferry=parkFerry(scene)
- const {boat,deck}=ferry
- for(const leaving of [false,true]){
-  let last
-  for(let f=0;f<=180;f++){
-   const pose=ferry.tick(f/60,f/180,leaving)
-   const p=boat.position.clone()
-   if(last){
-    const d=p.clone().sub(last);d.y=0
-    assert.ok(d.length()<.35)
-    assert.ok(d.normalize().dot(new Vector3(Math.cos(boat.rotation.y),0,-Math.sin(boat.rotation.y)))>.996)
-   }
-   last=p
-   assert.ok(p.z>24&&pose.speed>=0)
-   const foot=deck.getWorldPosition(new Vector3())
-   if(f===(leaving?0:180)){
-    assert.ok(Math.abs(foot.x)<.05&&Math.abs(foot.y)<.05&&foot.z<25)
-    assert.equal(pose.speed,0)
-    assert.equal(scene.getObjectByName('park-wake').visible,false)
-   }else if(f===90)assert.equal(scene.getObjectByName('park-wake').visible,true)
-  }
- }
- assert.ok(crossingSeconds>=4&&crossingSeconds<7)
 })
 test('the festival balloon floats above the park and the gate moves out of the walking camera',()=>{
  const scene=new Scene(),fair=fairground(scene)
@@ -73,19 +47,4 @@ test('popcorn stays in the left hand as the right hand lifts an actual kernel to
  assert.equal(piece.visible,false)
  player.animate(4,0,false)
  assert.equal(cup.visible,false)
-})
-
-test('the ferry carries animated pennants and fenders and settles when docking',()=>{
- const scene=new Scene(),ferry=parkFerry(scene)
- const flag=scene.getObjectByName('park-ferry-pennant')
- const foam=scene.getObjectByName('park-bow-spray')
- assert.ok(flag&&foam)
- ferry.tick(0,0,false)
- const before=flag.rotation.y
- ferry.tick(1,0,false)
- assert.notEqual(flag.rotation.y,before)
- assert.ok(foam.visible)
- ferry.tick(2,1,false)
- assert.equal(foam.visible,false)
- assert.ok(ferry.deck.getWorldPosition(new Vector3()).y<.05)
 })

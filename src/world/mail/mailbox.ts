@@ -31,6 +31,11 @@ export function mailboxAt(x:number,z:number,full=false){
  return (full?allMailPosts:mailPosts).find(p=>Math.hypot(x-p.x,z-p.z)<2)?.owner
 }
 
+// The boxes change with the world that is entered, so look at them as they are now.
 export function mailboxBlocked(x:number,z:number,full=false){
- return (full?allMailPosts:mailPosts).some(p=>Math.hypot(x-p.x,z-p.z)<.93)
+ for(const p of full?allMailPosts:mailPosts){
+  const u=x-p.x,v=z-p.z
+  if(u*u+v*v<.93*.93)return true
+ }
+ return false
 }

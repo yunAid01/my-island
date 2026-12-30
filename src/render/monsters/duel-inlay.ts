@@ -1,4 +1,4 @@
-import type {Stone} from './duel-ground.ts'
+import type {Stone} from './floor/crest.ts'
 import type {Region} from '../../world/land/terrain.ts'
 
 type Point=[number,number,number]

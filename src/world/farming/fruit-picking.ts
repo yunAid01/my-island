@@ -1,4 +1,4 @@
-import {changeFruit,fruitTrees} from '../shops/provisions.ts'
+import {changeFruit} from '../shops/provisions.ts'
 import type {Settlement} from '../land/settlement.ts'
 // The village's own apple trees and wild coconut palms: pick the fruit and the
 // tree stays, or fell it for timber and wait for it to grow back.
@@ -21,4 +21,3 @@ export function pickCoconuts(s:Pick<Settlement,'miles'>,rests:number[],i:number,
  return true
 }
 export function wait(ms:number){const m=Math.max(1,Math.ceil(ms/60000));return m>=60?'1시간쯤':m+'분'}
-export const appleName=fruitTrees[0].name

@@ -1,3 +1,4 @@
+import {legGap} from '../land/near.ts'
 import {gateLanes} from '../homestead/gate-lanes.ts'
 import {platformScale} from '../island-rail/size.ts'
 import {deckDepth,stopPoint,stops} from '../island-rail/stops.ts'
@@ -10,9 +11,7 @@ import type {Spot} from '../homestead/wild-shore.ts'
 type Square={stop:number,end:1|-1,from:number,rows:number}
 export const squares:readonly Square[]=[{stop:0,end:-1,from:1,rows:4},{stop:1,end:1,from:1.4,rows:5},{stop:3,end:-1,from:1.4,rows:5}]
 const gap=2.2
-const toRoad=(road:readonly Spot[],x:number,z:number)=>Math.min(...road.slice(1).map(([u,v],i)=>{
- const [a,b]=road[i]!,dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a-t*dx,z-b-t*dz)
-}))
+const toRoad=(road:readonly Spot[],x:number,z:number)=>Math.min(...road.slice(1).map(([u,v],i)=>legGap(x,z,...road[i]!,u,v)))
 /** The strips of one square, each from the station to the middle of the road. */
 export const squareRows=({stop,end,from,rows}:Square)=>{
  const s=stops[stop]!,road:readonly Spot[]=gateLanes[stop]!

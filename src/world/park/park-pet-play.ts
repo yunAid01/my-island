@@ -1,3 +1,4 @@
+import {unit as clamp} from '../smooth.ts'
 import {isSeat} from '../homes/house-lots.ts'
 import type {CharmId} from '../pets/pet-shop.ts'
 import {outfitFor,rosters,type PetId,type PetState,type WornLook} from '../pets/pet-looks.ts'
@@ -42,7 +43,6 @@ export function allocateParkPets(visitors:readonly PetVisitor[],t:number){
 export const parkPetActions=['slide','seesaw','ring','ball'] as const
 type Activity=typeof parkPetActions[number]|'rest'
 export function petParkLane(slot:number){return {x:-4.8+3.2*(slot%4),z:slot<4?-1.8:1.8,kind:parkPetActions[slot%4]!}}
-const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 const ease=(n:number)=>{const u=clamp(n);return u*u*(3-2*u)}
 type Point=readonly [number,number,number]
 function between(a:Point,b:Point,u:number):Point{

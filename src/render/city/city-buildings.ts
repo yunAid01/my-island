@@ -1,3 +1,4 @@
+import {rolled as rng} from '../../world/land/chance.ts'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {finish,made} from './city-finish.ts'
@@ -13,7 +14,6 @@ import {barberShop,hospital} from './city-landmarks.ts'
 // 3.1 m floor to floor, as in Korean offices and flats) so a 28 m tower
 // costs the same draw calls as a shop.
 
-function rng(seed:number){return ()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
 function rooftop(k:Kit,b:Block,top:number,r:()=>number){
  // Parapet, a plant room with louvres, ducts and a mast with a beacon.
  for(const s of [-1,1]){

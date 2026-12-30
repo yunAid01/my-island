@@ -1,6 +1,4 @@
-import type * as T from 'three'
-import {joiner,type Joiner} from '../parts/house-kit.ts'
-import {group} from '../pets/toys.ts'
+import {type Joiner} from '../parts/house-kit.ts'
 import {crown,greens,lathe,leaf,rocks} from './plants.ts'
 import {bed,type Bed} from './room-kit.ts'
 
@@ -17,19 +15,6 @@ export function beetleRing(k:Joiner,b:Bed){
   rocks(k,[[-1.2,-.7,.2],[1.1,-.75,.24]],0xa89a86)
   for(let i=0;i<7;i++)crown(k,greens,-1.8+i*.6,.02,-1.05,6,.42,.07,.8,.4)
  })
-}
-function beetle(root:T.Object3D,stag:boolean){
- const k=joiner(stag?5:6),shell=stag?0x3a2f4a:0x7a3b22,dark=stag?0x241d30:0x4a2414
- k.ball(shell,0,.2,-.16,.27,.2,.36);k.ball(dark,0,.2,.2,.22,.17,.17);k.ball(shell,0,.18,.38,.13,.11,.12);k.box(dark,0,.395,-.2,.02,.02,.55)
- for(const e of [-1,1]){k.ball(0xffffff,e*.11,.23,.44,.045);k.ball(0x1c1622,e*.12,.23,.475,.028);for(let i=0;i<3;i++)k.tube(dark,.028,[[e*.18,.14,.18-i*.2],[e*.38,.2,.2-i*.24],[e*.46,.0,.24-i*.3]],5)}
- if(stag)for(const e of [-1,1]){k.tube(dark,.035,[[e*.07,.2,.48],[e*.24,.24,.64],[e*.2,.26,.82],[e*.07,.27,.9]],6);k.ball(dark,e*.13,.25,.7,.05)}
- else{k.tube(dark,.045,[[0,.24,.46],[0,.34,.68],[0,.55,.82]],7);for(const e of [-1,1])k.tube(dark,.03,[[0,.52,.8],[e*.1,.64,.85]],5);k.tube(dark,.035,[[0,.33,.22],[0,.45,.36],[0,.47,.46]],6)}
- const g=group(root);g.add(k.bake('wrestling-beetle'));g.scale.setScalar(1.45);return g
-}
-export function wrestlers(root:T.Object3D,b:Bed){
- const one=beetle(root,false),two=beetle(root,true)
- return (t:number)=>{const push=.16*Math.sin(t*.9)+.05*Math.sin(t*5),shove=.05*Math.sin(t*7)
-  one.position.set(b.x-.82+push,1.04,b.z+.1);one.rotation.set(-.1-shove,Math.PI/2,0);two.position.set(b.x+.95+push,1.04,b.z+.1);two.rotation.set(-.1+shove,-Math.PI/2,0)}
 }
 export function antHill(k:Joiner,b:Bed){
  k.within(b.x,0,b.z,{},()=>{

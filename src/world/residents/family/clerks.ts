@@ -1,3 +1,4 @@
+import {nearPoints} from '../../land/near.ts'
 import {fishMarketSite,nearFishMarket} from '../../fishing/market/fish-market.ts'
 import {nearOrchardStall,nearProduce,orchardStall,produceSite} from '../../farming/produce-market.ts'
 
@@ -11,7 +12,8 @@ export const clerks:readonly Clerk[]=[
  {id:'fish',name:'쭌사장',shop:'수산시장',x:fishMarketSite.x+1.75,z:fishMarketSite.z+2.6,yaw:-.12,near:nearFishMarket,ask:'왔어? 대화할래? 아님 뭐 살래?',buy:'생선 팔래'}
 ]
 export const clerkRadius=.5
-export const clerkBlocked=(x:number,z:number)=>clerks.some(c=>Math.hypot(x-c.x,z-c.z)<clerkRadius)
+const nearFeet=nearPoints(clerks.map(c=>[c.x,c.z]))
+export const clerkBlocked=(x:number,z:number)=>nearFeet(x,z,clerkRadius)
 export const nearClerk=(x:number,z:number)=>clerks.find(c=>c.near(x,z)||Math.hypot(x-c.x,z-c.z)<2.3)
 // Crops, fruit and seeds change hands at these two, as at the mile shop.
 export const marketCounter=(x:number,z:number)=>{const id=nearClerk(x,z)?.id;return id==='produce'||id==='orchard'}

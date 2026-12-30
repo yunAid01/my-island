@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {group,shape} from '../pets/toys.ts'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 import {petParkSite} from '../../world/park/park-pet-play.ts'
 
 const teal=0x287c79, cream=0xfff0cf, gold=0xe5a74b, bark=0x9c653c, coral=0xef9a81

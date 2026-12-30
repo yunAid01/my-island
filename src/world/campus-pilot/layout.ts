@@ -1,3 +1,4 @@
+import {unit as clamp} from '../smooth.ts'
 // Fictional, compressed school-life diorama inspired by public campus
 // silhouettes. No actual geographic coordinates, doors or security layout.
 // Deliberately separate from the future-city map, travel and gameplay.
@@ -14,8 +15,6 @@ export const campusBlocks=[
  {x:-35,z:-61,w:27,d:13,h:10.5,base:6.5,color:0xc58b69,kind:'academic'},
  {x:6,z:-65,w:21,d:13,h:12.2,base:6.5,color:0xd3b897,kind:'academic'}
 ] as const
-export const campusBounds={left:-66,right:67,front:49,back:-88} as const
-const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 export const campusGrade=(z:number)=>clamp((23-z)/95)*6.1
 // Gentle grassy terrain, with a distinct raised flat plaza terrace beneath
 // the iconic hall. This is invented visual geometry, not real survey data.

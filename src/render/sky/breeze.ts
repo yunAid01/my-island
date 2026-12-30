@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import {homeBreezeClock,homeBreezeFlow} from './home-breeze-clock.ts'
 import {wildGrass} from '../land/wild-grass.ts'
 import {woodland} from '../plants/woodland.ts'
@@ -20,8 +21,7 @@ export function breeze(scene:T.Scene){
  wildGrass(scene,time,gust)
  woodland(scene,time,gust)
  // Keep the original grove and shell sequence independent of grass density.
- let state=3458496490
- function random(){state=Math.imul(state,1664525)+1013904223>>>0;return state/4294967296}
+ const random=sown(3458496490)
  const root=group(scene)
  // One scale, five branch heights and six groups of 19 foliage offsets
  // were sampled per legacy tree. Continue that stream for coastal shells.

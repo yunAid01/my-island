@@ -1,7 +1,7 @@
+import {unit as clamp} from '../smooth.ts'
 import {ballAt,courseAt,gymLap,sledAt,sledLap,snowRun,slideLap,type Pose} from './nursery-course.ts'
 
 const {sin,cos,PI}=Math
-const clamp=(v:number)=>Math.min(1,Math.max(0,v))
 const ease=(v:number)=>clamp(v)**2*(3-2*clamp(v))
 type Break='sniff'|'bounce'|'look'|'ramble'|'again'
 type Plan={from:number,at:number,rate:number,rest:number,end:number,choice:Break}

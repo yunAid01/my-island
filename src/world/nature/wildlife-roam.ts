@@ -1,9 +1,9 @@
+import {unit as clamp} from '../smooth.ts'
 export type RoamPoint={x:number,y:number,z:number}
 export type RoamPose=RoamPoint&{yaw:number,hop?:number}
 type Floor=(x:number,z:number)=>number|null
 const tau=Math.PI*2
 const smooth=(u:number)=>u*u*(3-2*u)
-const clamp=(u:number)=>Math.max(0,Math.min(1,u))
 const angleDelta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 
 // A short checked local excursion; no runtime search or random state shared

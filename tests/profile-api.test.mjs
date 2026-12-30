@@ -1,7 +1,6 @@
 import {checkContentProfile} from './content-profile-roundtrip.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {settlement} from '../src/world/land/settlement.ts'
 import {fish} from '../src/world/fishing/catalog/fishing.ts'
 import {validProfile} from '../server/profile-state.js'
 import {setup,state,login,getToken,pass,secret,request} from './profile-api-fixture.mjs'

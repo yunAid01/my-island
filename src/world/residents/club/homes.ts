@@ -13,7 +13,9 @@ export const currentClubHomes=()=>hillHamletMode()?clubHomes.map(h=>hillHamletHo
 export const currentAllHomes=()=>[...currentClubHomes(),...friendHomes]
 export const clubDoor=(h:{x:number,z:number,door?:{x:number,z:number}})=>h.door??({x:h.x,z:h.z+3.05})
 export const friendPorch=(id:'hyoseon'|'hyerin')=>{const h=friendHomes.find(h=>h.id===id)!;return {x:h.x,z:h.z+4.4}}
-const oldHomes=()=>hillHamletMode()?allHomes.filter(h=>!hillHamletHomes.some(near=>near.id===h.id)):allHomes
+// The homes that stay by the harbour when three of the friends live on the hill.
+const harbourHomes=allHomes.filter(h=>!hillHamletHomes.some(near=>near.id===h.id))
+const oldHomes=()=>hillHamletMode()?harbourHomes:allHomes
 export const clubBlocked=(x:number,z:number)=>!!hillHamletMode()&&hillHamletSolid(x,z)||oldHomes().some(h=>Math.abs(x-h.x)<2.6&&Math.abs(z-h.z)<1.95)
 // 효선 and 혜린 open their own doors, like the first five.
 const doors=allHomes.filter((h):h is Home<NewcomerId>=>h.id!=='hyoseon'&&h.id!=='hyerin')

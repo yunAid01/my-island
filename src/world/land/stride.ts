@@ -1,6 +1,6 @@
+import {unit} from '../smooth.ts'
 // Distances in island units. The stance length is fixed by the model's leg reach.
 const smooth=(x:number)=>x*x*(3-2*x)
-const unit=(x:number)=>Math.max(0,Math.min(1,x))
 export function pace(run:number){
  const support=.50-.215*unit(run)
  return {support,length:.52/support}

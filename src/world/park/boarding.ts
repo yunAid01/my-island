@@ -1,7 +1,4 @@
-function smooth(x:number){
- const u=Math.min(1,Math.max(0,x))
- return u*u*(3-2*u)
-}
+import {eased as smooth} from '../smooth.ts'
 // The craft waits broadside until the rear passenger is seated.
 export function boarding(seconds:number,index:number,count=2){
  const dock=Math.min(seconds,20-seconds)

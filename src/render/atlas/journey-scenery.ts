@@ -1,3 +1,4 @@
+import {smooth} from '../../world/smooth.ts'
 import * as T from 'three'
 
 // Landscape pieces for the 미래도시 rail trip: rolling island ground, a far
@@ -11,7 +12,6 @@ function noise(x:number,y:number){
  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v
 }
 export const fbm=(x:number,y:number,o=4)=>{let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*noise(x*f,y*f);f*=2.03;a*=.5}return s}
-const smooth=(a:number,b:number,x:number)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 
 // Flat where the line, the station and the crop fields need it; gentle
 // hills rise behind them and the land drops to the beach at the coast.

@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import * as T from 'three'
 
 // A world-anchored periodic field, not a particle emitter attached to the player.
@@ -15,8 +16,7 @@ export function snowfall(scene:T.Object3D,reduced=typeof matchMedia!=='undefined
  points.name='world-snowfall'
  points.frustumCulled=false
  scene.add(points)
- let seed=43519
- const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const random=sown(43519)
  const data=Array.from({length:count},()=>({x:random()*extent-half,z:random()*extent-half,y:random()*12,phase:random()*Math.PI*2,speed:.65+.4*random()}))
  function tick(seconds:number,x:number,z:number){
   const t=seconds*(reduced?.25:1)
@@ -43,8 +43,7 @@ export function rainfall(scene:T.Object3D,reduced=typeof matchMedia!=='undefined
  const lines=new T.LineSegments(geometry,material)
  lines.name='world-rainfall';lines.frustumCulled=false;lines.visible=false
  scene.add(lines)
- let seed=66701
- const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const random=sown(66701)
  const data=Array.from({length:count},()=>({x:random()*extent-half,z:random()*extent-half,y:random()*16,speed:8+4*random(),length:.34+.36*random()}))
  function tick(seconds:number,x:number,z:number,strength:number){
   lines.visible=strength>.001

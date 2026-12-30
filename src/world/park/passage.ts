@@ -1,4 +1,4 @@
-const clamp=(v:number)=>Math.max(0,Math.min(1,v))
+import {unit as clamp} from '../smooth.ts'
 const ease=(v:number)=>clamp(v)**2*(3-2*clamp(v))
 export function passage(seconds:number){
  const t=20*clamp(seconds/20),crossing=t>=3.5&&t<16.5

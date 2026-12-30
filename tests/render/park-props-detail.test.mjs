@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene,Box3,Vector3} from 'three'
+import {Scene,Box3} from 'three'
 import {parkGardens} from '../../src/render/park/park-gardens.ts'
 import {parkClear} from '../../src/world/park/theme-park.ts'
 

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {box,group,shape,oval} from '../pets/toys.ts'
-import {paint} from './park-island.ts'
+import {paint} from './island/paint.ts'
 import {parkEntrySide,parkEntryPostOffsets,parkEntryBase,queueStyle,type QueueStyle} from '../../world/park/park-entry.ts'
 
 const cream=0xffedc6,gold=0xdcb15d,wood=0x704335,ink=0x354451

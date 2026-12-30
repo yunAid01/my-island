@@ -86,4 +86,3 @@ export function walkerRoundTime(i:number){
  }
  return n*dt
 }
-export const walkerRoutes=routes
