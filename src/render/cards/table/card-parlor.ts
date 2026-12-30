@@ -1,3 +1,4 @@
+import {rolled} from '../../../world/land/chance.ts'
 import * as T from 'three'
 import {group,box,shape,oval,batch} from '../../pets/toys.ts'
 
@@ -16,7 +17,7 @@ function cloth(){
  if(typeof document==='undefined')return undefined
  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!
  x.fillStyle='#fff';x.fillRect(0,0,256,256)
- let n=7;const rand=()=>(n=n*16807%2147483647)/2147483647
+ const rand=rolled(7)
  for(let i=0;i<5200;i++){x.strokeStyle=rand()>.5?'#00000012':'#ffffff55';const a=rand()*7,u=rand()*256,v=rand()*256;x.beginPath();x.moveTo(u,v);x.lineTo(u+4*Math.cos(a),v+4*Math.sin(a));x.stroke()}
  const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(1.1,1.1);map.colorSpace=T.SRGBColorSpace;return map
 }

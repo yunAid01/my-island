@@ -1,3 +1,4 @@
+import {sown} from './chance.ts'
 import {spanFor} from './scale.ts'
 import {fields} from '../farming/fields.ts'
 import {habitatLimit} from '../nature/forage-save.js'
@@ -31,8 +32,7 @@ export function visibleWildlife(ordinal:number){
 export function habitat(id:Region,seed:number){
  const span=spanFor(id)
  const result:{kind:string,index:number,x:number,y:number,z:number,yaw:number}[]=[]
- let state=seed+493
- const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+ const rnd=sown(seed+493)
  const lots:readonly {x:number,z:number}[]=id==='home'?firstLots:settle(id,seed).residents
  const port=harbor(id,seed)
  const radius=span*(id==='home'?20:12)

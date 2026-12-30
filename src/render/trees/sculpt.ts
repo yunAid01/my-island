@@ -1,3 +1,4 @@
+import {rolled} from '../../world/land/chance.ts'
 import * as T from 'three'
 
 // Hand tools for growing a tree out of one mesh: fluted bark, a dark inner
@@ -12,8 +13,7 @@ const up=new T.Vector3(0,1,0)
 
 export function sculptor(seed:number){
  const at:number[]=[],turn:number[]=[],rgb:number[]=[],part:number[]=[],faces:number[]=[]
- let n=seed
- const roll=()=>(n=n*16807%2147483647)/2147483647
+ const roll=rolled(seed)
  function vertex(x:number,y:number,z:number,nx:number,ny:number,nz:number,c:T.Color,k:number,p:number){
   at.push(x,y,z)
   const l=hypot(nx,ny,nz)||1

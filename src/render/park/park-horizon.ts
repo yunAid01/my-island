@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,shape} from '../pets/toys.ts'
+import {group} from '../pets/toys.ts'
 import {cut,cream,gold,sides} from '../vehicles/transport.ts'
 import {red,teal,navy,sun,bar,gem,hoop,lathe,flag} from './park-craft.ts'
 import {paint} from './park-island.ts'

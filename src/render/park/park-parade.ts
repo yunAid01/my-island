@@ -1,3 +1,4 @@
+import {unit as clamp} from '../../world/smooth.ts'
 import type {Scene} from 'three'
 import {walkingHosts} from '../residents/botta/botta.ts'
 import {contactShade} from '../sky/daylight.ts'
@@ -6,7 +7,6 @@ import {parkHostRoutes,type ParkMood} from '../../world/park/park-social.ts'
 import {group,box,oval} from '../pets/toys.ts'
 
 type Point=readonly [number,number]
-const clamp=(u:number)=>Math.min(1,Math.max(0,u))
 const ease=(u:number)=>clamp(u)**2*(3-2*clamp(u))
 
 // Each leg has a different duration. Feet are phase-locked to distance and

@@ -1,8 +1,5 @@
+import {eased as smooth} from '../smooth.ts'
 export const catchSeconds=3.6
-const smooth=(t:number)=>{
- const v=Math.max(0,Math.min(1,t))
- return v*v*(3-2*v)
-}
 // A fish that got away: a close look at the angler hanging their head.
 export const missSeconds=2.1
 export const disappointment=(t:number)=>.5*smooth((t-.1)/.4)*smooth((missSeconds-t)/.4)

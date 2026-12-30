@@ -1,3 +1,4 @@
+import {rolled} from '../../world/land/chance.ts'
 import * as T from 'three'
 import type {Kind} from '../../world/strategy/types.ts'
 
@@ -14,7 +15,7 @@ export function nearest(g:Ground,x:number,z:number){
  return c>=0&&r>=0&&c<g.w&&r<g.h?r*g.w+c:-1
 }
 function grain(x:CanvasRenderingContext2D,a:number,b:number,w:number,h:number,seed:number,dark:string){
- let n=seed*7919+13;const rand=()=>(n=n*16807%2147483647)/2147483647
+ const rand=rolled(seed*7919+13)
  x.save();x.beginPath();x.rect(a,b,w,h);x.clip();x.strokeStyle=dark
  for(let i=0;i<w/9;i++){x.lineWidth=1+rand()*2;const u=a+rand()*w,k=(rand()-.5)*14;x.beginPath();x.moveTo(u,b);x.bezierCurveTo(u+k,b+h*.3,u-k,b+h*.7,u+k*.4,b+h);x.stroke()}
  x.restore()

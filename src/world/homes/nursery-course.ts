@@ -1,7 +1,7 @@
+import {unit as clamp} from '../smooth.ts'
 import type {DanceStep} from '../quests/dance.ts'
 
 const {sin,cos,PI}=Math
-const clamp=(t:number)=>Math.max(0,Math.min(1,t))
 const ease=(t:number)=>clamp(t)**2*(3-2*clamp(t))
 const loop=(t:number,period:number)=>t-period*Math.floor(t/period)
 const mix=(a:number,b:number,u:number)=>a+(b-a)*u

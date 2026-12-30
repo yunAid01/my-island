@@ -51,7 +51,12 @@ export function personalCapeContains(role:number,x:number,z:number,margin=0){
  return !!c&&Number.isFinite(x)&&Number.isFinite(z)&&shore(role,x-c.x,z-c.z)>2.4+Math.max(0,margin)
 }
 // Metres inside the shore of the nearest home island, negative at sea.
-export const capeGap=(x:number,z:number)=>Math.abs(x)<80?-99:Math.max(...capes.map((c,i)=>shore(i,x-c.x,z-c.z)))
+export function capeGap(x:number,z:number){
+ if(Math.abs(x)<80)return -99
+ let most=-Infinity
+ for(let i=0;i<capes.length;i++)most=Math.max(most,shore(i,x-capes[i]!.x,z-capes[i]!.z))
+ return most
+}
 // The home island round a saved point, by where that island stood at first.
 export const firstCape=(x:number,z:number)=>Math.abs(x)<80?-1:layout.findIndex(({first:[a,b]},i)=>shore(i,x-a,z-b)>-3)
 export const capeAt=(x:number,z:number)=>Math.abs(x)<80?-1:capes.findIndex((c,i)=>shore(i,x-c.x,z-c.z)>-3)

@@ -1,6 +1,6 @@
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
-import {mkdir,readFile,writeFile,stat} from 'node:fs/promises'
+import {readFile,writeFile,stat} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 const out='.local-only/material-pilot'

@@ -1,3 +1,4 @@
+import {eased as ramp} from '../smooth.ts'
 import type {Floor} from '../park/parade.ts'
 import type {Toy} from './data.ts'
 
@@ -9,7 +10,7 @@ export type Throw={toy:Toy,start:number,from:Spot,to:Spot,first:number}
 export type Phase='chase'|'grab'|'back'|'give'|'done'
 export type Chase={phase:Phase,since:number}
 const {sin,cos,PI}=Math
-export const ramp=(v:number)=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u)}
+export {ramp}
 export const release=.42,longest=20
 const reach={ball:7,disc:9.5},hand=1.2,mouthful={ball:.17,disc:.06}
 export const flight=({toy,from,to}:Throw)=>{const d=Math.hypot(to.x-from.x,to.z-from.z);return toy==='ball'?.55+d*.09:.55+d*.13}

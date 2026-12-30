@@ -1,3 +1,4 @@
+import {eased} from '../smooth.ts'
 import {spanFor} from './scale.ts'
 import type {Region} from './terrain.ts'
 const unit=spanFor('home')
@@ -50,15 +51,17 @@ export function fryAt(b:Basin,i:number,time:number){
 // Sculpt the actual home terrain under these new ponds. Legacy pond and
 // original seeded-forage relief are unaffected. The outer blend stays inside
 // the surveyed radius, and stands above water immediately past the wet edge.
+const hillsidePonds=basins.slice(-2)
 export function homePondBank(x:number,z:number,h:number){
- const smooth=(t:number)=>{const v=Math.max(0,Math.min(1,t));return v*v*(3-2*v)}
- for(const b of basins.slice(-2)){
+ for(const b of hillsidePonds){
+  // No rim reaches past 1.15 of the radius, nor the blend past 1.2 of the rim.
+  if(Math.abs(x-b.x)>b.r*b.stretch*1.4||Math.abs(z-b.z)>b.r*1.4)continue
   const d=ratio(b,x,z)
   if(d>=1.2)continue
   const y=b.y/2.8
-  if(d<=1)return y-(b.shallow?.24:.68)/2.8+(b.shallow?.15:.56)/2.8*smooth((d-.75)/.25)
+  if(d<=1)return y-(b.shallow?.24:.68)/2.8+(b.shallow?.15:.56)/2.8*eased((d-.75)/.25)
   const rim=y+.16/2.8
-  return rim+(h-rim)*smooth((d-1.025)/.175)
+  return rim+(h-rim)*eased((d-1.025)/.175)
  }
  return h
 }

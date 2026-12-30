@@ -1,3 +1,4 @@
+import {eased as smooth} from '../../world/smooth.ts'
 import type {animalFigure} from '../people/animal-crew.ts'
 const {sin,cos,PI}=Math
 type Figure=ReturnType<typeof animalFigure>
@@ -26,7 +27,6 @@ export const jobs={
  guide:{period:20,offset:9,pitch:.02,scan:.39,left:.32,right:.88,spread:.66,beat:.6}
 } as const satisfies Record<string,Job>
 export type StaffJob=keyof typeof jobs
-const smooth=(n:number)=>{const u=Math.max(0,Math.min(1,n));return u*u*(3-2*u)}
 // Pure, bounded role-specific motion sampled on the room/scene clock.
 export function jobPose(job:StaffJob,t:number,offset=0){
  const j=jobs[job],age=(((t+offset+j.offset)%j.period+j.period)%j.period)/j.period

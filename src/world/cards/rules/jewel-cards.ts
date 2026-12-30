@@ -10,7 +10,6 @@ const rows=[
  [[3,0,4,2,4,3],[4,0,3,6,0,2],[4,2,0,0,7,0],[5,3,1,0,7,0]]
 ] as const
 export const stalls:readonly Stall[]=rows.flatMap((lines,level)=>lines.flatMap(([points,...price])=>Array.from({length:colours},(_,color)=>({level:level as 0|1|2,color,points,cost:Array.from({length:colours},(_,i)=>price[(i-color+colours)%colours]!)})))).map((c,id)=>({id,...c}))
-export const levelOf=(id:number)=>stalls[id]!.level
 export const levels=[0,1,2] as const
 // Visitors look at finished stalls, not at chips.
 export type Visitor={id:number,wants:number[]}

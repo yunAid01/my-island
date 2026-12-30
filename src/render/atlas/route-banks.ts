@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import {coatRouteMaterial} from './route-haze.ts'
 import * as T from 'three'
 import type {Region} from '../../world/land/terrain.ts'
@@ -36,8 +37,7 @@ const shard=new T.CylinderGeometry(.58,1,1,5)
 export function banks(parent:T.Group,id:Region,haze:number,tint=new T.Color(0xffffff)){
  const props=group(parent)
  const palette=ramps[id].map(c=>new T.Color(c))
- let seed=Math.floor(phase[id]*721)+342
- const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+ const random=sown(Math.floor(phase[id]*721)+342)
  for(const side of [-1,1]){
   let lastIsle=-100
   const xyz:number[]=[],faces:number[]=[],rgb:number[]=[]

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {highlandLevel,northGuardConnectorPaths} from '../../world/homestead/highland.ts'
 import type {Joiner} from '../parts/house-kit.ts'
 import {coastBed} from './shore-stairs-rocks.ts'
-import {dkrcFlagWidth,dkrcFlagHeight,dkrcFreeClothMaterial,freeFlagPoint,homeFlagTime} from './dkrc-free-cloth.ts'
+import {dkrcFlagHeight,dkrcFreeClothMaterial,freeFlagPoint,homeFlagTime} from './dkrc-free-cloth.ts'
 export {dkrcFlagWidth,dkrcFlagHeight} from './dkrc-free-cloth.ts'
 const brass=0xc49a62,navy=0x33475c,cols=20,rows=14
 export const dkrcFlagTop=highlandLevel+5.85

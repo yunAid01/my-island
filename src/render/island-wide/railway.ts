@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {railCrossings,railLoop} from '../../world/island-rail/route.ts'
+import {railCrossings} from '../../world/island-rail/route.ts'
 import {along,railAt,railLength} from '../../world/island-rail/line.ts'
 import {mouths,porch,tunnel} from '../../world/island-rail/mouth.ts'
 import {inTunnel} from '../../world/island-rail/grade.ts'

@@ -1,6 +1,6 @@
 import type {Block} from './kinds.ts'
 import type {Work} from './works.ts'
-import {bounceShape,millShape,rideSeats,roundShape,seesawShape,wheelShape} from './rides.ts'
+import {bounceShape,millShape,rideSeats,roundShape,wheelShape} from './rides.ts'
 
 // The second page of 꾸익 건설: rides that turn, tip and bounce, and a windmill.
 const box=(w:number,d:number,to:number,o:Partial<Block>={}):Block=>({w,d,to,...o})

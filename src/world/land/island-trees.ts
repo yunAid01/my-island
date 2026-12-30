@@ -1,3 +1,4 @@
+import {sown} from './chance.ts'
 import {treeRadius} from './tree-footprint.ts'
 import {spanFor,expeditionScale} from './scale.ts'
 import {depthAt} from './basins.ts'
@@ -60,8 +61,7 @@ export function islandTrees(id:IslandId,seed:number):readonly IslandTree[]{
  if(known)return known
  const {residents,wild}=settle(id,seed),port=harbor(id,seed)
  const retreat=retreatSites(id,seed),monument=skylineSite(id,seed)
- let n=seed+8191
- const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+ const rnd=sown(seed+8191)
  const grove:IslandTree[]=[],kinds=woodKinds[id]
  const count={lava:21,sky:29,ice:27,amazon:55,deep:25,desert:20,squirrel:45,moon:19}[id]
  function dry(x:number,z:number){

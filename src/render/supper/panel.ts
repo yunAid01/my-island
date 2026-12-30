@@ -1,6 +1,5 @@
 import {decideSupper,supperEnding,supperQuest,type Supper} from '../../world/supper/quest.ts'
 import {prologue,letters,homeScene} from '../../world/supper/homecoming.ts'
-import type {Isle} from '../../world/supper/stories.ts'
 import type {Region} from '../../world/land/terrain.ts'
 import type {Festival,taleStore} from '../quests/tale-store.ts'
 import type {landmarkJournal} from '../quests/landmark-journal.ts'

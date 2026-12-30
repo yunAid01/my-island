@@ -1,3 +1,4 @@
+import {eased as ramp} from '../smooth.ts'
 import {danceStep,type DanceStep} from '../quests/dance.ts'
 import type {Floor} from '../park/parade.ts'
 import {petCommands,type PetCommand} from './data.ts'
@@ -11,7 +12,6 @@ export type Order={command:PetCommand,start:number,x:number,z:number}
  * `lie` lays the pet on its back, from 0 to 1. */
 export type Act=Point&{yaw:number,run:boolean,roll:number,hop:number,speed?:number,lead?:boolean,lie?:number,asleep?:boolean,pose?:DanceStep}
 const {sin,cos,PI}=Math,tau=2*PI
-const ramp=(v:number)=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u)}
 export const still=(open:number,reach:number,rest:Partial<DanceStep>={}):DanceStep=>{
  const limb=()=>({open,reach,out:0,lift:0,kick:0})
  return {spin:0,turn:0,lean:0,shift:0,hop:0,bob:0,nod:0,limbs:[limb(),limb()],...rest}

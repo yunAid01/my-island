@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import {rise} from '../../world/harbor/harbor.ts'
 import {spanFor} from '../../world/land/scale.ts'
 import {forgeSite,forgeReserved} from '../../world/forge/forge-site.ts'
@@ -26,8 +27,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const grove=id==='home'?[]:islandTrees(id,seed)
  const landmark=id==='home'?null:skylineSite(id,seed)
  const nearHome=(x:number,z:number)=>lots.some(h=>Math.hypot(x*span-h.x,z*span-h.z+1.45)<7)
- let n=seed+136
- const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+ const rnd=sown(seed+136)
  const cone=new T.ConeGeometry(1,1,6)
  const pillar=new T.CylinderGeometry(.78,1,1,7)
  const boulder=id==='moon'?boulderGeometry():new T.DodecahedronGeometry(1,0)

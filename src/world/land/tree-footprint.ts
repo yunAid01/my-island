@@ -9,4 +9,3 @@ export const treeRadius=(kind:TrunkKind,width:number)=>trunk[kind]*width+walkerC
 export const stumpRadius=.61+walkerClearance
 export const grovePlanting=['pine','birch','maple','pine','birch','maple','birch','willow','willow','willow','maple','pine'] as const satisfies readonly TrunkKind[]
 export const groveScale=(x:number,z:number)=>.91+.065*Math.sin(x+z*2.4)
-export const woodlandHeightScale=(kind:TrunkKind)=>({pine:.86,birch:.91,maple:1,willow:.94,palm:1}[kind])

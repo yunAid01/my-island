@@ -27,7 +27,6 @@ export function dkrcBannerMaterial(){
  }
  return shared=material
 }
-export function tickDkrcBanner(){clock.value=performance.now()*.001%4096}
 
 // Running cloth is animated analytically in geometry space. Both faces share
 // the same mono texture; the player tint treats the white artwork as a mask.

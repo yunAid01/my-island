@@ -1,3 +1,4 @@
+import {sown} from '../land/chance.ts'
 import type {IslandId} from '../land/islands.ts'
 import {harbor} from '../harbor/harbor.ts'
 import {spanFor} from '../land/scale.ts'
@@ -12,8 +13,7 @@ export function coastRocks(id:IslandId,seed:number){
  const out:CoastRock[]=[]
  if(!hasCoast(id))return out
  const unit=spanFor(id),port=harbor(id,seed),dry=id==='moon'
- let n=seed*389+70001
- const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+ const rnd=sown(seed*389+70001)
  const wet=(x:number,z:number)=>{
   if(Math.abs(x-port.x)<34&&z>port.start-6)return false
   const c=coastAt(id,x/unit,z/unit,seed)

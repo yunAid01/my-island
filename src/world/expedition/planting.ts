@@ -1,3 +1,4 @@
+import {sown as stream} from '../land/chance.ts'
 import type {IslandId} from '../land/islands.ts'
 import {seaGap,type IslandTree,type WoodKind} from '../land/island-trees.ts'
 import type {Sprig} from '../land/island-verge.ts'
@@ -11,7 +12,6 @@ import {coastAt,hasCoast} from './coast.ts'
 // woods and drifts keep their places and numbers; these only come after them.
 const axeStep=2.04
 const extra:Record<IslandId,number>={lava:17,sky:12,ice:24,amazon:40,deep:16,desert:18,squirrel:30,moon:16}
-const stream=(from:number)=>{let n=from;return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
 /** Height of a spot on the new land, `shore` terrain units or more from its coast; null anywhere else. */
 export function newLand(id:IslandId,seed:number){
  const unit=spanFor(id),port=harbor(id,seed)

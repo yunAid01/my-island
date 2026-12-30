@@ -1,3 +1,4 @@
+import {unit as clamp} from '../smooth.ts'
 // The boarding sequence every ride plays before it moves: walk to the seat,
 // sit down, lock the restraint, wait for the attendant's check, then go.
 // The ride clock is held at zero until the sequence ends, so every client
@@ -9,7 +10,6 @@ export const boardingSteps=[
  {id:'check',label:'안전 확인',until:4.4}
 ] as const
 export const boardingPrep=boardingSteps[boardingSteps.length-1]!.until
-const clamp=(x:number)=>Math.min(1,Math.max(0,x))
 const ease=(x:number)=>{const u=clamp(x);return u*u*(3-2*u)}
 export function boardingStage(seconds:number){
  const t=Math.max(0,seconds)

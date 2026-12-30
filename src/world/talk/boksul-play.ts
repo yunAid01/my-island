@@ -1,9 +1,6 @@
+import {eased as smooth} from '../smooth.ts'
 export const puppyLooks=['sheep','base','bunny','acorn','star'] as const
 
-function smooth(s:number){
- const u=Math.max(0,Math.min(1,s))
- return u*u*(3-2*u)
-}
 
 // Five playmates weave back and forth, then line up by the gate for a greeting.
 export function puppyAt(i:number,t:number,sinceCall:number){

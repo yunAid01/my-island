@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {farmContact as contact,workBeats,workDuration} from '../../world/farming/farm-motion.ts'
+import {farmContact as contact,workBeats} from '../../world/farming/farm-motion.ts'
 import {harvestAnimation,type Harvest} from '../online/harvest.ts'
 import {group,shape} from '../pets/toys.ts'
 import {carve} from '../parts/carvings.ts'

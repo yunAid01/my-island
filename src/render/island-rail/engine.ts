@@ -6,7 +6,7 @@ import {gauge} from './track.ts'
 
 // The island engine faces +z and stands on the rail head at y 0.
 const green=0x2f6d58,deep=0x24513f,axis=1.52,barrel=.6,along={rx:Math.PI/2} as const
-export const engineLength=6.1,chimneyTop=new T.Vector3(0,3.06,2.02)
+export const chimneyTop=new T.Vector3(0,3.06,2.02)
 function boiler(k:Joiner,glow:Panes){
  turned(k,green,0,axis,-.72,[[0,0],[barrel,0],[barrel,2.42],[0,2.42]],32,along)
  for(const z of [-.55,.18,.92,1.62])hoop(k,brass,0,axis,z,barrel+.004,.02)

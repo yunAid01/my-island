@@ -1,3 +1,4 @@
+import {rolled} from '../../world/land/chance.ts'
 import {onGrowingGround} from '../../world/farming/growing-grounds.ts'
 import {cover} from '../people/walker-window.ts'
 import {homeReserved} from '../../world/nature/forage.ts'
@@ -108,8 +109,7 @@ export function village(scene:T.Scene){
  const grain=new T.SphereGeometry(1,5,3)
  for(const h of homeSites.slice(0,2))cottage(root,h.x/span,h.z/span)
  for(const obj of root.children)obj.scale.set(.38,.66,.38)
- let n=981
- function rand(){n=(n*16807)%2147483647;return n/2147483647}
+ const rand=rolled(981)
  gardenWalk(scene)
  for(let i=0;i<670;i++){
   const x=rand()*21-10.5,z=rand()*21-10.5

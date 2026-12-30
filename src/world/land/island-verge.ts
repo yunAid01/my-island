@@ -1,3 +1,4 @@
+import {sown} from './chance.ts'
 import {depthAt} from './basins.ts'
 import {harbor} from '../harbor/harbor.ts'
 import {islandPaths} from './island-paths.ts'
@@ -61,8 +62,7 @@ export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
  const key=id+'/'+seed,known=cached.get(key)
  if(known)return known
  const roads=islandPaths(id,seed),trees=islandTrees(id,seed),lane=laneAt(id,seed),port=harbor(id,seed)
- let n=seed*131+60607
- const rnd=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+ const rnd=sown(seed*131+60607)
  const out:Sprig[]=[],taken=new Set<number>()
  const cell=(x:number,z:number)=>Math.round(x/.55)*4096+Math.round(z/.55)
  function free(x:number,z:number){

@@ -68,7 +68,6 @@ const rests:Record<string,Outing>={
  '4/1':{kind:'run',lap:[{x:10.8,z:.8},{x:4,z:4.2}]},
  '5/3':{kind:'run',lap:[{x:-10.2,z:-13},{x:-5.4,z:-12}]}
 }
-export const cycleOf=(seconds:number)=>Math.floor(seconds/cycleSeconds)
 const slot=(cycle:number)=>((cycle%cycles)+cycles)%cycles
 export function outing(i:number,cycle:number):Outing|undefined{
  const k=slot(cycle),late=nightLeg(cycle)

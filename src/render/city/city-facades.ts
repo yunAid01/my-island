@@ -1,3 +1,4 @@
+import {rolled as rng} from '../../world/land/chance.ts'
 import * as T from 'three'
 import {cells,type Style} from './city-walls.ts'
 
@@ -5,7 +6,6 @@ import {cells,type Style} from './city-walls.ts'
 // courses, framed windows with curtains and sills, the lit panes alone for the
 // night, and a height map, so the windows sit back into the wall in the light.
 const px=128,side=px*cells
-function rng(seed:number){return ()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
 type Ink=CanvasRenderingContext2D
 const sheet=(fill:string)=>{const c=document.createElement('canvas');c.width=c.height=side;const g=c.getContext('2d')!;g.fillStyle=fill;g.fillRect(0,0,side,side);return {c,g}}
 const grey=(v:number)=>`rgb(${v},${v},${v})`

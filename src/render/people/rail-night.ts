@@ -1,3 +1,4 @@
+import {sown} from '../../world/land/chance.ts'
 import {galaxyHeight} from '../../world/travel/rail-profile.ts'
 import * as T from 'three'
 import {rails,wheelContact} from '../vehicles/lunar-train.ts'
@@ -36,8 +37,7 @@ export function nightRoute(root:T.Group){
  const deck=rails(stage,420,x=>galaxyHeight(x+59))
  deck.position.set(59,7+wheelContact,0)
  const stars=new T.BufferGeometry(),xyz:number[]=[]
- let seed=316
- const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+ const rand=sown(316)
  for(let i=0;i<2400;i++)xyz.push(rand()*248-65,rand()*117-52,-7-rand()*115)
  stars.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
  stage.add(new T.Points(stars,new T.PointsMaterial({color:0xfff3ce,size:.27,transparent:true,opacity:.96})))

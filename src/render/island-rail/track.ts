@@ -1,3 +1,4 @@
+import {rolled} from '../../world/land/chance.ts'
 import * as T from 'three'
 import {darkOak,iron,steel} from './parts.ts'
 
@@ -51,7 +52,7 @@ const timber=new T.MeshStandardMaterial({roughness:.88}),chair=new T.MeshStandar
 // behind the camera are never drawn.
 export function trackStretch(path:readonly RailPoint[],seed=1){
  const root=new T.Group();root.name='rail-stretch'
- let n=(seed*7919+17)%2147483647;const roll=()=>(n=n*16807%2147483647)/2147483647
+ const roll=rolled((seed*7919+17)%2147483647)
  const ground=new T.Mesh(sweep(path,[bed],.05),paint),rails=new T.Mesh(sweep(path,[railShape(-gauge),railShape(gauge)]),metal)
  ground.receiveShadow=true;rails.castShadow=true
  const ties=paced(path,.66*railScale),wood=new T.InstancedMesh(sleeper(),timber,ties.length),plates=new T.InstancedMesh(new T.BoxGeometry(.24,.03,.17),chair,ties.length*2)
