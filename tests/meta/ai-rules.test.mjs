@@ -1,4 +1,4 @@
-import {browserParts} from '../../tools/check-parts.mjs'
+import {browserParts,testShards} from '../../tools/check-parts.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
@@ -27,11 +27,15 @@ test('local, AI, preview and CI gates run the same checks',()=>{
  for(const name of ['lint','typecheck','test','test:render','build']){
   const command=name==='test'?'npm test':'npm run '+name
   assert.ok(scripts.verify.split(' && ').includes(command),'verify: '+name)
-  assert.ok(ci.split('\n').some(line=>line.trim()==='- run: '+command),'CI: '+name)
+  if(!name.startsWith('test'))assert.ok(ci.split('\n').some(line=>line.trim()==='- run: '+command),'CI: '+name)
   const step={test:'world','test:render':'render'}[name]??name
   assert.ok(ai.includes(`['${step}',`),'verify:ai: '+name)
   if(name!=='build')assert.match(preview,new RegExp(`VERCEL_FULL_TEST==='1'\\?\\[[^\\]]*'${name}'`),'full preview: '+name)
  }
+ // CI runs the two test suites in shards that together hold every file once.
+ const matrix=key=>[...ci.match(new RegExp(' '+key+': \\[(.*)\\]'))[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
+ assert.deepEqual(matrix('suite').flatMap(suite=>matrix('shard').map(shard=>[suite,shard])),testShards)
+ assert.ok(ci.includes('- run: node tools/test-plan.mjs ${{ matrix.suite }} --shard ${{ matrix.shard }}'))
  // CI holds the whole suite; an ordinary preview still repeats the guarding checks.
  assert.ok(preview.includes("]:['verify:fast']"))
  assert.equal(scripts['verify:fast'],'node tools/verify-core.mjs')
@@ -40,16 +44,19 @@ test('local, AI, preview and CI gates run the same checks',()=>{
 test('CI runs every browser part and verify fails unless all of them passed',()=>{
  const ci=read('.github/workflows/island.yml').replaceAll('\r\n','\n'),check=read('tools/check.mjs')
  const job=name=>ci.split(/\n(?= {2}[\w-]+:\n)/).find(part=>part.startsWith('  '+name+':\n'))
- const parts=[...job('browser').match(/part: \[(.*)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
+ const parts=[...job('browser').match(/part: \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
  assert.deepEqual(parts,browserParts)
- for(const part of ['shows','together'])assert.ok(check.includes(`'${part}'`),part)
- assert.ok(check.includes("part===String(w)")&&check.includes("part===w+'-village'"))
+ for(const part of ['shows','together','together-trip'])assert.ok(check.includes(`'${part}'`),part)
+ for(const size of [1280,390])for(const kind of ['','-work','-trip','-village','-outings','-shop'])assert.ok(browserParts.includes(size+kind))
+ for(const kind of ['work','trip','village','outings','shop'])assert.ok(check.includes(`[w+'-${kind}',${kind}]`),kind)
+ assert.ok(check.includes('[String(w),alone]')&&check.includes('part===name'))
  assert.ok(job('browser').includes('node tools/check.mjs ${{ matrix.part }}'))
  // A skipped or cancelled part must turn verify red, so it always runs and looks.
- assert.match(job('verify'),/if: always\(\)\n\s+needs: \[review-plan, rules, browser, tea-studio, production\]/)
- assert.match(job('verify'),/test "\$RULES" = success && test "\$BROWSER" = success && test "\$TEA" = success/)
+ assert.match(job('verify'),/if: always\(\)\n\s+needs: \[review-plan, rules, tests, browser, tea-studio, preview, production\]/)
+ assert.match(job('verify'),/test "\$RULES" = success && test "\$TESTS" = success && test "\$BROWSER" = success && test "\$TEA" = success/)
  assert.match(job('verify'),/test "\$PRODUCTION" = success \|\| exit 1/)
- assert.match(job('verify'),/test "\$RULES" = skipped && test "\$BROWSER" = skipped && test "\$TEA" = skipped/)
+ assert.match(job('verify'),/test "\$RULES" = skipped && test "\$TESTS" = skipped && test "\$BROWSER" = skipped && test "\$TEA" = skipped/)
+ assert.match(job('verify'),/test "\$PREVIEW" = success \|\| test "\$PREVIEW" = skipped \|\| exit 1/)
  assert.match(job('receipt'),/needs: \[verify, tea-studio\]/)
  assert.match(job('review-plan'),/uses: actions\/download-artifact@v4/)
 })

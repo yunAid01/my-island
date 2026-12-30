@@ -1,6 +1,7 @@
 // Runs the parts of check.mjs side by side, each on its own port and in its
-// own browser, and fails if any of them fails.
+// own browser, and fails if any of them fails. At most six at a time.
 import {spawn} from 'node:child_process'
+import {availableParallelism} from 'node:os'
 import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
 import {browserParts} from './check-parts.mjs'
@@ -12,6 +13,9 @@ const run=part=>new Promise(done=>{
  child.on('error',error=>{console.error(error);done([part,1])})
  child.on('close',code=>{console.log(clock(),part.padEnd(12),'exit',code);done([part,code])})
 })
-const failed=(await Promise.all(browserParts.map(run))).filter(([,code])=>code!==0).map(([part])=>part)
+const waiting=[...browserParts],results=[]
+const worker=async()=>{for(let part;(part=waiting.shift());)results.push(await run(part))}
+await Promise.all(Array.from({length:Math.max(2,Math.min(6,availableParallelism()>>1))},worker))
+const failed=results.filter(([,code])=>code!==0).map(([part])=>part)
 console.log(clock(),failed.length?'FAILED: '+failed.join(', '):'every part passed')
 process.exitCode=failed.length?1:0

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join,dirname} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {discoverTests,releaseSuites} from '../../tools/test-plan/discovery.mjs'
-import {changedPaths,plan} from '../../tools/test-plan/selection.mjs'
+import {changedPaths,plan,shardFiles} from '../../tools/test-plan/selection.mjs'
 
 function fixture(t){
  const root=mkdtempSync(join(tmpdir(),'island-test-plan-'))
@@ -72,4 +72,8 @@ test('git diff includes committed, staged, unstaged and untracked paths',t=>{
  put('tests/untracked.test.mjs','')
  assert.deepEqual(changedPaths(root,'HEAD~1').paths,['server/other.js','src/render/view.ts','src/world/rule.ts','tests/untracked.test.mjs'])
  assert.ok(changedPaths(root,'definitely-missing').error)
+})
+test('shards cover every file exactly once',()=>{
+ const files=['a','b','c','d','e'],parts=[1,2,3].map(i=>shardFiles(files,[i,3]))
+ assert.deepEqual(parts.flat().sort(),files);assert.ok(parts.every(p=>p.length))
 })
