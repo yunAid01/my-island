@@ -111,6 +111,8 @@ export function islandKeyboard(read:()=>KeyboardContext){
    return
   }
   if(angler.key(e)||e.repeat)return
+  // On a ship round the island V changes the view; nobody drives there.
+  const view=e.code==='KeyV'&&document.getElementById('cruiseView');if(view&&!view.hidden){view.click();return}
   if(e.code==='KeyV'&&convoy.riding()){convoy.leave();return}
   if(e.code==='KeyV'&&!angler.busy()&&!fun.packet(clock.elapsedTime).action){rides.toggle();return}
   if(e.code==='KeyG'){belt.show();return}
