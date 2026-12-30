@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises'
 import {riseOnScroll} from '../../src/render/scroll-reveal.ts'
 // Requested by the owner: lists are scrolled through, never folded behind a toggle.
 test('no window hides its contents behind a folding toggle',async()=>{
- const files=(await readdir('src/render')).filter(f=>f.endsWith('.ts')).map(f=>'src/render/'+f)
+ const files=(await readdir('src/render',{recursive:true})).filter(f=>f.endsWith('.ts')).map(f=>'src/render/'+f)
  for(const f of [...files,'web/index.html'])assert.doesNotMatch(await readFile(f,'utf8'),/<details|<summary|createElement\('(details|summary)'\)/,f)
 })
 test('entries rise once as they come into view, and simply stand there without an observer',t=>{
