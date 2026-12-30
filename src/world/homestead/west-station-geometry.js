@@ -15,9 +15,10 @@ export function westStationBlocked(x,z){
  const u=westStation.z-z,v=x-westStation.x
  return Math.abs(u)<stationSize.half&&v>=stationSize.back&&v<stationSize.front||expressCorridor(u,v,.3)||treeNear(x,z,.95)||harbourDressBlocked(x,z)
 }
-/** The garden gate of the pier, a second place to board. */
+/** The garden gate of the pier: out to the round-trip ships without the hall. */
 const gate={x:-50,z:-109.6}
-export const westStationBoarding=(x,z)=>(Math.hypot(x-westStationDoor.x,z-westStationDoor.z)<2.4||Math.hypot(x-gate.x,z-gate.z)<1.7)&&!westStationBlocked(x,z)
+export const atPierGate=(x,z)=>Math.hypot(x-gate.x,z-gate.z)<1.7&&!westStationBlocked(x,z)
+export const westStationBoarding=(x,z)=>Math.hypot(x-westStationDoor.x,z-westStationDoor.z)<2.4&&!westStationBlocked(x,z)
 
 export function westStationReserved(x,z,margin=0){
  if(expressCorridor(westStation.z-z,x-westStation.x,margin)||treeNear(x,z,1.9+margin))return true

@@ -9,7 +9,7 @@ import {standAt} from './bay.ts'
 // it is to the right of a bus that leaves for the home island.
 export type Station={side:1|-1,back:number}
 // `back` is how far from the crossing the bus stands, clear of trees and roofs.
-export const stations:readonly Station[]=[{side:1,back:17},{side:-1,back:26},{side:1,back:24.5},{side:1,back:17}]
+export const stations:readonly Station[]=[{side:1,back:17},{side:-1,back:26},{side:1,back:20.8},{side:1,back:17}]
 // The hill has a line of its own, with a lay-by at both ends: across the lane
 // from the stop of 깜깜끝역, and east of its road below the garden of the house.
 export const hillLine=4,hillSides={side:1,far:1} as const

@@ -11,13 +11,14 @@ import {aqua,cream,gold,lamps,lathe,navy,trim,warm} from './kit.ts'
 import {hall,tower} from './hall.ts'
 import {express,shed,wing} from './wings.ts'
 import {hillPort} from '../../world/port-names.ts'
+import {frontDoors} from './doors.ts'
 import {hillHarbour} from '../hill-harbour/index.ts'
 
 /** The terminal as it stands on the island, for other scenes that show it. */
 export const terminal:{root?:T.Group}={}
 // The grand terminal on the hill: 언덕항구 on today's island.
 export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number,seaExpress?:boolean}=station){
- if(!canBoardCity())return {gates:undefined,tick(){}}
+ if(!canBoardCity())return {gates:undefined,door(){},tick(){}}
  const g=group(home,site.x/span,highlandLevel/rise,site.z/span);g.scale.set(1/span,1/rise,1/span);g.name='country-train-terminal';terminal.root=g;g.rotation.y=site.yaw??0
  // Each part is baked by itself, so none of them is one heavy step.
  const part=(name:string,seed:number,build:(k:ReturnType<typeof joiner>)=>void)=>{const k=joiner(seed);build(k);g.add(k.bake(name))}
@@ -48,10 +49,10 @@ export function grandStation(home:T.Object3D,site:{x:number,z:number,yaw?:number
  const pearls=group(halo);lamps(pearls,0xfff3c4,[0,1,2].map(i=>[3.05*Math.cos(i*2.094),3.05*Math.sin(i*2.094),0] as const),.15,.6,2)
  const hand=(w:number,h:number,x:number,y:number,z:number)=>{const arm=group(g,x,y,z),m=new T.Mesh(new T.BoxGeometry(w,h,.03),new T.MeshStandardMaterial({color:navy,roughness:.6}));m.position.y=h*.42;arm.add(m);return arm}
  const clocks=[[0,8.5,2.52,1],[-4.35,7.65,2.12,.48],[4.35,7.65,2.12,.48]].map(([x,y,z,s])=>[hand(.09*s!,.5*s!,x!,y!,z!),hand(.06*s!,.76*s!,x!,y!,z!+.02)] as const)
- lathePlinths(g)
+ lathePlinths(g);const doors=frontDoors(g)
  halo.visible=!harbour
  return {
-  gates:harbour?.gates,
+  gates:harbour?.gates,door:doors.set,
   tick(t:number,p:{x:number,z:number}){
    if(Math.hypot(p.x-site.x,p.z-site.z)>70)return
    rings[0]!.rotation.set(Math.PI/2+.16*Math.sin(t*.35),.16*Math.cos(t*.35),0);pearls.rotation.copy(rings[0]!.rotation);pearls.rotateZ(t*.5)

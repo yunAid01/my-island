@@ -19,10 +19,9 @@ test('tool hints point at the actual action button even when a weapon has been u
   const photo=toolPhoto(id)
   assert.equal(photo.className,'toolSprite')
   photos.add(photo.style.backgroundPosition)
-  if(i<6)assert.match(guide.desc,/F/)
-  else{
+  assert.match(guide.desc,/F/)
+  if(i>=6){
    assert.match(guide.label,/\+1/)
-   assert.match(guide.desc,/Space/)
    assert.match(guide.desc,/공격/)
   }
  }

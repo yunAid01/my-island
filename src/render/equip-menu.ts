@@ -26,8 +26,8 @@ const helpText:Record<Tool,string>={
  hammer:'꾸익 섬에서 F로 건축을 열어 집을 넓히거나 제작대를 써요.',
  axe:'꾸익 섬과 여행지에서 F로 가까운 나무를 베어 목재를 모아요.',
  can:'꾸익 섬에서 씨앗을 심은 뒤 F로 물을 한 번 줘요.',
- sword:'어디서든 Space로 휘둘러요. 몬스터는 코앞까지 다가가 베요.',
- spear:'어디서든 Space로 찔러요. 몬스터와 한 걸음 떨어져서도 닿아요.',
+ sword:'어디서든 F로 휘둘러요. 몬스터는 코앞까지 다가가 베요.',
+ spear:'어디서든 F로 찔러요. 몬스터와 한 걸음 떨어져서도 닿아요.',
  '':'들고 있는 도구를 가방에 넣어요.'
 }
 type Stock={axe:boolean,can:boolean,forged?:Weapon[],relics?:RareRack}

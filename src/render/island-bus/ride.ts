@@ -127,7 +127,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
     if(apart&&b.trip)spare=look(busAt(i,f.way,f.d),f.way,f.d,f.v)
     fleet.draw(i,f&&!b.trip?look(busAt(i,f.way,f.d),f.way,f.d,f.v):look(placeOf(i),b.way,b.trip?.d??0,b.trip?.v??0),t,dt,eye)
    })
-   fleet.draw(buses.length,spare,t,dt,eye)
+   fleet.draw(buses.length,spare,t,dt,eye);fleet.counter(t,dt,eye)
    if(on!==undefined)document.getElementById('game')?.classList.add('railRide')
   },
   // The pets of whoever is aboard take the seats across.

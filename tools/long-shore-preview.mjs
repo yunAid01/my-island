@@ -25,6 +25,7 @@ import {hillPark} from './src/render/highland/park/index.ts'
 import {lighthouse} from './src/render/highland/lighthouse.ts'
 import {span,rise} from './src/world/harbor.ts'
 import {walkingGround} from './src/world/journey.ts'
+import {busRide} from './src/render/island-bus/ride.ts'
 import {paper} from './src/render/isle-map/background.ts'
 selectGuestStorage(-1)
 // The four-world island, as it is played: WEST=0 shows the older layout.
@@ -36,13 +37,15 @@ const lights=daylight(scene,1024),{home,water}=homeScene(scene)
 pier(home,'home',0)
 home.scale.set(span,rise,span)
 const harbor=harborTown(home),wide=wideIsland(home,()=>{});openHill(home,west?{lanes:[westStationApproach],reserved:westStationReserved,treeMap:stationTreeMap}:undefined,wide.tide);hillPark(home);lighthouse(home);grandStation(home,station);seaBridge(home);friendsGreen(home);clubHouses(home);longShoreWalks(home)
-while(wide.build()||harbor.build());
+const bus=busRide(home,()=>{});
+while(wide.build()||harbor.build()||bus.build());
 water(3)
 const me=friend(scene,false).root
 Object.assign(window,{map:()=>paper('home',0).sheet.toDataURL(),shot(eye:number[],at:number[],who?:number[]){
  const c=new T.PerspectiveCamera(45,innerWidth/innerHeight,.3,900);c.position.set(...eye as [number,number,number]);c.lookAt(...at as [number,number,number])
  me.visible=!!who;if(who)me.position.set(who[0]!,walkingGround('home',0,who[0]!,who[1]!)??0,who[1]!)
  lights.update('home',new T.Vector3(...at as [number,number,number]),false,1,Date.parse('2026-12-24T03:00Z'))
+ bus.frame(c);for(let i=0;i<2;i++)bus.carry({players:[{root:me}],active:0,role:0,live:false,free:false,t:3+i*.1})
  renderer.render(scene,c);return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}
 }})
 `}})
@@ -54,7 +57,7 @@ const views={
  meet:[[49,13.5,-116],[61.5,6,-137],[53,-125]],cliff:[[74,10,-150],[60,2,-134]],foot:[[78,5,-148],[67,0,-160]],meetW:[[-46,12,-122],[-60,6,-134]],endW:[[-46,12,-84],[-37,6,-70]],endE:[[43,12,-82],[53,6,-72]],pierTop:[[16,12,-138],[16,6,-152]],islet:[[84,14,-146],[92,6,-160]],stairs:[[62,6,-62],[52,4,-70]],hillS:[[0,22,-40],[0,7,-72]],
  express:[[-38,16,-128],[-53,7,-146]],express2:[[-70,8,-160],[-52,5,-142]],stationW:[[-36,18,-80],[-55,7,-100]],bridgeN:[[50,12,-168],[60,7,-164]],bridgeS:[[50,12,-154],[61,7,-159]],hillW:[[-30,14,-50],[-42,6,-72]],hillW2:[[-52,18,-52],[-40,6,-72]],hamlet:[[-50,10,96],[-38,0,77]],quayE:[[24,12,98],[34,0,84]],waterpark:[[-48,14,112],[-52,0,86]],harbor:[[0,30,135],[0,0,92]],pierN:[[34,8,-176],[24,2,-164]],pierS:[[16,10,-176],[16,0,-160]],home0:[[-198,9,132],[-211,0,122]],park:[[-22,20,-88],[-22,7,-112]],crossW:[[-92,8,34],[-101,0,43]],crossE:[[100,8,30],[110,0,42]],tunnelW:[[-50,10,-44],[-38,2,-56]],tunnelE:[[62,10,-48],[50,2,-60]],pond:[[-56,14,20],[-66,0,0]],
  sea1:[[88,13,146],[77.4,0,160],[79,152]],sea2:[[68,4,172],[77,.8,160.5]],sea3:[[77.4,22,157],[77.4,0,158.5]],sea4:[[81,3,165.5],[76.5,.6,161]], browJ5:[[24,12,-58],[18,7,-64]], browJ1:[[17,11,-52],[19,7,-63.5]],browJ2:[[47,11,-62],[50,7,-71]],browJ3:[[-46,11,-62],[-37,7,-70]],browJ4:[[-24,10,-56],[-18,6.5,-67]], wallsW:[[-38,9,92],[-38,1,72]],wallsN:[[-38,9,56],[-38,1,74]],quayWall:[[40,8,98],[40,1,80]],quayWall2:[[58,10,92],[46,1,78]],brow:[[30,18,-44],[31,6,-64]],browE:[[44,16,-84],[42,6,-68]], falls:[[0,16,-36],[0,6,-66]],fallsW:[[-22,13,-48],[-24,6,-66]],fallsE:[[18,12,-48],[16,6,-64]],fallsTop:[[0,20,-90],[0,5,-64]],fallsN:[[-30,16,-84],[-28,6,-64]],
- mouthW:[[-73,4.5,-50],[-63,2.4,-60]],mouthWS:[[-60,6,-48],[-62.5,2.4,-61]],mouthWT:[[-70,13,-52],[-61,3,-62]],mouthE:[[66,4.5,-50],[56.5,2.4,-60]],mouthET:[[62,13,-48],[55,3,-62]],shoulder:[[-84,24,-52],[-54,4,-74]],shoulderTop:[[-58,40,-52],[-54,3,-72]],shoulderIn:[[-44,13,-82],[-60,6,-66]],shoulderS:[[-66,13,-44],[-55,6,-64]],slopeA:[[-19,10.5,-60],[-26,6,-67],[-25,-66.4]],slopeB:[[-49,7,-50],[-41.5,3,-59]],slopeC:[[-33,9,-54],[-28,5.5,-65]],slopeD:[[-41,5.6,-53],[-30,5.8,-62],[-36.5,-58.4]],slopeN:[[-52,15,-78],[-34,3,-60]],slopeFoot:[[-60,9,-32],[-46,1,-46],[-48,-44]],slopeEye:[[-30,4.2,-44],[-33,3,-61]],slopeAir:[[-36,62,-40],[-36,0,-56]],slope:[[-62,20,-26],[-36,3,-60]],slopeE:[[-14,13,-42],[-36,3,-62]],slopeTop:[[-34,17,-92],[-28,5,-64]],
+ squareAir:[[-68.5,46,-37],[-68.5,0,-38.5]],square:[[-60,13,-19],[-70,0,-41]],squareE:[[-52,7,-27],[-70,1,-41]],depot:[[-58,9,-25],[-65,1.6,-41]],depotE:[[-55,4,-33],[-65,1.8,-42]],depotW:[[-76,5,-31],[-65,1.6,-42]],depotFront:[[-62.6,3,-31.5],[-65,1.9,-42.4]],depotAir:[[-64,34,-22],[-66,0,-40]],mouthW:[[-73,4.5,-50],[-63,2.4,-60]],mouthWS:[[-60,6,-48],[-62.5,2.4,-61]],mouthWT:[[-70,13,-52],[-61,3,-62]],mouthE:[[66,4.5,-50],[56.5,2.4,-60]],mouthET:[[62,13,-48],[55,3,-62]],shoulder:[[-84,24,-52],[-54,4,-74]],shoulderTop:[[-58,40,-52],[-54,3,-72]],shoulderIn:[[-44,13,-82],[-60,6,-66]],shoulderS:[[-66,13,-44],[-55,6,-64]],slopeA:[[-19,10.5,-60],[-26,6,-67],[-25,-66.4]],slopeB:[[-49,7,-50],[-41.5,3,-59]],slopeC:[[-33,9,-54],[-28,5.5,-65]],slopeD:[[-41,5.6,-53],[-30,5.8,-62],[-36.5,-58.4]],slopeN:[[-52,15,-78],[-34,3,-60]],slopeFoot:[[-60,9,-32],[-46,1,-46],[-48,-44]],slopeEye:[[-30,4.2,-44],[-33,3,-61]],slopeAir:[[-36,62,-40],[-36,0,-56]],slope:[[-62,20,-26],[-36,3,-60]],slopeE:[[-14,13,-42],[-36,3,-62]],slopeTop:[[-34,17,-92],[-28,5,-64]],
  bench:[[22,6,196],[6,0,182],[9.2,184]],home:[[-190,60,232],[-226,0,128],[-214,140]],isles:[[250,95,215],[245,0,110]],creek:[[262,70,40],[240,0,-60]],heart:[[-215,85,18],[-222,0,-85]],wash:[[-79,4.5,203],[-62,-1,190],[-66,189]],span:[[-128,9,96],[-160,-1,92],[-140,84]]
 }
 // Laps of the shore: one look inland from the water every few steps.

@@ -14,7 +14,7 @@ function plan(w:number,l:number,r:number,target:T.Shape|T.Path=new T.Shape()){
  return target
 }
 // Something poured into that plan between two heights, hollow if `wall` is given.
-function shell(k:Joiner,c:number,w:number,l:number,r:number,from:number,to:number,soft:number,wall?:number){
+export function shell(k:Joiner,c:number,w:number,l:number,r:number,from:number,to:number,soft:number,wall?:number){
  const s=plan(w-soft,l-soft,r-soft) as T.Shape
  if(wall)s.holes.push(plan(w-wall+soft,l-wall+soft,Math.max(.05,r-wall+soft),new T.Path()) as T.Path)
  const raw=new T.ExtrudeGeometry(s,{depth:to-from-soft*2,bevelEnabled:soft>0,bevelSize:soft,bevelThickness:soft,bevelSegments:soft>.06?5:2,curveSegments:9})
