@@ -1,3 +1,4 @@
+import {nearPoints} from '../land/near.ts'
 import {mileageShopBlocked} from '../shops/mileage-shop.ts'
 // One row along the shopping street, west and east of the main road. The gaps
 // leave five flower and mushroom spots of the shared catalogue where they are.
@@ -20,8 +21,9 @@ export function streetLight(epochMs:number){
  const m=Math.max(0,Math.min(1,Math.max(6.5-hour,hour-17.5)))
  return m*m*(3-2*m)
 }
+const nearLamp=nearPoints(streetLamps.map(p=>[p.x,p.z]))
 export function storeBlocked(x:number,z:number,margin=0){
- return streetLamps.some(p=>Math.hypot(x-p.x,z-p.z)<.6+margin)||shops.some(s=>Math.abs(x-s.x)<(s.id==='cafe'?2.28:3.1)+margin&&Math.abs(z-s.z)<1.83+margin)
+ return nearLamp(x,z,.6+margin)||shops.some(s=>Math.abs(x-s.x)<(s.id==='cafe'?2.28:3.1)+margin&&Math.abs(z-s.z)<1.83+margin)
 }
 // Walking also goes round the signpost; seeded plants keep reading storeBlocked.
 export const streetBlocked=(x:number,z:number)=>storeBlocked(x,z)||mileageShopBlocked(x,z)||Math.hypot(x-laneSign.x,z-laneSign.z)<.38

@@ -1,4 +1,4 @@
-import {routing} from '../../land/footpath.ts'
+import {surveyed} from './surveyed-walks.ts'
 import {finish,type Slow} from '../../slow-work.ts'
 import {journey,type Journey} from './resident-journeys.ts'
 import {residentCanRest,residentRailPass} from './resident-rail.ts'
@@ -16,7 +16,7 @@ export function wanderer(stops:readonly (Point&{yaw:number})[],staying:number,pa
  let planned:{turn:number,journey:Journey}|undefined
  function* plan(i:number):Slow<Path|undefined>{
   if(walks.has(i))return walks.get(i)
-  const from=stops[previous(i)]!,points=[{x:from.x,z:from.z},...yield* routing(from,stops[i]!, (x,z)=>wanderPass(x,z)&&residentRailPass(x,z),.12)]
+  const from=stops[previous(i)]!,points=[{x:from.x,z:from.z},...yield* surveyed(from,stops[i]!,(x,z)=>wanderPass(x,z)&&residentRailPass(x,z))]
   const lengths=points.slice(1).map((p,k)=>gap(points[k]!,p)),total=lengths.reduce((a,b)=>a+b,0)
   const path=total>0?{points,lengths,total}:undefined
   walks.set(i,path)

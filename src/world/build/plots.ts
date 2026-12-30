@@ -1,3 +1,4 @@
+import {nearLines} from '../land/near.ts'
 import {capeAt} from '../homestead/capes.ts'
 import {highlandLanes} from '../homestead/highland.ts'
 import {highlandLevel} from '../homestead/hill-steps.ts'
@@ -17,14 +18,8 @@ export function onPlot(role:number,x:number,z:number){
 }
 // The way out that always stays open. Everybody's road to the north shore crosses
 // the yard on the hill, so it counts there as well as the way to the door.
-const hillWays=[hamletLanes[0]!,...highlandLanes]
-export function nearWay(role:number,x:number,z:number,width:number){
- if(role!==hillLot)return nearHomeRoad(x,z,width)
- return hillWays.some(lane=>lane.slice(1).some(([u,v],i)=>{
-  const [a,b]=lane[i]!,dx=u!-a!,dz=v!-b!,t=Math.max(0,Math.min(1,((x-a!)*dx+(z-b!)*dz)/(dx*dx+dz*dz)))
-  return Math.hypot(x-a!-t*dx,z-b!-t*dz)<width
- }))
-}
+const hillWay=nearLines([hamletLanes[0]!,...highlandLanes])
+export const nearWay=(role:number,x:number,z:number,width:number)=>role===hillLot?hillWay(x,z,width):nearHomeRoad(x,z,width)
 // The building table looks down at a slant: higher ground needs an earlier aim.
 export function plotView(role:number):Point|undefined{
  const h=plotHome(role)

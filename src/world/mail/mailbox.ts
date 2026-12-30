@@ -1,3 +1,4 @@
+import {nearPoints} from '../land/near.ts'
 import {mainHomes} from '../homes/main-homes.ts'
 import {memberCount,memberWorld} from '../homes/house-lots.ts'
 
@@ -31,6 +32,5 @@ export function mailboxAt(x:number,z:number,full=false){
  return (full?allMailPosts:mailPosts).find(p=>Math.hypot(x-p.x,z-p.z)<2)?.owner
 }
 
-export function mailboxBlocked(x:number,z:number,full=false){
- return (full?allMailPosts:mailPosts).some(p=>Math.hypot(x-p.x,z-p.z)<.93)
-}
+const posts=(full:boolean)=>nearPoints((full?allMailPosts:mailPosts).map(p=>[p.x,p.z])),nearAll=posts(true),nearFirst=posts(false)
+export const mailboxBlocked=(x:number,z:number,full=false)=>(full?nearAll:nearFirst)(x,z,.93)

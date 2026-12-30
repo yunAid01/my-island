@@ -1,3 +1,4 @@
+import {nearLines} from '../land/near.ts'
 import {parkLanes} from '../homestead/hill-park.ts'
 import {gateLanes} from '../homestead/gate-lanes.ts'
 import {slopeWay} from '../homestead/hill-slope.ts'
@@ -76,14 +77,8 @@ export const districtLanes=[
 ] as const
 // The road up the slope lies on its own walls, so it is not paved with the rest.
 export const slopeLane=slopeWay.filter((_,i)=>i%2===0)
-const laneLegs=[...districtLanes,slopeLane].flatMap(line=>line.slice(1).map(([u,v],i)=>{const [a,b]=line[i]!;return {a,b,dx:u-a,dz:v-b,x0:Math.min(a,u),x1:Math.max(a,u),z0:Math.min(b,v),z1:Math.max(b,v)}}))
-export function districtLane(x:number,z:number,width=1.25){
- return laneLegs.some(({a,b,dx,dz,x0,x1,z0,z1})=>{
-  if(x<x0-width||x>x1+width||z<z0-width||z>z1+width)return false
-  const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
-  return Math.hypot(x-a-t*dx,z-b-t*dz)<width
- })
-}
+const beside=nearLines([...districtLanes,slopeLane])
+export const districtLane=(x:number,z:number,width=1.25)=>beside(x,z,width)
 export function districtGrade(x:number,z:number){
  let influence=0
  for(const {p,w,d0,d1} of districtPlots){

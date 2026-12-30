@@ -1,4 +1,4 @@
-import {routing} from '../../land/footpath.ts'
+import {surveyed} from '../life/surveyed-walks.ts'
 import {finish,type Slow} from '../../slow-work.ts'
 import {walkingGround} from '../../travel/journey.ts'
 import {gap,wanderPass,type Point,type Path} from '../life/resident-ground.ts'
@@ -45,7 +45,7 @@ export function* loopPlan():Slow<Path|undefined>{
 }
 export function* groupRunApproach(from:Point,to:Point,occupied:readonly Point[]):Slow<Path|undefined>{
  const pass=(x:number,z:number)=>groupRunGround(x,z)&&occupied.every(p=>Math.hypot(x-p.x,z-p.z)>1.8)
- const steps=yield* routing(from,to,pass,.12)
+ const steps=yield* surveyed(from,to,pass,'run')
  if(!steps.length||gap(steps.at(-1)!,to)>.01)return
  const path=shape([from,...steps])
  return (yield* cleared(path,pass))?path:undefined

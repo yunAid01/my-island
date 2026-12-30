@@ -1,3 +1,4 @@
+import {nearLines} from '../land/near.ts'
 import {ahead,along,railAt,railNear} from './line.ts'
 import {railCrossings} from './route.ts'
 import {nearStop} from './stops.ts'
@@ -30,10 +31,8 @@ export const villageFenceBays:readonly FenceBay[]=(()=>{
  }
  return bays
 })()
+const nearBay=nearLines(villageFenceBays.map(({a,b})=>[[a.x,a.z],[b.x,b.z]]))
 export function villageFenceBlocked(x:number,z:number){
  if(x<30||x>76||z<65||z>80)return false
- return villageFenceBays.some(({a,b})=>{
-  const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)))
-  return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)<.29
- })
+ return nearBay(x,z,.29)
 }
