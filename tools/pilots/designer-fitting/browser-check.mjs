@@ -23,11 +23,15 @@ try{
   await galleryPage.screenshot({path:local+'/gallery-'+choice+'.png'})
  }
  await galleryPage.close()
- for(const [label,viewport] of [['pc',{width:1280,height:720}],['mobile',{width:390,height:844}]]){
+ for(const [label,viewport] of [['pc',{width:1280,height:720}],['laptop',{width:900,height:650}],['mobile',{width:390,height:844}]]){
   const page=await browser.newPage({viewport})
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(url);await page.locator('[data-ready="1"]').waitFor()
   await page.locator('#shop').click();await page.locator('#tailorMenu[open]').waitFor()
+  await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click()
+  // Every card holds its own picture, name and price; a full shelf scrolls, it never squashes.
+  for(const tab of await page.locator('#tailorMenu [data-rack]:visible').all()){await tab.click()
+   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#tailorMenu nav button,#tailorMenu [data-look]')].filter(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1)).map(b=>b.textContent)),[])}
   await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click()
   await page.locator('#tailorMenu [data-look="119"]').click()
   await page.locator('#tailorMenu .glass canvas').waitFor()

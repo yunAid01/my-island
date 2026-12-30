@@ -32,8 +32,9 @@ export const style=`
 #tailorMenu #tailorWear{flex:1;background:#1f7d69;color:#fffbe8;box-shadow:0 3px 0 #125445;font-size:15px}
 #tailorMenu #tailorWear:disabled{background:#cdbd9b;color:#5f4c37;box-shadow:0 2px 0 #b6a27b;cursor:default}
 #tailorMenu .stock{display:flex;flex-direction:column;min-height:0;min-width:0;gap:8px}
-#tailorMenu nav{display:flex;gap:6px;flex:none;overflow-x:auto}#tailorMenu nav button:last-child{flex:1.7;min-width:85px}
-#tailorMenu nav button{flex:1;min-height:40px;padding:6px 2px;border-radius:13px;background:#f3ead0;color:#7a5f49;box-shadow:0 2px 0 #dfcda3;font-size:14px;white-space:nowrap}
+#tailorMenu nav{display:flex;gap:6px;flex:none;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin;scrollbar-color:#dcc48f transparent}
+#tailorMenu#tailorMenu nav button{flex:1 0 auto;min-width:max-content;padding:6px 9px}
+#tailorMenu nav button{min-height:40px;border-radius:13px;background:#f3ead0;color:#7a5f49;box-shadow:0 2px 0 #dfcda3;font-size:14px;white-space:nowrap}
 #tailorMenu nav button[aria-pressed=true]{background:#1f7d69;color:#fffbe8;box-shadow:0 2px 0 #125445}
 #tailorMenu .rail{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start;padding:3px 5px 8px 3px;scrollbar-width:thin;scrollbar-color:#dcc48f transparent}
 #tailorMenu [data-look]{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:20px 4px 9px;border-radius:14px;background:#fffdf4;box-shadow:inset 0 0 0 2px #f0e1bd,0 3px 0 #dfcba0;font-size:13.5px;line-height:1.25;letter-spacing:-.045em}

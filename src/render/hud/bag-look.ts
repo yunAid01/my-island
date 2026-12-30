@@ -16,6 +16,8 @@ ${shell}[open]{animation:bagOpen .26s cubic-bezier(.25,1.45,.5,1)}
 @keyframes bagOpen{from{scale:.93;translate:0 14px;opacity:0}}
 ${shell} :is(h2,h3){color:${ink};letter-spacing:-.04em}
 ${shell}:where(:not(#fishBook,#graphicsPanel,#playMenu,#travelMenus,#whaleCollection)) :is(button,select){border:0;box-shadow:0 2px 0 #5f463640;border-radius:13px;min-height:44px;min-width:44px}
+/* That least height would let a full shelf squash its cards to 44px instead of scrolling. */
+${shell} :is(.shelf,.rail){grid-auto-rows:max-content}
 ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6c5}
 /* The map: a round window onto the island, places as pebbles. */
 #isleMap#isleMap{padding:18px 20px 20px}

@@ -1,5 +1,7 @@
 import {tailorMenu} from '../../../src/render/wardrobe/tailor-menu.ts'
 import {settlement} from '../../../src/world/land/settlement.ts'
+import {bagLook} from '../../../src/render/hud/bag-look.ts'
+const look=document.createElement('style');look.textContent=bagLook;document.head.append(look)
 const home=settlement(null);home.miles=1000
 let active=0,saves=0
 const menu=tailorMenu(null,()=>active,home,()=>{saves++;document.body.dataset.saves=String(saves);document.body.dataset.miles=String(home.miles)},()=>{})
