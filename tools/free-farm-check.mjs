@@ -24,7 +24,7 @@ const hook=`
  };
  renderer.setAnimationLoop(frame)`
 assert(src.includes('renderer.setAnimationLoop(frame)'))
-const compiled=await build({stdin:{contents:"import {canTill} from './world/free-farm.ts';\n"+src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+const compiled=await build({stdin:{contents:"import {canTill} from './world/farming/free-farm.ts';\n"+src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const bundle=compiled.outputFiles[0].text
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){const choose=req.headers['x-island-role']==='choose';res.setHeader('Content-Type',choose?'application/json':'text/plain');res.end(choose?JSON.stringify({group:'owners'}):bundle)}
