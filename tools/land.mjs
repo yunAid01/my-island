@@ -40,11 +40,12 @@ function main(){
  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',maxBuffer:32*1024*1024}).trim()
  const ok=(command,args)=>spawnSync(command,args,{cwd,stdio:'inherit'}).status===0
  const node=(...args)=>ok(process.execPath,args)
- const branch=landPlan(process.argv.slice(2),git('status','--porcelain'),readFileSync(resolve(cwd,'AGENTS.md'),'utf8'))
+ // Read again right before every push: a merged commit may have put pushing on hold.
+ const allowed=()=>landPlan(process.argv.slice(2),git('status','--porcelain'),readFileSync(resolve(cwd,'AGENTS.md'),'utf8'))
+ const branch=allowed()
  const remote='refs/remotes/origin/'+branch
  // A merge in a shallow clone can bring back removed code.
  if(git('rev-parse','--is-shallow-repository')==='true')git('fetch','--quiet','--unshallow','origin')
- const clean=()=>{if(git('status','--porcelain'))throw Error('Files changed during checks; nothing pushed')}
  const sha=land({
   head:()=>git('rev-parse','HEAD'),
   fetch:()=>git('fetch','--quiet','origin',`+refs/heads/${branch}:${remote}`),
@@ -52,7 +53,7 @@ function main(){
   merge:()=>{if(!ok('git',['merge','--no-edit',remote])){git('merge','--abort');throw Error('Conflict with '+branch+': merge it by hand, then run this again')}},
   full:()=>node(npm,'run','verify:ai'),
   partial:from=>node(npm,'ci','--ignore-scripts','--no-audit','--no-fund')&&node(npm,'run','lint')&&node(npm,'run','typecheck')&&node('tools/test-plan.mjs','changed','--base',from)&&node(npm,'run','build'),
-  push:commit=>{clean();return ok('git',pushArgs(commit,branch))}
+  push:commit=>{allowed();return ok('git',pushArgs(commit,branch))}
  })
  console.log(`Pushed ${sha.slice(0,7)} to ${branch}.`)
 }
