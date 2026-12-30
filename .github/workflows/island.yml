@@ -77,12 +77,47 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run lint
-      - run: npm test
       - run: npm run typecheck
-      - run: npm run test:render
-
       - run: npm run build
-  # The same browser check in parts (tools/check-parts.mjs), so it stays well inside the limit.
+  # Every unit test, split by file (tools/check-parts.mjs) over machines that run at once.
+  tests:
+    needs: [review-plan]
+    if: always() && (github.event_name == 'pull_request' || needs.review-plan.result != 'success' || needs.review-plan.outputs.reuse != 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ['world', 'render']
+        shard: ['1/2', '2/2']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tools/test-plan.mjs ${{ matrix.suite }} --shard ${{ matrix.shard }}
+  # The deployed preview of this exact commit: right version, functions start.
+  preview:
+    if: github.event_name == 'pull_request' && github.head_ref == 'work/motion-studio' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+      - run: node tools/preview-smoke.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEW_SHA: ${{ github.event.pull_request.head.sha }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+  # The same browser check in parts (tools/check-parts.mjs), so the longest takes a few minutes.
   browser:
     needs: [review-plan]
     if: always() && (github.event_name == 'pull_request' || needs.review-plan.result != 'success' || needs.review-plan.outputs.reuse != 'true')
@@ -91,7 +126,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ['shows', 'together', '1280', '1280-village', '390', '390-village']
+        part: ['shows', 'together', 'together-trip',
+               '1280', '1280-work', '1280-trip', '1280-village', '1280-outings', '1280-shop',
+               '390', '390-work', '390-trip', '390-village', '390-outings', '390-shop']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,14 +151,16 @@ jobs:
   # The required check: green only when the rules and every browser part passed.
   verify:
     if: always()
-    needs: [review-plan, rules, browser, tea-studio, production]
+    needs: [review-plan, rules, tests, browser, tea-studio, preview, production]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Require every part to have passed
         env:
           RULES: ${{ needs.rules.result }}
+          TESTS: ${{ needs.tests.result }}
           BROWSER: ${{ needs.browser.result }}
+          PREVIEW: ${{ needs.preview.result }}
           TEA: ${{ needs.tea-studio.result }}
           PRODUCTION: ${{ needs.production.result }}
           PLAN: ${{ needs.review-plan.result }}
@@ -130,11 +169,13 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             test "$PRODUCTION" = success || exit 1
             if [ "$PLAN" = success ] && [ "$REUSE" = true ]; then
-              test "$RULES" = skipped && test "$BROWSER" = skipped && test "$TEA" = skipped
+              test "$RULES" = skipped && test "$TESTS" = skipped && test "$BROWSER" = skipped && test "$TEA" = skipped
               exit $?
             fi
           fi
-          test "$RULES" = success && test "$BROWSER" = success && test "$TEA" = success
+          # Skipped means there is no preview to look at (main, or another branch).
+          test "$PREVIEW" = success || test "$PREVIEW" = skipped || exit 1
+          test "$RULES" = success && test "$TESTS" = success && test "$BROWSER" = success && test "$TEA" = success
   tea-studio:
     needs: [review-plan]
     if: always() && (github.event_name == 'pull_request' || needs.review-plan.result != 'success' || needs.review-plan.outputs.reuse != 'true')
@@ -184,4 +225,4 @@ jobs:
           path: .local-only/review-receipt.json
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 14

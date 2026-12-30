@@ -1,5 +1,5 @@
 // Main-only release check. Confirm the exact Git SHA's Vercel status before probing the live alias.
-import {checkDeployedApi} from './deployed-api-check.mjs'
+import {checkDeployedApi,checkServedCommit} from './deployed-api-check.mjs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const production='https://my-island-zeta.vercel.app/'
@@ -21,6 +21,7 @@ export async function checkProduction({repo,sha,token,request=fetch,wait=sleep,a
   if(vercel?.state==='success'){
    if(!await current()){log('Superseded before smoke check.');return 'superseded'}
    // Only GitHub gets the token above. The real game probes are unauthenticated.
+   await checkServedCommit(production,sha,{request,log,wait})
    await checkDeployedApi(production,request,log)
    if(!await current()){log('Superseded during smoke check; do not claim current deployment.');return 'superseded'}
    log('PASS smoke for exact main '+sha);return 'passed'

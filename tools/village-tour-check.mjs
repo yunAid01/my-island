@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {checkNewActivities} from './island-fun-check.mjs'
-// The second half of a visit on one screen size: letters between the two homes,
-// the nursery, avatar, garage, park and the furniture shop. Starts as 박꾸익.
+// A visit on one screen size: letters between the two homes, the nursery, avatar
+// and garage. Starts as 박꾸익. The park and the furniture shop are their own part.
 export async function checkVillageTour(page,width){
  console.log('mailboxes',width)
  await page.click('#openPost')
@@ -32,6 +32,9 @@ export async function checkVillageTour(page,width){
  await page.waitForTimeout(850)
  await page.screenshot({path:'screen-yard-play-'+width+'.jpg'})
  await checkNewActivities(page,width)
+}
+export async function checkFurnitureShop(page,width){
+ console.log('furniture',width)
  await page.click('#play')
  await page.click('[data-play-page=outings]');await page.click('#visitFurniture')
  await page.waitForSelector('#game.shop-open',{timeout:90000})

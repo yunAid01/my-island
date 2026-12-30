@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import {changeNeighborOutfit} from '../check-resident-dialogue.mjs'
 
-export async function pairedSocial(clients,saves){
+export async function meet(clients){
   await Promise.all(clients.map(async (page,i)=>{
    await page.waitForFunction(name=>document.querySelector('#linkState')?.textContent.includes(name+' · 함께 산책 중'),i?'윤꾸익':'박꾸익',{timeout:75000})
    assert.equal(await page.isVisible('#switch'),false)
   }))
   console.log('paired sessions exchanged positions')
+}
+export async function pairedSocial(clients,saves){
   const [host,guest]=clients
   await host.click('#chatToggle')
   await host.fill('#chatPanel input','같이 얼음섬 갈까?')
