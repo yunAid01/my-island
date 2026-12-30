@@ -1,6 +1,6 @@
 import {pinMenu} from './pinned-menu.mjs'
 import assert from 'node:assert/strict'
-import {leavePark,pickLine} from './travel-pass.mjs'
+import {boardShip,leavePark,openBoard} from './travel-pass.mjs'
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -28,13 +28,13 @@ try{
   await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
   await page.waitForSelector('#game:visible',{timeout:120000})
   await page.click('#openIsleMap');await page.click('#isleMap [data-walk=station]')
-  await page.waitForSelector('#use:has-text("유람선 타기")',{timeout:150000})
+  await page.waitForSelector('#use:has-text("언덕항구 들어가기")',{timeout:150000})
   await page.screenshot({path:'.local-only/station-'+width+'.png'})
-  await page.click('#use');await page.waitForSelector('#stationChoice[open]')
+  await openBoard(page)
   // Only the original 꾸버랜드; the closed islands are neither offered nor fetched.
   assert.deepEqual(await page.locator('#stationChoice [data-line]').evaluateAll(l=>l.map(b=>b.dataset.line)),['park','lap'])
   await page.waitForTimeout(500);await page.screenshot({path:'.local-only/choice-'+width+'.png'})
-  await page.keyboard.press('Escape');await page.waitForSelector('#stationChoice',{state:'hidden'})
+  await page.keyboard.press('Escape');await page.waitForSelector('#stationChoice',{state:'hidden'});await page.click('#shopExit')
   const trip=async()=>{
    await page.waitForSelector('#parkTrip[data-stage=out]',{timeout:90000});await page.waitForTimeout(1500);await page.screenshot({path:'.local-only/ride-'+width+'.png'})
    await page.click('#parkTrip [data-trip-skip]');await page.waitForSelector('#funfair[data-mode=ferry]:visible',{timeout:90000})
@@ -42,9 +42,9 @@ try{
    await page.screenshot({path:'.local-only/park-'+width+'.png'})
    await leavePark(page);await page.waitForSelector('#parkTrip[data-stage=home]',{timeout:90000});await page.click('#parkTrip [data-trip-skip]')
    await page.waitForSelector('#parkTrip',{state:'hidden'});await page.waitForSelector('#game>#milesPurse:visible')
-   await page.waitForSelector('#use:has-text("유람선 타기")',{timeout:30000})
+   await page.waitForSelector('#use:has-text("언덕항구 들어가기")',{timeout:30000})
   }
-  await page.click('#use');await pickLine(page,'park');await trip()
+  await boardShip(page,'park');await trip()
   // The same trip from the map of the islands.
   await page.evaluate(()=>document.getElementById('mapBtn').click());await page.click('#chart [data-id=park]')
   assert.equal(await page.locator('#board').isVisible(),false);await page.screenshot({path:'.local-only/chart-'+width+'.png'})

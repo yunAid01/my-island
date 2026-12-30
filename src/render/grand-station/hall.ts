@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {slope,type Joiner} from '../house-kit.ts'
 import {litGlass} from '../window-glow.ts'
+import {porch} from './doors.ts'
 import {arch,aqua,archWindow,brick,copper,cream,gold,halfDisc,lathe,navy,onion,trim,warm} from './kit.ts'
 
 const ring=new T.TorusGeometry(1,.07,8,44)
@@ -19,7 +20,7 @@ export function bricks(k:Joiner,x:number,y:number,z:number,w:number,h:number,d:n
 }
 // The middle: a cathedral of a gate, a great clock, and the glass dome.
 export function hall(k:Joiner,g:T.Group){
- bricks(k,0,.5,.1,7,6.7,4.2)
+ porch(k,g)
  for(const s of [-1,1])for(let j=0;j<11;j++)k.box(j%2?cream:trim,s*3.3,.8+j*.6,2.18,j%2?.62:.8,.52,.16)
  // The gate itself, wide enough for a parade.
  const fan=new T.Mesh(halfDisc);fan.position.set(0,3.4,2.24);fan.rotation.x=Math.PI/2;fan.scale.set(2.2,.05,2.2);litGlass(fan,aqua,.12,1.1);g.add(fan)
@@ -28,7 +29,7 @@ export function hall(k:Joiner,g:T.Group){
  arch(k,gold,0,3.4,2.31,.72,.08,12);
  k.box(trim,0,3.36,2.36,4.9,.24,.4)
  for(const s of [-1,1]){k.box(cream,s*2.42,1.95,2.3,.44,2.7,.36);k.box(trim,s*2.42,3.22,2.36,.62,.16,.5);k.box(trim,s*2.42,.66,2.36,.62,.24,.5)}
- for(let i=-1;i<=1;i++){
+ for(const i of [-1,1]){
   k.box(navy,i*1.42,1.78,2.22,1.3,2.5,.12)
   for(const s of [-1,1]){
    const leaf=new T.Mesh(new T.PlaneGeometry(.46,1.5));leaf.position.set(i*1.42+s*.29,2.05,2.3);litGlass(leaf,warm,.1,1.05);g.add(leaf)

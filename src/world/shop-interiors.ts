@@ -5,6 +5,7 @@ import {vehicles} from './garage.ts'
 import {watercraft} from './watercraft.js'
 import {price} from './high-street.ts'
 import type {TownKey} from './new-town.ts'
+import {harbourHall} from './homestead/harbour-hall.ts'
 import {aquariumHall} from './harbor-town/aquarium-hall.ts'
 import {gardenRoom,insectRoom} from './plaza-gardens.ts'
 
@@ -78,6 +79,7 @@ export const interiors={
   bar('keeper','우직이에게 광물 팔기',0,-1.6,-3.9,1.25),
   ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
   stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
+ harbour:harbourHall,
  aquarium:aquariumHall,
  garden:gardenRoom,insectarium:insectRoom,
  mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
@@ -85,7 +87,8 @@ export const interiors={
 } as const satisfies Record<string,Interior>
 export type InteriorKey=keyof typeof interiors
 // These four arrive with the later part of the game (src/render/new-town.ts).
-export type CoreShop=Exclude<InteriorKey,TownKey>
+export type LateRoom=TownKey|'harbour'
+export type CoreShop=Exclude<InteriorKey,LateRoom>
 export const interiorKeys=Object.keys(interiors) as InteriorKey[]
 // The boutique changes its mannequins with the season, finest set on the
 // plinth in the middle. Everything else hangs in the catalogue at the counter.

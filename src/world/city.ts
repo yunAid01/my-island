@@ -2,7 +2,7 @@ type Point={x:number,z:number}
 import {stationSite} from './harbor-district.ts'
 import {cityBlocks,districtClear,districtRail,districtRailMotion} from './city-district.ts'
 import {vehicleAt} from './city-traffic.ts'
-import {westStation,westStationDoor,westStationBlocked,westStationBoarding,westStationReserved,stationSize} from './homestead/west-station-geometry.js'
+import {atPierGate,westStation,westStationDoor,westStationBlocked,westStationBoarding,westStationReserved,stationSize} from './homestead/west-station-geometry.js'
 import {selectWestStation,westStationLayout} from './homestead/station-layout.ts'
 export {westStationLayout,stationTreeMap} from './homestead/station-layout.ts'
 export {stationSize}
@@ -23,6 +23,8 @@ export const stationBlocked=(x:number,z:number)=>westStationLayout()?westStation
  ?Math.abs(x-station.x)<stationSize.half&&z>=station.z+stationSize.back&&z<station.z+stationSize.front
  :Math.abs(x-station.x)<stationWorkBounds.halfWidth&&z>=station.z+stationWorkBounds.back&&z<station.z+stationWorkBounds.front
 export const stationReserved=(x:number,z:number)=>Math.abs(x-stationSite.x)<9.3&&z>stationSite.z-5.1&&z<stationSite.z+5.8||westStationLayout()&&westStationReserved(x,z)
+/** Beside the garden gate of the pier, where the hall can be passed by. */
+export const nearPierGate=(x:number,z:number)=>westStationLayout()&&atPierGate(x,z)
 export const nearStation=(x:number,z:number)=>westStationLayout()?westStationBoarding(x,z):Math.hypot(x-stationDoor.x,z-stationDoor.z)<2.4&&!stationBlocked(x,z)
 // The walkable city lives in city-district.ts; these names stay for callers.
 export const cityEntry={x:0,z:-34}

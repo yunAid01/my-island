@@ -1,7 +1,8 @@
 import * as T from 'three'
+import {bySize,distantView,tooSmall,type Step} from './distant-view.ts'
 import {detailTiles,stretches} from './detail-tiles.ts'
 
-type Tiles={spheres:T.Sphere[],starts:number[],counts:number[]}
+type Tiles={spheres:T.Sphere[],starts:number[],counts:number[],steps:Step[][]}
 const tiled=new WeakMap<T.BufferGeometry,Tiles>()
 const a=new T.Vector3(),box=new T.Box3()
 // Sort the triangles of one wide static mesh by map square, so that only the
@@ -20,14 +21,16 @@ export function tileGeometry(geo:T.BufferGeometry,cells:number,reach=0,core=0){
   const out=[...x,...z].some(v=>Math.abs(v)>half*1.001)
   lists[out?cells*cells:slot((z[0]!+z[1]!+z[2]!)/3)*cells+slot((x[0]!+x[1]!+x[2]!)/3)]!.push(...three)
  }
- const tiles:Tiles={spheres:[],starts:[],counts:[]}
+ const tiles:Tiles={spheres:[],starts:[],counts:[],steps:[]}
  let at=0
  for(const list of lists){
   if(!list.length)continue
   box.makeEmpty();for(const j of list)box.expandByPoint(a.fromBufferAttribute(pos,j))
   const sphere=box.getBoundingSphere(new T.Sphere());sphere.radius+=reach
   tiles.spheres.push(sphere);tiles.starts.push(at);tiles.counts.push(list.length)
-  for(const j of list)index.setX(at++,j)
+  // A wide even net has nothing small to leave out; masonry does.
+  const {order,steps}=reach||core?{order:list,steps:[]}:bySize(list,pos);tiles.steps.push(steps)
+  for(const j of order)index.setX(at++,j)
  }
  index.needsUpdate=true
  tiled.set(geo,tiles)
@@ -65,6 +68,7 @@ export function drawSavings(renderer:T.WebGLRenderer,shadow:T.LightShadow,sun:T.
  }
  renderer.renderBufferDirect=(camera,scene,geometry,material,object,group)=>{
   const paint=twin(paintFor?.(object,material)??material,kindOf(object)),tiles=tiled.get(geometry),one=object instanceof T.InstancedMesh?object:undefined,near=!tiles&&(!one||one.count===1)?detailTiles(geometry):undefined
+  if(distantView.coarse>1&&camera!==shadow.camera&&!tiles&&tooSmall(object,geometry,eye.setFromMatrixPosition(camera.matrixWorld),renderer.getDrawingBufferSize(size).y*camera.projectionMatrix.elements[5]!/2))return
   if(!tiles&&!near){plain(camera,scene,geometry,paint,object,group);return}
   const seen=camera===shadow.camera?lit:frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   const range=geometry.drawRange,{start,count}=range
@@ -77,7 +81,7 @@ export function drawSavings(renderer:T.WebGLRenderer,shadow:T.LightShadow,sun:T.
     ball.copy(tile.ball).applyMatrix4(world)
     if(!seen.intersectsSphere(ball))continue
     const far=e[11]?Math.max(0,eye.distanceTo(ball.center)-ball.radius):1
-    for(const [from,n] of stretches(tile,far/(dots*grow))){range.start=from;range.count=n;plain(camera,scene,geometry,paint,object,group)}
+    for(const [from,n] of stretches(tile,far*(camera===shadow.camera?1:distantView.coarse)/(dots*grow))){range.start=from;range.count=n;plain(camera,scene,geometry,paint,object,group)}
    }
    range.start=start;range.count=count
    return
@@ -86,6 +90,10 @@ export function drawSavings(renderer:T.WebGLRenderer,shadow:T.LightShadow,sun:T.
   tiles!.spheres.forEach((sphere,i)=>{
    if(!seen.intersectsSphere(ball.copy(sphere).applyMatrix4(object.matrixWorld)))return
    range.start=tiles!.starts[i]!;range.count=tiles!.counts[i]!
+   if(distantView.coarse>1&&camera!==shadow.camera){
+    const far=Math.max(1,eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(ball.center)-ball.radius),least=far*distantView.coarse/(renderer.getDrawingBufferSize(size).y*camera.projectionMatrix.elements[5]!*object.matrixWorld.getMaxScaleOnAxis())
+    range.count=tiles!.steps[i]!.find(s=>s.size<least)?.count??range.count
+   }
    plain(camera,scene,geometry,paint,object,group)
   })
   range.start=start;range.count=count

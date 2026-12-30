@@ -4,15 +4,15 @@ import {exitRunner} from './exit-runner.ts'
 import {tunnelCamera} from './harbor-town/aquarium-reveal.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack,type SnackKind} from '../world/snack.ts'
-import {atDoor,entrance,interior,interiorClear,nearestStand,shopRoom,stepInterior,type InteriorKey,type Stand} from '../world/shop-interiors.ts'
-import {isTown,type TownKey} from '../world/new-town.ts'
+import {atDoor,entrance,interior,interiorClear,nearestStand,shopRoom,stepInterior,type InteriorKey,type LateRoom,type Stand} from '../world/shop-interiors.ts'
+import {isTown} from '../world/new-town.ts'
 import type {IndoorView} from './roommates.ts'
 import {shopScene,type ShopScene,type ShopStock} from './shop-goods.ts'
 
 // One doorway for every shop. The shop decides what a stand sells; this module
 // owns coming in, walking about, what is within reach, and going out again.
 export type ShopDesk=Record<InteriorKey,(item:string)=>string|void>
-export type TownScenes=(key:TownKey)=>ShopScene|undefined
+export type TownScenes=(key:LateRoom)=>ShopScene|undefined
 export type WalkInShops=ReturnType<typeof walkInShops>
 const css=`#game.shop-open .roomPlay{display:none}
 #shopExit{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:12;background:#1f7d69;color:#fffaea;border-radius:22px}
@@ -39,7 +39,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const label=spaceLabel(floor??near?.label??'밖으로 나가기')
   if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
-   key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
+   key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':key==='harbour'?room.name+' · 탈 배를 골라 봐':near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
   if(hint.textContent!==text)hint.textContent=text
  }
  function say(text:string){said=text;saidUntil=clock+3.2;prompts()}
@@ -47,7 +47,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   if(actor)return
   let place=scenes.get(next)
   if(!place){
-   place=isTown(next)?later(next):shopScene(next,stock)
+   place=isTown(next)||next==='harbour'?later(next):shopScene(next,stock)
    if(!place)return
    place.scene.add(exitRunner(interior(next).z))
    scenes.set(next,place)
@@ -57,7 +57,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const door=entrance(next)
   place.scene.add(root);root.position.set(door.x,0,door.z);root.rotation.y=Math.PI
   camera.userData.aspect=0;camera.fov=38
-  hud.classList.add('indoors','shop-open');hud.dataset.shop=next;exitButton.hidden=hint.hidden=false;exitButton.textContent=next==='mine'?'광산 나가기':'매장 나가기';prompts()
+  hud.classList.add('indoors','shop-open');hud.dataset.shop=next;exitButton.hidden=hint.hidden=false;exitButton.textContent=next==='mine'?'광산 나가기':next==='harbour'?'밖으로 나가기':'매장 나가기';prompts()
  }
  function exit(){
   if(!actor||talking())return

@@ -6,7 +6,7 @@ import {createServer} from 'node:http'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {pinMenu} from './pinned-menu.mjs'
-import {pickLine,needsLine} from './travel-pass.mjs'
+import {openBoard,pickLine,needsLine} from './travel-pass.mjs'
 import game from '../api/game.js'
 import islands from '../api/islands.js'
 const id=process.argv[2]??'dankook',width=Number(process.argv[3]??390),dir='.local-only/islands-draw';await mkdir(dir,{recursive:true})
@@ -41,7 +41,7 @@ try{
  await page.goto('http://localhost:'+server.address().port)
  await page.fill('#pass',process.env.ISLAND_PASS);await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible');await page.keyboard.press('KeyM');await page.click('#isleMap [data-walk=station]')
- await page.waitForSelector('#use:has-text("유람선 타기")');await page.click('#use');await page.waitForSelector('#stationChoice[open]')
+ await page.waitForSelector('#use:has-text("언덕항구 들어가기")');await openBoard(page)
  await pickLine(page,id);await page.click('[data-trip-skip]');await page.waitForSelector('#islandTrip .wait',{state:'hidden'})
  const isle=page.frames().find(f=>f!==page.mainFrame());await page.waitForTimeout(1500);await isle.click('#explore .skip')
  const names=await isle.evaluate(()=>(window.campus||window.park||window.city).places)

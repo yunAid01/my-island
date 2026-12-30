@@ -1,8 +1,9 @@
 import {touch} from '../../render/key-label.ts'
+import {hillPort} from '../../world/port-names.ts'
 import {nearTown,town} from '../../world/new-town.ts'
 import type * as T from 'three'
 import {nearGarage,garageSpot} from '../../world/village-garage.ts'
-import {nearStation,canBoardCity} from '../../world/city.ts'
+import {nearPierGate,nearStation,canBoardCity} from '../../world/city.ts'
 import {nearTailor} from '../../world/tailor-shop.ts'
 import {nearNursery} from '../../world/boksul-yard.ts'
 import {nearBarbecue} from '../../world/barbecue.ts'
@@ -42,7 +43,7 @@ type Context={
  daycare:ReturnType<typeof nursery>,fun:ReturnType<typeof playMenu>,flume:ReturnType<typeof waterparkRide>,
  mailbox:ReturnType<typeof mailWalk>,street:ReturnType<typeof highStreet>,
  reset:()=>void,walk:(x:number,z:number,arrive:()=>void)=>void,enterShop:(key:Parameters<WalkInShops['enter']>[0])=>void,
- launchBoat:()=>void,rideCity:()=>void,picnic:()=>void,greet:()=>void,now:()=>number,vehicleBusy:()=>boolean,setFir:(show:boolean)=>void,
+ launchBoat:()=>void,enterHarbour:()=>void,harbourDesk:(item:string)=>string|void,picnic:()=>void,greet:()=>void,now:()=>number,vehicleBusy:()=>boolean,setFir:(show:boolean)=>void,
  quick:HTMLElement,use:HTMLElement,swing:()=>void,newTown:ReturnType<typeof laterRoom<ReturnType<typeof newTown>>>,gifts:ReturnType<typeof laterRoom<ReturnType<typeof giftRoom>>>,petHome:{ready:()=>ReturnType<typeof petLife>|undefined}
 }
 type Frame={
@@ -52,7 +53,7 @@ type Frame={
 
 // One ordered interaction resolver for every island. Waterpark and modal exclusions
 // are evaluated before offering facilities, residents, tools or ordinary gathering.
-export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat,rideCity,picnic,greet,now,vehicleBusy,setFir,quick,use,swing,newTown,gifts,petHome}:Context){
+export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,rides,daycare,fun,flume,mailbox,street,reset,walk,enterShop,launchBoat,enterHarbour,harbourDesk,picnic,greet,now,vehicleBusy,setFir,quick,use,swing,newTown,gifts,petHome}:Context){
  const hit:InteractionAction={label:'휘두르기',run:swing,swing:true},say=(el:HTMLElement,key:string,a?:InteractionAction)=>{
   el.hidden=!a
   if(a){const label=(touch?'':key+' · ')+a.label;if(el.textContent!==label)el.textContent=label}
@@ -79,7 +80,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
    if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())enterShop('garage')
    else walk(garageSpot.x,garageSpot.z,()=>enterShop('garage'))
   }}:undefined
-  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?'유람선 타기':'공사 안내 보기',run:rideCity}:undefined
+  const trainAction=id==='home'&&nearStation(p.position.x,p.position.z)?{label:canBoardCity()?hillPort+' 들어가기':'공사 안내 보기',run:enterHarbour}:id==='home'&&nearPierGate(p.position.x,p.position.z)?{label:'부두로 나가 배 타기',run:()=>void harbourDesk('lap')}:undefined
   const boutique=id==='home'&&nearTailor(p.position.x,p.position.z)?{label:'바늘꽃 옷집 들어가기',run:()=>enterShop('tailor')}:undefined
   const door=id==='home'?nearTown(p.position.x,p.position.z):undefined
   const townAction=door?{label:town[door].enter,run:()=>newTown.use(()=>{if(nearTown(p.position.x,p.position.z)===door)enterShop(door)})}:undefined
