@@ -47,7 +47,7 @@ type KeyboardContext={
  pair:Pick<ReturnType<typeof together>,'blocked'>|null,fun:Pick<ReturnType<typeof playMenu>,'key'|'packet'>,
  walks:Pick<ReturnType<typeof autoWalk>,'busy'|'cancel'>,
  tour:Pick<ReturnType<typeof atlas>,'trip'|'chart'|'visible'>,
- hammer:Pick<ReturnType<typeof hammerControls>,'key'>,angler:Pick<ReturnType<typeof fishing>,'busy'|'key'>,
+ hammer:Pick<ReturnType<typeof hammerControls>,'key'>,games:{key:(e:KeyboardEvent)=>boolean},angler:Pick<ReturnType<typeof fishing>,'busy'|'key'>,
  shortcut:InteractionAction|undefined,convoy:Pick<ReturnType<typeof carpool>,'riding'|'leave'>,
  clock:Pick<T.Clock,'elapsedTime'>,belt:Pick<ReturnType<typeof handTools>,'show'>,el:(id:string)=>HTMLElement,
  orbit:Pick<ReturnType<typeof walkCamera>,'reset'>,players:readonly [{root:T.Object3D},{root:T.Object3D}],
@@ -60,7 +60,7 @@ const indoorInput=(e:KeyboardEvent)=>e.defaultPrevented||e.isComposing||
 // Read current state only at the key event. Preserve modal priority and repeat handling.
 export function islandKeyboard(read:()=>KeyboardContext){
  return (e:KeyboardEvent)=>{
-  const {quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,guide,studio,rides,pair,fun,walks,tour,hammer,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap}=read()
+  const {quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,guide,studio,rides,pair,fun,walks,tour,hammer,games,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap}=read()
   if(quality.open())return
   if(firPortrait){
    setFir(false)
@@ -97,7 +97,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
    return
   }
   if(studio.open()||studio.working())return
-  if(hammer.key(e))return
+  if(hammer.key(e)||!angler.busy()&&games.key(e))return
   const swing=[action,shortcut].find(a=>a?.swing)
   if(swing&&!angler.busy()&&e.code==='KeyF'){
    e.preventDefault()

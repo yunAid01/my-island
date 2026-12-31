@@ -1,5 +1,5 @@
 import type {Pose} from '../talk/pair.ts'
-import {seatLimit} from '../homes/house-lots.ts'
+import {isSeat,seatLimit} from '../homes/house-lots.ts'
 import {withinReach} from '../fair/play.ts'
 import {rosters,type DressId} from '../pets/pet-looks.ts'
 /** until is the immutable legacy wire claim token (start + offset), NOT an expiry. */
@@ -12,7 +12,6 @@ export type Player=Pick<Pose,'role'|'x'|'y'|'z'|'game'|'hammerOff'|'vehicle'|'tu
 export type Follower={slot:number,x:number,y:number,z:number}
 const claimOffset=12000,tagWindow=4000
 const ids=rosters.map(list=>list.filter(p=>p!=='plaza'))
-const role=(n:number)=>Number.isInteger(n)&&n>=0&&n<4
 export const ownerOf=(slot:number)=>Math.floor(slot/5)
 export function petAt(slot:number):DressId|undefined{
  if(!Number.isInteger(slot)||slot<0||slot>=5*seatLimit())return
@@ -36,7 +35,7 @@ export function validRecall(g:Recall,owner:number){
  if(!isTagReceipt(g))return Object.keys(g).length===2 // legacy-format packet, no recovery authority
  const keys=['kind','slot','carrier','claim','until']
  return Object.keys(g).length===keys.length&&keys.every(k=>Object.hasOwn(g,k))&&
-  !!petAt(g.slot)&&ownerOf(g.slot)===owner&&role(g.carrier)&&g.carrier!==owner&&Number.isSafeInteger(g.claim)&&g.claim>0
+  !!petAt(g.slot)&&ownerOf(g.slot)===owner&&isSeat(g.carrier)&&g.carrier!==owner&&Number.isSafeInteger(g.claim)&&g.claim>0
 }
 type Claim={carrier:Player,owner:Player,game:Dash}
 /** One deterministic duel per participant and slot. Concurrent opposite grabs
@@ -46,7 +45,7 @@ function claims(people:readonly Player[],now:number){
  for(const p of people){
   const g=p.game
   if(g?.kind!=='dash'||!Number.isSafeInteger(g.until)||g.until<=0||g.until>now+claimOffset+1000||
-   p.role===ownerOf(g.slot)||!role(p.role)||!canCarry(p)||!available(g.slot,people))continue
+   p.role===ownerOf(g.slot)||!isSeat(p.role)||!canCarry(p)||!available(g.slot,people))continue
   const owner=people.find(x=>x.role===ownerOf(g.slot))!
   candidates.push({carrier:p,owner,game:g})
  }
@@ -78,14 +77,19 @@ export function tagCarrier(me:Player,people:readonly Player[],now:number):TagRec
  const c=claims(people,now).find(c=>c.owner.role===me.role&&withinReach(me,c.carrier)&&!recovered(c,now))
  if(c)return {kind:'recall',slot:c.game.slot,carrier:c.carrier.role,claim:c.game.until,until:Math.floor(now)+tagWindow}
 }
+/** Beside the pet, or beside its owner while the pet plays close by. */
+const roam=7
+const near=(me:Player,owner:Player,pet:Follower)=>withinReach(me,pet)||
+ withinReach(me,owner)&&Math.abs(pet.y-me.y)<.9&&Math.hypot(pet.x-me.x,pet.z-me.z)<=roam
+/** Boksul first, then whoever is nearest. */
 export function caughtPet(me:Player,people:readonly Player[],pets:readonly Follower[],now:number):Dash|undefined{
  if(me.game||!canCarry(me)||claims(people,now).some(c=>c.owner.role===me.role||c.carrier.role===me.role))return
  let nearest:Follower|undefined,range=Infinity
  for(const pet of pets){
   const {slot}=pet,owner=people.find(p=>p.role===ownerOf(slot))
   if(ownerOf(slot)===me.role||!owner||owner.game?.kind==='recall'&&owner.game.until>now||
-   !withinReach(me,pet)||!available(slot,people)||claims(people,now).some(c=>c.owner.role===owner.role||c.carrier.role===owner.role))continue
-  const d=Math.hypot(pet.x-me.x,pet.z-me.z)
+   !near(me,owner,pet)||!available(slot,people)||claims(people,now).some(c=>c.owner.role===owner.role||c.carrier.role===owner.role))continue
+  const d=Math.hypot(pet.x-me.x,pet.z-me.z)+(slot%5?roam*2:0)
   if(d<range){nearest=pet;range=d}
  }
  if(nearest)return {kind:'dash',slot:nearest.slot,until:Math.floor(now)+claimOffset}
