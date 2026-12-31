@@ -444,7 +444,7 @@ export function workshop(ctx:Host){
    const p=closeFree()
    if(p){
     if(tool==='can'&&p.crop>=0&&stage(p,farmTime())===0&&s.can)return {label:'내 밭 물 주기',run:()=>careFree('water',p)}
-    return {label:'내 밭 돌보기',run:()=>openFree(p)}
+    return p.crop<0?chore(p):{label:'내 밭 돌보기',run:()=>openFree(p)}
    }
    if(tool==='shovel'){
     const spot=digCandidate()
@@ -459,7 +459,7 @@ export function workshop(ctx:Host){
    if(grove)return grove
    if(tool==='axe')return awayTree(Infinity,true)
   }
-  const meadow=tool==='shovel'||tool==='can'?nearGrass():undefined
+  const meadow=tool==='shovel'||tool==='can'?sower.grass()??nearGrass():undefined
   if(meadow)return meadow
   if(tool!=='hammer'&&onIslet(savedIn('home',ctx.player().position)??ctx.player().position))return // the village fields are a long walk away
   const suggestion=fieldShortcut(tool,resourceState(),ctx.player().position,plotCenters,seed,farmTime())

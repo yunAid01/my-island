@@ -31,7 +31,7 @@ const state=async seat=>{
  state.home.plots=state.home.plots.map(()=>({crop:-1,watered:-1,dug:true}))
  state.home.meadow={beds:bedSites.map((_,i)=>i<12?{crop:-1,watered:-1,dug:true}:null),rails:[]}
  if(seat===role)state.home.freePlots=[{region:'home',seed:0,...bed.saved,crop:-1,watered:-1,dug:true}]
- state.spot={zone:'home',seed:0,x:at.x,z:at.z+1.4,yaw:Math.PI}
+ state.tool='shovel';state.spot={zone:'home',seed:0,x:at.x,z:at.z+1.4,yaw:Math.PI}
  assert.ok(validProfile(state,seat%2),'the server accepts the save')
  return {revision:1,state}
 }
@@ -54,7 +54,7 @@ try{
   assert.ok(await box.isVisible(),'still asking')
   assert.deepEqual(await cards(),['당근 3개','호박 2개','벼 1개']);await wait(1200);await shot('choose')
   await p.keyboard.press('Escape');await box.waitFor({state:'detached'});assert.equal(home().freePlots[0].crop,-1)
-  await p.keyboard.press('Space');await box.waitFor();await p.keyboard.press('ArrowRight');await p.keyboard.press('Space')
+  await p.keyboard.press('KeyF');await box.waitFor();await p.keyboard.press('ArrowRight');await p.keyboard.press('Space')
   await until(s=>s.freePlots[0].crop===2&&s.seeds[2]===1,'pumpkin');await wait(2500);await shot('sown')
  }else if(part==='empty'){
   await p.keyboard.press('Space');await box.waitFor();await wait(1500);await shot('choose')
