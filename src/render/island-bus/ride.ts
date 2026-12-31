@@ -75,7 +75,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
     if(b.open()&&b.trip){const p=b.place();if(Math.hypot(x-p.x,z-p.z)<5)return {label:lines[i]!.num+'번 타기 · '+stopName(b.goalName()),run:()=>{if(!b.open())return;before();b.leave();board(i)}}}
    }
    // The nearest driver, wherever on his break he is.
-   const reach=(i:number)=>{const him=crew[i]!.pose,door=bayDoor(i),post=bayDriver(i);return Math.min(Math.hypot(x-him.x,z-him.z)-talkReach+.6,Math.hypot(x-post.x,z-post.z)-talkReach+.7,Math.hypot(x-door.x,z-door.z)-1.3)}
+   const reach=(i:number)=>{const him=crew[i]!.pose,door=bayDoor(i),post=bayDriver(i);return Math.min(crew[i]!.here(now)?Math.hypot(x-him.x,z-him.z)-talkReach+.6:99,Math.hypot(x-post.x,z-post.z)-talkReach+.7,Math.hypot(x-door.x,z-door.z)-1.3)}
    for(const i of lines.map((_,i)=>i).filter(i=>reach(i)<=0).sort((a,b)=>reach(a)-reach(b))){
     const {num,base}=lines[i]!
     if(!buses[i]!.home())return {label:num+'번은 운행 중',run:()=>say('조금만 기다려 줘, 금방 돌아올게!')}
@@ -118,12 +118,13 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
     for(const bus of [...riding.map(where),...buses.flatMap(b=>b.trip?[b.place()]:[])]){const to=stepFrom(bus,p,(x,z)=>ground(x,z)!==null);if(to)p.set(to.x,ground(to.x,to.z)!,to.z)}
    }
    // Nobody drives off while somebody is in the door.
-   buses.forEach((b,i)=>{if(i===on&&entering||crew[i]!.busy(t)||pass.busy()&&(b.trip?.v??0)<.1)b.hold()})
-   const others=crowd().map(a=>a.root),clock=railClock()??t,wave=(at:{x:number,z:number})=>Math.hypot(p.x-at.x,p.z-at.z)<9?1:0
+   buses.forEach((b,i)=>{if(i===on&&entering||crew[i]!.busy(t)||crew.some(c=>c.line!==i&&c.before(t)===i)||pass.busy()&&(b.trip?.v??0)<.1)b.hold()})
+   const others=crowd().map(a=>a.root),clock=railClock()??t,people=[p,...others.filter(o=>o.visible).map(o=>o.position)],
+    clear=(k:number)=>buses[k]!.home()&&!riding.some(f=>f.course.line===k&&f.d<6),gone=(b:LineBus)=>!b.trip&&riding.some(f=>f.course.line===b.line)
+   buses.forEach((b,i)=>{const at=b.place();if(!gone(b)&&Math.hypot(at.x-eye.x,at.z-eye.z)<60)crew[i]!.tick(at,!!b.trip,people,clock,t,clear,choice.open())});crew.gather(clock,t,dt)
    buses.forEach((b,i)=>{
-    const at=b.place(),away=!b.trip&&riding.some(f=>f.course.line===i),{pose}=crew[i]!
-    if(Math.hypot(at.x-eye.x,at.z-eye.z)<60)crew[i]!.tick(at,!!b.trip,[p,...others.filter(o=>o.visible).map(o=>o.position)].reduce((a,q)=>Math.hypot(q.x-at.x,q.z-at.z)<Math.hypot(a.x-at.x,a.z-at.z)?q:a),clock,t)
-    fleet.draw(i,away?undefined:{line:i,at,metres:b.trip?.d??0,speed:b.trip?.v??0,push:b.push,driver:pose,wave:pose.act?0:wave(pose),doors:wantedDoors(at,b.trip?.v??0,[...ours.map(o=>o.a.root),...pets.all()].filter(pass.going),others,crew[i]!.busy(t)?pose:undefined)},t,dt,eye)
+    const at=b.place(),{pose}=crew[i]!
+    fleet.draw(i,gone(b)?undefined:{line:i,at,metres:b.trip?.d??0,speed:b.trip?.v??0,push:b.push,driver:pose,wave:pose.wave,doors:wantedDoors(at,b.trip?.v??0,[...ours.map(o=>o.a.root),...pets.all()].filter(pass.going),others,crew[i]!.busy(t)?pose:undefined)},t,dt,eye)
    })
    // Friends driven elsewhere have a bus of their own, one for each company.
    const apart:Look[]=[]
