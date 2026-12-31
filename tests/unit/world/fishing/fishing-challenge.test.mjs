@@ -22,6 +22,13 @@ test('misses spend hearts, including repeat hits without leaving a timing spot',
  for(let left=c.snapshot(t).hearts;left>1;left--)assert.equal(c.hit(t),'miss')
  assert.equal(c.hit(t),'lost');assert.equal(c.snapshot(t).hearts,0);assert.equal(c.hit(t+.003),'idle')
 })
+test('every fish gives three lives and gets away on the third mistake',()=>{
+ for(const [rare,legend] of [[false,false],[true,false],[true,true]]){
+  const c=new FishingChallenge(0,rare,.3,0,0,.5,0,0,legend)
+  assert.equal(c.snapshot(0).hearts,3)
+  assert.deepEqual([c.hit(0),c.snapshot(0).hearts,c.hit(0),c.snapshot(0).hearts,c.hit(0),c.snapshot(0).status],['miss',2,'miss',1,'lost','lost'])
+ }
+})
 test('rare fish moves faster, timing is narrower, stamina is higher; rods help timing',()=>{
  const normal=new FishingChallenge(0,false),rare=new FishingChallenge(0,true),rod=new FishingChallenge(0,true,0,.54)
  assert.ok(rare.snapshot(.5).position>normal.snapshot(.5).position)
@@ -76,7 +83,7 @@ test('every deterministic schedule is beatable with accurate timing before timeo
    if(c.snapshot(t).ready)c.hit(t)
   }
   assert.equal(c.snapshot(18).status,'won',`${rare}/${seed}`)
-  assert.equal(c.snapshot(18).hearts,2)
+  assert.equal(c.snapshot(18).hearts,3)
  }
 })
 
@@ -87,17 +94,17 @@ test('the middle of a spot is a critical pull worth twice as much',()=>{
  const edge=new FishingChallenge(0,false,0),t=readyAt(edge)
  assert.equal(edge.snapshot(t).perfect,false)
 })
-test('a heart spot restores a spent chance but never stacks beyond two',()=>{
+test('a heart spot restores a spent chance but never stacks beyond three',()=>{
  let restored=0
  for(let roll=0;roll<1;roll+=.02){
-  const c=new FishingChallenge(0,false,roll);let hearts=2;assert.equal(c.hit(0),'miss');hearts--
+  const c=new FishingChallenge(0,false,roll);let hearts=3;assert.equal(c.hit(0),'miss');hearts--
   for(let t=0;t<18;t+=.01){
    const s=c.snapshot(t)
    if(s.status!=='playing')break
    if(!s.special||s.stamina<3)continue
-   assert.equal(c.hit(t),'gold');restored+=Number(hearts<2);hearts=Math.min(2,hearts+1);assert.equal(c.snapshot(t).hearts,hearts)
+   assert.equal(c.hit(t),'gold');restored+=Number(hearts<3);hearts=Math.min(3,hearts+1);assert.equal(c.snapshot(t).hearts,hearts)
   }
-  assert.ok(hearts<=2)
+  assert.ok(hearts<=3)
  }
  assert.ok(restored>0,'a spent heart can be restored')
 })
@@ -140,4 +147,4 @@ test('each sweep floats up a different handful of the eighteen spots, clear of e
  const used=new Set();for(let seed=0;seed<1;seed+=.1)for(let k=0;k<4;k++)for(const i of new FishingChallenge(0,false,seed).sweep(k).lit)used.add(i)
  assert.equal(used.size,18)
 })
-
+
