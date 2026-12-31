@@ -3,12 +3,16 @@ import {ridePose,type RideId} from './rides.ts'
 // Floors and seats that players built. The home islands' building room fills
 // this in; walking, fishing and sitting only read it, so the server and the
 // first download know nothing of buildings.
-export type BuiltSeat={x:number,z:number,y:number,yaw:number,floor:number,label:string,built:true,swing?:0|1,view?:1|-1,
+export type BuiltSeat={x:number,z:number,y:number,yaw:number,floor:number,label:string,built:true,swing?:0|1,view?:1|-1,lawn?:true,
  // A moving seat: the ride's middle and heading, and which of its places this is.
  ride?:{id:RideId,i:number,x:number,z:number,yaw:number}}
 export type BuiltFloors=(x:number,z:number)=>number|undefined
-let floors:BuiltFloors|undefined,seats:readonly BuiltSeat[]=[]
-export function layPlaces(f:BuiltFloors|undefined,s:readonly BuiltSeat[]){floors=f;seats=s}
+let floors:BuiltFloors|undefined,seats:readonly BuiltSeat[]=[],placed:readonly BuiltSeat[]=[]
+const loose=new Map<string,readonly BuiltSeat[]>()
+const gather=()=>{seats=[...placed,...[...loose.values()].flat()]}
+export function layPlaces(f:BuiltFloors|undefined,s:readonly BuiltSeat[]){floors=f;placed=s;gather()}
+// Benches of the older tables, set down in the village or on the yard squares.
+export function layLoose(from:string,s:readonly BuiltSeat[]){if(s.length||loose.get(from)?.length){loose.set(from,s);gather()}}
 export const builtFloor:BuiltFloors=(x,z)=>floors?.(x,z)
 export const builtSeats=()=>seats
 // Where a seat is this moment: feet, heading and lean.
@@ -23,6 +27,8 @@ type Spot={x:number,y?:number,z:number}
 export function builtSeatAt(p:Spot,seconds=0):BuiltSeat|undefined{
  const fixed=seats.find(s=>{
   if(s.ride)return false
+  // Anyone may walk over the lawn; sitting there is being exactly on the spot.
+  if(s.lawn)return Math.hypot(p.x-s.x,p.z-s.z)<.04&&(p.y===undefined||Math.abs(p.y-s.y)<.1)
   const dx=p.x-s.x,dz=p.z-s.z,c=Math.cos(s.yaw),n=Math.sin(s.yaw)
   return Math.abs(dx*c-dz*n)<.3&&Math.abs(dx*n+dz*c)<(s.swing===undefined?.3:1.15)&&(p.y===undefined||Math.abs(p.y-s.y)<.8)
  })
