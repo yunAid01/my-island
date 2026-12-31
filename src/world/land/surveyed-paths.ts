@@ -17,7 +17,8 @@ export function surveyPaths<T>(work:()=>T){
 /** `kind` tells apart searches that treat the same two ends by different rules. */
 export function lane(id:string,seed:number,kind:string,a:Point,b:Point,...how:Parameters<typeof route> extends [Point,Point,...infer Rest]?Rest:never){
  const key=name(id,seed,a,b,kind),known=notes?undefined:islandLegs[key]
- if(known)return known.map(([x,z])=>({x,z}))
+ // The last step is the goal itself, as the search returns it: lanes are joined by their points.
+ if(known)return known.map(([x,z],i)=>i===known.length-1?b:{x,z})
  const way=route(a,b,...how)
  notes?.set(key,way)
  return way

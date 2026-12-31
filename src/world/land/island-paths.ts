@@ -22,8 +22,8 @@ function nearest(a:Point,b:Point,p:Point){
  const t=((p.x-a.x)*u+(p.z-a.z)*v)/(u*u+v*v||1)
  return t<=0?a:t>=1?b:{x:a.x+u*t,z:a.z+v*t}
 }
+export {plan as planAnew}
 const cached=new Map<string,ReturnType<typeof plan>>()
-export const planAnew=(id:IslandId,seed:number)=>{plan(id,seed)}
 export function islandPaths(id:IslandId,seed:number){
  const key=id+'/'+seed
  if(!cached.has(key))cached.set(key,plan(id,seed))
@@ -42,8 +42,7 @@ function plan(id:IslandId,seed:number){
   {...forge,w:2.35,d:1.55},{...sites.house,w:2.25,d:1.75},{...sites.plot,w:1.45,d:1.25},
   {...sites.arena,w:3.85,d:1.85},{...site,w:5.65,d:4.15}
  ]
- // Keep a margin along cliff faces. Cache the search samples in a small
- // lattice so probing the same cell in eight directions stays inexpensive.
+ // Keep a margin along cliff faces, and remember every cell that was probed.
  // A path that clips the very corner where a hanging bridge meets
  // a scalloped island rim can skip a narrow strip of air between samples.
  // Keep its centreline inside either the bridge or the terrace by 40 cm.
