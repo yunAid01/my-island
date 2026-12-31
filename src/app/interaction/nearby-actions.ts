@@ -19,7 +19,7 @@ import {isWeapon,type Tool} from '../../world/forge/equipment.ts'
 import type {Region} from '../../world/land/terrain.ts'
 import type {workshop} from '../../render/workshop/workshop.ts'
 import type {fishing} from '../../render/fishing/angling/fishing.ts'
-import type {retreatPanel} from '../../render/travel/retreat-panel.ts'
+import type {Retreats} from '../../render/travel/retreat-late.ts'
 import type {yardVisitors} from '../../render/homes/yard-visitors.ts'
 import type {autoWalk} from '../../render/hud/autowalk.ts'
 import type {garage} from '../../render/vehicles/garage.ts'
@@ -38,7 +38,7 @@ import type {InteractionAction} from '../input/island-keyboard.ts'
 type Context={
  tubes:Pick<ReturnType<typeof tubePets>,'nearby'>,
  aquariums:{nearby:(x:number,z:number)=>InteractionAction|undefined},
- studio:ReturnType<typeof workshop>,angler:ReturnType<typeof fishing>,away:ReturnType<typeof retreatPanel>,
+ studio:ReturnType<typeof workshop>,angler:ReturnType<typeof fishing>,away:Retreats,
  school:ReturnType<typeof yardVisitors>,walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
  daycare:ReturnType<typeof nursery>,fun:ReturnType<typeof playMenu>,flume:ReturnType<typeof waterparkRide>,
  mailbox:ReturnType<typeof mailWalk>,street:ReturnType<typeof highStreet>,
