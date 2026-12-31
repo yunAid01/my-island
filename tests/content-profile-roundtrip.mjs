@@ -10,7 +10,7 @@ export async function checkContentProfile({getToken,request,state}){
  const {data:prior}=await request(a)
  assert.deepEqual(prior.state,state)
  const fishBook=Object.fromEntries(fish.map(({name})=>[name,{count:1,total:2,best:70,donated:true}]))
- assert.equal(Object.keys(fishBook).length,302)
+ assert.equal(Object.keys(fishBook).length,482)
  const owned=[0,...Array.from({length:24},(_,i)=>130+i)]
  const home={...prior.state.home,build:'00WWWW00',decor:[['bench',176,2,1]],isles:{'fish.carp':3,'done.roll-call':20817}}
  const next={...prior.state,home,fish:fishBook,wardrobe:{owned,wearing:153}}

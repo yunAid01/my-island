@@ -26,7 +26,7 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark all new buildings and railway and stop at reachable doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,34)
+ assert.equal(guides.length,35)
  const front=guides.find(g=>g.key==='frontPort');assert.equal(front.label,'리스항구');assert.notEqual(walkingGround('home',0,front.goal.x,front.goal.z),null)
  const mileage=guides.find(g=>g.key==='mileageShop')
  assert.deepEqual(mileage.marker,mileageShopSite);assert.deepEqual(mileage.goal,mileageShopDoor)

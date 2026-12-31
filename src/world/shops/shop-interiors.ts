@@ -4,22 +4,15 @@ import {furnishings} from '../furniture/furniture.ts'
 import {vehicles} from '../vehicles/garage.ts'
 import {watercraft} from '../boats/watercraft.js'
 import {price} from '../plaza/high-street.ts'
+import {hammerShop} from './hammer-shop.ts'
 import type {TownKey} from '../plaza/new-town.ts'
+import {bar,stand,type Interior,type Stand} from './shop-stand.ts'
 import {saunaRoom} from '../bathhouse/room.ts'
 import {harbourHall} from '../homestead/harbour-hall.ts'
 import {aquariumHall} from '../harbor-town/aquarium-hall.ts'
 import {gardenRoom,insectRoom} from '../plaza/plaza-gardens.ts'
 
-// Every shop is a room you walk into. x runs along the back wall, z towards
-// the open front where you come in. A stand is something solid; one with a
-// label can be used from beside it, and `keeper` opens the shop's whole list.
-export type Stand={id:string,label?:string,cost?:number,x:number,z:number,w:number,d:number}
-export type Interior={name:string,keeper:string,x:number,z:number,stands:readonly Stand[]}
-const stand=(id:string,label:string|undefined,x:number,z:number,w:number,d:number,cost?:number):Stand=>({id,x,z,w,d,...(label?{label}:{}),...(cost===undefined?{}:{cost})})
-
-// A counter and the floor behind it, back to the wall, belong to the keeper.
-const bar=(id:string,label:string,x:number,front:number,back:number,w:number,cost?:number)=>stand(id,label,x,(front+back)/2,w,(front-back)/2,cost)
-
+export type {Interior,Stand}
 const pieces:readonly (readonly [number,number,number])[]=[
  [12,-6.2,-4.3],[11,-4.0,-4.35],[18,2.6,-4.45],[4,4.8,-4.3],[2,6.8,-4.2],
  [8,-5.8,0],[0,-2.85,-1.5],[5,-2.75,1.75],[3,1.95,-1.5],[1,6.6,3.0],
@@ -80,7 +73,7 @@ export const interiors={
   bar('keeper','우직이에게 광물 팔기',0,-1.6,-3.9,1.25),
   ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
   stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
- harbour:harbourHall,
+ hammers:hammerShop,harbour:harbourHall,
  aquarium:aquariumHall,
  sauna:saunaRoom,garden:gardenRoom,insectarium:insectRoom,
  mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(

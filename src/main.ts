@@ -48,7 +48,7 @@ import { haircuts } from './render/people/hair-cut.ts'
 import { lookOf } from './world/wardrobe/hair.ts'
 import { presentHunt } from './app/present-hunt.ts';import { askPresents } from './app/present-post.ts'
 import { garageBlocked } from './world/vehicles/village-garage.ts'
-import { townBlocked } from './world/plaza/new-town.ts';import { busBlocked } from './world/island-bus/stand.ts'
+import { townBlocked } from './world/plaza/new-town.ts';import {heldHammer} from './world/monsters/hammer-kinds.ts';import { busBlocked } from './world/island-bus/stand.ts'
 import { petSkills } from './render/pets/pet-skills.ts'
 import { advanceSnack,type Snack } from './world/plaza/snack.ts'
 import { tastingFocus } from './render/plaza/snack-motion.ts'
@@ -252,11 +252,11 @@ const garden=profile&&token?sharedGarden(profile,token):null;const resources=res
 const studio=workshop({forest:tour.forest,profile,garden,resources,home,woods,wire:live,localTransport:localDraft,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,timedUpgrade:i=>content?.requestHouse(i),upgradeRemaining:i=>content?.houseRemaining(i),
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z),tilled:tour.tilled,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
-const petHome=laterRoom(()=>import('./render/pet-home/index.ts').then(m=>m.petLife({home,world:worldId,live,active:()=>active,companions,freedom,packet:seat=>({...companions.packet(seat),...school.packet(seat)}),ground:(x,z)=>walkingGround('home',0,x,z),taken:(x,z)=>ownHome(x,z)||!!parking?.blocked(x,z)||studio.yard.blocked(x,z),people:()=>visitors?.ordered??players,me:()=>players[active].root,beds:(x,z)=>!!studio.state().freePlots?.some(q=>q.region==='home'&&(p=>Math.hypot(p.x-x,p.z-z)<1)(toWorld(q.x,q.z))),reset,notice})),()=>{})
+const petHome=laterRoom(()=>import('./render/pet-home/index.ts').then(m=>m.petLife({home,world:worldId,live,active:()=>active,companions,freedom,packet:seat=>({...companions.packet(seat),...school.packet(seat)}),ground:(x,z)=>walkingGround('home',0,x,z),taken:(x,z)=>ownHome(x,z)||!!parking?.blocked(x,z)||studio.yard.blocked(x,z),placed:role=>studio.yard.petHouse(role),people:()=>visitors?.ordered??players,me:()=>players[active].root,beds:(x,z)=>!!studio.state().freePlots?.some(q=>q.region==='home'&&(p=>Math.hypot(p.x-x,p.z-z)<1)(toWorld(q.x,q.z))),reset,notice})),()=>{})
 const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||townBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)||busBlocked(x,z)
 let parking:ReturnType<typeof personalParking>|undefined
 const ownHome=(x:number,z:number)=>!!content?.blocked(x,z)||studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z),fixedHome=(x:number,z:number)=>ownHome(x,z)||!!petHome.ready()?.blocked(x,z)||!!parking?.blocked(x,z),homeBlocked=(x:number,z:number)=>fixedHome(x,z)||studio.yard.blocked(x,z)
-studio.yard.link({obstacles:fixedHome,live})
+studio.yard.link({obstacles:fixedHome,live,petSpot:role=>petHome.ready()?.spot(role)})
 function scenery(x:number,z:number){
  const id=tour.trip.where(),seed=tour.trip.seed(),home=id==='home',key=id+'/'+seed
  if(villageKey!==key){villageKey=key;homes=settle(id,seed).residents}
@@ -351,7 +351,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)presents.w
 const barrels=giftBarrels({scene:home,token,live:!!live,profile,seat:mailRole,names:worldNames,studio,angler,reset,notice});companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
 gearShop=walkInShops(scene,reset,{
  exchange:item=>newTown.ready()?.desk.exchange(item),pets:item=>newTown.ready()?.desk.pets(item),
- harbour:item=>harbourDesk(item),mineshop:item=>newTown.ready()?.desk.mineshop(item),mine:item=>newTown.ready()?.desk.mine(item),aquarium:item=>newTown.ready()?.desk.aquarium(item),garden:item=>newTown.ready()?.desk.garden(item),insectarium:item=>newTown.ready()?.desk.insectarium(item),sauna:item=>newTown.ready()?.desk.sauna(item),
+ harbour:item=>harbourDesk(item),mineshop:item=>newTown.ready()?.desk.mineshop(item),hammers:item=>newTown.ready()?.desk.hammers(item),mine:item=>newTown.ready()?.desk.mine(item),aquarium:item=>newTown.ready()?.desk.aquarium(item),garden:item=>newTown.ready()?.desk.garden(item),insectarium:item=>newTown.ready()?.desk.insectarium(item),sauna:item=>newTown.ready()?.desk.sauna(item),
  fishing:kiosk.showFishing,supplies:kiosk.show,market:angler.openMarket,flowers:()=>studio.markets.show('flowers'),boats:boats.show,
  cafe:item=>item==='tea'||item==='cookie'?street.serve(item):street.open(0),
  furniture:item=>street.open(1,Number(item)||0),
@@ -397,7 +397,7 @@ const takeTrain=()=>{if(tour.chart.opened())el('fold').click();if(tour.visible()
 tour.chart.addPark(takeTrain)
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
  ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside()&&!rides.open()&&!studio.decor.open(),reset,notice,!!live,()=>tour.trip.where()==='home',walks.stage,()=>walk(barbecueSpot.x,barbecueSpot.z,picnic),takeTrain,i=>{const {door}=shops[i];walk(door.x,door.z,()=>enterShop(shops[i].id))})
-const hammer=hammerControls({hidden:r=>games.hidden(r),players,fun,active:()=>active,now:()=>clock.elapsedTime,button:el('toyHammer'),notice,
+const hammer=hammerControls({hidden:r=>games.hidden(r),players,fun,active:()=>active,now:()=>clock.elapsedTime,button:el('toyHammer'),notice,kind:()=>heldHammer(studio.state()),
  get:live?.get,zone:tour.trip.where,seed:tour.trip.seed,riding:rides.current,
  blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
 const games=islandGames({actors:visitors?.ordered??players,companions,extraFollowers,school,fun,active:()=>seatRole(active),

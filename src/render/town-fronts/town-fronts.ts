@@ -10,6 +10,7 @@ import {litGlass} from '../parts/window-glow.ts'
 import {wallSign} from '../shops/shop-room.ts'
 import {aquariumFront} from '../harbor-town/aquarium-front.ts'
 import {turned,snow,coin,gold,windowFrame,wood,glass,dark,pickHead,disc} from './parts.ts'
+import {hammerFront} from '../hammer-shop/front.ts'
 import {mine} from './mine.ts'
 import {exchangeWings} from './exchange-wings.ts'
 import {exchangeRear} from './exchange-rear.ts'
@@ -125,7 +126,7 @@ function mineshop(g:T.Group){
  glass(g,.82,1.55,1.12,.96,.84);const lamp=shape(g,disc,0xffcb55,-1.72,2.16,1.62,.085,.2,.085);litGlass(lamp,0xffcb55,.12,1.3)
  wallSign(g,'곡괭이 상회',1.9,.44,.55,2.42,2.14,['#e9c48c','#7b4a33','#4b3029'])
 }
-const builders:Record<TownKey,(g:T.Group)=>void>={exchange,pets,mineshop,mine,aquarium:aquariumFront,garden:glasshouse,insectarium:ladybirdHouse,sauna:bathFront}
+const builders:Record<TownKey,(g:T.Group)=>void>={exchange,pets,mineshop,mine,aquarium:aquariumFront,garden:glasshouse,insectarium:ladybirdHouse,hammers:hammerFront,sauna:bathFront}
 export function townFront(home:T.Object3D,key:TownKey){
  const s=town[key],root=group(home,s.x/span,(ground('home',0,s.x,s.z+s.d+.4)??0)/rise,s.z/span)
  root.scale.set(1/span,1/rise,1/span);root.name='town-'+key

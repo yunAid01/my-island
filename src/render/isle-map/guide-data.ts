@@ -30,7 +30,7 @@ import {mileageShopSite,mileageShopDoor} from '../../world/shops/mileage-shop.ts
 import {officeSite} from '../../world/build/office.ts'
 import {town,townDoor} from '../../world/plaza/new-town.ts'
 const places={
- exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},garden:{label:town.garden.name,ink:'#2f7a62'},insectarium:{label:town.insectarium.name,ink:'#b8452f'},sauna:{label:'온천 찜질방',ink:'#34507f'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
+ exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},garden:{label:town.garden.name,ink:'#2f7a62'},insectarium:{label:town.insectarium.name,ink:'#b8452f'},sauna:{label:'온천 찜질방',ink:'#34507f'},hammers:{label:'망치 가게',ink:'#c23c46'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?hillPort:hillPort+'(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  frontPort:{label:frontPort,ink:'#2a6f9a'},
  stage:{label:'공연장',ink:'#b63263'},
@@ -84,7 +84,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'mileageShop',...places.mileageShop,marker:mileageShopSite,goal:mileageShopDoor},
   {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},
   {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
-  ...(['pets','exchange','mine','mineshop','aquarium','garden','insectarium','sauna'] as const).map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),
+  ...(['pets','exchange','mine','mineshop','hammers','aquarium','garden','insectarium','sauna'] as const).map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),
   {key:'nursery',...places.nursery,marker:yardCenter,goal:yardSpot},
   {key:'garage',...places.garage,marker:garageCenter,goal:garageSpot},
   {key:'botta',...places.botta,marker:bottaCenter,goal:bottaSpot},

@@ -4,6 +4,8 @@ import {rareChance} from '../gear/bait.ts'
 import {habitatFish,habitatFishAvailable,type FishContext} from './fish-diversity.js'
 import {lavaFish,lavaFishSpec} from './lava-fish.ts'
 import {extraFish} from './fish-expansion.js'
+import {baitFish} from './bait-fish.js'
+import {lured} from '../gear/isle-bait.ts'
 import {rodSpec,rodRareBonus,type Rod} from '../gear/fishing-rods.ts'
 const stock={
  home:['귤빛돔','달점농어','버들붕어','모래망둑','청보리송사리','달무리메기','조약돌복','수국금붕어','노을숭어','소라볼락','진주고래치','별사탕비단잉어'],
@@ -22,12 +24,15 @@ const legacyFish=ids.flatMap((region,i)=>{
  return list.map((name,j)=>({region,name,period:j>=10?'rare':j%2?'night':'day',
   color:colors[(j+i*5)%12]!,size:14+(7*i+13*j)%47+(j>=10?32:0)}))
 })
-export const fish=[...legacyFish,...extraFish.map(f=>({region:f.region as Region,name:String(f.name),period:String(f.period),color:Number(f.color),size:Number(f.size)})),...lavaFish.map(({region,name,period,color,size})=>({region,name,period,color,size}))]
+export const fish=[...legacyFish,...extraFish.map(f=>({region:f.region as Region,name:String(f.name),period:String(f.period),color:Number(f.color),size:Number(f.size)})),...[...lavaFish,...baitFish].map(({region,name,period,color,size})=>({region,name,period:String(period),color,size}))]
 export type FishingWater='sea'|'lake'|'pool'|'deep'|'net'|'any'|'lava'
 const rodCost=(id:Rod)=>rodSpec(id).cost
 const extraByName=new Map(extraFish.map(f=>[f.name,f]))
 const habitatByName=new Map(habitatFish.map(f=>[f.name,f]))
 export const habitatSpec=(name:string)=>habitatByName.get(name)
+const baitByName=new Map(baitFish.map(f=>[f.name,f.bait]))
+/** The island bait this fish insists on, if any. */
+export const baitFor=(name:string)=>baitByName.get(name)
 export const isLavaFish=(name:string)=>!!lavaFishSpec(name)
 export function fishRequirement(name:string){
  if(isLavaFish(name))return {rod:'lava' as const,habitat:'lava' as const}
@@ -39,6 +44,7 @@ export function fishRequirement(name:string){
 }
 export function canCatch(name:string,rod:Rod,water:FishingWater){
  if(isLavaFish(name))return rod==='lava'&&water==='lava'
+ if(baitByName.has(name))return false // only chooseLured brings these up
  if(water==='lava'||rod==='lava')return false
  const physical=habitatSpec(name)
  if(physical&&water!=='any'&&water!==physical.water)return false
@@ -60,6 +66,11 @@ export function choose(id:Region,hour:number,roll:number,bait=0,rod:Rod='basic',
  })
  const u=period==='rare'?roll/chance:(roll-chance)/(1-chance)
  return pool[Math.min(pool.length-1,Math.floor(u*pool.length))]!
+}
+/** A cast with an island bait: usually one of its own fish, otherwise what a worm would catch. */
+export function chooseLured(bait:string,id:Region,hour:number,roll:number,rod:Rod='basic',water:FishingWater='any',context?:FishContext,localRareBonus=0){
+ const {name,rest}=lured(bait,hour,roll,rod)
+ return name?fish.find(f=>f.name===name)!:choose(id,hour,rest,0,rod,water,context,localRareBonus)
 }
 export function donate(book:Journal,name:string){
  if(book[name]?.donated||!release(book,name))return false
