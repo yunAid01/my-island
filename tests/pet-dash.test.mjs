@@ -84,3 +84,10 @@ test('comic scoop requires an idle real net and still publishes barehand carry o
  assert.equal(readPose({...me,game},1),null)
  assert.deepEqual(readPose({...me,tool:undefined,game},1)?.game,game)
 })
+test('beside the friend is enough while the pets play close by, and Boksul comes first',()=>{
+ const me=pose(0),owner=pose(1,2),wawa={slot:6,x:.3,y:0,z:0},far={slot:5,x:5,y:0,z:0}
+ assert.equal(caughtPet(me,[me,owner],[wawa,far],now).slot,5)
+ assert.equal(caughtPet(me,[me,owner],[wawa],now).slot,6)
+ assert.equal(caughtPet(me,[me,owner],[{...far,x:9}],now),undefined,'strayed too far')
+ assert.equal(caughtPet(me,[me,{...owner,x:3}],[far],now),undefined,'neither within reach')
+})
