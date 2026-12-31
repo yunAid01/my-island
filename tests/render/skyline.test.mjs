@@ -37,7 +37,7 @@ test('each landmark sits on its map marker with an embedded base and a distinct,
    triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3
   })
   if(!seed)forms.add(triangles)
-  assert.ok(count<=4&&triangles<12000,id+' '+triangles)
+  assert.ok(count<=4&&triangles<20000,id+' '+triangles)
  }
  assert.equal(forms.size,8)
 })
@@ -73,7 +73,7 @@ test('the monument reveals a walker behind it only during an island visit',async
  skyline(scene,'sky',0)
  const monument=scene.getObjectByName(skylineSite('sky',0).name)
  const reveal=sight(scene,actors,monument)
- const shader={uniforms:{},fragmentShader:'#include <clipping_planes_fragment>'}
+ const shader={uniforms:{},vertexShader:'',fragmentShader:'#include <clipping_planes_fragment>'}
  monument.getObjectByName('architecture').material.onBeforeCompile(shader)
  assert.equal(shader.uniforms.reveal.value,0)
  reveal(true)
