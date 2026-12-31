@@ -76,7 +76,7 @@ export function friend(scene:T.Scene,park:boolean){
   head.scale.setScalar(1)
   for(const limb of limbs)limb.neutral()
  }
- const held=carriedTools(arms[0]!),sampleCast=castAction(),fitArms=relaxedArmFit(arms)
+ const held=carriedTools(arms[0]!,arms[1]),sampleCast=castAction(),fitArms=relaxedArmFit(arms)
  let tasting:ReturnType<typeof snackMotion>|undefined
  function prepareRide(t:number){
   tasting?.hide()
@@ -117,7 +117,7 @@ export function friend(scene:T.Scene,park:boolean){
   casting=!!packet
   if(!packet)return
   held.hide();fitArms(false)
-  const a=sampleCast(packet.phase,packet.seconds+elapsed,packet.net)
+  const a=sampleCast(packet.phase,packet.seconds+elapsed,packet.net&&(packet.insect===undefined?'scoop':'bug'),packet.level-root.position.y,packet.distance)
   body.position.copy(a.body.position)
   body.quaternion.copy(a.body.quaternion)
   head.position.y=1.39
@@ -214,6 +214,7 @@ export function friend(scene:T.Scene,park:boolean){
    arm.rotation.x=s*swing*(.52+.21*run)-lean
    arm.rotation.z=wave&&i?2.09+.31*Math.sin(t*16):s*((tapered?.18:.225)+.045*run+.012*breath)
   })
-  held.update(tool,t,swing,relic,gear,rank);fitArms(!tool,tapered);impact.pose?.(root,{body,head,arms,legs,limbs})
+  if(tool==='net'&&!wave){body.rotation.y-=.42;head.rotation.y+=.36}
+  held.update(tool,t,swing,relic,gear,rank,wave);fitArms(!tool,tapered);impact.pose?.(root,{body,head,arms,legs,limbs})
  }}
 }

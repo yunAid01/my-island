@@ -68,4 +68,3 @@ export function rimGeometry(i:number){
  }
  return g
 }
-export function netRim(i:number){const mesh=atelierMesh('rim');mesh.geometry=rimGeometry(i);return mesh}

@@ -60,6 +60,7 @@ impact.sway=drift=>{
  return k||age<shove.hold?{...drift,x:drift.x+shove.x*k,z:drift.z+shove.z*k,hold:age<shove.hold}:drift
 }
 impact.pose=(root,body)=>{
+ impact.settle?.(root)
  // An island page runs its own hearts and leaves word on the figure.
  const {woozy,flinched,cue}=root.userData as {woozy?:boolean,flinched?:number,cue?:Parameters<typeof strikeSound>[0]}
  if(flinched){ouch(root,flinched>0?'stagger':'stumble');delete root.userData.flinched}

@@ -3,7 +3,7 @@ import {starterGear,type Gear} from '../../../world/fishing/gear/fishing-gear.ts
 import {rodBlank} from '../gear/rod-blank.ts'
 import {trophy} from '../../shops/trophy.ts'
 import {castAction} from './cast-action.ts'
-import {scoopNet} from './cast-net.ts'
+import {castNets} from './cast-net.ts'
 import {bugModel} from '../../wildlife/insect-model.ts'
 import * as T from 'three'
 import {group,oval} from '../../pets/toys.ts'
@@ -29,7 +29,7 @@ export function angling(scene:T.Scene){
   }
  }
  const wearGrip=wear(grip,gripModel),wearReel=wear(grip,reelModel)
- const scoop=scoopNet(root),sample=castAction()
+ const nets=castNets(root),sample=castAction()
  const float=group(root)
  float.name='cast-float'
  const lure=group(float,0,-.34,0)
@@ -88,7 +88,7 @@ export function angling(scene:T.Scene){
  const thread=new T.Color()
  function equip(gear:Gear){
   wearGrip(gear.rod);wearReel(gear.reel);wearFloat(gear.float);wearBait(gear.bait)
-  scoop.tint(gear.net)
+  nets.tint(gear.net)
   const line=lineLooks[gear.line]!
   blank.restyle(rodLooks[gear.rod]!,line,lineOutlet(gear.reel));lineWidth=line.width
   for(let i=0;i<cord;i++)rig.setColorAt(count+i,thread.setHex(line.colors[i%line.colors.length]!))
@@ -103,7 +103,8 @@ export function angling(scene:T.Scene){
   root.position.copy(actor.position)
   root.quaternion.copy(actor.quaternion)
   const t=Math.max(0,seconds),water=waterY-root.position.y
-  const frame=sample(phase,t,net)
+  const kind=net?insect===undefined?'scoop':'bug':undefined
+  const frame=sample(phase,t,kind,water,distance)
   const {flight,bite,pitch,yaw,spring,pull,tug,hand}=frame
   const landed=phase==='caught',miss=phase==='miss'
   const reel=landed||miss?ease((t-.056)/.723):0
@@ -117,8 +118,7 @@ export function angling(scene:T.Scene){
   float.visible=!net&&!landed
   // The bait hangs under the float until something takes it.
   lure.visible=phase==='cast'||phase==='wait'
-  scoop.handle.visible=net&&t<.815
-  const hoop=net?scoop.swing(frame,t,water,distance):undefined
+  const hoop=nets.swing(kind,frame,t,water,distance)
   const hook=float.position
   const bobTime=phase==='cast'?t-.7:t
   hook.copy(wetPoint)

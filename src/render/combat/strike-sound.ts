@@ -19,10 +19,10 @@ function knock(ctx:AudioContext,type:OscillatorType,from:number,to:number,loud:n
 }
 export type Cue='swish'|'sword'|'spear'|'fall'|'hurt'|'coin'
 /** Air for the swing, a soft thump for the bite and a pop when somebody is out. */
-export function strikeSound(cue:Cue,heavy=false){
+export function strikeSound(cue:Cue,heavy=false,again=false){
  const ctx=effectContext();if(!ctx)return
  try{
-  if(cue==='swish')return breath(ctx,heavy?520:900,heavy?1900:3200,.05,.16,1.1)
+  if(cue==='swish')return breath(ctx,(heavy?520:900)*(again?1.25:1),(heavy?1900:3200)*(again?1.2:1),again?.036:.05,again?.13:.16,1.1)
   if(cue==='fall'){knock(ctx,'triangle',340,920,.07,.2);return breath(ctx,1800,500,.05,.2,.8)}
   if(cue==='coin'){knock(ctx,'triangle',1180,1190,.05,.09);return knock(ctx,'triangle',1760,1780,.045,.24)}
   if(cue==='hurt'){knock(ctx,'triangle',300,120,.1,.2);return breath(ctx,900,240,.07,.13,.7)}
