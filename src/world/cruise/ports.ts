@@ -5,7 +5,7 @@ import {westStationLayout} from '../homestead/station-layout.ts'
 import {callAt,portNames,shipNear,type Place,type Port} from './timetable.ts'
 
 // Where people wait for, board and leave the ships.
-const site={x:-50,z:-100},top=6.9,hip=.4,hillSeats=[-16,-16.8,-18,-18.8,-14.4]
+const site={x:-50,z:-100},top=6.9,hip=.4,hillSeats=[-15.9,-16.9,-17.9,-18.9,-14.4]
 /** A bench looking over the empty berth, at either harbour; one seat each. */
 export const waitingSeat=(port:Port,role:number):Place=>port==='front'?{x:quaySeats[role]??quaySeats[4],y:quay.y+.48-hip,z:quayBenchZ,yaw:0}:{x:site.x+(hillSeats[role]??hillSeats[4]!),y:top+pier.floor+.48-hip,z:site.z-pier.head.u-.28,yaw:Math.PI}
 export const waitingPet=(port:Port,role:number,index:number):Place=>{const s=waitingSeat(port,role);return port==='front'?{x:s.x+(index%2?.2:-.2),y:quay.y+.01,z:s.z+.62+.5*(index>>1),yaw:0}: {x:s.x+(index%2?.2:-.2),y:top+pier.floor+.01,z:s.z-.8-.55*(index>>1),yaw:Math.PI}}

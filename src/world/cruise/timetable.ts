@@ -45,7 +45,8 @@ export function callAt(port:Port,seconds:number){
 // The stern terrace on the sun deck: a bench for every friend, looking to port,
 // which is the side the island is on all the way round. The second bench seats
 // three, the fifth friend in its middle.
-export const benches=[-13.4,-12,-9.85,-7.95,-8.9].map(z=>({x:1.25,y:ship.deck+.62,z,yaw:Math.PI/2})) as readonly {x:number,y:number,z:number,yaw:number}[]
+export const benchLong=[2.9,3.2] as const
+export const benches=[-13.4,-12,-9.8,-7.6,-8.7].map(z=>({x:1.25,y:ship.deck+.62,z,yaw:Math.PI/2})) as readonly {x:number,y:number,z:number,yaw:number}[]
 export type Place={x:number,y:number,z:number,yaw:number}
 /** How she nods and rolls; `push` is her speed in tens of metres a second. */
 export const tilt=(i:number,seconds:number,push=0)=>({nod:.007*Math.sin(seconds*.62+i)-.006*push,roll:.014*Math.sin(seconds*.85+i*2)})

@@ -22,7 +22,7 @@ export function builtRest(friends:()=>readonly Spot[],own=()=>0){
   // Arms up on the trampoline, everybody else sits.
   if(s.ride!.id==='bounce')actor.cheer?.(t,.1,.9);else if(s.ride!.id==='wheel')actor.restPose(t);else actor.ridePose(t,upright)
  }
- // The build closest by, and on a ride its best free place: the lowest car, the nearest horse.
+ // The build closest by, and on a ride its best free place first: the lowest car, the nearest horse.
  function choose(x:number,z:number){
   const now=timeNow(),busy=new Set(friends().map(p=>builtSeatAt(p,now)))
   return builtSeats().flatMap(s=>{
@@ -30,7 +30,7 @@ export function builtRest(friends:()=>readonly Spot[],own=()=>0){
    // A ride is as near as its edge, so a wide one does not outbid the seat right here.
    const q=seatNow(s,now),d=s.ride?Math.hypot(x-s.ride.x,z-s.ride.z)-reach[s.ride.id]+1.5:Math.hypot(x-s.x,z-s.z)
    return d<(s.ride?1.5:s.view?4.2:s.swing===undefined?2:1.45)?[{s,d,rank:s.ride?.id==='wheel'?q.y:Math.hypot(x-q.x,z-q.z)}]:[]
-  }).sort((a,b)=>Math.abs(a.d-b.d)>1e-6?a.d-b.d:a.rank-b.rank)[0]?.s
+  }).sort((a,b)=>Math.abs(a.d-b.d)>1e-6?a.d-b.d:a.rank-b.rank).map(o=>o.s)
  }
  // Big heads need room: two on one bench lean a little away from each other.
  function lean(actor:Actor,s:BuiltSeat,on:readonly BuiltSeat[]){
@@ -50,7 +50,7 @@ export function builtRest(friends:()=>readonly Spot[],own=()=>0){
   sitting:()=>!!seat,
   nearby(x:number,z:number,before:()=>void){
    if(seat)return {label:seat.view?'내려가기':seat.swing!==undefined?'그네에서 내리기':seat.ride?'그만 타기':'일어나기',run:()=>{leaving=true}}
-   const near=choose(x,z)
+   const near=choose(x,z)[0]
    return near&&{label:near.label,run:()=>{before();seat=near;began=last;from.set(NaN,0,0)}}
   },
   carry({players,active,free,seconds,t}:Trip){
@@ -60,7 +60,8 @@ export function builtRest(friends:()=>readonly Spot[],own=()=>0){
     // Rebuilt somewhere else, or gone: whoever sat there is on their feet again.
     seat=builtSeats().find(s=>same(s,seat!))
     // Two sat down at once: the later number takes the next place, or gets up.
-    if(seat&&givesWay(t-began,own(),friends(),p=>builtSeatAt(p,timeNow())===seat)){const old=seat,next=choose(me.root.position.x,me.root.position.z);if(next&&!next.ride===!old.ride){seat=next;began=t}else leaving=true}
+    const ahead=seat?givesWay(t-began,own(),friends(),p=>builtSeatAt(p,timeNow())===seat):0
+    if(seat&&ahead){const old=seat,next=choose(me.root.position.x,me.root.position.z)[ahead-1];if(next&&!next.ride===!old.ride){seat=next;began=t}else leaving=true}
     if(!seat||!free||leaving){if(free)me.root.position.copy(from);seat=undefined}
    }
    leaving=false

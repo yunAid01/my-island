@@ -21,7 +21,7 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
  let seats:(ParkSeat|undefined)[]=[]
  seatGuests(()=>seat?[...friends(),seat]:friends())
  const taken=(s:ParkSeat)=>[...friends(),...bathers()].some(p=>restSeatAt(p.x,p.z)===s)
- const free=(x:number,z:number,like=(_:ParkSeat)=>true)=>restSeats.map(s=>({s,d:Math.hypot(x-s.x,z-s.z)})).filter(o=>o.d<seatReach(o.s)&&like(o.s)&&!taken(o.s)).sort((a,b)=>a.d-b.d)[0]?.s
+ const free=(x:number,z:number,like=(_:ParkSeat)=>true,reach:(s:ParkSeat)=>number=seatReach)=>restSeats.map(s=>({s,d:Math.hypot(x-s.x,z-s.z)})).filter(o=>o.d<reach(o.s)&&like(o.s)&&!taken(o.s)).sort((a,b)=>a.d-b.d).map(o=>o.s)
  const stand=()=>{leaving=seat;seat=undefined}
  const place=(actor:Actor,s:ParkSeat,seconds:number,t:number)=>{
   if(s.bath)lendGown(actor.root,'towel')
@@ -33,7 +33,7 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
   sitting:()=>!!seat,
   nearby(x:number,z:number,before:()=>void){
    if(seat)return {label:seat.bath?'탕에서 나오기':seat.swing===undefined?'일어나기':'그네에서 내리기',run:stand}
-   const near=free(x,z)
+   const near=free(x,z)[0]
    return near&&{label:near.swing!==undefined?'그네 타기':near.sea?'앉아서 바다 보기':near.fire?'불가에 앉기':near.bath?'탕에 들어가기':'앉아서 쉬기',run:()=>{before();seat=near;began=last}}
   },
   carry({players,active,free:on,seconds,t}:Trip){
@@ -41,7 +41,8 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
    const own=players[active]!
    if(seat&&!on)seat=undefined
    // Two sat down at once: the later number takes the next place, or gets up.
-   if(seat&&givesWay(t-began,me(),friends(),p=>restSeatAt(p.x,p.z)===seat)){const old=seat,next=free(old.x,old.z,s=>(s.swing===undefined)===(old.swing===undefined)&&s.bath===old.bath);if(next){seat=next;began=t}else stand()}
+   const ahead=seat?givesWay(t-began,me(),friends(),p=>restSeatAt(p.x,p.z)===seat):0
+   if(seat&&ahead){const old=seat,next=free(old.x,old.z,s=>(s.swing===undefined)===(old.swing===undefined)&&s.bath===old.bath,()=>4)[ahead-1];if(next){seat=next;began=t}else stand()}
    if(leaving){const s=leaving;leaving=undefined;if(on){const to=s.out??{x:s.x+Math.sin(s.yaw)*.95,z:s.z+Math.cos(s.yaw)*.95};own.root.position.set(to.x,s.y===undefined||s.y>seatFloor?seatFloor:0,to.z);own.root.rotation.set(0,s.yaw,0)}}
    seats=players.map((a,i)=>{
     if(i===active)return seat

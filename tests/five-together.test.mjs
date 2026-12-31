@@ -49,9 +49,9 @@ test('five towns full of benches still fit in one drawing',()=>{
  layLoose('village',[])
 })
 test('of two who sit down at once the lower seat number stays, for any two',()=>{
- for(const a of seats)for(const b of seats)if(a!==b)assert.equal(givesWay(.5,a,[{x:0,z:0,role:b}],()=>true),b<a)
- assert.equal(givesWay(seatNews,4,[{x:0,z:0,role:0}],()=>true),false,'later only somebody walking past')
- assert.equal(givesWay(.5,4,[{x:0,z:0,role:0}],()=>false),false)
+ for(const a of seats)for(const b of seats)if(a!==b)assert.equal(givesWay(.5,a,[{x:0,z:0,role:b}],()=>true),b<a?1:0)
+ assert.equal(givesWay(seatNews,4,[{x:0,z:0,role:0}],()=>true),0,'later only somebody walking past')
+ assert.equal(givesWay(.5,4,[{x:0,z:0,role:0}],()=>false),0)
 })
 const actor=()=>({root:new Object3D(),restPose(){},ridePose(){},cheer(){}})
 function sitting(rest,me,at){
@@ -66,6 +66,14 @@ test('two on one place of the sea bench: the later one slides along, on a full b
  const p=tick(),now=seaBenchSeats.findIndex(s=>Math.hypot(s.x-p.x,s.z-p.z)<.01);assert.ok(now===1||now===3);assert.ok(rest.sitting())
  friends.length=0;seaBenchSeats.forEach((s,i)=>friends.push({x:s.x,z:s.z,role:i>3?0:i}));tick();tick()
  assert.equal(rest.sitting(),false)
+})
+test('all five on one place of the sea bench spread over it in a single move',()=>{
+ const middle=seaBenchSeats[2],taken=seats.map(me=>{
+  const friends=[],rest=parkRest(new Scene(),()=>friends,()=>[],()=>me),tick=sitting(rest,me,middle)
+  for(const role of seats)if(role!==me)friends.push({x:middle.x,z:middle.z,role})
+  const p=tick();return seaBenchSeats.findIndex(s=>Math.hypot(s.x-p.x,s.z-p.z)<.01)
+ })
+ assert.equal(taken[0],2);assert.deepEqual([...taken].sort(),[0,1,2,3,4])
 })
 test('two on one place of a bench somebody put down',()=>{
  layLoose('five',looseSeats('bench',-12,0,44,0))

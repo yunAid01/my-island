@@ -2,7 +2,7 @@ import {walkingGround} from '../travel/journey.ts'
 import {pier} from './pier.ts'
 import {quay,quayBenchWide,quayBenchX,quayBenchZ} from './quay.ts'
 import {boardingSpot,sunDeck} from './route.ts'
-import type {Port} from './timetable.ts'
+import {benchLong,type Port} from './timetable.ts'
 
 // Where feet may go while one waits for a ship or sails: the high pier of
 // 언덕항구, the end of the front pier with its waiting stage, and the open deck.
@@ -38,7 +38,7 @@ function onQuay(x:number,z:number){
  if(x>-1.9&&walkingGround('home',0,x,z)!==null)return true
  return x>quay.left+.5&&x<=.2&&z>quay.back+.4&&z<quay.front-.4&&free(x,z,[[quayBenchX,quayBenchZ-.03,quayBenchWide/2,.36]],[[quay.left+.3,140.05,.24],[quay.right-.32,140.05,.24],[-2.17,142.1,.12]],.26)
 }
-const benches:readonly Block[]=[[1.16,-12.7,.46,1.45],[1.16,-8.9,.46,1.45]]
+const benches:readonly Block[]=[[1.16,-12.7,.46,benchLong[0]/2],[1.16,-8.7,.46,benchLong[1]/2]]
 export const planters=[[2.7,-14],[.9,-5.3],[2.85,-7],[-2.95,-7.4],[-2.7,-14.3]] as const
 const deckPosts:readonly Post[]=[[-1.75,-13,1.3],[-1.75,-9.4,1.3],[-1.3,-5.95,1.1],...planters.map(([x,z])=>[x,z,.36] as const),
  ...[-3.05,3.05].flatMap(x=>[-14.1,-8.4].map(z=>[x,z,.06] as const)),...[1.72,-1.72].flatMap(x=>[3.05,-1.75].map(z=>[x,z,.28] as const)),[0,-14.95,.08]]
