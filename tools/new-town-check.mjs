@@ -62,6 +62,9 @@ async function visit(browser,width,height){
  await page.click('#mineMenu [data-pick="1"]');await page.click('#mineMenu [data-lamp]');s=await home();assert.deepEqual([s.mine.pick,s.mine.lamp],[1,true])
  await shot('mine-menu');await page.click('#mineMenu [data-close]');await leave()
 
+ // The pickaxe is in everyone's belt without buying anything.
+ await page.click('#handTools');await page.waitForSelector('#toolBelt[open]');await page.waitForTimeout(500);await shot('belt');await page.click('#toolBelt [data-tool="pick"]')
+ assert.match(await page.locator('#handTools').textContent(),/곡괭이/);await page.waitForTimeout(400);await shot('pick-in-hand')
  await enter('mine');await front('mine','vein8');await page.waitForTimeout(750);await shot('mining');await page.waitForTimeout(330);await shot('mining2')
  await page.waitForFunction(()=>window.review.home().mine.veins[8]>0);await page.waitForTimeout(350);await shot('found')
  s=await home();assert.ok(s.mine.ores.reduce((a,b)=>a+b)>=1)

@@ -436,6 +436,7 @@ export function workshop(ctx:Host){
   return {label:'들판 가꾸기',run:()=>{cell=i;show(meadowPage)}}
  }
  function quick(tool:Tool):{label:string,run:()=>void}|undefined{
+  if(tool==='pick')return {label:'곡괭이 쓰는 곳',run:()=>ctx.notice('곡괭이는 본섬 북쪽 반짝이 광산에서 써요. 지도에서 광산을 찾아봐요!')}
   if(!working()&&!panel.open&&!yard.open()&&!decor.open()&&ctx.freeVisible()&&(tool==='shovel'||tool==='can')){
    const p=closeFree()
    if(p){
@@ -455,10 +456,8 @@ export function workshop(ctx:Host){
    if(grove)return grove
    if(tool==='axe')return awayTree(Infinity,true)
   }
-  if(tool==='shovel'||tool==='can'){
-   const meadow=nearGrass()
-   if(meadow)return meadow
-  }
+  const meadow=tool==='shovel'||tool==='can'?nearGrass():undefined
+  if(meadow)return meadow
   if(tool!=='hammer'&&onIslet(savedIn('home',ctx.player().position)??ctx.player().position))return // the village fields are a long walk away
   const suggestion=fieldShortcut(tool,resourceState(),ctx.player().position,plotCenters,seed,farmTime())
   if(!suggestion)return
