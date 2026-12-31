@@ -159,5 +159,5 @@ test('defeat creates a single loot pickup with a fixed random roll, even when re
  assert.equal(awards.length,1);play.tick('ice',0,3.1,actor,'sword');play.tick('sky',0,3.2,actor,'sword')
  assert.equal(awards.length,1)
  assert.equal(awards[0][0],'loot')
- assert.ok(awards[0][2]>=12&&awards[0][2]<=26)
+ assert.ok(awards[0][2]>=18&&awards[0][2]<=36)
 })

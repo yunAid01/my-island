@@ -3,6 +3,7 @@ import {islandNow} from '../../island-time.ts'
 import {cover} from '../people/walker-window.ts'
 import {clueFor} from '../../world/quests/island-tale.ts'
 import {strolling,wildField} from '../../world/monsters/wild-field.ts'
+import {villageHouse} from './village-house.ts'
 import {townsfolk} from '../residents/townsfolk/townsfolk.ts'
 import {islandFolk} from '../people/island-folk.ts'
 import type {Act} from '../people/folk-acts.ts'
@@ -14,9 +15,10 @@ import {islandCalendar} from '../../world/quests/life-calendar.js'
 import type {Voice} from '../travel/travel-dialogue.ts'
 import {fieldRig} from '../monsters/monster.ts'
 import {wildHealth} from '../wildlife/wild-health.ts'
-import {residentLot} from '../homes/resident-lot.ts'
+import {cottageLot} from '../homes/cottage-lot.ts'
 import {rareAnimal} from '../forge/rare.ts'
 import * as T from 'three'
+import {finish,type Slow} from '../../world/slow-work.ts'
 import {group,batch} from '../pets/toys.ts'
 import {span,rise,ground} from '../../world/travel/journey.ts'
 import {settle} from '../../world/talk/community.ts'
@@ -30,7 +32,9 @@ export let beast:Local|undefined
 export const company:{voice?:()=>Voice|undefined,hunt?:ReturnType<typeof import('../monsters/hunt-overlay.ts').huntOverlay>}={}
 import {doing} from '../travel/travel-doing.ts'
 import {supportingCommunity} from '../people/supporting-community.ts'
-export function community(parent:T.Object3D,id:Region,seed:number){
+export const community=(parent:T.Object3D,id:Region,seed:number)=>finish(settling(parent,id,seed))
+/** The same village in small steps, for an island that is built between frames. */
+export function* settling(parent:T.Object3D,id:Region,seed:number):Slow<(t:number,player?:T.Vector3)=>string>{
  const {residents}=settle(id,seed)
  const encounters=wildField(id,seed)
  const water=pond(id)
@@ -38,18 +42,18 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  const houses=group(parent),spills=new T.Group()
  spills.name='window-spills'
  const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
- const actors=[...residents,...encounters].map((p,i)=>{
+ yield
+ const arrive=(p:(typeof residents)[number]|(typeof encounters)[number],i:number)=>{
   const model=new T.Group()
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof islandFolk>,rod:ReturnType<typeof angler>|undefined
   if(i<residents.length){
-   residentLot(houses,spills,id,seed,i,p)
-   if(id==='home')return null
+   const x=p.x,z=p.z-1.45
+   if(id==='home'){cottageLot(houses,spills,seed,i,x,z);return null}
+   villageHouse(houses,id,seed,i,x,z)
    perform=islandFolk(model,id,i)??townsfolk(model,id,i)
    rod=angler(model,id==='ice')
-  }else if(rare){
-   rareAnimal(model,id)
-  }
+  }else if(rare)rareAnimal(model,id)
   parent.add(model)
   const wild=i>=residents.length?encounters[i-residents.length]!:undefined,rank=wild?.rank??null
   const move=rank?fieldRig(model,id,rank):null
@@ -57,10 +61,12 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span).multiplyScalar(rank?.size??1)
   return {model,p,rare,move,perform,health,rank,rod,wild,float:0,life:0,born:-Infinity}
- })
+ }
+ const actors:ReturnType<typeof arrive>[]=[]
+ for(const [i,p] of [...residents,...encounters].entries()){actors.push(arrive(p,i));yield}
  batch(houses)
- if(id==='home')cover(houses)
- houses.add(spills)
+ if(id==='home')cover(houses);houses.add(spills)
+ yield
  const air=daily&&new T.Group()
  if(air){air.scale.set(1/span,1/rise,1/span);parent.add(air)}
  const whisper=air&&murmurs(air),supporters=air&&id!=='home'?supportingCommunity(air,id,seed):undefined

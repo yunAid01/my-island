@@ -1,15 +1,12 @@
 import type * as T from 'three'
-import type {Region} from '../../world/land/terrain.ts'
+import type {IslandId} from '../../world/land/islands.ts'
 import {foundation} from '../../world/talk/community.ts'
 import {ground,rise,span} from '../../world/travel/journey.ts'
+import {dwelling,landing} from '../homes/dwellings.ts'
 import {box,group} from '../pets/toys.ts'
-import {cottageLot} from './cottage-lot.ts'
-import {dwelling,landing} from './dwellings.ts'
 
-/** The house of one resident, with the steps that lead down from its door. */
-export function residentLot(houses:T.Group,spills:T.Group,id:Region,seed:number,i:number,at:{x:number,z:number}){
- const x=at.x,z=at.z-1.45
- if(id==='home'){cottageLot(houses,spills,seed,i,x,z);return}
+/** One neighbour's house on a travel island, with its base and front steps down to the ground. */
+export function villageHouse(houses:T.Group,id:IslandId,seed:number,i:number,x:number,z:number){
  const {high,low}=foundation(id,seed,x,z)!
  const house=group(houses,x/span,(high+.05)/rise,z/span)
  house.scale.set(1/span,1/rise,1/span)
