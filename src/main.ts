@@ -573,7 +573,7 @@ function drawFrame(){
   chat.draw()
   return
  }
- angler.building.visible=home.visible
+ angler.building.visible=!sailing&&!tour.visible()
  milkyWay(tour.moonVisible(),t)
  leapBtn.hidden=sailing||id!=='moon'
  if(tipsEl.dataset.region!==id){

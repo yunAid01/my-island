@@ -15,7 +15,7 @@ export const additionalInsects:readonly BugSpec[]=[
  {name:'풀잎메뚜기',place:'본섬 · 중앙 풀밭',x:-4.1653153,z:18.8138104,color:0x9ac954,note:'긴 뒷다리로 풀잎을 톡 뛰어넘어요.',kind:'grasshopper',region:'home',rarity:'common',month:warm,hours:[8,18],variant:0,frame:3},
  {name:'이슬초롱반딧불이',place:'본섬 · 북쪽 오솔길',x:17.1141654,z:-46.1286336,color:0xacf97c,note:'비가 내리는 저녁이면 연둣빛 등불을 켜요.',kind:'firefly',region:'home',rarity:'rare',month:warm,hours:[18,6],weather:'rain',variant:1,frame:5},
  {name:'화산장수풍뎅이',place:'용암섬 · 암벽 아래',x:-45,z:15,color:0xbe764a,note:'구릿빛 겉날개와 갈라진 뿔을 가진 작은 장수풍뎅이.',kind:'beetle',region:'lava',rarity:'rare',hours:[6,20],variant:2,frame:3},
- {name:'구름리본나비',place:'하늘섬 · 구름꽃 언덕',x:-10,z:-10,color:0xc2defb,note:'리본처럼 길게 늘어진 하늘색 뒷날개.',kind:'butterfly',region:'sky',rarity:'uncommon',hours:[8,17],variant:2,frame:0},
+ {name:'구름리본나비',place:'하늘섬 · 구름꽃 언덕',x:-19,z:-3,color:0xc2defb,note:'리본처럼 길게 늘어진 하늘색 뒷날개.',kind:'butterfly',region:'sky',rarity:'uncommon',hours:[8,17],variant:2,frame:0},
  {name:'눈송이털나방',place:'얼음섬 · 눈꽃 숲',x:-46,z:-15,color:0xe9f3fc,note:'솜털 깃과 눈송이 무늬를 두른 나방.',kind:'moth',region:'ice',rarity:'uncommon',month:winter,weather:'snow',variant:2,frame:4},
  {name:'비취보석풍뎅이',place:'아마존섬 · 이끼 숲',x:-41,z:-32,color:0x37bdaa,note:'청록빛 금속성 겉날개가 햇빛을 받아 반짝여요.',kind:'beetle',region:'amazon',rarity:'uncommon',hours:[8,17],variant:3,frame:3},
  {name:'산호물잠자리',place:'아마존섬 · 강가',x:39,z:31,color:0xf8958c,note:'길고 가느다란 몸, 산호색 네 날개.',kind:'dragonfly',region:'amazon',rarity:'common',hours:[6,17],variant:1,frame:2},

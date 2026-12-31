@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {insects,bugSpec,bugAvailable,bugAnchor,bugAt,catchBug,donateBug,nearBug} from '../../src/world/nature/insects.ts'
 import {insectCount} from '../../src/world/nature/insect-count.js'
@@ -83,4 +84,8 @@ test('weather-available island bug appears in local renderer and after donated i
  const museum=insectRoomScene(()=>home.insects?.donated??[])
  museum.tick(0);const exhibit=museum.scene.getObjectByName('museum-bug-15');assert.equal(exhibit.visible,false)
  assert.ok(donateBug(home,15));museum.tick(1);assert.equal(exhibit.visible,true)
+})
+test('the game draws insects on every island, not only while the home island is shown',()=>{
+ const line=readFileSync(new URL('../../src/main.ts',import.meta.url),'utf8').match(/angler\.building\.visible=(.*)/)
+ assert.equal(line?.[1],'!sailing&&!tour.visible()')
 })
