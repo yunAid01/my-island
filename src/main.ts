@@ -47,7 +47,7 @@ import { applyAvatar,avatarChoices } from './render/people/player-avatar.ts'
 import { haircuts } from './render/people/hair-cut.ts'
 import { lookOf } from './world/wardrobe/hair.ts';import { presentHunt } from './app/present-hunt.ts';import { askPresents } from './app/present-post.ts'
 import { garageBlocked } from './world/vehicles/village-garage.ts'
-import { townBlocked } from './world/plaza/new-town.ts';import { busBlocked } from './world/island-bus/stand.ts'
+import { townBlocked } from './world/plaza/new-town.ts';import {heldHammer} from './world/monsters/hammer-kinds.ts';import { busBlocked } from './world/island-bus/stand.ts'
 import { petSkills } from './render/pets/pet-skills.ts'
 import { advanceSnack,type Snack } from './world/plaza/snack.ts'
 import { tastingFocus } from './render/plaza/snack-motion.ts'
@@ -349,7 +349,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)presents.w
 const barrels=giftBarrels({scene:home,token,live:!!live,profile,seat:mailRole,names:worldNames,studio,angler,reset,notice});companions.rail({rack:()=>studio.state().petRack,wear:(id,n)=>!profile?.locked()&&wearPetClothes(studio.state(),id,n)&&(studio.save(),true)})
 gearShop=walkInShops(scene,reset,{
  exchange:item=>newTown.ready()?.desk.exchange(item),pets:item=>newTown.ready()?.desk.pets(item),
- harbour:item=>harbourDesk(item),mineshop:item=>newTown.ready()?.desk.mineshop(item),mine:item=>newTown.ready()?.desk.mine(item),aquarium:item=>newTown.ready()?.desk.aquarium(item),garden:item=>newTown.ready()?.desk.garden(item),insectarium:item=>newTown.ready()?.desk.insectarium(item),studio:item=>newTown.ready()?.desk.studio(item),
+ harbour:item=>harbourDesk(item),mineshop:item=>newTown.ready()?.desk.mineshop(item),hammers:item=>newTown.ready()?.desk.hammers(item),mine:item=>newTown.ready()?.desk.mine(item),aquarium:item=>newTown.ready()?.desk.aquarium(item),garden:item=>newTown.ready()?.desk.garden(item),insectarium:item=>newTown.ready()?.desk.insectarium(item),studio:item=>newTown.ready()?.desk.studio(item),
  fishing:kiosk.showFishing,supplies:kiosk.show,market:angler.openMarket,flowers:()=>studio.markets.show('flowers'),boats:boats.show,
  cafe:item=>item==='tea'||item==='cookie'?street.serve(item):street.open(0),
  furniture:item=>street.open(1,Number(item)||0),
@@ -395,7 +395,7 @@ const takeTrain=()=>{if(tour.chart.opened())el('fold').click();if(tour.visible()
 tour.chart.addPark(takeTrain)
 const fun=playMenu(players,()=>active,()=>clock.elapsedTime,
  ()=>!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!tour.visible()&&!tour.trip.busy()&&!tour.chart.opened()&&!room.inside()&&!rides.open()&&!studio.decor.open(),reset,notice,!!live,()=>tour.trip.where()==='home',walks.stage,()=>walk(barbecueSpot.x,barbecueSpot.z,picnic),takeTrain,i=>{const {door}=shops[i];walk(door.x,door.z,()=>enterShop(shops[i].id))},()=>photos.use(p=>p.set()))
-const hammer=hammerControls({hidden:r=>games.hidden(r),players,fun,active:()=>active,now:()=>clock.elapsedTime,button:el('toyHammer'),notice,
+const hammer=hammerControls({hidden:r=>games.hidden(r),players,fun,active:()=>active,now:()=>clock.elapsedTime,button:el('toyHammer'),notice,kind:()=>heldHammer(studio.state()),
  get:live?.get,zone:tour.trip.where,seed:tour.trip.seed,riding:rides.current,
  blocked:()=>convoy.riding()||!!skewer||jobs.attack(clock.elapsedTime)>=0||specialMenu()||residents.cottage.inside()||!!document.querySelector('dialog[open]')})
 const games=islandGames({actors:visitors?.ordered??players,companions,extraFollowers,school,fun,active:()=>seatRole(active),
