@@ -18,7 +18,7 @@ test('each bed is one row whose state is the job it waits for',()=>{
  assert.deepEqual(rows.slice(0,5).map(r=>r.percent),[undefined,undefined,0,50,100])
  assert.equal(rows[3].state,states.grow)
  assert.equal(rows[3].due,now+duration[1]/2)
- assert.equal(formula(rows[4]),'=수확(쌀, 내 밭 1번)')
+ assert.equal(formula(rows[4]),'=수확(쌀, 서쪽 밭 1번)')
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length)
 })
 test('meadow and own beds appear once dug, and only those on the home island',()=>{
@@ -27,7 +27,7 @@ test('meadow and own beds appear once dug, and only those on the home island',()
  s.freePlots=[{region:'home',seed:0,x:4,z:8,...soil},{region:'snow',seed:1,x:4,z:8,...soil}]
  const extra=stockRows(s,now).slice(s.plots.length)
  assert.deepEqual(extra.map(r=>r.target),[{kind:'grass',i:13},{kind:'free',x:4,z:8}])
- assert.equal(extra[0].place,'내 밭 22번')
+ assert.equal(extra[0].place,'서쪽 밭 22번')
 })
 test('the crop list follows the rules of the bed',()=>{
  const s=settlement(null)

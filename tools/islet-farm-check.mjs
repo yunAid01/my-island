@@ -88,7 +88,7 @@ try{
   await ontoBed()
   await press('#use','씨앗 심기');await wait(1000);await shot('choose')
   await p.locator('#seedTalk [data-seed="0"]').click();await until(()=>plots()[0].crop===0,'plant');await wait(1500)
-  await press('#use','내 밭 물 주기');await until(()=>plots()[0].watered>0,'water');await wait(1500);await shot('watered')
+  await press('#use','밭 물 주기');await until(()=>plots()[0].watered>0,'water');await wait(1500);await shot('watered')
   await wait(46000)
   await shot('ripe');await press('#use','당근 수확');await until(()=>plots()[0].crop===-1&&saved().stock[0]===1,'harvest');await wait(4500)
   await ontoBed()

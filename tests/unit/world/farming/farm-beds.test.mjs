@@ -19,14 +19,13 @@ test('all thirty-six beds lie on one farm below the orchard, none on another',()
  }
  assert.deepEqual([farmHalf(false).length,farmHalf(true).length],[20,16])
 })
-test('saved beds keep their numbers and crops, and land not bought yet is missing',()=>{
+test('saved beds keep their numbers and crops',()=>{
  const s=settlement(null)
  s.plots[9]={crop:2,watered:5,dug:true}
  s.meadow={beds:Array(24).fill(null),rails:[]};s.meadow.beds[3]={crop:3,watered:-1,dug:true}
  const soil=farmSoil(s)
  assert.equal(soil[9],s.plots[9]);assert.equal(soil[meadowFrom+3],s.meadow.beds[3])
- assert.equal(soil[24],undefined)
- s.eastFarm=true;assert.equal(farmSoil(s)[24].dug,false)
+ assert.equal(soil[24].dug,false)
 })
 test('own beds spend a seed, bought on the spot when the bag has none; the shared row is free',()=>{
  const s=settlement(null);s.miles=9

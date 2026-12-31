@@ -2,7 +2,6 @@ import {focusWalker} from '../../render/people/walker-window.ts'
 import * as T from 'three'
 import {clearWorkView} from '../../render/quests/work-view.ts'
 import {landmarkView} from '../../render/quests/landmark-view.ts'
-import {frameExpansion} from '../../render/farming/meadow.ts'
 import {frameConstruction} from '../../render/homes/construction.ts'
 import {frameFir,type plazaFir} from '../../render/plants/plaza-fir.ts'
 import {viewYaw} from '../../world/land/view.ts'
@@ -53,7 +52,7 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   target.lerp(focus,1-Math.exp(-(walking?elapsed:dt)*5))
   lens.position.copy(target)
   const offset=orbit.angles()
-  const workingView=!!task.action&&task.construction===undefined&&!task.expanding&&!task.orchardExpansion||casting
+  const workingView=!!task.action&&task.construction===undefined&&!task.orchardExpansion||casting
   // Normal walking keeps the original fixed bearing; only explicit orbit and work framing turn the lens.
   const baseYaw=(close?viewYaw:0)+offset.yaw
   if(workingView){
@@ -111,7 +110,6 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   }else if(site&&!task.action&&!fishingBusy)lens.lookAt(landmarkView(lens,site,p.position,aim,walkLens.aspect))
   else lens.lookAt(aim)
   stage.frame(lens,elapsed,!!onStage&&!shot)
-  if(task.expanding)frameExpansion(lens,task.siteTime)
   if(task.orchardExpansion){
    const mix=T.MathUtils.smoothstep(task.siteTime,0,.58)*(1-T.MathUtils.smoothstep(task.siteTime,2.68,3.3))
    const orchardAim=scratchA.set(-32,.55,-4)
@@ -123,7 +121,7 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   if(yardFocus>.001&&close)school.frame(lens,yardFocus,target,walkLens.aspect)
   if(firBlend>.001&&id==='home'&&!shot&&!bite&&!task.action)frameFir(walkLens,p.position,firBlend)
   if(homeVisible)fir.frame(yardCamera??lens,p.position,worldTime,wallTime)
-  if(homeVisible&&!yardCamera&&!firPortrait&&task.construction===undefined&&!task.expanding&&!task.orchardExpansion)focusWalker(lens,p.position)
+  if(homeVisible&&!yardCamera&&!firPortrait&&task.construction===undefined&&!task.orchardExpansion)focusWalker(lens,p.position)
   return lens
  }
  return Object.assign(frame,{workViewMix:()=>workViewMix})

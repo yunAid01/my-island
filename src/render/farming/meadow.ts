@@ -5,10 +5,9 @@ import {bed} from './crops.ts'
 import {dugRows,joinedField,plotSize} from './joined-field.ts'
 import {group,box,batch} from '../pets/toys.ts'
 import {span,rise} from '../../world/harbor/harbor.ts'
-import {crops,duration,rice,stage,type Settlement} from '../../world/land/settlement.ts'
+import {crops,stage,type Settlement} from '../../world/land/settlement.ts'
 import {bedSites,railSites,seedPrices,type Meadow} from '../../world/farming/meadow.ts'
 import {farmSite} from './farm-site.ts'
-export {expansionSeconds,frameExpansion} from './farm-site.ts'
 
 function patch(parent:ReturnType<typeof group>,i:number){
  const {x,z}=bedSites[i]!,root=group(parent,x,0,z)
@@ -24,7 +23,7 @@ function patch(parent:ReturnType<typeof group>,i:number){
 export function meadowView(home:Scene){
  const root=group(home)
  root.scale.set(1/span,1/rise,1/span)
- const site=farmSite(root)
+ farmSite(root)
  const beds=new Map<number,ReturnType<typeof patch>>()
  const soil=group(root)
  soil.name='meadow-soil'
@@ -44,8 +43,7 @@ export function meadowView(home:Scene){
   rail.visible=false
   return rail
  })
- return (record:Meadow|undefined,now:number,t:number,expanded=false,building?:number)=>{
-  site(expanded,building)
+ return (record:Meadow|undefined,now:number,t:number)=>{
   for(const [i,rail] of rails.entries())rail.visible=!!record?.rails.includes(i)
   record?.beds.forEach((p,i)=>{if(p&&!beds.has(i))beds.set(i,patch(root,i))})
   const dug=bedSites.flatMap((_,i)=>record?.beds[i]?[i]:[]),stamp=dug.join()

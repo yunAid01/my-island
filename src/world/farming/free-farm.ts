@@ -23,7 +23,7 @@ import {forageSites} from '../nature/forage.ts'
 export type Point={x:number,z:number}
 type Blocked=(x:number,z:number)=>boolean
 const square=[0,-1.15,1.15] as const,fine=[0,-1.15,1.15,-.575,.575] as const // close enough to feel a fence
-const close=(p:Point,q:Point)=>Math.abs(p.x-q.x)<2.5&&Math.abs(p.z-q.z)<2.5
+export const close=(p:Point,q:Point)=>Math.abs(p.x-q.x)<2.5&&Math.abs(p.z-q.z)<2.5
 export const freeSpot=(x:number,z:number):Point=>({x:Math.round(x/freeGrid)*freeGrid,z:Math.round(z/freeGrid)*freeGrid})
 export const freeKey=(id:Region,seed:number,p:Point)=>id+'/'+seed+'/'+p.x+'/'+p.z
 export const regionPlots=(s:Pick<Settlement,'freePlots'>,id:Region,seed:number)=>s.freePlots?.filter(p=>p.region===id&&p.seed===seed)??[]
@@ -66,17 +66,16 @@ function soil(id:Region,seed:number,p:Point){
    !(retreat&&retreatBlocked(retreat,u,v))&&!(forge&&forgeBlocked(forge,u,v))&&!(landmark&&skylineBlocked(landmark,u,v))
  }))
 }
-export function canTill(s:Settlement,id:Region,seed:number,p:Point,blocked:Blocked=()=>false){
- if(!legal(id,seed,p)||regionPlots(s,id,seed).some(q=>close(p,q))||bedRoom(s.freePlots,id,seed,p).free<1)return false
+/** Earth a bed can lie on, whoever's it is. */
+export function openSoil(id:Region,seed:number,p:Point,blocked:Blocked=()=>false){
  const at=worldIn(id,p)
- return cachedSoil(id,seed,p)&&fine.every(dx=>fine.every(dz=>!blocked(at.x+dx,at.z+dz)))
+ return legal(id,seed,p)&&cachedSoil(id,seed,p)&&fine.every(dx=>fine.every(dz=>!blocked(at.x+dx,at.z+dz)))
 }
+export const canTill=(s:Settlement,id:Region,seed:number,p:Point,blocked?:Blocked)=>
+ !regionPlots(s,id,seed).some(q=>close(p,q))&&bedRoom(s.freePlots,id,seed,p).free>0&&openSoil(id,seed,p,blocked)
 function cachedSoil(id:Region,seed:number,p:Point){
  const key=(id==='home'?groundLayoutKey()+'/':'')+freeKey(id,seed,p)
- if(!cache.has(key)){
-  if(cache.size>=4096)cache.clear()
-  cache.set(key,soil(id,seed,p))
- }
+ if(!cache.has(key)){if(cache.size>=4096)cache.clear();cache.set(key,soil(id,seed,p))}
  return !!cache.get(key)
 }
 // A joined bed is more than two legal centres: verify the intervening earth,

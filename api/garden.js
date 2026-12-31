@@ -4,6 +4,7 @@ import {worldPart,failed} from '../server/four-worlds/requests.js'
 import {seatsOf} from '../src/world/accounts/four-worlds.js'
 import {saveKey} from '../server/profile-token.js'
 import {legacyGardenAllowed} from '../server/legacy-garden-drain.js'
+import {soil,validWide,wideFarm} from '../server/shared-farm.js'
 
 const endpoint='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_garden_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
@@ -11,10 +12,7 @@ const limit=4096
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max
 const fields=(v,...keys)=>!!v&&typeof v==='object'&&!Array.isArray(v)&&
  Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
-function plot(p){
- return fields(p,'dug','crop','watered')&&typeof p.dug==='boolean'&&
-  integer(p.crop,-1,2)&&integer(p.watered,-1)&&(p.crop<0?p.watered===-1:p.dug)
-}
+const plot=p=>soil(p,2)
 const gardenPlots=plots=>Array.isArray(plots)&&plots.length===4&&plots.every(plot)
 function valid(command){
  if(command?.op==='read')return fields(command,'op')
@@ -41,9 +39,12 @@ export default async function garden(req,res){
   if(Buffer.byteLength(typeof raw==='string'?raw:JSON.stringify(raw))>limit)return res.status(413).end()
   command=typeof raw==='string'?JSON.parse(raw):raw
  }catch{return res.status(400).end()}
- if(!valid(command))return res.status(400).end()
+ const wide=!!member?.four&&validWide(command)
+ if(!wide&&!valid(command))return res.status(400).end()
  if(member?.four){
-  try{return res.status(200).end(JSON.stringify(await worldPart(key,member,'farm',{},data=>visitorFarm(data,player,command,seatsOf(member.world)))))}
+  // The map is only needed, and only loaded, for a new bed on the lawn.
+  const fits=wide&&command.op==='dig'&&command.at?(await import('../server/common-farm-runtime.js')).lawnFits:undefined
+  try{return res.status(200).end(JSON.stringify(await worldPart(key,member,'farm',{},data=>(wide?wideFarm:visitorFarm)(data,player,command,seatsOf(member.world),fits))))}
   catch(error){return failed(res,error)}
  }
  const drain=process.env.ISLAND_COMMON_FARM_PILOT==='1'&&process.env.ISLAND_FIXED_FARM_PILOT==='1'?process.env.ISLAND_FIXED_GARDEN_DRAIN:undefined
@@ -78,7 +79,7 @@ function visitorFarm(data,seat,{op,plots,index,crop,expected},capacity=2){
   changed=true
  }
  const farm=data.farm
- if(farm&&!gardenPlots(farm.plots))throw Error('Invalid farm')
+ if(farm&&!gardenPlots(farm.plots?.slice(0,4)))throw Error('Invalid farm')
  const bed=farm?.plots[index]
  if(bed&&expected&&['dug','crop','watered'].every(k=>expected[k]===bed[k])){
   if(op==='dig'&&!bed.dug&&bed.crop===-1){bed.dug=true;changed=true}
@@ -91,5 +92,5 @@ function visitorFarm(data,seat,{op,plots,index,crop,expected},capacity=2){
   }
   if(changed)farm.revision++
  }
- return {write:changed,result:{changed,now,revision:farm?.revision??0,plots:farm?.plots??null,receipts:farm?.receipts[seat]??[0,0,0]}}
+ return {write:changed,result:{changed,now,revision:farm?.revision??0,plots:farm?.plots.slice(0,4)??null,receipts:farm?.receipts[seat].slice(0,3)??[0,0,0]}}
 }

@@ -3,40 +3,21 @@ import assert from 'node:assert/strict'
 import {settlement} from '../src/world/land/settlement.ts'
 import {ground} from '../src/world/travel/journey.ts'
 import {route} from '../src/world/land/footpath.ts'
-import {bedSites,railSites,turnRail,railBlocks,tend,buySeeds,validMeadow,eastOpen,expandFarm,expansionCost} from '../src/world/farming/meadow.ts'
+import {bedSites,railSites,turnRail,railBlocks,tend,buySeeds,validMeadow,refundEast,eastPaid} from '../src/world/farming/meadow.ts'
 import {validProfile} from '../server/profile-state.js'
 
-test('the west meadow is free, the east charges once and existing farms stay unlocked',()=>{
- const s=settlement(null)
- assert.equal(eastOpen(s),false)
- assert.ok(tend(s,'dig',11,0,0))
- assert.ok(turnRail(s,12,[]))
- assert.equal(eastOpen(s),false)
- assert.equal(tend(s,'dig',12,0,0),false)
- assert.equal(turnRail(s,13,[]),false)
- s.miles=expansionCost-1
- assert.equal(expandFarm(s),false)
- assert.equal(s.miles,expansionCost-1)
- s.miles=2*expansionCost
- assert.ok(expandFarm(s))
- assert.equal(expandFarm(s),false)
- assert.equal(s.miles,expansionCost)
- assert.equal(eastOpen(settlement(JSON.stringify(s))),true)
- assert.ok(tend(s,'dig',12,0,0))
- delete s.eastFarm
- assert.equal(eastOpen(s),true)
- assert.ok(tend(s,'restore',12,0,0))
- assert.equal(eastOpen(s),true)
- assert.ok(turnRail(s,13,[]))
- delete s.eastFarm
- assert.equal(eastOpen(s),true)
- assert.ok(turnRail(s,13,[]))
- assert.equal(eastOpen(s),true)
+test('every bed and fence is open, and the price once paid for the east comes back once',()=>{
+ const s=settlement(null);s.miles=20
+ assert.ok(tend(s,'dig',12,0,0));assert.ok(turnRail(s,13,[]))
+ assert.equal(s.eastFarm,undefined);assert.equal(refundEast(s),0);assert.equal(s.miles,20)
+ s.eastFarm=true
+ const kept=settlement(JSON.stringify(s))
+ assert.equal(refundEast(kept),eastPaid);assert.equal(kept.miles,370)
+ assert.equal(refundEast(settlement(JSON.stringify(kept))),0)
 })
 
 test('choose untouched turf, sow a bought seed, tend, harvest once and restore grass',()=>{
  let s=settlement(null)
- s.eastFarm=true
  const original=structuredClone(s.plots)
  const act=(op,t=1)=>tend(s,op,23,2,t)
  assert.ok(!act('plant'))
@@ -73,7 +54,6 @@ test('choose untouched turf, sow a bought seed, tend, harvest once and restore g
 
 test('fences cannot trap an actor and leave every working position accessible',()=>{
  const s=settlement(null)
- s.eastFarm=true
  assert.equal(bedSites.length,24)
  assert.equal(railSites.length,26)
  for(const [i,r] of railSites.entries()){

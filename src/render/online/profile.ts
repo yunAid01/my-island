@@ -37,7 +37,7 @@ function clean(role:number,s:State,guest:boolean):State{
  if(s.homeTank!==undefined&&!validTankFor(s.homeTank,fish))throw Error('invalid personal aquarium')
  const looks=lookCounts.map((count,i)=>{const n=s.looks?.[i]??0;return Number.isInteger(n)&&n>=0&&n<count?n:0})
  const receipts=s.receipts===undefined?[0,0,0]:s.receipts
- if(!Array.isArray(receipts)||receipts.length!==3||!receipts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('invalid receipts')
+ if(!Array.isArray(receipts)||![3,8].includes(receipts.length)||!receipts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('invalid receipts')
  return {version:1,role,home,looks,...(s.homeTank!==undefined?{homeTank:[...s.homeTank]}:{}),
   ...(validJourney(s.journey)?{journey:structuredClone(s.journey)}:{}),
   ...(!guest&&validPost(s.post,role)?{post:structuredClone(s.post)}:{}),

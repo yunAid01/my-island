@@ -1,5 +1,6 @@
 // The same story runs against the real SQL (check.mjs) and against a small
 // in-memory copy of it (tests): every request goes through the real handlers.
+import {sharedFarm} from './shared-farm-scenario.mjs'
 import assert from 'node:assert/strict'
 import {fourWorlds,memberNames} from '../../src/world/accounts/four-worlds.js'
 import {initialAccountProfile} from '../../server/account-profile-fields.js'
@@ -107,6 +108,7 @@ export async function run(gameText){
  assert.equal((await farm(five[4],{op:'read'})).plots[2].dug,true)
  const other=await join('healing','jinju')
  assert.equal((await farm(other,{op:'read'})).plots,null)
+ await sharedFarm(call,five,other)
 
  // Own fields are visible to neighbours in the same world only.
  const fields=await call('personal-farm',{op:'personal'},{token:five[4].token})

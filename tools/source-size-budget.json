@@ -24,7 +24,6 @@
     "src/render/fair/fair-style.ts": 161,
     "src/render/fair/fair-table.ts": 193,
     "src/render/farming/crops.ts": 289,
-    "src/render/farming/farm-site.ts": 161,
     "src/render/fishing/angling/angling.ts": 232,
     "src/render/fishing/angling/fishing.ts": 280,
     "src/render/fishing/aquarium/aquarium-decor.ts": 228,
