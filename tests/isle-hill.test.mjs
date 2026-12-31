@@ -10,6 +10,11 @@ import {firstSave} from '../server/four-worlds/save.js'
 import {validProfile} from '../server/profile-state.js'
 
 const wall=7,piece=(x,z,turn=0)=>({code:wall,tint:0,x,z,turn})
+import {selectHillHamlet} from '../src/world/residents/club/hill-hamlet.ts'
+import {setWestStationLayout} from '../src/world/city/city.ts'
+import {canTill} from '../src/world/farming/free-farm.ts'
+import {onIslet,othersGround} from '../src/world/farming/home-beds.ts'
+import {clearTownGround,townBlocked} from '../src/world/plaza/new-town.ts'
 test('the fifth member builds in the yard on the hill, and only there',()=>{
  const p=firstSave(hillLot),world={role:hillLot,ground:(x,z)=>ground('home',0,x,z),blocked:()=>false,people:[{x:40,z:-130.6}]}
  const s=buildSession({read:()=>p.home.build??'',write:t=>{p.home.build=t},yard:()=>[],home:()=>p.home,world:()=>world}),m=yardMiddle(hillLot)
@@ -17,11 +22,26 @@ test('the fifth member builds in the yard on the hill, and only there',()=>{
  assert.equal(s.add([piece(spot.x,spot.z)]).error,'')
  assert.ok(Math.abs(s.site().standing[0].y-highlandLevel)<.05,'it stands on the hill')
  assert.match(s.add([piece(m.x+30,m.z)]).error,/마당/)
- assert.match(s.add([piece(32,-144.6)]).error,/마당/,'the little farm stays free')
+ assert.equal(s.add([piece(32,-144.6),piece(24,-131.5),piece(58,-133),piece(45,-160)]).error,'','from the sea stairs to the headland by the lighthouse')
+ assert.match(s.add([piece(14,-131)]).error,/마당/,'the way to the sea stairs is everybody\'s')
+ assert.match(s.add([piece(55.5,-162)]).error,/마당|길/,'and so is the bridge to the lighthouse')
  assert.match(s.add([piece(40,-130)]).error,/길/,'the way to the door stays open')
  assert.match(s.add([piece(51.8,-141.6)]).error,/길/,'and so does the road to the north shore')
  const [back]=decode(hillLot,p.home.build)
  assert.ok(Math.hypot(back.x-spot.x,back.z-spot.z)<.04)
  assert.ok(validProfile(p,hillLot%2),'each world keeps it with the rest of the save')
  assert.ok(!onPlot(0,spot.x,spot.z))
+})
+test('a member on the hill digs real beds in the whole yard, and coming back keeps them',()=>{
+ setWestStationLayout(true);selectHillHamlet(5)
+ try{
+  const s=firstSave(hillLot).home,room=(x,z)=>canTill(s,'home',0,{x,z},townBlocked)
+  assert.ok(room(33,-144)&&room(48,-144)&&room(45,-159),'by the house and out on the headland')
+  assert.ok(!room(39,-138)&&!room(39,-129)&&!room(54,-138),'never in the house, on its path or on the road')
+  s.freePlots=[[33,-144],[48,-144],[45,-159]].map(([x,z])=>({region:'home',seed:0,x,z,crop:1,watered:3,dug:true}))
+  const before=structuredClone(s.freePlots)
+  assert.equal(clearTownGround(s),0);assert.deepEqual(s.freePlots,before)
+  assert.ok(before.every(onIslet));assert.ok(othersGround(0,5,45,-159)&&!othersGround(hillLot,5,45,-159))
+  selectHillHamlet(4);assert.ok(!room(33,-144),'where 태영 is a resident the yard stays his')
+ }finally{selectHillHamlet(0);setWestStationLayout(false)}
 })

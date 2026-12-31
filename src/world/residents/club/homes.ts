@@ -1,5 +1,5 @@
 import type {NewcomerId} from './people.ts'
-import {hillHamletHomes,hillHamletMode,hillHamletSolid,hillHamletReserved,hillHamletDoor} from './hill-hamlet.ts'
+import {hillHamletHomes,hillHamletMode,hillHamletSolid,hillHamletReserved,hillHamletTaken,hillHamletDoor} from './hill-hamlet.ts'
 
 export type HomeId=NewcomerId|'hyoseon'|'hyerin'
 type Home<K extends HomeId>={id:K,x:number,z:number}
@@ -26,4 +26,7 @@ export const nearClubHome=(x:number,z:number)=>{
  }
  return doors.find(h=>(!hillHamletMode()||!hillHamletHomes.some(near=>near.id===h.id))&&Math.abs(x-h.x)<1.5&&z>h.z+1.9&&z<h.z+4.3)
 }
-export const clubReserved=(x:number,z:number,margin=0)=>hillHamletReserved(x,z,margin)||oldHomes().some(h=>Math.abs(x-h.x)<3.4+margin&&z>h.z-2.7-margin&&z<h.z+3.6+margin)
+const nearOldHome=(x:number,z:number,margin:number)=>oldHomes().some(h=>Math.abs(x-h.x)<3.4+margin&&z>h.z-2.7-margin&&z<h.z+3.6+margin)
+export const clubReserved=(x:number,z:number,margin=0)=>hillHamletReserved(x,z,margin)||nearOldHome(x,z,margin)
+/** The same for what players dig and set out: a member's own yard is free. */
+export const clubTaken=(x:number,z:number,margin=0)=>hillHamletTaken(x,z,margin)||nearOldHome(x,z,margin)

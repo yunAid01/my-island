@@ -4,17 +4,21 @@ import {highlandLanes} from '../homestead/highland.ts'
 import {highlandLevel} from '../homestead/hill-steps.ts'
 import {nearHomeRoad} from '../homestead/roads.ts'
 import {hillLot,hillLotSite,homeSites} from '../homestead/sites.ts'
-import {hamletLanes,hillFarm,hillYard} from '../residents/club/hill-footprint.js'
+import {nearCrossing} from '../homestead/lighthouse.ts'
+import {hamletLanes} from '../residents/club/hill-footprint.js'
 
 export {hillLot}
 // Where each member builds: four have an island of their own, a fifth has the
-// fenced lawn round the house on the hill.
+// lawn round the house on the hill, from the stairs to the sea at the lighthouse.
 type Point={x:number,z:number}
+export const hillPlot=[
+ {left:21.4,right:61.5,back:-150.4,front:-127.3},
+ {left:38,right:61.5,back:-168,front:-150.4}
+] as const
 export const plotHome=(role:number):Point|undefined=>homeSites[role]??(role===hillLot?hillLotSite:undefined)
 export function onPlot(role:number,x:number,z:number){
  if(role!==hillLot)return capeAt(x,z)===role
- const {left,right,back,front}=hillYard,f=hillFarm
- return x>left&&x<right&&z>back&&z<front&&!(Math.abs(x-f.x)<f.half+.4&&Math.abs(z-f.z)<f.half+.4)
+ return hillPlot.some(p=>x>p.left&&x<p.right&&z>p.back&&z<p.front)&&!nearCrossing(x,z)
 }
 // The way out that always stays open. Everybody's road to the north shore crosses
 // the yard on the hill, so it counts there as well as the way to the door.
@@ -23,5 +27,5 @@ export const nearWay=(role:number,x:number,z:number,width:number)=>role===hillLo
 // The building table looks down at a slant: higher ground needs an earlier aim.
 export function plotView(role:number):Point|undefined{
  const h=plotHome(role)
- return h&&(role===hillLot?{x:(hillYard.left+hillYard.right)/2,z:(hillYard.back+hillYard.front)/2-highlandLevel*.77}:{x:h.x,z:h.z+9})
+ return h&&(role===hillLot?{x:42,z:-139-highlandLevel*.77}:{x:h.x,z:h.z+9})
 }
