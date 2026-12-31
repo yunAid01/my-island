@@ -56,7 +56,9 @@ export function mason(seed=1){
   // Only the face you see: a slab in a floor, or a stone in a wall when turned.
   tile(paint:number,x:number,y:number,z:number,w:number,d:number,t?:Turn,deep=.07){put(tileTop(w,d,deep),paint,place(x,y,z,t))},
   lathe(paint:Paint,x:number,y:number,z:number,rows:readonly (readonly [number,number])[],around=20,t?:Turn,shade?:(p:T.Vector3,n:T.Vector3)=>number){
-   put(new T.LatheGeometry(rows.map(([r,h])=>new T.Vector2(r,h)),around),paint,place(x,y,z,t),shade)
+   // Rows may be given from either end; the skin always faces outward.
+   const up=rows[rows.length-1]![1]>=rows[0]![1]?rows:[...rows].reverse()
+   put(new T.LatheGeometry(up.map(([r,h])=>new T.Vector2(r,h)),around),paint,place(x,y,z,t),shade)
   },
   post(paint:Paint,x:number,y:number,z:number,low:number,high:number,h:number,around=10,t?:Turn){
    put(new T.CylinderGeometry(high,low,h,around,1),paint,place(x,y+h/2,z,t))

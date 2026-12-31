@@ -3,17 +3,13 @@ import {trailShading} from '../land/trail-shading.ts'
 import * as T from 'three'
 import type {Region} from '../../world/land/terrain.ts'
 import {grainTile} from './material-grain.ts'
+import {groundFinish} from '../land/ground-finish.ts'
 import {moltenShading} from '../land/molten-shading.ts'
 import {lawnNoise,lawnShading,softNoise} from '../land/meadow-shading.ts'
-const pattern={
+const pattern:Partial<Record<Region,string>>={
  home:'0.12*grain+.07*sin(3.*p.x+sin(5.*p.y))*sin(4.*p.y)',
- sky:'0.09*grain+.09*sin(p.x*4.+sin(p.y*2.))*cos(6.*p.y)',
- ice:'0.09*grain+.28*pow(1.-abs(sin(p.x+.35*p.y+sin(p.y*.73))),24.)',
- lava:'0.24*grain-.24*pow(1.-abs(sin(p.x*2.+sin(p.y*3.)+grain*.25)),6.)',
- desert:'0.09*grain+.12*sin(p.y*10.+2.*sin(p.x*1.5+p.y)+sin(p.x*3.))',
- deep:'0.11*grain+.08*sin(p.y*7.+sin(p.x+p.y))',
- moon:'0.18*grain+.082*sin(p.x*13.+cos(p.y*7.))*cos(9.*p.y)',
- squirrel:'0.13*grain+.14*sin(p.x*4.+p.y*.76+3.*sin(p.y*.91))',
+ sky:'0.09*grain',
+ squirrel:'0.13*grain',
  amazon:'0.22*grain+.08*sin(6.*p.x+2.*sin(3.*p.y))*cos(p.y*7.)'
 }
 export const paving={
@@ -21,12 +17,12 @@ export const paving={
  deep:0xc6ffdc,moon:0xc5b2f4,squirrel:0xf3d2a2,amazon:0xe4c483
 }
 // Islands with real grass wear the lawn of 꾸익섬 in their own greens.
-const lawns=new Set<Region>(['home','amazon'])
+const lawns=new Set<Region>(['home','amazon','sky','squirrel'])
 export function surface(id:Region,mask?:T.DataTexture){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='ice'?.38:.92})
  const time={value:0}
  if(mask)mat.addEventListener('dispose',()=>mask.dispose())
- mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v5'
+ mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v6'
  mat.onBeforeCompile=shader=>{
   shader.uniforms.tide=time
   if(lawns.has(id))shader.uniforms.islandGrain={value:grainTile()}
@@ -50,7 +46,7 @@ export function surface(id:Region,mask?:T.DataTexture){
    q+=dot(q,q.yzx+33.33);
    float grain=fract((q.x+q.y)*q.z)-.5;
    float fade=1.-smoothstep(.08,.38,length(fwidth(p)));
-   ${lawn?lawnShading(pattern[id]):`
+   ${lawn?lawnShading(pattern[id]??''):`
    // Seen from above, marks on a cliff would be drawn out into long streaks.
    float level=1.-smoothstep(.2,.48,landSlope)*smoothstep(-.35,.1,landHeight);
    vec2 cell=p*2.6;
@@ -60,7 +56,8 @@ export function surface(id:Region,mask?:T.DataTexture){
    local.x+=.28*sin(41.*seed);
    local.y+=.25*cos(67.*seed);
    float mark=1.-smoothstep(.085,.15,abs(local.x)+abs(local.y*.87+.07*seed));
-   diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+${pattern[id]})*level;
+   diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y))*level;
+   ${groundFinish[id]??''}
    `}
    ${['home','amazon','desert','ice','squirrel'].includes(id)?`
     // Darker saturated wet sand follows the original waterline, with

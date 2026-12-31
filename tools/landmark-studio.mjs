@@ -13,7 +13,7 @@ const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',con
 import {skylineSite} from './src/world/sky/skyline.ts'
 let stage
 // x, z, camera offset: spots away from the landmark.
-const places={bridge:[0,0,9,9,20],gate:[-19,0,-9,4.5,5],plank:[6,0,7,5,8],island:[0,0,0,78,112],crater:[0,-18,10,26,34,16],stream:[25,28,8,8,14],popping:[22,18,3,2.6,6,.4]}
+const places={bridge:[0,0,9,9,20],gate:[-19,0,-9,4.5,5],plank:[6,0,7,5,8],island:[0,0,0,78,112],lavaway:[-6,17,6,7,13,1],tree:[0,-9,0,16,60,20],skyway:[25,-20,-8,14,34,2],wilds:[-20,20,0,7,16,1],crater:[0,-18,10,26,34,16],stream:[25,28,8,8,14],popping:[22,18,3,2.6,6,.4]}
 window.stand=(id,hour)=>{
  now=Date.parse('2026-12-24T'+hour+':00Z')
  const scene=new T.Scene(),remote=new T.Group(),terrain=new T.Group()
