@@ -2,7 +2,7 @@ import {spanFor} from './scale.ts'
 import {forgeSite} from '../forge/forge-site.ts'
 import {ratio,rim} from './basins.ts'
 import {settle} from '../talk/community.ts'
-import {route} from './footpath.ts'
+import {lane} from './surveyed-paths.ts'
 import {harbor} from '../harbor/harbor.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
@@ -23,6 +23,7 @@ function nearest(a:Point,b:Point,p:Point){
  return t<=0?a:t>=1?b:{x:a.x+u*t,z:a.z+v*t}
 }
 const cached=new Map<string,ReturnType<typeof plan>>()
+export const planAnew=(id:IslandId,seed:number)=>{plan(id,seed)}
 export function islandPaths(id:IslandId,seed:number){
  const key=id+'/'+seed
  if(!cached.has(key))cached.set(key,plan(id,seed))
@@ -137,15 +138,15 @@ function plan(id:IslandId,seed:number){
   }
   const {key,goal}=pending.splice(index,1)[0]!
   const via=crossing&&key==='angler'?crossing:undefined
-  let path=route(from,via??goal,pass,.2,effort)
+  let path=lane(id,seed,'easy',from,via??goal,pass,.2,effort)
   if(via&&path.length){
-   const west=route(via,goal,pass,.2,effort)
+   const west=lane(id,seed,'easy',via,goal,pass,.2,effort)
    path=west.length?path.concat(west):[]
   }
   // A gap too tight for the wide stride still has a plain way through.
-  if(!path.length&&!via)path=route(from,goal,pass)
+  if(!path.length&&!via)path=lane(id,seed,'plain',from,goal,pass)
   // Some cliff-side plots leave only a narrow gap behind the cottage.
-  if(!path.length)path=route(from,goal,(x,z)=>
+  if(!path.length)path=lane(id,seed,'tight',from,goal,(x,z)=>
    !lots.some(h=>Math.abs(x-h.x)<h.w+.14&&Math.abs(z-h.z)<h.d+.14)&&
    !trees.some(t=>(x-t.x)**2+(z-t.z)**2<1.12**2)&&ratio(basin,x,z)>1.022&&ground(id,seed,x,z)!==null)
   if(path.length){

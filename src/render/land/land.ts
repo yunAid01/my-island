@@ -23,6 +23,15 @@ export const palettes:Record<Region,number[]> = {
  moon:[0x564669,0x554666,0xb2abc5,0xe3def7,0x100c24,0x393358],
  squirrel:[0xeecb8a,0x925642,0xcdb35c,0x9dba57,0x246f88,0x81d3bb]
 }
+/** Leaves out the triangles of a mesh that `wanted` turns down. */
+function keepFaces(geo:T.BufferGeometry,wanted:(corners:readonly number[])=>boolean){
+ const all=geo.getIndex()!,kept:number[]=[]
+ for(let i=0;i<all.count;i+=3){
+  const face=[all.getX(i),all.getX(i+1),all.getX(i+2)]
+  if(wanted(face))kept.push(...face)
+ }
+ geo.setIndex(kept)
+}
 export function landscape(parent:T.Object3D,id:Region,seed:number){
  const colors=palettes[id].map(c=>new T.Color(c))
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
@@ -89,18 +98,16 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
  const {mat,time}=surface(id,id==='home'?undefined:trailTexture(id,seed))
- // Nobody sees the sea bed below the wash, so the far floor costs nothing.
- function trim(floor:number){
-  const tris=geo.getIndex()!,keep:number[]=[]
-  for(let i=0;i<tris.count;i+=3){
-   const a=tris.getX(i),b=tris.getX(i+1),c=tris.getX(i+2)
-   if(Math.max(pos.getY(a),pos.getY(b),pos.getY(c))>floor)keep.push(a,b,c)
-  }
-  geo.setIndex(keep)
- }
- if(id==='moon'){moonRim(pos,seed);trim(-2.88)}
+ if(id==='moon'){moonRim(pos,seed);keepFaces(geo,face=>face.some(i=>pos.getY(i)>-2.88))}
  const reach=geo.parameters.width/2,water=id==='deep'||id==='moon'?undefined:sea(id,geo,colors,skyFor(parent))
- if(id==='home')trim(-2.6)
+ // The sea hides its own bed, and the land hides the sea that runs on beneath
+ // it. Both share one lattice and no wave lifts a fifth of a metre, so what
+ // goes here could never be seen from above.
+ if(water){
+  const depths=water.geometry.getAttribute('depthAt')
+  keepFaces(water.geometry,face=>face.some(i=>depths.getX(i)>-.25))
+  keepFaces(geo,face=>face.some(i=>pos.getY(i)>-1.1))
+ }
  tileGeometry(geo,id==='home'?14:10,0,reach)
  const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
