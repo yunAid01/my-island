@@ -6,6 +6,8 @@ import type {Placement} from '../../world/homes/yard.ts'
 import {turnYardProp,yardProp} from '../homes/yard-props.ts'
 import {contactShade} from '../sky/daylight.ts'
 import {group} from '../pets/toys.ts'
+import {layLoose,type BuiltSeat} from '../../world/build/places.ts'
+import {looseSeats} from '../../world/build/lay.ts'
 
 export type Draft={i:number,at:Placement,valid:boolean}
 // A single batch per shared Blender part, including the moving joints.
@@ -46,12 +48,14 @@ export function villageView(home:T.Scene){
   if(dirty){
    oldMine=mine;oldPeer=peer;oldDraft=draft
    target.visible=false
+   const seats:BuiltSeat[]=[]
    for(const b of batches.values())b.matrices.length=0
    const add=(kind:DecorKind,x:number,z:number,turn:number,editing=false)=>{
     let b=batches.get(kind)
     if(!b){b=batch(kind);batches.set(kind,b)}
     const y=ground('home',0,x,z)??0
     b.matrices.push(new T.Matrix4().makeRotationY(-turn*Math.PI/2).setPosition(x,y+(editing?.12:.012),z))
+    if(!editing)seats.push(...looseSeats(kind,x,y+.012,z,-turn*90))
     if(editing){
      target.position.set(x,y+.065,z)
      target.material.color.setHex(draft!.valid?0x64ffad:0xff665b)
@@ -64,6 +68,7 @@ export function villageView(home:T.Scene){
     else if(item.length===4)saved(item)
    })
    for(const item of peer)if(item.length===4)saved(item)
+   layLoose('village',seats)
   }
   for(const [kind,b] of batches){
    const animated=kind==='mill'||kind==='light'

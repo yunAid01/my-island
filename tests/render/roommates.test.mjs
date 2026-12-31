@@ -75,3 +75,19 @@ test('different extensions keep the visitor on the floor and framed on a phone',
  assert.equal(view.camera.zoom,1)
  team.clear()
 })
+
+test('a friend on a seat stays exactly there, sits down and gets up again',()=>{
+ const team=roommates(),view=room(),seat={key:0,index:0,x:1,y:.42,z:1,yaw:0,lean:.075},held=new Map()
+ view.company={seats:()=>[seat],held,typing:()=>false}
+ // Closer to the player than two people may stand.
+ view.actor.position.set(1.2,.42,1)
+ const p={...peer(view),x:1,y:.42,z:1,yaw:0}
+ for(let i=0;i<30;i++)team.draw(view,[p],i*.05,.05)
+ const other=team.root(1),shade=other.getObjectByName('contact-shade')
+ assert.ok(other.position.distanceTo(new Vector3(1,.42,1))<.02)
+ assert.equal(held.get(1),seat);assert.equal(shade.visible,false)
+ Object.assign(p,{x:-2,y:0,z:2})
+ for(let i=30;i<70;i++)team.draw(view,[p],i*.05,.05)
+ assert.equal(held.size,0);assert.equal(shade.visible,true)
+ assert.ok(other.position.distanceTo(new Vector3(-2,0,2))<.05)
+})
