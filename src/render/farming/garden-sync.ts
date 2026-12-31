@@ -24,9 +24,9 @@ export function gardenSync(profile:Profile,send:Send){
   const total=delta.reduce((a,b)=>a+b,0)
   if(!total)return false
   const stock=home.stock.map((n,i)=>n+(delta[i]??0))
-  const harvested=home.harvested+total,miles=home.miles+total*20
-  if(![...stock,harvested,miles].every(Number.isSafeInteger))throw Error('invalid garden totals')
-  home.stock=stock;home.harvested=harvested;home.miles=miles
+  const harvested=home.harvested+total
+  if(![...stock,harvested].every(Number.isSafeInteger))throw Error('invalid garden totals')
+  home.stock=stock;home.harvested=harvested
   state.receipts=[...counts]
   return true
  }

@@ -1,5 +1,5 @@
 import {worldIn} from '../homestead/isle-frame.ts'
-import {freeGrid,freeReach,type FreePlot} from './free-farm-save.js'
+import {freeGrid,freeReach,freeStep,type FreePlot} from './free-farm-save.js'
 import {bedRoom} from './home-beds.ts'
 import {perform,stage,type Settlement} from '../land/settlement.ts'
 import type {Task} from './meadow.ts'
@@ -29,7 +29,7 @@ export const freeKey=(id:Region,seed:number,p:Point)=>id+'/'+seed+'/'+p.x+'/'+p.
 export const regionPlots=(s:Pick<Settlement,'freePlots'>,id:Region,seed:number)=>s.freePlots?.filter(p=>p.region===id&&p.seed===seed)??[]
 export const findFree=(s:Settlement,id:Region,seed:number,p:Point)=>regionPlots(s,id,seed).find(q=>q.x===p.x&&q.z===p.z)
 function legal(id:Region,seed:number,p:Point){
- return Number.isInteger(seed)&&seed>=0&&seed<=99&&(id!=='home'||seed===0)&&[p.x,p.z].every(n=>Number.isInteger(n)&&Math.abs(n)<=freeReach&&n%freeGrid===0)
+ return Number.isInteger(seed)&&seed>=0&&seed<=99&&(id!=='home'||seed===0)&&[p.x,p.z].every(n=>Number.isInteger(n)&&Math.abs(n)<=freeReach&&n%freeStep===0)
 }
 // Static checks are cached for the selected cell. The callback checks current
 // buildings/furniture/occupants in world metres; beds keep their saved frame.
@@ -74,7 +74,7 @@ export function canTill(s:Settlement,id:Region,seed:number,p:Point,blocked:Block
 function cachedSoil(id:Region,seed:number,p:Point){
  const key=(id==='home'?groundLayoutKey()+'/':'')+freeKey(id,seed,p)
  if(!cache.has(key)){
-  if(cache.size>=1024)cache.clear()
+  if(cache.size>=4096)cache.clear()
   cache.set(key,soil(id,seed,p))
  }
  return !!cache.get(key)
@@ -154,7 +154,7 @@ export function tendFree(s:Settlement,id:Region,seed:number,p:Point,task:Task,cr
   return true
  }
  if(task==='plant'&&(!Number.isInteger(crop)||!s.seeds?.[crop]))return false
- if(task==='harvest'&&(stage(existing,now)!==3||!Number.isSafeInteger(s.miles+20)||!Number.isSafeInteger(s.harvested+1)||!Number.isSafeInteger((s.stock[existing.crop]??0)+1)))return false
+ if(task==='harvest'&&(stage(existing,now)!==3||!Number.isSafeInteger(s.harvested+1)||!Number.isSafeInteger((s.stock[existing.crop]??0)+1)))return false
  // Delegate growth/reward rules to the existing farm state machine in a draft;
  // the four network slots and all legacy private slots remain untouched.
  const draft={...s,stock:[...s.stock],plots:[{crop:existing.crop,watered:existing.watered,dug:true}]}

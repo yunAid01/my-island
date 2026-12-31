@@ -1,5 +1,5 @@
 // The panels of the view inside Notion. They only show; every change is made in /admin.
-const word={good:'정상',warn:'확인',bad:'문제','':'모름'},tone=(text,level)=>el('b',{className:'state '+level},text)
+const word={good:'정상',warn:'확인',bad:'문제',unknown:'확인 못 함','':'모름'},tone=(text,level)=>el('b',{className:'state '+level},text)
 const line=(name,value,level)=>row(el('span',{className:'name',title:name},name),el('span',{className:'end'},value,...level===undefined?[]:[tone(word[level],level)]))
 const nothing=text=>row(el('span',{className:'soft'},text)),seconds=ms=>ms===undefined?'':(ms/1000).toFixed(1)+'초 '
 const koreanDay=value=>new Date(+new Date(value)+9*3600000).toISOString().slice(0,10)
@@ -26,9 +26,10 @@ function showMeters(data,doors,now){
 }
 function showShip(data,doors,now){
  const check=name=>release?.checks.find(c=>c.name===name),site=doors.find(d=>d.path==='/'),vercel=!release?'':release.vercel==='success'?'good':['failure','error'].includes(release.vercel)?'bad':'warn'
- const same=!release?'':data.build&&release.sha.startsWith(data.build)?'good':'warn',step=(name,level,note)=>el('li',{className:level},el('i',{ariaHidden:'true'}),el('b',{},name),el('span',{},word[level]+(note?' · '+note:'')))
+ const same=!release?'':data.build&&release.sha.startsWith(data.build)?'good':'warn',known=(name,level,note)=>step(name,levelNow(release,level),note),step=(name,level,note)=>el('li',{className:level},el('i',{ariaHidden:'true'}),el('b',{},name),el('span',{},word[level]+(note?' · '+note:'')))
  const tested=check('자동 검사'),after=check('배포 뒤 운영 확인'),time=c=>c?.at?ago(c.at,now):''
- $('steps').replaceChildren(step('자동 검사',tested?.level??'',time(tested)),step('Vercel 배포',vercel,''),step('운영 확인',after?.level??'',time(after)),step('공개된 버전',same,data.build),step('사이트 열림',!site?'':site.ok?'good':'bad',seconds(site?.ms).trim()))
+ $('steps').replaceChildren(known('자동 검사',tested?.level??'',time(tested)),known('Vercel 배포',vercel,''),known('운영 확인',after?.level??'',time(after)),known('공개된 버전',same,data.build),step('사이트 열림',!site?'':site.ok?'good':'bad',seconds(site?.ms).trim()))
+ $('asOf').hidden=!release?.stale;$('asOf').textContent=release?.stale?`깃허브가 대답하지 않아요 · 마지막 확인 ${ago(release.asOf,Date.now())}`:''
  $('recent').replaceChildren(...release?.recent.length?release.recent.slice(0,5).map(r=>row(el('span',{className:'name',title:r.title},outside(r.url,'#'+r.number),' '+r.title),el('span',{className:'end'},r.sha.startsWith(data.build)?el('b',{className:'live'},'운영 중'):'',ago(r.at,now)))):[nothing('깃허브에 묻지 못했어요. 3분 뒤에 다시 물어봐요.')])
 }
 // Two weeks of releases, Sunday first.
