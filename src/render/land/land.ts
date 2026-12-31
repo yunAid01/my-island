@@ -10,6 +10,7 @@ import {islandPaths} from '../../world/land/island-paths.ts'
 import {moonRim} from '../expedition/moon-rim.ts'
 import {tileGeometry} from '../draw/draw-savings.ts'
 import * as T from 'three'
+import {finish,type Slow} from '../../world/slow-work.ts'
 import {expeditionHeight,expeditionGrid,expeditionGridPoint} from '../../world/travel/expedition-expansion.ts'
 import {height,ease,type Region} from '../../world/land/terrain.ts'
 import {coastAt,hasCoast} from '../../world/expedition/coast.ts'
@@ -34,7 +35,9 @@ function keepFaces(geo:T.BufferGeometry,wanted:(corners:readonly number[])=>bool
  }
  geo.setIndex(kept)
 }
-export function landscape(parent:T.Object3D,id:Region,seed:number){
+export const landscape=(parent:T.Object3D,id:Region,seed:number)=>finish(landscaping(parent,id,seed))
+/** The same land in small steps, for an island that is built between frames. */
+export function* landscaping(parent:T.Object3D,id:Region,seed:number):Slow<(t:number)=>void>{
  const colors=palettes[id].map(c=>new T.Color(c))
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
  if(id==='sky')return clouds(parent,seed)
@@ -49,8 +52,11 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   if(id==='deep'&&Math.max(Math.abs(x),Math.abs(z))>21.9){
    pos.setXYZ(i,Math.abs(x)>21.9?110*Math.sign(x):x,-3,Math.abs(z)>21.9?110*Math.sign(z):z)
   }else pos.setXYZ(i,x,id==='home'?height(id,x,z,seed):expeditionHeight(id,x,z,seed),z)
+  if(i%2048===0)yield
  }
+ yield
  geo.computeVertexNormals()
+ yield
  const wet=new T.Color(0xb58856)
  const shade=new T.Color(),night=new T.Color(0x0d0a22)
  const lit=new T.Color(0xfff3d2),moss=grass.clone().lerp(rock,.28).multiplyScalar(.82)
@@ -97,11 +103,14 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   // The moon ends in the dark: its underside fades before the mesh does.
   if(id==='moon')shade.lerp(night,ease(-1,-2.5,y))
   shade.toArray(rgb,3*i)
+  if(i%2048===0)yield
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
+ yield
  const {mat,time}=surface(id,id==='home'?undefined:trailTexture(id,seed))
  if(id==='moon'){moonRim(pos,seed);keepFaces(geo,face=>face.some(i=>pos.getY(i)>-2.88))}
  const reach=geo.parameters.width/2,water=id==='deep'||id==='moon'?undefined:sea(id,geo,colors,skyFor(parent))
+ yield
  // The sea hides its own bed, and the land hides the sea that runs on beneath
  // it. Both share one lattice and no wave lifts a fifth of a metre, so what
  // goes here could never be seen from above.
@@ -110,7 +119,9 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   keepFaces(water.geometry,face=>face.some(i=>depths.getX(i)>-.25))
   keepFaces(geo,face=>face.some(i=>pos.getY(i)>-1.1))
  }
+ yield
  tileGeometry(geo,id==='home'?14:10,0,reach)
+ yield
  const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
  parent.add(land)
@@ -124,6 +135,7 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
 
  parent.add(water)
 
+ yield
  if(id==='lava')lavaLake(parent,mat)
  const boil=id==='lava'?lavaBursts(parent,seed,islandPaths('lava',seed).lots):undefined
  // The ground has its own clock: molten rock, frost and dunes move with it.

@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {skyFor} from './daylight.ts'
+import {tileGeometry} from '../draw/draw-savings.ts'
+import {sceneryBatch} from '../draw/scenery-pass.ts'
 
 // The low cloud sea moves more slowly than nearby cumulus banks.
 export function clouds(parent:T.Object3D,seed:number){
@@ -13,6 +15,8 @@ export function clouds(parent:T.Object3D,seed:number){
   p.setY(i,1.35*Math.sin(u)+.95*Math.cos(v)+.45*Math.sin(u*2.7+v)+.22*Math.cos(2*z-x))
  }
  sheet.computeVertexNormals()
+ // The sheet runs far past every edge of the screen, and so do the banks below.
+ tileGeometry(sheet,12)
  const mat=new T.ShaderMaterial({
   uniforms:{skyTint:{value:tint}},
   vertexShader:`
@@ -63,7 +67,7 @@ export function clouds(parent:T.Object3D,seed:number){
    cloud.setMatrixAt(i*12+j,m.matrix)
   }
  }
- parent.add(cloud)
+ parent.add(cloud);sceneryBatch(cloud)
  return (t:number)=>{
   cloud.material.color.copy(tint)
   sea.position.x=4*Math.sin(.047*t)
