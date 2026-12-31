@@ -17,7 +17,12 @@ import {siruWorn} from '../vehicles/siru-rail.ts'
 import {siruOwner} from '../../world/pets/travel-pet-visitors.ts'
 import {travelPetFollowers} from '../travel/travel-pet-follow.ts'
 
+import {seatAt} from '../../world/homes/room-seats.ts'
+import {seatedFriends} from './seated.ts'
+import type {Company} from '../room/room-company.ts'
+
 export type IndoorView={
+ company?:Company,
  key:RoomKey,scene:T.Scene,camera:T.PerspectiveCamera,actor:T.Group,host?:T.Group,
  clear:(x:number,z:number)=>boolean,focus:boolean,snack?:Snack
 }
@@ -56,6 +61,7 @@ export function roommates(){
  const received=new WeakMap<Pose,number>()
  const actors=new Map<number,ReturnType<typeof friend>>()
  const motion=Array.from({length:5},()=>peerMotion(.5,5))
+ const seated=seatedFriends()
  const point=new T.Vector3()
  let scene:T.Scene|undefined,camera:T.PerspectiveCamera|undefined
  const followerScenes=new WeakMap<T.Scene,ReturnType<typeof travelPetFollowers>>()
@@ -69,7 +75,8 @@ export function roommates(){
   if(scene!==view.scene){clear();scene=view.scene;camera=view.camera}
   const peers=poses.filter(p=>sameRoom(p,view.key))
   for(const [role,{root}] of actors)if(!peers.some(p=>p.role===role))root.removeFromParent()
-  const taken=[view.actor.position]
+  const taken=[view.actor.position],company=view.company,seats=company?.seats()??[]
+  company?.held.clear()
   if(view.host)taken.push(view.host.position)
   const lens=view.camera
   lens.updateMatrixWorld()
@@ -84,16 +91,21 @@ export function roommates(){
     actor.root.removeFromParent()
    }
    const {root}=actor
-   const goal=floorPoint(view,p,taken)
+   // A friend on a seat stays exactly there, however close to somebody else.
+   const seat=seatAt(seats,p),goal=seat?new T.Vector3(seat.x,seat.y,seat.z):floorPoint(view,p,taken)
+   if(seat)company!.held.set(p.role,seat)
+   if(!root.parent)seated.forget(p.role)
    taken.push(goal)
    const frame=motion[p.role]!(p,t,!root.parent,goal)
    if(!root.parent)view.scene.add(root)
    root.position.set(frame.x,frame.y,frame.z)
    root.rotation.y=frame.yaw
-   const moved=frame.step
+   const moved=seat?0:frame.step,rest=seated.settle(p.role,root,seat,dt)
+   const shade=root.getObjectByName('contact-shade');if(shade)shade.visible=!rest
    applyAvatar(root,lookOf(p))
    dressPlayer(root,p.wearing,p.hat)
-   actor.animate(t,moved>.001?1:0,false,moved)
+   actor.animate(seated.asleep(rest)?0:t,moved>.001?1:0,false,moved)
+   if(rest)seated.pose(rest,t,company?.typing(rest.seat))
    if(p.action==='mine'&&validMineMotion(p.zone,p.room,p.age)){
     if(!received.has(p))received.set(p,t)
     root.userData.pick??=inHand(0);actor.work('mine',advanceMineSwing(p.age,t-received.get(p)!))
