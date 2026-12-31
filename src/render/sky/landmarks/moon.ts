@@ -17,7 +17,7 @@ function drum(k:Mason){
  const arch=(w:number,h:number)=>[[-w,0],[w,0],[w,h*.6],[w*.7,h*.87],[0,h],[-w*.7,h*.87],[-w,h*.6]] as const,z=z0+r-.05
  k.panel(silver,0,top,z,.46,arch(.78,2.1));k.panel(night,0,top,z+.05,.46,arch(.6,1.88))
  k.as({glow:.9},()=>{k.panel(warm,0,top+1.36,z+.27,.06,Array.from({length:10},(_,i)=>{const q=i%2?.09:.2;return [q*sin(i*PI/5),q*cos(i*PI/5)] as const}),undefined,.01)});k.as({gloss:.8},()=>k.orb(gold,.36,top+.8,z+.3,.055,8))
- for(const a of [.95,-.95,2.2,-2.2])k.within(r*sin(a),top+1.6,z0+r*cos(a),{ry:a},()=>{k.lathe(silver,0,0,-.04,[[0,.1],[.42,.1],[.45,0]],18,{rx:PI/2});k.as({glow:1},()=>k.lathe(warm,0,0,.02,[[0,.09],[.31,.09],[.33,0]],18,{rx:PI/2}));for(const b of [0,PI/2])k.block(night,0,0,.13,.035,.62,.03,{rz:b,s:[1,1,1]},.01)})
+ for(const a of [.95,-.95,2.2,-2.2])k.within(r*sin(a),top+1.6,z0+r*cos(a),{ry:a},()=>{k.lathe(silver,0,0,-.04,[[0,.1],[.42,.1],[.45,0]],18,{rx:PI/2});k.as({glow:1},()=>k.lathe(warm,0,0,.02,[[0,.09],[.31,.09],[.33,0]],18,{rx:PI/2}));for(const b of [0,PI/2])k.block(night,0,-.31,.13,.035,.62,.03,{rz:b},.01)})
  // The rail for the planet stands on six brackets out of the cornice.
  k.as({gloss:.7},()=>{k.ring(gold,0,rail,z0,3.02,.05,{rx:PI/2},44);for(let i=0;i<6;i++){const a=(i+.5)*tau/6;k.sweep(gold,[[2.3*sin(a),top+wall+.05,z0+2.3*cos(a)],[2.75*sin(a),top+wall+.1,z0+2.75*cos(a)],[3.02*sin(a),rail,z0+3.02*cos(a)]],()=>.05,5,6)}})
 }
@@ -50,7 +50,7 @@ function keepsakes(k:Mason){
  // Bottles for starlight, one of them with a second star, and the letter box.
  k.within(3.35,top,2.2,{ry:-.3},()=>{k.block(shade,0,0,0,1.5,.5,.62);k.as({cap:0},()=>k.block(stone[2]!,0,.5,0,1.62,.1,.74))
   for(let i=0;i<4;i++){const x=(i-1.5)*.36,h=.42+.1*sin(i*2);k.as({gloss:.9,glow:.45},()=>k.lathe(glass[i%3]!,x,.6,0,[[0,0],[.13,0],[.14,h*.6],[.05,h*.8],[.05,h],[0,h]],10));k.orb(0xa8794f,x,.6+h+.02,0,[.055,.05,.055],6)}})
- k.within(-3.6,top,2.3,{ry:.35},()=>{k.post(shade,0,0,0,.09,.07,.95,8);k.block(night,0,.92,0,.62,.36,.46);k.lathe(night,0,1.28,-.23,[[.31,0],[.31,.46]],16,{rx:PI/2,s:[1,1,1]});k.lathe(silver,0,1.28,.2,[[0,.05],[.32,.05],[.32,0]],16,{rx:PI/2});k.block(gold,0,1.12,.23,.34,.05,.05,undefined,.01);k.panel(0xffffff,.02,1.12,.3,.03,[[-.13,0],[.13,0],[.13,.16],[-.13,.16]],{rx:.3},.005)})
+ k.within(-3.6,top,2.3,{ry:.35},()=>{k.post(shade,0,0,0,.09,.07,.95,8);k.block(night,0,.92,0,.62,.36,.46);k.lathe(night,0,1.28,-.23,[[.31,0],[.31,.46]],16,{rx:PI/2});k.lathe(silver,0,1.28,.2,[[0,.05],[.32,.05],[.32,0]],16,{rx:PI/2});k.block(gold,0,1.12,.23,.34,.05,.05,undefined,.01);k.panel(0xffffff,.02,1.12,.3,.03,[[-.13,0],[.13,0],[.13,.16],[-.13,.16]],{rx:.3},.005)})
  for(const s of sides)k.as({gloss:.8,glow:.3},()=>{for(let i=0;i<4;i++)shard(k,k.pick(glass),s*(4.3-.3*i),top-.05,-2.4+.35*i%.8,.19,.6+.8*k.roll(),{rz:-s*(.3-.2*i),rx:-.15})})
 }
 export function moon(k:Mason,group:T.Object3D){
