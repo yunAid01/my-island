@@ -4,7 +4,8 @@ import {exitRunner} from '../draw/exit-runner.ts'
 import {tunnelCamera} from '../harbor-town/aquarium-reveal.ts'
 import * as T from 'three'
 import {advanceSnack,type Snack,type SnackKind} from '../../world/plaza/snack.ts'
-import {atDoor,entrance,interior,interiorClear,nearestStand,shopRoom,stepInterior,type InteriorKey,type LateRoom,type Stand} from '../../world/shops/shop-interiors.ts'
+import {atDoor,entrance,interior,interiorClear,isOwnRoom,nearestStand,shopRoom,stepInterior,type InteriorKey,type LateRoom,type Stand} from '../../world/shops/shop-interiors.ts'
+import {ownRooms,wingDoor} from '../../world/halls/own-rooms.ts'
 import {isTown} from '../../world/plaza/new-town.ts'
 import type {IndoorView} from '../people/roommates.ts'
 import {shopScene,type ShopScene,type ShopStock} from './shop-goods.ts'
@@ -19,6 +20,8 @@ const css=`#game.shop-open .roomPlay{display:none}
 #shopHint{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:48vw;text-align:center;word-break:keep-all;background:#fffaea;color:#5f4636;padding:10px 16px;border-radius:20px;font-weight:700;z-index:11;pointer-events:none;box-shadow:0 4px 0 #0002}
 #shopExit[hidden],#shopHint[hidden]{display:none}
 @media(max-width:550px){#shopHint{bottom:auto;top:66px;max-width:86vw;width:max-content}}`
+// Beside the inner door of a public hall, where one's own hall lets you out again.
+const wingExit={x:wingDoor.x-1.05,z:wingDoor.z,yaw:-Math.PI/2}
 const talking=()=>!!document.querySelector('dialog[open]')
 export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,stock:ShopStock,later:TownScenes=()=>undefined){
  const scenes=new Map<InteriorKey,ShopScene>(),camera=new T.PerspectiveCamera(38,1,.1,80)
@@ -41,36 +44,49 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const label=spaceLabel(floor??near?.label??'밖으로 나가기',atVein())
   if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
-   key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':key==='harbour'?room.name+' · 탈 배를 골라 봐':near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
+   key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':key==='harbour'?room.name+' · 탈 배를 골라 봐':isOwnRoom(key)?scenes.get(key)?.title?.()??room.name:near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
   if(hint.textContent!==text)hint.textContent=text
  }
  function say(text:string){said=text;saidUntil=clock+3.2;prompts()}
- function enter(next:InteriorKey,root:T.Group){
-  if(actor)return
+ function open(next:InteriorKey){
   let place=scenes.get(next)
   if(!place){
-   place=isTown(next)||next==='harbour'?later(next):shopScene(next,stock)
+   place=isTown(next)||next==='harbour'||isOwnRoom(next)?later(next):shopScene(next,stock)
    if(!place)return
    place.scene.add(exitRunner(interior(next).z))
    scenes.set(next,place)
   }
-  place.refresh?.()
-  reset();key=next;actor=root;outside.copy(root.position);yaw=root.rotation.y;snack=undefined;saidUntil=0;lit=-1
-  const door=entrance(next)
-  place.scene.add(root);root.position.set(door.x,0,door.z);root.rotation.y=Math.PI
-  camera.userData.aspect=0;camera.fov=38
-  hud.classList.add('indoors','shop-open');hud.dataset.shop=next;exitButton.hidden=hint.hidden=false;exitButton.textContent=next==='mine'?'광산 나가기':next==='harbour'?'밖으로 나가기':'매장 나가기';prompts()
+  place.refresh?.();return place
  }
+ function settle(next:InteriorKey,place:ShopScene,root:T.Group,at:{x:number,z:number,yaw:number}){
+  key=next;snack=undefined;saidUntil=0;lit=-1
+  place.scene.add(root);root.position.set(at.x,0,at.z);root.rotation.y=at.yaw
+  camera.userData.aspect=0;camera.fov=38
+  hud.dataset.shop=next;exitButton.textContent=next==='mine'?'광산 나가기':next==='harbour'?'밖으로 나가기':next==='greenhouse'?'식물원으로':next==='bughouse'?'곤충원으로':'매장 나가기';prompts()
+ }
+ function enter(next:InteriorKey,root:T.Group){
+  if(actor)return
+  const place=open(next);if(!place)return
+  reset();actor=root;outside.copy(root.position);yaw=root.rotation.y
+  hud.classList.add('indoors','shop-open');exitButton.hidden=hint.hidden=false
+  settle(next,place,root,{...entrance(next),yaw:Math.PI})
+ }
+ // From one room straight into the next; the way out of the first one still leads home.
+ function pass(next:InteriorKey,at={...entrance(next),yaw:Math.PI}){
+  const place=actor&&open(next);if(!actor||!place||talking())return
+  scenes.get(key!)?.clearFloor?.();reset();settle(next,place,actor,at)
+ }
+ const leave=()=>isOwnRoom(key)?pass(ownRooms[key==='greenhouse'?'garden':'bugs'].from,wingExit):exit()
  function exit(){
   if(!actor||talking())return
   scenes.get(key!)?.clearFloor?.();outsideScene.add(actor);actor.position.copy(outside);actor.rotation.y=yaw;actor=key=near=snack=undefined
   hud.classList.remove('indoors','shop-open');delete hud.dataset.shop;exitButton.hidden=hint.hidden=true;useButton.hidden=true;reset()
  }
- exitButton.onclick=exit
+ exitButton.onclick=leave
  function use(){
   if(!actor||!key||snack||talking())return
   if(!leaving&&near?.id!=='keeper'&&scenes.get(key)?.floorAction?.({x:actor.position.x,z:actor.position.z,yaw:actor.rotation.y}))return
-  if(leaving||!near){exit();return}
+  if(leaving||!near){leave();return}
   // Turn to what you are asking about before the shop answers.
   const p=actor.position,s=near
   actor.rotation.y=Math.atan2(s.x-p.x,T.MathUtils.clamp(p.z,s.z-s.d,s.z+s.d)-p.z||(s.z-p.z)*.01)
@@ -115,8 +131,8 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  }
  function view():IndoorView{
   const room=key!
-  return {key:shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z)&&!scenes.get(room)?.floorBlocked?.(x,z),focus:talking(),...(snack?{snack}:{})}
+  return {key:scenes.get(room)?.roomKey?.()??shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z)&&!scenes.get(room)?.floorBlocked?.(x,z),focus:talking(),...(snack?{snack}:{})}
  }
- return {enter,exit,use,dig:()=>{if(atVein())use()},say,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
+ return {enter,pass,exit,use,dig:()=>{if(atVein())use()},say,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
   eat(kind:SnackKind){if(actor){snack={kind,age:0};prompts()}return !!actor}}
 }

@@ -1,7 +1,7 @@
 import {islandNow} from '../../island-time.ts'
 import {roomStaff,type StaffJob} from '../staff/work-motions.ts'
 import * as T from 'three'
-import {interior,type CoreShop,type InteriorKey,type Stand} from '../../world/shops/shop-interiors.ts'
+import {interior,type CoreShop,type InteriorKey,type OwnHall,type Stand} from '../../world/shops/shop-interiors.ts'
 import {price} from '../../world/plaza/high-street.ts'
 import type {heldFish} from '../../world/fishing/market/fish-market.ts'
 import {group,batch} from '../pets/toys.ts'
@@ -23,7 +23,7 @@ import {floristScene} from '../market-square/florist-room.ts'
 import {joiner} from '../parts/house-kit.ts'
 import type {FloorVisitor} from '../plaza-gardens/garden-interior-control.ts'
 
-export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number,visitor?:{x:number,z:number})=>void,aim?:(z:number)=>number,reveal?:(x:number,z:number)=>number,refresh?:()=>void,openGarden?:()=>void,floorPrompt?:(p:FloorVisitor)=>string|undefined,floorAction?:(p:FloorVisitor)=>boolean,floorBlocked?:(x:number,z:number)=>boolean,clearFloor?:()=>void}
+export type ShopScene={scene:T.Scene,light:(now:number)=>void,tick?:(t:number,visitor?:{x:number,z:number})=>void,aim?:(z:number)=>number,reveal?:(x:number,z:number)=>number,refresh?:()=>void,openGarden?:()=>void,floorPrompt?:(p:FloorVisitor)=>string|undefined,floorAction?:(p:FloorVisitor)=>boolean,floorBlocked?:(x:number,z:number)=>boolean,clearFloor?:()=>void,title?:()=>string,roomKey?:()=>OwnHall}
 export type ShopStock={fish:()=>ReturnType<typeof heldFish>}
 const cream=0xfff1d2,ink=0x5f4636,brass=0xe0b05a,steel=0xc3ccd0,oak=0xb77f4c,dark=0x7d5238,linen=0xf3e2c4
 export function counter(k:Kit,x:number,front:number,w:number,face:number,top:number){

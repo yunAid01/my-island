@@ -7,6 +7,7 @@ import {price} from '../plaza/high-street.ts'
 import type {TownKey} from '../plaza/new-town.ts'
 import {harbourHall} from '../homestead/harbour-hall.ts'
 import {aquariumHall} from '../harbor-town/aquarium-hall.ts'
+import {bughouse,greenhouse} from '../halls/own-rooms.ts'
 import {gardenRoom,insectRoom} from '../plaza/plaza-gardens.ts'
 
 // Every shop is a room you walk into. x runs along the back wall, z towards
@@ -81,13 +82,15 @@ export const interiors={
   stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
  harbour:harbourHall,
  aquarium:aquariumHall,
- garden:gardenRoom,insectarium:insectRoom,
+ garden:gardenRoom,insectarium:insectRoom,greenhouse,bughouse,
  mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
   stand('cart',undefined,2.6,.2,.62,.95),stand('prop',undefined,-3.1,-1.1,.22,.22),stand('prop',undefined,3.1,-3.6,.22,.22))}
 } as const satisfies Record<string,Interior>
 export type InteriorKey=keyof typeof interiors
 // These four arrive with the later part of the game (src/render/plaza/new-town.ts).
-export type LateRoom=TownKey|'harbour'
+export type LateRoom=TownKey|'harbour'|OwnRoom
+export type OwnRoom='greenhouse'|'bughouse'
+export const isOwnRoom=(key:string|undefined):key is OwnRoom=>key==='greenhouse'||key==='bughouse'
 export type CoreShop=Exclude<InteriorKey,LateRoom>
 export const interiorKeys=Object.keys(interiors) as InteriorKey[]
 // The boutique changes its mannequins with the season, finest set on the
@@ -142,8 +145,13 @@ export function nearestStand(key:InteriorKey,x:number,z:number,now?:number):Stan
 // The fishing shop keeps the room name that saved builds already share.
 export type ShopRoom='fishing-store'|`shop:${Exclude<InteriorKey,'fishing'>}`
 export const shopRoom=(key:InteriorKey):ShopRoom=>key==='fishing'?'fishing-store':`shop:${key}`
-export const shopRooms=interiorKeys.map(shopRoom)
+// Everybody lays out a greenhouse and an insect house of their own, so friends
+// see each other there only in the same one.
+export type OwnHall=`shop:${OwnRoom}:${0|1|2|3|4}`
+export const ownHall=(room:OwnRoom,role:number)=>`shop:${room}:${role}` as OwnHall
+const ownHalls=(['greenhouse','bughouse'] as const).flatMap(room=>[0,1,2,3,4].map(role=>({key:ownHall(room,role),room})))
+export const shopRooms:readonly (ShopRoom|OwnHall)[]=[...interiorKeys.map(shopRoom),...ownHalls.map(h=>h.key)]
 export function shopName(room:unknown){
- const key=interiorKeys.find(k=>shopRoom(k)===room)
+ const key=interiorKeys.find(k=>shopRoom(k)===room)??ownHalls.find(h=>h.key===room)?.room
  return key&&interiors[key].name
 }
