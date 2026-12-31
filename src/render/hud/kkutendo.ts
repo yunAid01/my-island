@@ -24,17 +24,14 @@ export const trayLook=`
 #game #hudMore[aria-expanded=true]:before{content:'×';font-size:29px;line-height:1}
 #game:not(.fishing,.scenicHud) #hudTray{max-height:calc(100dvh - 214px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
 @media(max-width:675px){
- #game:not(.fishing,.scenicHud) #hudTray{width:min(336px,100vw - 2*var(--edge));margin-bottom:49px}
+ #game:not(.fishing,.scenicHud) #hudTray{width:min(336px,100vw - 2*var(--edge));margin-bottom:46px}
  #game>footer>#hudTray button.stamp{--art:38px;font-size:14px;min-height:66px}
 }
 @media(max-height:560px){
- #game:not(.fishing,.scenicHud) #hudTray{width:min(488px,100vw - 2*var(--edge));margin-bottom:22px;max-height:calc(100dvh - 155px);gap:1px}
- #game>footer>#hudTray button.stamp{grid-column:span 2;min-height:47px;--art:26px;padding:2px;font-size:12px}
+ #game:not(.fishing,.scenicHud) #hudTray{width:min(372px,100vw - 2*var(--edge));margin-bottom:0;max-height:calc(100dvh - 84px);gap:1px}
+ #game>footer>#hudTray button.stamp{min-height:47px;--art:26px;padding:2px;font-size:12px}
  #game #hudTray>b{height:33px;font-size:15px}
  #hudTray>b svg{width:26px}
-}
-@media(max-height:560px) and (max-width:410px){
- #game>footer>#hudTray button.stamp{grid-column:span 3}
 }
 #game.scenicHud:not(.walking,.indoors,.working) #hudTray{display:block;width:auto;padding:0;background:none;box-shadow:none}
 #game.scenicHud #hudTray>:not(#scenicHud){display:none!important}

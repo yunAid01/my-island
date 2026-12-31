@@ -1,3 +1,4 @@
+import {viewRatio} from '../draw/view-size.ts'
 import type * as T from 'three'
 import {homeward,mayLand} from '../../world/travel/island-ride.ts'
 import {parkLine} from '../../world/travel/station-lines.ts'
@@ -50,7 +51,7 @@ export function parkExpress(who:Traveller,reset:()=>void,notice:(text:string)=>v
    const back=stage==='home'
    if(back&&seconds>=homeward){finish('꾸익 섬에 돌아왔어!');return}
    party.sit(ride.seat,clock,seconds<3&&!back,ride.strode())
-   const caption=ride.frame(seconds,back,clock,innerWidth/innerHeight,keys.axes(),dt)
+   const caption=ride.frame(seconds,back,clock,viewRatio(),keys.axes(),dt)
    if(stage!=='land')hud.title((back?hillPort:name)+'행 유람선',caption)
    renderer.render(ride.scene,ride.camera)
    if(stage==='out'&&mayLand(seconds,!!park?.ready(),hurried))land()
