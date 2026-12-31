@@ -45,7 +45,7 @@ export function whirlPose(parts:Parts,style:Style,held:number){
   fx.puffs.scale.set(wide,1.2,wide)
  }
  // The island's own bits circle the head once it has grown a little.
- const near=smoothstep(level,.2,.45)
+ const near=fx.early?smoothstep(level,.01,.12):smoothstep(level,.2,.45)
  if(near>0){
   fx.burst.visible=true
   fx.burst.position.copy(parts.tool.head.position).applyQuaternion(parts.tool.mallet.quaternion).add(at)

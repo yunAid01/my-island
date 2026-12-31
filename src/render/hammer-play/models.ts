@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {group,box,oval,batch,shape} from '../pets/toys.ts'
-import {forms,looks} from './heads.ts'
+import {forms} from './forms.ts'
+import {looks} from './heads.ts'
 
 const cream=0xfff4ce,gold=0xffc633
 // Wind behind the whirling head: full by the hammer, thinning to a point.
@@ -68,5 +69,5 @@ export function pangEffects(parent:T.Object3D,kind=0){
   const m=new T.Mesh(geo,air(look.air));m.rotation.x=-Math.PI/2;g.add(m)
  }
  const all=[puffs,spikes,burst,wave,trail]
- return {puffs,spikes,burst,wave,trail,hide(){for(const g of all)g.visible=false}}
+ return {puffs,spikes,burst,wave,trail,early:look.early,hide(){for(const g of all)g.visible=false}}
 }
