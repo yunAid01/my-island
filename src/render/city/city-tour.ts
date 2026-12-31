@@ -1,3 +1,4 @@
+import {viewRatio} from '../draw/view-size.ts'
 import * as T from 'three'
 import {canBoardCity,cityClear,cityEntry} from '../../world/city/city.ts'
 import {barber,cityStory,CityTour,districtAt,nearBarber,stopNear,type StopId} from '../../world/city/city-district.ts'
@@ -90,7 +91,7 @@ export function cityTour(ctx:CityOptions){
   journey.ride(rider.root)
   followers.aboard(rider.root.parent!,ctx.petVisitors?.()??travelPetVisitors({role:ctx.role()},selectedWorld()),clock,true)
   applyAvatar(rider.root,ctx.avatar());dressPlayer(rider.root,ctx.wearing(),ctx.hat());rider.animate(clock,0,true,0)
-  const caption=journey.frame((elapsed-started)/journeySeconds,mode==='inbound',clock,innerWidth/innerHeight)
+  const caption=journey.frame((elapsed-started)/journeySeconds,mode==='inbound',clock,viewRatio())
   hud.title.innerHTML=(mode==='outbound'?'미래도시행 열차':play.captured?'장난 추방 · 꾸익역행 열차':'꾸익역행 열차')+'<small>'+caption+'</small>'
   renderer.render(journey.scene,journey.camera)
  }
@@ -144,7 +145,7 @@ export function cityTour(ctx:CityOptions){
   if(!talkBox.hidden&&(elapsed>sayUntil||Math.hypot(point.x-said.x,point.z-said.z)>6))talkBox.hidden=true
   hud.title.innerHTML=up?'구름 관광 비행<small>방향키 / 조이스틱 · L 착륙</small>':'미래도시 · '+districtAt(point.x,point.z)+'<small>'+tour.goal()+'</small>'
   // Portrait phones get a wider lens so the street around the player stays in view.
-  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?58:43;camera.updateProjectionMatrix();world.draw(renderer,point.x,point.z)
+  camera.aspect=viewRatio();camera.fov=camera.aspect<1?58:43;camera.updateProjectionMatrix();world.draw(renderer,point.x,point.z)
  }
  return {enter,open,walking,frame,chatView:()=>world?.camera,speaker:(role:number)=>world?.actors.get(role)?.root,point:()=>world?.flight.active?{x:cityHelipad.x,y:.12,z:cityHelipad.z,yaw}:{x:point.x,y:.12,z:point.z,yaw}}
 }

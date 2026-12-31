@@ -25,8 +25,8 @@ const style=`
 #snackTray svg{width:56px;display:block;margin:0 auto 10px}
 #snackTray [data-close]{background:#744928;color:#fff6dc;padding:10px 20px;font-size:14px}
 #snackTray button:focus-visible{outline:3px solid #276856;outline-offset:3px}
-@media(max-width:720px){#roomSnack{top:max(calc(4vh + 114px),calc(env(safe-area-inset-top) + 114px));font-size:13px;padding:8px 13px}}
-@media(max-height:500px) and (min-width:540px){#roomSnack{top:calc(4vh + 52px)}}
+@media(max-width:720px){#roomSnack{top:max(4vh,env(safe-area-inset-top));right:calc(4vw + 113px);font-size:13px;padding:8px 13px}}
+@media(max-height:500px) and (min-width:540px){#roomSnack{top:calc(4vh + 52px);right:4vw}}
 `
 
 export function snackTray(hud:HTMLElement,choose:(kind:'cookie'|'tea')=>void,reset:()=>void){

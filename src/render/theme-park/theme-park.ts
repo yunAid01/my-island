@@ -1,3 +1,4 @@
+import {viewRatio} from '../draw/view-size.ts'
 import {rideParty,type Attraction} from '../../world/park/ride-party.ts'
 import * as T from 'three'
 import {parkFootstep} from '../../world/park/park-contact.ts'
@@ -460,7 +461,7 @@ export function themePark(ctx:Options){
    if(haunt!.tick(elapsed,renderer)){stand(13);message('귀신의 집 완주! 유령 친구들이 인사했어.')}
    return
   }
-  const aspect=camera.aspect=innerWidth/innerHeight
+  const aspect=camera.aspect=viewRatio()
   camera.updateProjectionMatrix()
   const view=(x:number,y:number,z:number,d:number,v:number,w:number)=>{
    look.set(x,y,z);eye.set(x,y+d*v,z+d*w)

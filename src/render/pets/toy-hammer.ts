@@ -1,3 +1,4 @@
+import {small} from '../hud/compact-look.ts'
 import {seatLimit} from '../../world/homes/house-lots.ts'
 import {worldNames} from "../online/island-storage.ts"
 import {chargeOf,crushTime,hammerReactions,nearestFriend,whirlDelay,type HammerAct,type HammerActor} from '../../world/monsters/toy-hammer.ts'
@@ -46,6 +47,7 @@ type Controls={
 export function hammerControls(ctx:Controls){
  const {button,fun}=ctx
  const touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches
+ const phone=typeof matchMedia==='function'?matchMedia(small):undefined
  let away:Array<number|undefined>=[],acts:HammerAct[]=[]
  let hold:{role:number,target:number,start:number,pointer?:number}|undefined
  const crushed:({power:number,start:number}|undefined)[]=[]
@@ -130,7 +132,7 @@ export function hammerControls(ctx:Controls){
    if(hold&&(button.hidden||hold.role!==owner()||target?.role!==hold.target)||whirling&&!hold)cancel()
    else if(hold&&!whirling&&t-hold.start>=whirlDelay)fun.charge(hold.target,hold.start)
    if(target&&!button.hidden){
-    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):(touch?'':'H · ')+worldNames[target.role]+' 뿅망치 꾹'
+    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):(touch?'':'H · ')+(phone?.matches?'':worldNames[target.role]+' ')+'뿅망치 꾹'
     if(button.textContent!==label)button.textContent=label
    }
    const reaction=hammerReactions(people);away=reaction.away

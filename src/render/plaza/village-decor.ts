@@ -1,3 +1,4 @@
+import {viewHeight,viewWidth} from '../draw/view-size.ts'
 import * as T from 'three'
 import {ground} from '../../world/travel/journey.ts'
 import {blocksDecor,buyDecor,canDecorate,changeDecor,decorShop,freeGround,isBarrel,validDecor,type Decor} from '../../world/plaza/village-decor.ts'
@@ -107,11 +108,11 @@ export function villageDecor(ctx:Options){
   view.draw(t,mine(),peer,menu.open()?draft:undefined)
   if(!menu.open())return
   const {top,bottom}=menu.bounds(),height=Math.max(1,bottom-top)
-  const px=Math.min(innerWidth/10,height/7)
+  const px=Math.min(viewWidth()/10,height/7)
   const y=(top+bottom)/2+height*.12
   camera.position.set(x,focus.y+28,z+28)
   camera.lookAt(focus)
-  Object.assign(camera,{left:-innerWidth/(2*px),right:innerWidth/(2*px),top:y/px,bottom:(y-innerHeight)/px})
+  Object.assign(camera,{left:-viewWidth()/(2*px),right:viewWidth()/(2*px),top:y/px,bottom:(y-viewHeight())/px})
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
   return camera
