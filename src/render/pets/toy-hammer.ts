@@ -8,7 +8,6 @@ import {islandStorage,seatRole} from '../online/island-storage.ts'
 import type {playMenu} from '../hud/play-menu.ts'
 import type {friend} from '../people/friends.ts'
 
-const names=worldNames
 const preferences=new Map<number,boolean>()
 const key=(role:number)=>'kkuik.toy-hammer.'+role
 export function enabled(role:number){
@@ -41,7 +40,7 @@ export function hammerSetting(seat:number){
 type Controls={
  players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
  zone:()=>Region,seed:()=>number,button:HTMLElement,fun:ReturnType<typeof playMenu>,
- get?: (role:number)=>Pose|null,riding:(seat:number)=>Vehicle|undefined,
+ kind?:()=>number,get?: (role:number)=>Pose|null,riding:(seat:number)=>Vehicle|undefined,
  hidden?:(role:number)=>boolean,blocked:()=>boolean,notice:(text:string)=>void
 }
 export function hammerControls(ctx:Controls){
@@ -53,6 +52,7 @@ export function hammerControls(ctx:Controls){
  const cancel=()=>{hold=undefined;fun.relax()}
  const charge=()=>hold?chargeOf(ctx.now()-hold.start):0
  const samples:({pose:Pose,t:number}|undefined)[]=[]
+ const kind=()=>ctx.kind?.()||undefined
  const owner=()=>seatRole(ctx.active())
  function nearby(){
   const t=ctx.now(),people:HammerActor[]=[]
@@ -62,7 +62,7 @@ export function hammerControls(ctx:Controls){
    if(!actor.visible)continue
    const role=seatRole(i),{x,y,z}=actor.position
    if(ctx.hidden?.(role))continue
-   people.push({role,x,y,z,...fun.packet(t,i),hammerOff:enabled(role)?undefined:true,vehicle:ctx.riding(i)})
+   people.push({role,x,y,z,...fun.packet(t,i),hammerKind:i===ctx.active()?kind():undefined,hammerOff:enabled(role)?undefined:true,vehicle:ctx.riding(i)})
   }
   if(ctx.get)for(let role=0;role<seatLimit();role++){
    if(role===owner())continue
@@ -119,8 +119,8 @@ export function hammerControls(ctx:Controls){
   release,pressures:()=>acts,directions:()=>away,
   packet(interrupted=false){
    if(!enabled(owner()))return {hammerOff:true as const}
-   const {hammerPower}=fun.packet(ctx.now())
-   return !interrupted&&hammerPower?{hammerPower}:{}
+   const {action,hammerPower}=fun.packet(ctx.now()),hammerKind=kind()
+   return interrupted||action!=='hammer'?{}:{...(hammerPower?{hammerPower}:{}),...(hammerKind?{hammerKind}:{})}
   },
   tick(){
    const people=nearby(),t=ctx.now(),whirling=fun.whirling()
@@ -130,7 +130,7 @@ export function hammerControls(ctx:Controls){
    if(hold&&(button.hidden||hold.role!==owner()||target?.role!==hold.target)||whirling&&!hold)cancel()
    else if(hold&&!whirling&&t-hold.start>=whirlDelay)fun.charge(hold.target,hold.start)
    if(target&&!button.hidden){
-    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):(touch?'':'H · ')+names[target.role]+' 뿅망치 꾹'
+    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):(touch?'':'H · ')+worldNames[target.role]+' 뿅망치 꾹'
     if(button.textContent!==label)button.textContent=label
    }
    const reaction=hammerReactions(people);away=reaction.away
@@ -140,7 +140,7 @@ export function hammerControls(ctx:Controls){
     if(reaction.pressure[role]&&!crushed[role])crushed[role]={power:reaction.pressure[role]!,start:t-reaction.since[role]!}
     const flat=crushed[role],from=people.find(p=>p.role===role),to=from?.hammerPower&&people.find(p=>p.role===from.hammerTarget)
     if(flat&&t-flat.start>=crushTime)crushed[role]=undefined
-    return {far:me&&from?Math.hypot(from.x-me.x,from.z-me.z):0,crush:crushed[role]&&{power:flat!.power,age:t-flat!.start},
+    return {kind:from?.hammerKind,far:me&&from?Math.hypot(from.x-me.x,from.z-me.z):0,crush:crushed[role]&&{power:flat!.power,age:t-flat!.start},
      ...(from&&to?{power:from.hammerPower!/100,reach:Math.hypot(to.x-from.x,to.z-from.z)}:{})}
    })
    if(hold&&acts[owner()]?.crush)cancel()
