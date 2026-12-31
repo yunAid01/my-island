@@ -16,7 +16,7 @@ export function friendAboard(seed:number,p:Point){
   if(Math.abs(raft.x-p.x)+Math.abs(raft.z-p.z)>9)continue
   const q=onDeck(raft,p)
   if(Math.abs(q.x)>raftHalf.x+.9||q.z< -raftHalf.z-1||q.z>raftHalf.z+3.4)continue
-  return {...fromDeck(raft,{x:Math.max(-1.6,Math.min(1.6,q.x)),z:Math.max(-2.4,Math.min(1.3,q.z))}),y:raft.y+.02}
+  return {...fromDeck(raft,{x:Math.max(-1.6,Math.min(1.6,q.x)),z:Math.max(-2.4,Math.min(.9,q.z))}),y:raft.y+.02}
  }
  return undefined
 }

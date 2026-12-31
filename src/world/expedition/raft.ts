@@ -131,8 +131,8 @@ export function stageFloor(seed:number,x:number,z:number):number|undefined{
 export function raftFloor(seed:number,x:number,z:number):number|null|undefined{
  const on=raftUnder(seed,x,z,-.04)
  if(!on)return undefined
- // Nobody walks through the ferryman or the lamps beside him.
- return Math.hypot(on.at.x-ferryman.x,on.at.z-ferryman.z)<.62||on.at.z>2.15&&Math.abs(on.at.x)>1.3?null:on.raft.y+.02
+ // Heads are wide here, so a step of room stays round the ferryman and the lamps beside him.
+ return Math.hypot(on.at.x-ferryman.x,on.at.z-ferryman.z)<1.1||on.at.z>2.15&&Math.abs(on.at.x)>1.3?null:on.raft.y+.02
 }
 /** The stage is level over the water and runs up to the bank as a short ramp. */
 export function stageTop(l:Landing,out:number){return l.y+Math.max(0,out-3.4)*.42}
