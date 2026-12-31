@@ -54,11 +54,11 @@ export function renderWorkshopPanel(input:PanelInput){
   const connected=connectedField(s,p.region,p.seed,p).length
   const expansions=(Object.keys(fieldDirections) as FieldDirection[]).map(dir=>{
    const plan=freeExpansionPlan(s,p.region,p.seed,p,dir,freeObstacle)
-   return button('freeexpand-'+dir,fieldDirections[dir].label+(plan?' · +'+plan.cells.length+'칸 · '+plan.cost+'마일':' · 확장 불가'),!plan)
+   return button('freeexpand-'+dir,fieldDirections[dir].label+(plan?' +'+plan.cells.length+'칸<br>'+plan.cost+'마일':'<br>확장 불가'),!plan)
   }).join('')
   return '<p><b>내 텃밭</b> · '+names[ids.indexOf(p.region)]+'<br>이어진 농지 '+connected+'칸 · '+(own?'내 섬':'이 섬')+' '+room.used+'/'+room.most+'칸</p>'+
    (own?online?'<p>친구들도 볼 수 있지만, 돌보고 거두는 건 나만 할 수 있어요.</p>':'':personalHint)+'<div class="seeds">'+choices+'</div><div>'+action+'</div>'+
-   '<section><h3>텃밭 확장하기</h3><p>밭의 바깥쪽 줄을 통째로 넓혀요. 기존 작물은 그대로 자라요. 한 칸 '+fieldExpansionCost+'마일.</p><div class="seeds">'+expansions+'</div><small>길·물·경사·다른 물건·한도·마일 부족 때문에 확장하지 못할 수 있어요.</small></section>'+
+   '<section class="widen"><h3>텃밭 확장하기</h3><p>밭의 바깥쪽 줄을 통째로 넓혀요. 기존 작물은 그대로 자라요. 한 칸 '+fieldExpansionCost+'마일.</p><div class="seeds">'+expansions+'</div><small>길·물·경사·다른 물건·한도·마일 부족 때문에 확장하지 못할 수 있어요.</small></section>'+
    '<small>씨앗과 물조리개는 본섬 상점에서 준비하세요. 작물을 심은 밭은 수확한 다음에만 잔디로 돌아가요.</small>'
  }
  function field(){

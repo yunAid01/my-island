@@ -99,7 +99,7 @@ export function meadowPanel(s:Settlement,cell:number,seed:number,now:number,butt
   n===3?button('pick',p.crop===rice?'쌀 수확 +20':'수확 +20'):left+'초 후 수확'
  return nav+
   '<p>잔디를 골라 밭을 일궈 봐. 가장자리의 ＋를 누르면 울타리가 생기고 한 번 더 누르면 걷혀.</p>'+
-  '<section style="display:grid;grid-template-columns:30px repeat(4,1fr) 30px;gap:7px;align-items:center">'+grid+'</section>'+
+  '<section style="display:grid;grid-template-columns:44px repeat(4,1fr) 44px;gap:6px;align-items:center;margin-bottom:12px">'+grid+'</section>'+
   '<div class="seeds">'+crops.map((name,i)=>button('seed'+i,(seed===i?'✓ ':'')+name+' '+units(i))).join('')+'</div>'+
   '<div><b>'+(cell%12+1)+'번</b><section>'+action+'</section></div>'+
   (seed===rice?'<small>벼에 물을 주고 2분 30초 뒤 쌀을 수확해 봐.</small>':'<small>수확을 마친 빈 밭은 잔디로 되돌릴 수 있어.</small>')
