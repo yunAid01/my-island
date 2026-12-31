@@ -9,6 +9,7 @@ import {shelters} from '../../world/island-bus/lines/shelters.ts'
 import {walkingGround} from '../../world/travel/journey.ts'
 import type {Pose} from './crew.ts'
 import {busDriver,type BusDriver} from './driver.ts'
+import {murmur} from './murmur.ts'
 import {islandBus,type IslandBus} from './model.ts'
 import {busPlatforms} from './platforms.ts'
 import {busMarks} from './road-marks.ts'
@@ -16,9 +17,9 @@ import {busShelter} from './shelter.ts'
 import {stopSign} from './stop-sign.ts'
 import {busTerminal,clerkAt} from './terminal.ts'
 
-type Spot={x:number,z:number}
+type Spot={x:number,y:number,z:number}
 export type Look={line:number,at:Place,metres:number,speed:number,push:number,wave:number,/** Which doors, left and right, somebody needs. */doors:readonly[boolean,boolean],/** Without one he simply sits at the wheel. */driver?:Pose}
-type Slot={line:number,bus:IslandBus,driver?:BusDriver}
+type Slot={line:number,bus:IslandBus,driver?:BusDriver,words?:ReturnType<typeof murmur>}
 const busSight=170,driverSight=60,postSight=95
 // What is drawn: the four buses of the lines and one more for each company of
 // friends on the road. Models are made when somebody first comes near.
@@ -62,10 +63,10 @@ export function busFleet(root:T.Object3D){
    if(!seen||!look)return
    const {at,driver:him}=look,{bus,driver}=s
    bus.root.position.set(at.x,at.y,at.z);bus.root.rotation.set(at.pitch,at.yaw,0,'YXZ');bus.roll(look.metres,t,look.speed,look.push);bus.doors.tick(...look.doors,dt)
-   if(!close||!driver)return
+   if(!close||!driver){s.words?.tick(at,undefined,eye);return}
    const q=him??inBus(at,driverSeat,.6),drive=!him||him.drive
    driver.root.position.set(q.x,q.y,q.z);driver.root.rotation.y=q.yaw
-   driver.tick(t,dt,look.wave,drive?1:0,him?.walked??0,him?.act)
+   driver.tick(t,dt,look.wave,drive?1:0,him?.walked??0,him?.act,him?.glance);(s.words??=murmur(root)).tick(q,him?.says,eye)
   }
  }
 }
