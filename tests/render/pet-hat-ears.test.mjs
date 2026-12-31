@@ -11,7 +11,7 @@ const visibleEars=pet=>pet.root.getObjectsByProperty('name','pet-ear').filter(o=
 const open=new Set(['headband','tiara','crown','leafcrown','ayam','jokduri'])
 
 test('short upright ears tuck under continuous caps while floppy ears and open crowns retain their ears',()=>{
- for(const id of ['boksul','park','plaza','curl','tiger','wawa']){
+ for(const id of ['boksul','park','curl','tiger','wawa']){
   const pet=petModel(new Scene(),id),tucks=id==='tiger'||id==='wawa'
   const face=pet.root.getObjectByName('portrait')
   assert.equal(visibleEars(pet).length,2,id+' bare')

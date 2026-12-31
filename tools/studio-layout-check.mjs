@@ -10,7 +10,6 @@ import {openProfile} from '../src/render/online/profile.ts'
 import {savedIn} from '../src/world/homestead/isle-frame.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
 import {canTill} from '../src/world/farming/free-farm.ts'
-import {mileageShopDoor} from '../src/world/shops/mileage-shop.ts'
 import {bedSites} from '../src/world/farming/meadow.ts'
 import {settlement} from '../src/world/land/settlement.ts'
 const part=process.argv[2]??'farm',role=2,h=homeSites[role],bare=settlement(null)
@@ -20,7 +19,7 @@ for(let r=6;r<60&&!bed;r+=2)for(let a=0;a<6.28&&!bed;a+=.3){
  const x=Math.round((h.x+r*Math.cos(a))/3)*3,z=Math.round((h.z+r*Math.sin(a))/3)*3,p=savedIn('home',{x,z})
  if(p&&canTill(bare,'home',0,p)&&[3,6].every(d=>{const q=savedIn('home',{x,z:z+d});return q&&canTill(bare,'home',0,q)}))bed={x,z,saved:p}
 }
-const at={farm:{x:bed.x,z:bed.z+1.4},field:{x:bedSites[5].x,z:bedSites[5].z+1.4},shop:{x:mileageShopDoor.x,z:mileageShopDoor.z}}[part]
+const at={farm:{x:bed.x,z:bed.z+1.4},field:{x:bedSites[5].x,z:bedSites[5].z+1.4},shop:{x:8,z:34.4}}[part]
 assert.ok(at,'farm, field or shop')
 const {open,rows,errors,close}=await import('./seats-harness.mjs')
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms))
@@ -71,11 +70,11 @@ try{
  const tap=job=>p.locator('#studio [data-job="'+job+'"]').first().click({timeout:30000})
  const tools=async()=>{await p.keyboard.press('Escape');await wait(300);await p.keyboard.press('KeyT');await p.locator('#studio[open]').waitFor()}
  if(part==='farm'){
-  await p.keyboard.press('Space');await p.locator('#seedTalk[open]').waitFor({timeout:20000});await p.locator('#seedTalk [data-seed=care]').click()
+  await tools();await tap('freeopen')
   await p.locator('[data-job=freeplant]').waitFor();await look('free')
-  await tools();await look('tools');await tap('tab0');await look('field-shared');await tap('patch1');await look('field-own')
+  await tools();await look('tools');await tap('tab0');await look('field-shared');await tap('area1');await look('field-east')
  }else if(part==='field'){
-  await tools();await tap('tab0');await tap('meadow');await look('meadow');await tap('area1');await look('meadow-east')
+  await tools();await tap('tab0');await look('farm');await tap('area1');await look('farm-east')
   await tools();await tap('tab1');await look('wood');await tap('orchard-open');await look('orchard');await tap('orchard-create');await look('orchard-own')
  }else{
   await tools();await tap('tab2');await look('build');await tap('bench');await look('bench')

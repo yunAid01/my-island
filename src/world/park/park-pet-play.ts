@@ -11,9 +11,9 @@ export type PetVisitor={role:0|1|2|3|4,id:PetId,look:WornLook,jewel?:CharmId,tra
 export function parkPetVisitors(state:PetState&{daycare?:readonly PetId[]}):PetVisitor[]{
  if(!isSeat(state.role))return []
  const role=state.role as PetVisitor['role']
- return rosters[role%2]!.filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor(state,id),...(state.companionJewels?.[id]!==undefined?{jewel:state.companionJewels[id]}:{}),...(state.companionTrail!==undefined?{trail:state.companionTrail}:{})}))
+ return rosters[role%2]!.filter(id=>!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor(state,id),...(state.companionJewels?.[id]!==undefined?{jewel:state.companionJewels[id]}:{}),...(state.companionTrail!==undefined?{trail:state.companionTrail}:{})}))
 }
-const teams=[rosters[0].filter(id=>id!=='plaza'),rosters[1]] as readonly (readonly PetId[])[]
+const teams=rosters as readonly (readonly PetId[])[]
 export function petParkSlot(role:number,id:PetId){
  if(!isSeat(role))return -1
  const seat=role%2,index=teams[seat]!.indexOf(id)
