@@ -1,5 +1,6 @@
 import {focusWalker} from '../../render/people/walker-window.ts'
 import * as T from 'three'
+import {figureRoom} from '../../render/hud/figure-room.ts'
 import {clearWorkView} from '../../render/quests/work-view.ts'
 import {landmarkView} from '../../render/quests/landmark-view.ts'
 import {frameConstruction} from '../../render/homes/construction.ts'
@@ -38,6 +39,7 @@ type Frame={
 // Own all mutable camera framing state here; application loop supplies the current scene intent.
 export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,school,fir}:Rig){
  let conversation=0,groupFraming=0,firBlend=0,yardFocus=0,workViewMix=0,workViewAngle=0,workOpen:number|undefined
+ const room=figureRoom()
  const visitEye=new T.Vector3(),visitAim=new T.Vector3(),closeView=new T.Vector3(),farView=new T.Vector3(0,18,20)
  const scratchFocus=new T.Vector3(),scratchA=new T.Vector3(),scratchB=new T.Vector3(),scratchC=new T.Vector3()
  function frame({p,shot,task,joy,trick,bite,skewerAtGrill,vehicle,site,t,dt,elapsed,worldTime,wallTime,zoom,id,firPortrait,watching,inYard,walking,casting,fishingBusy,onStage,yardCamera,homeVisible}:Frame){
@@ -51,6 +53,7 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   else focus.z-=.92
   target.lerp(focus,1-Math.exp(-(walking?elapsed:dt)*5))
   lens.position.copy(target)
+  room(lens,t,elapsed)
   const offset=orbit.angles()
   const workingView=!!task.action&&task.construction===undefined&&!task.orchardExpansion||casting
   // Normal walking keeps the original fixed bearing; only explicit orbit and work framing turn the lens.

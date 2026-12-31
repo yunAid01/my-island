@@ -67,7 +67,7 @@ import {indoorPose,roommates} from '../../src/render/people/roommates.ts'
 import {Group,PerspectiveCamera} from 'three'
 test('a paused peer cannot keep a snack in hand forever',()=>{
  const scene=new Scene(),actor=new Group(),camera=new PerspectiveCamera(),team=roommates()
- const view={key:'house:0',scene,actor,camera,clear:()=>true,focus:false,snack:{kind:'cookie',age:.5}}
+ const view={key:'house:0',scene,actor,camera,clear:()=>true,snack:{kind:'cookie',age:.5}}
  const p={...indoorPose(view),role:1}
  assert.deepEqual(p.snack,view.snack)
  team.draw(view,[p],2,.05)

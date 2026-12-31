@@ -20,6 +20,7 @@ import {afloat,seatPassenger} from '../island-wide/passengers.ts'
 import {outfit} from '../wardrobe/outfit.ts'
 import {dressPlayer} from '../player-clothes.ts'
 import {contactShade} from '../sky/daylight.ts'
+import {heightOver} from '../../world/vehicles/dragon-flight.ts'
 import {peerMotion} from '../../world/social/peer-motion.ts'
 import {peerSwing,type HammerAct} from '../../world/monsters/toy-hammer.ts'
 
@@ -59,7 +60,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
    root.visible=true
    root.position.set(frame.x,frame.y,frame.z)
    root.rotation.y=p.action==='hammer'?p.yaw:frame.yaw
-   root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:0,12,dt)
+   root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:root.userData.bank??0,12,dt)
    const step=(p.deck?.[3]??-1)>=0?root.userData.stride as number|undefined??0:frame.step
    root.userData.deck=p.deck
    applyAvatar(root,lookOf(p))
@@ -74,7 +75,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
    if(isWeapon(move))actor.strike(move,carriedOn(p.age,since))
    const swing=move==='hammer'?swingOf(p,t):age
    actor.play(isPlay(move)&&swing!==undefined?move:'',world,swing??0,hit,undefined,away,act)
-   ride(p.vehicle,t,step)
+   ride(p.vehicle,t,step,undefined,p.vehicle==='dragon'?heightOver(zone,seed,root.position):0)
    if(!p.vehicle)actor.snack(advanceSnack(p.snack,since))
    if(zone==='home'&&!p.vehicle){
     if(inSwimPose(root.position.x,root.position.y,root.position.z))actor.swim(t,step>.001,root.position.x>waterparkPools[1].left)
@@ -86,7 +87,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
    if(p.boat?.on)afloat.seat?.(p.role,p.boat,actor,t+slot*.46)
    const lift=peerLift(p,since)
    if(lift)root.getObjectByName('portrait-body')!.position.y+=lift
-   shadow(lift)
+   shadow(lift,true,root.userData.drop)
   }
   return {slot,draw,hide}
  })

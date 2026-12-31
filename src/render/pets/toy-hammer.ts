@@ -1,10 +1,10 @@
+import {compact} from '../hud/compact-look.ts'
 import {seatLimit} from '../../world/homes/house-lots.ts'
-import {worldNames} from "../online/island-storage.ts"
 import {chargeOf,crushTime,hammerReactions,nearestFriend,whirlDelay,type HammerAct,type HammerActor} from '../../world/monsters/toy-hammer.ts'
 import {samePlace,type Pose} from '../../world/talk/pair.ts'
 import type {Region} from '../../world/land/terrain.ts'
 import type {Vehicle} from '../../world/vehicles/garage.ts'
-import {islandStorage,seatRole} from '../online/island-storage.ts'
+import {islandStorage,seatRole,worldNames} from '../online/island-storage.ts'
 import type {playMenu} from '../hud/play-menu.ts'
 import type {friend} from '../people/friends.ts'
 
@@ -130,7 +130,7 @@ export function hammerControls(ctx:Controls){
    if(hold&&(button.hidden||hold.role!==owner()||target?.role!==hold.target)||whirling&&!hold)cancel()
    else if(hold&&!whirling&&t-hold.start>=whirlDelay)fun.charge(hold.target,hold.start)
    if(target&&!button.hidden){
-    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):(touch?'':'H · ')+worldNames[target.role]+' 뿅망치 꾹'
+    const label=hold?(charge()===100?'최대 파워! 놓기':'모으는 중 '+charge()+'%'):(touch?'':'H · ')+(compact()?'':worldNames[target.role]+' ')+'뿅망치 꾹'
     if(button.textContent!==label)button.textContent=label
    }
    const reaction=hammerReactions(people);away=reaction.away
