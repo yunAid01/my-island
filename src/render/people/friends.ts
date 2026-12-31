@@ -18,7 +18,7 @@ import {syncPlayerClothes} from '../player-clothes.ts'
 import {face} from './expression.ts'; import {drawLocalReaction} from '../reactions/local-reaction.ts'
 import {tailored} from '../wardrobe/tailoring.ts'; import {softArm,softClothes} from '../parts/soft-body.ts'
 import {playerHand} from './player-hand.ts'; import {cradle,holdCards,relaxedArmFit,slimSleeves} from './player-arm-fit.ts'
-import {ridingLimbs} from './rider.ts'
+import {ridingLimbs} from './rider.ts'; import {restPose,type RestStyle} from './rest-pose.ts'
 import {landRider} from '../vehicles/land-rider.ts'
 import {idleGlance,stepSquash,plushCharacter} from './idle-life.ts'
 import * as T from 'three'
@@ -99,15 +99,16 @@ export function friend(scene:T.Scene,park:boolean){
   arms.forEach(o=>o.visible=false);legs.forEach(o=>o.visible=false)
  }
  let casting=false
+ const rest=restPose({body,head,arms,limbs},park?1:0)
  const work=labor(root,body,head,arms,legs)
- const play=playground(root,body,arms,legs,park,d=>{
+ const play=playground(root,body,arms,legs,park,rest,d=>{
   head.rotation.set(-.2+d.nod,-.58*d.turn,-.54*d.lean)
   limbs.forEach((limb,i)=>{
    const foot=d.limbs[i]!
    limb.place(d.hop+foot.lift,foot.kick,-1.6*foot.lift,foot.out,d.spin)
   })
  })
- plushCharacter(root)
+ plushCharacter(root);root.userData.rest=(...args:Parameters<typeof rest>)=>{fitArms(true);rest(...args)}
  return {root,limbs,snack(snack?:Snack){
   if(!snack){tasting?.hide();return}
   held.hide();impact.eat?.(root)
@@ -116,7 +117,7 @@ export function friend(scene:T.Scene,park:boolean){
   tasting.pose(snack)
  },play(...args:Parameters<typeof play>){
   if(args[0]||args[3]>0||args[6]?.crush){held.hide();fitArms(false)}
-  if(['picnic','chair','swing','sled','bounce'].includes(args[0]))releaseStride()
+  if(['picnic','chair','swing','sled','bounce'].includes(args[0])){releaseStride();if(args[0]!=='bounce')fitArms(true)}
   play(...args)
  },work(action:string,t:number,crop?:Harvest){
   if(action){held.hide();fitArms(false);releaseStride()}
@@ -183,6 +184,10 @@ export function friend(scene:T.Scene,park:boolean){
   prepareRide(t)
   head.rotation.set(-.105+.025*Math.sin(2*t),.12*Math.sin(t*1.31),.024*Math.sin(t*1.8))
   seated.pose(inverse,sit,reach)
+ },restPose(t:number,style:RestStyle='lap'){
+  held.hide();tasting?.hide();casting=false;seated.rig.visible=false;fitArms(true)
+  arms.forEach(o=>o.visible=true);legs.forEach(o=>o.visible=true)
+  releaseStride();rest(t,style);dress(t,false)
  },holdCards(t:number,turn=0,nod=0,reach=0){
   // Both mittens meet in front of the chest; one leaves the fan to play a card.
   this.animate(t,0,false);fitArms(false)
