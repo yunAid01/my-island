@@ -12,6 +12,7 @@ import {crossingY,crossings,isletRise,nearCrossing,onIslet,onTower,rest,tower,re
 import {highlandOutside} from './hill-lawn.ts'
 import {headlandEast,headlandStrand} from '../sports/headland.ts'
 import {northGuardBlocked} from './cliff-rim.ts'
+import {hillFenceBlocked,hillFenceReserved} from './hill-fence.ts'
 import {sportsBlocked,sportsReserved} from '../sports/ground-plan.ts'
 export {highlandOutside} from './hill-lawn.ts'
 export {type CliffGuard,highlandCliffGuards,activeCliffGuards,northGuardConnectorPaths,northGuardBlocked} from './cliff-rim.ts'
@@ -70,5 +71,5 @@ const torrent=(x:number,z:number,margin=0)=>Math.abs(x)<15.5+margin&&z>-94-margi
 const nearHillTree=nearPoints(highlandTrees)
 // Two of the trees make way for the station in the west.
 const nearTrunk=[nearHillTree,nearPoints(highlandTrees.map(([a,b])=>expressTree(a,b)))] as const
-export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||hillParkBlocked(x,z)||sportsBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||restBlocked(x,z)||nearTrunk[westStationLayout()?1:0](x,z,.95))
-export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||sportsReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||Math.hypot(x-rest.x,z-rest.z)<rest.paved+margin||nearCrossing(x,z,margin)||nearHillTree(x,z,1.9+margin))
+export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||hillParkBlocked(x,z)||sportsBlocked(x,z)||hillFenceBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||restBlocked(x,z)||nearTrunk[westStationLayout()?1:0](x,z,.95))
+export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||sportsReserved(x,z,margin)||hillFenceReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||Math.hypot(x-rest.x,z-rest.z)<rest.paved+margin||nearCrossing(x,z,margin)||nearHillTree(x,z,1.9+margin))

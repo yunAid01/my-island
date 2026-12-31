@@ -4,6 +4,9 @@ import {group} from '../../pets/toys.ts'
 import {joiner} from '../../parts/house-kit.ts'
 import {span,rise} from '../../../world/harbor/harbor.ts'
 import {hamletWays} from '../../../world/homestead/harbour-walks.ts'
+import {laneGate} from '../../../world/homestead/hill-fence.ts'
+import {arch} from '../../highland/park/structures.ts'
+import {finishBake} from '../../highland/park/materials.ts'
 import {brickWays} from '../../hill-harbour/walks.ts'
 import {highlandLevel} from '../../../world/homestead/highland.ts'
 import {hillFarm,hillHamletMode,hillHamletHomes} from '../../../world/residents/club/hill-hamlet.ts'
@@ -22,7 +25,13 @@ export function hillHamletGround(home:T.Object3D){
  const k=joiner(773),y=highlandLevel
  brickWays(k,hamletWays)
  if(hillHamletMode()===4)garden(k,y)
- root.add(k.bake('hill-hamlet-stone'))
+ const stone=joiner(787),green=joiner(797)
+ arch(k,stone,green,y,laneGate)
+ root.add(k.bake('hill-hamlet-stone'),finishBake(stone,'hill-hamlet-gate','stone',1.15),finishBake(green,'hill-hamlet-roses','leaf',.95))
+ for(const turn of [0,Math.PI]){
+  const board=group(root,laneGate.x,y+2.45,laneGate.z);board.rotation.y=laneGate.yaw+turn
+  wallSign(board,'태영이네',2.58,.56,0,0,.056,['#fff1cc','#ae7a46','#704527'])
+ }
 }
 // An empty, decorative 2×2 garden while 태영 is a resident. A member digs real beds.
 function garden(k:ReturnType<typeof joiner>,y:number){
