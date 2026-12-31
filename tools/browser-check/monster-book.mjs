@@ -14,7 +14,7 @@ export async function checkBestiary(page,width){
  const book=page.locator('#monsterBook')
  await page.click('#monsterGuide')
  await book.locator('aside button').last().waitFor()
- assert.match(await book.locator('#total').innerText(),/2 \/ 96/)
+ assert.match(await book.locator('#total').innerText(),/2 \/ 128/)
  await book.locator('nav button').nth(0).click()
  assert.equal(await book.locator('h2').innerText(),'미발견')
  assert.equal(await book.locator('aside .unknown').count(),12)

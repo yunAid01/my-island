@@ -23,7 +23,7 @@ test('처치한 종만 캐릭터별로 등록하고, 다른 순찰 위치나 다
  assert.deepEqual(settlement(JSON.stringify(s)),s)
 })
 
-test('일반형과 같은 자세를 쓰는 대형도 별도 항목이며 모든 순찰이 96종에 대응한다',()=>{
+test('일반형과 같은 자세를 쓰는 대형도 별도 항목이며 모든 순찰이 128종에 대응한다',()=>{
  const s=settlement(null)
  for(const id of ids.slice(1)){
   const seen=new Map()
@@ -33,14 +33,14 @@ test('일반형과 같은 자세를 쓰는 대형도 별도 항목이며 모든 
    if(seen.has(species))assert.equal(monsterNumber(id,slot),seen.get(species))
    seen.set(species,monsterNumber(id,slot))
   }
-  assert.equal(seen.size,12)
+  assert.equal(seen.size,16)
  }
- assert.equal(unlocked(s,0).length,96)
+ assert.equal(unlocked(s,0).length,128)
  assert.equal(validProfile(profile(s),0),true)
 })
 
 test('잘못된 처치 목록은 서버가 거절하고 로컬에서 그 항목만 제외한다',()=>{
- for(const defeated of [null,{},[[]],[[1,1],[]],[[96],[]],[[],[-1]],[[.5],[]],[['1'],[]]]){
+ for(const defeated of [null,{},[[]],[[1,1],[]],[[128],[]],[[],[-1]],[[.5],[]],[['1'],[]]]){
   const home={...settlement(null),miles:235,defeated}
   assert.equal(validProfile(profile(home),0),false)
   assert.deepEqual(settlement(JSON.stringify(home)),{...settlement(null),miles:235})

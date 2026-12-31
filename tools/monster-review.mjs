@@ -1,4 +1,4 @@
-// Local contact sheets of the real field rigs. Usage: node tools/monster-review.mjs [label] [--extra | --new]
+// Local contact sheets of the real field rigs. Usage: node tools/monster-review.mjs [label] [--extra | --new | --newest]
 import {mkdir,writeFile} from 'node:fs/promises'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
@@ -8,7 +8,8 @@ const dir='.local-only/monsters'
 await mkdir(dir,{recursive:true})
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
-import {fieldRig,newcomersReady} from './src/render/monsters/monster.ts'
+import {fieldRig} from './src/render/monsters/monster.ts'
+import {newcomersReady} from './src/render/monsters/late-rigs.ts'
 import {ids} from './src/world/land/terrain.ts'
 import {wildMonster} from './src/world/monsters/roster.ts'
 import {settle} from './src/world/talk/community.ts'
@@ -20,7 +21,7 @@ const sun=new T.DirectionalLight(0xffefdc,2.1),rim=new T.DirectionalLight(0xffec
 sun.position.set(-4,6,4)
 rim.position.set(2,4,-4)
 scene.add(sun,rim,new T.HemisphereLight(0xe6f5ff,0xffdbcb,1.65))
-const rows=ids.slice(1).map(id=>(${process.argv.includes('--new')?'[14,15,16,17]':process.argv.includes('--extra')?'[5,6,7,8]':'[0,1,4,2]'}).map(slot=>{
+const rows=ids.slice(1).map(id=>(${process.argv.includes('--newest')?'[18,19,20,21]':process.argv.includes('--new')?'[14,15,16,17]':process.argv.includes('--extra')?'[5,6,7,8]':'[0,1,4,2]'}).map(slot=>{
  const rank=wildMonster(id,slot),model=new T.Group()
  const tick=fieldRig(model,id,rank)
  model.position.y=tick(.25,.35)

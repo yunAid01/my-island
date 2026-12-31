@@ -6,12 +6,13 @@ import {walkingGround} from '../../src/world/travel/journey.ts'
 import {firstSlots,slotCount,wildMonster} from '../../src/world/monsters/roster.ts'
 import {likelySpots,roamingSpot,stay} from '../../src/world/monsters/roaming.js'
 import {spotRows} from '../../src/world/monsters/roaming-spots.js'
-import {fieldRig,braceMonster,newcomersReady} from '../../src/render/monsters/monster.ts'
+import {fieldRig,braceMonster} from '../../src/render/monsters/monster.ts'
+import {newcomersReady} from '../../src/render/monsters/late-rigs.ts'
 await newcomersReady()
 
-test('every island has four new kinds that keep their feet on the ground, share their shapes and stay light',()=>{
+test('every island has eight new kinds that keep their feet on the ground, share their shapes and stay light',()=>{
  const shapes=new Set(),names=new Set()
- for(const id of ids.slice(1))for(let slot=firstSlots;slot<firstSlots+4;slot++){
+ for(const id of ids.slice(1))for(let slot=firstSlots;slot<firstSlots+8;slot++){
   const rank=wildMonster(id,slot),root=new Group(),twin=new Group(),pose=fieldRig(root,id,rank);root.position.y=pose(0,.3);fieldRig(twin,id,rank)(0,0)
   const torso=root.getObjectByName('torso');shapes.add(torso.geometry.uuid);names.add(rank.name)
   assert.equal(torso.geometry,twin.getObjectByName('torso').geometry)
@@ -24,7 +25,7 @@ test('every island has four new kinds that keep their feet on the ground, share 
    assert.ok(rank.variant===1?box.min.y>.035:Math.abs(box.min.y)<.012,rank.name+' '+box.min.y)
   }
  }
- assert.equal(shapes.size,32);assert.equal(names.size,32)
+ assert.equal(shapes.size,64);assert.equal(names.size,64)
 })
 test('monsters stand somewhere else after a while and after every defeat, always on open ground',()=>{
  for(const id of ids.slice(1))for(let slot=0;slot<slotCount;slot++){

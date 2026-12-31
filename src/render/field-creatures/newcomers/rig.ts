@@ -12,9 +12,13 @@ import {deep} from './deep.ts'
 import {desert} from './desert.ts'
 import {squirrel} from './squirrel.ts'
 import {moon} from './moon.ts'
+import {heights} from './more/heights.ts'
+import {wilds} from './more/wilds.ts'
+import {depths} from './more/depths.ts'
+import {woods} from './more/woods.ts'
 
 const {sin,cos,max}=Math
-export const plans:Record<Newcomer,Plan>={...lava,...sky,...ice,...amazon,...deep,...desert,...squirrel,...moon}
+export const plans:Record<Newcomer,Plan>={...lava,...sky,...ice,...amazon,...deep,...desert,...squirrel,...moon,...heights,...wilds,...depths,...woods}
 export function newcomerRig(model:T.Group,kind:Newcomer){
  const m=plans[kind],{air=false,y,rate}=m,rough=m.rough??.83,key='new-'+kind
  const body=group(model);body.name='monster-body'
@@ -28,7 +32,7 @@ export function newcomerRig(model:T.Group,kind:Newcomer){
  const joints=m.joints.map((j,i)=>{
   const part=casting(j.on==='ground'?model:j.on==='head'?head:body,key,j.name,j.draw,j.rough??rough);part.position.set(...j.at)
   let base=j.at[1]
-  if(j.on==='ground'){part.geometry.computeBoundingBox();base=part.position.y=-part.geometry.boundingBox!.min.y}
+  if(j.on==='ground'){part.geometry.computeBoundingBox();base=part.position.y=-part.geometry.boundingBox!.min.y+j.at[1]}
   return {part,base,s:j.s??1,i,...j}
  })
  const impact=casting(body,'contact','impact',p=>{for(const s of sides){p.star(gold,s*.361,.178,0,.136);p.star(ivory,s*.506,.021,0,.067)}})
@@ -51,6 +55,7 @@ export function newcomerRig(model:T.Group,kind:Newcomer){
    else if(move==='tail'){part.rotation.y=.26*sin(t-.42);part.rotation.x=s*(.1*cos(t-.89)-.3*tell+.2*hit)}
    else if(move==='trunk'){part.rotation.x=.1*sin(time*1.7+phase)-.7*tell;part.rotation.y=.16*sin(time*1.3+phase)}
    else if(move==='jaw')part.rotation.x=-.12-.14*max(0,sin(time*2.1+phase))-.55*tell+.1*hit
+   else if(move==='sweep')part.rotation.y=.15*sin(t*.9+i*1.3)+s*.12*tell
    else if(move==='spin')part.rotation.y=time*3.1+phase
    else if(move==='roll')part.rotation.x=time*2.6+phase
   }

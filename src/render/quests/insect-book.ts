@@ -1,4 +1,4 @@
-import {newcomersReady} from '../monsters/monster.ts'
+import {newcomersReady} from '../monsters/late-rigs.ts'
 import {islandNow} from '../../island-time.ts'
 import {bookSize,unlocked} from '../../world/monsters/monster-book.ts'
 import {menuPhoto,type MenuPhoto} from '../icons/menu-photo.ts'

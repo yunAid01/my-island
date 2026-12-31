@@ -61,7 +61,7 @@ if(process.argv[1].endsWith('roaming-spots.mjs')){
  for(const id of ids.slice(1)){
   const began=Date.now(),rows=choose(id),all=rows.flat()
   console.log(id,all.length,'places, fewest',Math.min(...rows.map(r=>r.length)),'standing still',all.filter(p=>!p.patrol).length,'widest',Math.round(Math.max(...all.map(p=>Math.hypot(p.x,p.z)))),Date.now()-began+' ms')
-  text.push(` ${id}:[${rows.map(r=>'['+r.map(p=>[Math.round(p.x*10),Math.round(p.z*10),Math.round(p.patrol*100)].join()).join()+']').join(',\n  ')}]`)
+  text.push(` ${id}:[${rows.map(r=>'['+r.map(p=>[Math.round(p.x*10),Math.round(p.z*10),Math.round(p.patrol*100)].join()).join()+']').join()}]`)
   for(let slot=0;slot<slotCount;slot++){const {hp,worth,reach}=wildMonster(id,slot);list.push({region:id,slot,hp,worth,reach:+reach.toFixed(4)})}
  }
  if(!process.argv.includes('--dry')){

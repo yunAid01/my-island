@@ -3,7 +3,6 @@ import {islandNow} from '../../island-time.ts'
 import {cover} from '../people/walker-window.ts'
 import {clueFor} from '../../world/quests/island-tale.ts'
 import {strolling,wildField} from '../../world/monsters/wild-field.ts'
-import {dwelling,landing} from '../homes/dwellings.ts'
 import {townsfolk} from '../residents/townsfolk/townsfolk.ts'
 import {islandFolk} from '../people/island-folk.ts'
 import type {Act} from '../people/folk-acts.ts'
@@ -15,12 +14,12 @@ import {islandCalendar} from '../../world/quests/life-calendar.js'
 import type {Voice} from '../travel/travel-dialogue.ts'
 import {fieldRig} from '../monsters/monster.ts'
 import {wildHealth} from '../wildlife/wild-health.ts'
-import {cottageLot} from '../homes/cottage-lot.ts'
+import {residentLot} from '../homes/resident-lot.ts'
 import {rareAnimal} from '../forge/rare.ts'
 import * as T from 'three'
-import {group,box,batch} from '../pets/toys.ts'
+import {group,batch} from '../pets/toys.ts'
 import {span,rise,ground} from '../../world/travel/journey.ts'
-import {settle,foundation} from '../../world/talk/community.ts'
+import {settle} from '../../world/talk/community.ts'
 import {pond} from '../../world/waterpark/waters.ts'
 import {type Region} from '../../world/land/terrain.ts'
 export type Chat={members:readonly [number,number],names:readonly string[],cycle:number}
@@ -44,21 +43,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof islandFolk>,rod:ReturnType<typeof angler>|undefined
   if(i<residents.length){
-   const x=p.x,z=p.z-1.45
-   if(id==='home')cottageLot(houses,spills,seed,i,x,z)
-   else{
-    const {high,low}=foundation(id,seed,x,z)!
-    const house=group(houses,x/span,(high+.05)/rise,z/span)
-    house.scale.set(1/span,1/rise,1/span)
-    dwelling(house,id,i)
-    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x8f8fc0:id==='desert'?0xe0b486:0xa98468
-    const depth=high-low+.27
-    landing(house,id,depth,i)
-    for(let j=0;j<4;j++){
-     const h=(high+.05-ground(id,seed,x,z+2.8)!)*(j+1)/5
-     box(house,stone,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
-    }
-   }
+   residentLot(houses,spills,id,seed,i,p)
    if(id==='home')return null
    perform=islandFolk(model,id,i)??townsfolk(model,id,i)
    rod=angler(model,id==='ice')

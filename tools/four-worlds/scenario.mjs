@@ -131,8 +131,7 @@ export async function run(gameText){
  const hits=await Promise.all(five.map(t=>hunt(t,{op:'attack',region:at.region,slot:at.slot,generation:0,sequence:1})))
  assert.equal(hits.filter(r=>r.code===200).length,5)
  await new Promise(r=>setTimeout(r,900))
- const last3=await Promise.all(five.slice(0,3).map(t=>hunt(t,{op:'attack',region:at.region,slot:at.slot,generation:0,sequence:2})))
- assert.ok(last3.every(r=>r.code===200))
+ const last3=await Promise.all(five.slice(0,3).map(t=>hunt(t,{op:'attack',region:at.region,slot:at.slot,generation:0,sequence:2})));assert.ok(last3.every(r=>r.code===200))
  const paid=await Promise.all(five.map(async t=>{
   const before=(await load(t)).state.home.miles,a=await hunt(t,{op:'redeem'}),b=await hunt(t,{op:'redeem'})
   assert.equal(a.code,200);assert.equal(b.json().changed,false)

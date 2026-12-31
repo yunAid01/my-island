@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type {Region} from '../../world/land/terrain.ts'
 import type {fieldMonster} from '../../world/monsters/field-monsters.ts'
-import type {Newcomer,Wild} from '../../world/monsters/roster.ts'
+import type {Wild} from '../../world/monsters/roster.ts'
 import {group} from '../pets/toys.ts'
 import {casting} from './monster-sculpt.ts'
 import {species,stone,dragon,hare,sides,gold,ivory} from './monster-species.ts'
@@ -13,6 +13,7 @@ import {fist,tail,flukes} from './monster-limbs.ts'
 import {wing} from './monster-wings.ts'
 import {speciesRig} from '../field-creatures/rig.ts'
 import {stride} from './monster-stride.ts'
+import {newcomer} from './late-rigs.ts'
 
 const {sin,cos}=Math
 const rhythm={moon:[3.5,5],home:[6,11],lava:[4,7],sky:[5,3],ice:[5.6,4],
@@ -22,21 +23,8 @@ const rhythm={moon:[3.5,5],home:[6,11],lava:[4,7],sky:[5,3],ice:[5.6,4],
 const reactions=new WeakMap<T.Group,()=>void>()
 export function braceMonster(model:T.Group){reactions.get(model)?.()}
 
-// The kinds that came later are fetched when an island first needs them; until then their place stays empty.
-let arrivals:typeof import('../field-creatures/newcomers/rig.ts')|undefined,coming:Promise<void>|undefined
-export const newcomersReady=()=>coming??=import('../field-creatures/newcomers/rig.ts').then(m=>{arrivals=m},()=>{coming=undefined})
-function newcomer(model:T.Group,kind:Newcomer,air:boolean){
- let pose:((t:number,phase:number)=>number)|undefined,asked=-Infinity
- return (t:number,phase:number)=>{
-  if(!pose){
-   if(!arrivals){if(!(t-asked<5)){asked=t;void newcomersReady()}return air?1.448:0}
-   const rig=arrivals.newcomerRig(model,kind);reactions.set(model,rig.brace);pose=rig.pose
-  }
-  return pose(t,phase)
- }
-}
 export function fieldRig(model:T.Group,id:Region,rank:Pick<Wild,'variant'|'tempo'|'tier'|'species'|'kind'>){
- if(rank.kind)return newcomer(model,rank.kind,rank.variant===1)
+ if(rank.kind)return newcomer(model,rank.kind,rank.variant===1,brace=>reactions.set(model,brace))
  if(!rank.species)return monster(model,id,rank.variant,rank.tempo,rank.tier)
  const rig=speciesRig(model,rank.species,rank.variant===1)
  reactions.set(model,rig.brace)

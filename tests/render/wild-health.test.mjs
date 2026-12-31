@@ -7,9 +7,8 @@ import {span,rise} from '../../src/world/travel/journey.ts'
 import {slotCount} from '../../src/world/monsters/roster.ts'
 import {healthOf} from '../../src/render/wildlife/wild-health.ts'
 
-import {newcomersReady} from '../../src/render/monsters/monster.ts'
+import {newcomersReady} from '../../src/render/monsters/late-rigs.ts'
 await newcomersReady()
-
 function field(id='ice'){
  const root=new Group(),actor=new Group()
  root.scale.set(span,rise,span)
@@ -95,9 +94,7 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
  assert.equal(tick(7.1),undefined)
  tick(7.6);assert.equal(m.visible,false)
  near(m,56.9);tick(56.9);assert.equal(m.visible,false)
- // Back on its feet at another place, risen out of the ground.
- const old=m.position.clone();tick(57.2);near(m,57.3);assert.ok(m.position.distanceTo(old)>.05)
- near(m,58.3)
+ const old=m.position.clone();tick(57.2);near(m,57.3);assert.ok(m.position.distanceTo(old)>.05);near(m,58.3)
  assert.ok(m.visible&&bar.visible)
  assert.equal(bar.material,full)
  assert.match(tick(58.3).label,/♥ 8/)
@@ -150,8 +147,7 @@ test('peaceful main island never creates or targets a wild monster',()=>{
 test('defeat creates a single loot pickup with a fixed random roll, even when reusing the stale strike',()=>{
  const {actor,near,beasts}=field('ice'),m=beasts[0],awards=[]
  const play=jobs(0,[],(...args)=>{awards.push(args);return true})
- healthOf(m).hit(5)
- for(const t of [0,1,2]){
+ healthOf(m).hit(5);for(const t of [0,1,2]){
   near(m,t)
   const action=play.tick('ice',0,t,actor,'sword')
   action.run();play.tick('ice',0,t+.13,actor,'sword')

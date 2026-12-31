@@ -4,7 +4,7 @@ import {hide} from '../../monsters/monster-hide.ts'
 import {ink,ivory,sides} from '../../monsters/monster-species.ts'
 
 /** How one joint moves: legs step on the ground, the others hang on the body. */
-export type Move='leg'|'arm'|'wing'|'tail'|'trunk'|'spin'|'roll'|'jaw'|'still'
+export type Move='leg'|'arm'|'wing'|'tail'|'trunk'|'spin'|'roll'|'jaw'|'sweep'|'still'
 export type Joint={name:string,at:Point,move:Move,draw:(p:Sculpture)=>void,s?:number,sign?:number,on?:'ground'|'head',rough?:number}
 /** One new kind: a trunk, a head with its eyes, and whatever moves on them. */
 export type Plan={y:number,rate:number,rough?:number,air?:boolean,sway?:number,torso:(p:Sculpture)=>void,

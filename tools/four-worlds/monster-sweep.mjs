@@ -4,7 +4,7 @@
 import {Group,Matrix4,Scene,Vector3} from 'three'
 import {huntCatalog,standing,start} from '../../tests/support/four-world-hunt-fixture.mjs'
 import {wildMonster} from '../../src/world/monsters/roster.ts'
-import {newcomersReady} from '../../src/render/monsters/monster.ts'
+import {newcomersReady} from '../../src/render/monsters/late-rigs.ts'
 await newcomersReady()
 const stub=()=>({style:{},className:'',textContent:'',hidden:false,setAttribute(){},append(){},remove(){},querySelector:()=>stub(),classList:{toggle(){}}})
 const page={hidden:false,createElement:stub,createElementNS:stub,getElementById:()=>stub(),querySelector:()=>null,addEventListener(){},body:stub(),head:stub()}
