@@ -7,6 +7,7 @@ import {price} from '../plaza/high-street.ts'
 import {hammerShop} from './hammer-shop.ts'
 import {mineCave,mineShop} from './mine-rooms.ts'
 import type {TownKey} from '../plaza/new-town.ts'
+import {studioRoom} from '../photos/studio.ts'
 import {harbourHall} from '../homestead/harbour-hall.ts'
 import {aquariumHall} from '../harbor-town/aquarium-hall.ts'
 import {bughouse,greenhouse} from '../halls/own-rooms.ts'
@@ -76,7 +77,7 @@ export const interiors={
   stand('gem','루비 진열장 보기',4.3,1.2,.55,.6)]},
  mineshop:mineShop,hammers:hammerShop,harbour:harbourHall,
  aquarium:aquariumHall,
- garden:gardenRoom,insectarium:insectRoom,greenhouse,bughouse,mine:mineCave
+ garden:gardenRoom,insectarium:insectRoom,studio:studioRoom,greenhouse,bughouse,mine:mineCave
 } as const satisfies Record<string,Interior>
 export type InteriorKey=keyof typeof interiors
 // These four arrive with the later part of the game (src/render/plaza/new-town.ts).

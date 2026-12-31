@@ -5,7 +5,7 @@ import type * as T from 'three'
 import {town,townKeys,type TownKey} from '../../world/plaza/new-town.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 import {joinLateAnimals} from './town-animals.ts'
-import type {Animal,LateAnimal} from '../people/animal-crew.ts'
+import {keepers} from './town-keepers.ts'
 import {hammerShopRoom} from '../hammer-shop/room.ts'
 import {hammerMenu} from '../hammer-shop/menu.ts'
 import {townFront} from '../town-fronts/town-fronts.ts'
@@ -25,6 +25,9 @@ import {aquariumRoom,type AquariumLink} from '../harbor-town/aquarium-room.ts'
 import {capeHalls} from '../harbor-town/cape-halls.ts'
 import {gardenRoomScene} from '../plaza-gardens/garden-room.ts'
 import type {GardenLink} from '../plaza-gardens/garden-interior-control.ts'
+import {studioScene} from '../photo-house/room.ts'
+import {setTalk} from '../../world/photos/studio.ts'
+import type {IslandPhotos} from '../../app/photos/index.ts'
 import {insectRoomScene} from '../plaza-gardens/insect-room.ts'
 import {ownHalls,type Rooms} from '../halls/index.ts'
 import {ornamentStalls} from '../halls/stalls.ts'
@@ -33,7 +36,7 @@ import {isOwnRoom} from '../../world/shops/shop-interiors.ts'
 import {museumCase} from '../plaza-gardens/insect-museum-motion.ts'
 import {insects} from '../../world/nature/insects.ts'
 import {hallNote} from '../../world/harbor-town/aquarium-hall.ts'
-import {caseNote,gardenHelpers,gardenNote,gardenTales,insectHelpers} from '../../world/plaza/plaza-gardens.ts'
+import {caseNote,gardenHelpers,gardenNote,insectHelpers} from '../../world/plaza/plaza-gardens.ts'
 import {grandStation} from '../grand-station/index.ts'
 import {railClock} from '../../world/island-rail/footing.ts'
 import {harbourDress} from '../hill-harbour/dress.ts'
@@ -64,16 +67,7 @@ import type {ShopScene} from '../shops/shop-goods.ts'
 // Everything about the exchange, the pet shop, the mine and its shop. The file
 // is fetched after the island is up; the game walks on without it until then.
 type Actor={root:T.Group,work:(action:string,t:number)=>void}
-type Context={specialtyPick?:()=>import('../../world/gear-dungeon/specialty-craft.ts').Specialty|undefined,home:T.Object3D,folk:Folk,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,warm:(piece:T.Object3D)=>void,family:PetFamily,tank:AquariumLink,garden?:GardenLink,place:()=>T.Vector3,mail:Mail,wire:Wire|null,rooms:()=>Rooms}
-const keepers:readonly {key:TownKey,animal:Animal|LateAnimal,hello:readonly string[]}[]=[
- {key:'exchange',animal:'owl',hello:['어서 와! 숫자는 내가 두 번씩 세 뒀어.','생생전자가 오르면 내 깃털도 서더라.','쌀 때 사서 비쌀 때 파는 거야. 말은 쉽지!']},
- {key:'pets',animal:'rabbit',hello:['어서 와! 오늘은 누구 옷을 고를까?','털이 눌리지 않게 넉넉히 재단했어.','꼬리 구멍은 꼭 두 번씩 확인해!']},
- {key:'mineshop',animal:'badger',hello:['왔구나! 헬멧은 챙겼어?','땅속은 겨울에도 따뜻해.','좋은 곡괭이는 소리부터 달라.']},
- {key:'aquarium',animal:'otter',hello:['어서 와! 오늘은 누굴 데려왔어?','물고기 이름은 내가 다 외웠어. 아마도!','고래상어는 밥때를 나보다 잘 알아.']},
- {key:'garden',animal:'fawn',hello:gardenTales},
- {key:'insectarium',animal:'frog',hello:['어서 와! 곤충 친구들 보러 왔구나.','살금살금 걸어 줘. 나비가 자고 있거든.','새 곤충을 잡으면 나한테 데려와!']},
- {key:'hammers',animal:'mole',hello:[]}
-]
+type Context={specialtyPick?:()=>import('../../world/gear-dungeon/specialty-craft.ts').Specialty|undefined,home:T.Object3D,folk:Folk,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,warm:(piece:T.Object3D)=>void,family:PetFamily,tank:AquariumLink,garden?:GardenLink,place:()=>T.Vector3,photos?:()=>IslandPhotos|undefined,mail:Mail,wire:Wire|null,rooms:()=>Rooms}
 export function newTown(ctx:Context){
  joinLateAnimals()
  const scenes=new Map<LateRoom,ShopScene>(),waiting=[...townKeys],visits=new Map<TownKey,number>()
@@ -97,7 +91,7 @@ export function newTown(ctx:Context){
   if(isOwnRoom(key))return halls.scene(key)
   let s=scenes.get(key)
   if(!s){
-   s=key==='harbour'?waitingHall():key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='hammers'?hammerShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):petShopRoom(ctx.now())
+   s=key==='harbour'?waitingHall():key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='hammers'?hammerShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):key==='studio'?studioScene(ctx.photos):petShopRoom(ctx.now())
    scenes.set(key,s)
    if(key==='mine')digging=mining(s as MineScene,ctx)
   }
@@ -113,7 +107,12 @@ export function newTown(ctx:Context){
    ,aquarium:(item:string)=>{if(item==='main')ctx.tank.tour();else if(item==='keeper')ctx.tank.open();else if(item==='horses'||item==='deep')return '기증한 물고기는 유리 터널과 메인 수조에서 만날 수 있어.';else return hallNote(item)},
    greenhouse:()=>halls.show('garden','bag'),bughouse:()=>halls.show('bugs','bag'),
    garden:(item:string)=>{if(item==='wing'){halls.enter('garden');return}if(item==='keeper'&&ctx.garden){scene('garden').openGarden?.();return}if(item==='keeper'){halls.show('garden','guide','새순이: '+hello('garden'));return}return gardenNote(item,gardenHelpers)},
-   insectarium:(item:string)=>{if(item==='wing')halls.enter('bugs');else if(item==='keeper')halls.show('bugs','guide','퐁이: '+hello('insectarium'));else if(item.startsWith('case')){const i=Number(item.slice(4));const displayed=ctx.tank.bugs().filter(id=>museumCase(id)===i&&insects[id]);return displayed.length?'내가 기증한 곤충: '+displayed.map(id=>insects[id]!.name).join(', '):caseNote(i,false)}else return gardenNote(item,insectHelpers)}
+   insectarium:(item:string)=>{if(item==='wing')halls.enter('bugs');else if(item==='keeper')halls.show('bugs','guide','퐁이: '+hello('insectarium'));else if(item.startsWith('case')){const i=Number(item.slice(4));const displayed=ctx.tank.bugs().filter(id=>museumCase(id)===i&&insects[id]);return displayed.length?'내가 기증한 곤충: '+displayed.map(id=>insects[id]!.name).join(', '):caseNote(i,false)}else return gardenNote(item,insectHelpers)},
+   studio:(item:string)=>{
+    if(item==='set')return '찰칵이: '+setTalk
+    const photos=ctx.photos?.();if(!photos)return '사진첩을 여는 중이야. 잠깐만!'
+    if(item==='wall')void photos.wall();else void photos.album(true,item==='keeper'?hello('studio'):'')
+   }
   } satisfies Record<TownKey|'greenhouse'|'bughouse',(item:string)=>string|void>,
   // One building a frame as it loads, then prepare nearby interiors.
   tick(t:number,p:{x:number,y:number,z:number},actor:Actor,seconds=t){

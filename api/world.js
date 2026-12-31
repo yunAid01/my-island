@@ -12,6 +12,7 @@ import {accountRendererHandler} from '../server/account-renderer-preview.js'
 export default async function world(req,res){
  // The owner's page shares this function: the free plan allows only twelve.
  if(req.query?.admin!==undefined)return (await import('../server/admin/handler.js')).default(req,res)
+ if(req.query?.photos!==undefined)return (await import('../server/photos/handler.js')).default(req,res)
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Content-Type','application/json; charset=utf-8')

@@ -42,7 +42,7 @@ export function ornamentStalls(home:T.Object3D){
   for(const [kind,x,size] of l.show){const m=plantModel(kind,3).clone();m.position.set(x,top,.24);m.scale.setScalar(size);inner.add(m)}
   l.side.forEach((kind,i)=>{const m=plantModel(kind,3).clone();m.position.set((i?1:-1)*(stallSize.w+.62),0,-.35);m.rotation.y=i?-.3:.3;m.scale.setScalar(.8);inner.add(m)})
   const sign=wallSign(inner,s.name,2.1,.42,0,3.0,.1,[...l.sign]);sign.rotation.x=-.3
-  p.clerk=animalFigure(inner,s.hall==='garden'?'redpanda':'raccoon');p.clerk.model.position.set(0,.16,-.42);p.made=true
+  p.clerk=animalFigure(inner,s.hall==='garden'?'hedgehog':'raccoon');p.clerk.model.position.set(0,.16,-.42);p.made=true
  }
  return {
   nearby(x:number,z:number,open:(hall:Hall,hello:string)=>void){
