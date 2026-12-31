@@ -7,7 +7,7 @@ export async function pairedFarm(clients,saves,field){
    await p.click('#tools')
    await p.click('[data-job="tab0"]')
    // The page opens on one's own half; the shared bed 0 is in the other one.
-   await p.click('[data-job="area1"]')
+   if(await p.isEnabled('[data-job="area1"]'))await p.click('[data-job="area1"]')
    await p.click('[data-job="cell0"]')
   }
   // A farmer works from just below the bed.
