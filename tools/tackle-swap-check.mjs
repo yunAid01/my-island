@@ -10,7 +10,7 @@ const width=Number(process.argv[2]??1280),height=width>600?720:844
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook='window.review={go(x,z,yaw=0){tour.resume({zone:"home",seed:0,x,z,yaw,route:2});players[active].root.rotation.y=yaw},home:()=>studio.state()};'
 const bag={miles:900,worms:3,bait:{selected:0,stock:[0,1,0]},isleBait:{on:['krill','cornball'],stock:{krill:2,cornball:1}},fishingKit:{float:{owned:['leaf','lantern'],equipped:'basic'},reel:{owned:[],equipped:'basic'},net:{owned:[],equipped:'basic'}}}
-const {outputFiles}=await build({stdin:{contents:src.replace(';islandHud()',()=>';'+hook+'islandHud()'),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+const {outputFiles}=await build({stdin:{contents:src.replace('\nislandHud();',()=>'\n'+hook+'islandHud();'),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){const choose=req.headers['x-island-role']==='choose';res.setHeader('Content-Type',choose?'application/json':'text/plain');res.end(choose?JSON.stringify({group:'owners'}):outputFiles[0].text)}
  else{res.setHeader('Content-Type','text/html');res.end(html)}
