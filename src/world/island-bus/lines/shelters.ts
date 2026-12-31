@@ -7,7 +7,7 @@ import type {StopId} from './plan.ts'
 export type Shelter={id:StopId,x:number,z:number,yaw:number,y?:number}
 export const shelters:readonly Shelter[]=[
  {id:'shops',x:-35.6,z:36.8,yaw:-3.052},{id:'sunset',x:-75.06,z:36.05,yaw:-.022},{id:'plaza',x:5.05,z:23.16,yaw:4.527},{id:'mine',x:12.48,z:-37.84,yaw:3.133},
- {id:'breakfast',x:84.33,z:43.71,yaw:3.169},{id:'lantern',x:-75.73,z:-38.32,yaw:.613},{id:'sparkle',x:87.82,z:-30.99,yaw:3.131},{id:'culture',x:78.74,z:128.8,yaw:4.009},
+ {id:'breakfast',x:84.33,z:43.71,yaw:3.169},{id:'lantern',x:-76.02,z:-38.73,yaw:.613},{id:'sparkle',x:87.82,z:-30.99,yaw:3.131},{id:'culture',x:78.74,z:128.8,yaw:4.009},
  {id:'harbour',x:-18.59,z:-94.88,yaw:-1.211,y:6.9},{id:'hill',x:13.65,z:-118.11,yaw:1.614,y:6.9},
  {id:'isle0',x:-180.48,z:111.41,yaw:2.075,y:.461},{id:'isle1',x:200.94,z:91.71,yaw:-1.475,y:.428},{id:'isle2',x:-180.26,z:-85.06,yaw:1.841,y:.228},{id:'isle3',x:204.93,z:-67.17,yaw:-1.193,y:.487}
 ]

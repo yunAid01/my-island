@@ -10,7 +10,7 @@ import {ticketSpot} from '../src/world/island-bus/lines/depot.ts'
 import {lines,routes} from '../src/world/island-bus/lines/plan.ts'
 import {bayDoor,stopName,stopPosts} from '../src/world/island-bus/lines/stops.ts'
 // The buses in the real game: talk to 복슬이, pick a stop, ride there, call a bus back.
-// `node tools/island-bus-check.mjs 1280|390 [route 0-5] [look|ride|call]`; run `npm run build` first.
+// `node tools/island-bus-check.mjs 1280|390 [route 0-6] [look|ride|call]`; run `npm run build` first.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('nobody can stand at '+x+','+z);a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
 at:()=>players[active].root.position.toArray(),ready:()=>!!scene.getObjectByName('island-train')&&scene.getObjectByName('island-buses')?.children.length>=12,dazed:()=>!!newTown.ready()?.ride.daze.on(),riding:()=>!!newTown.ready()?.ride.riding(),
@@ -60,7 +60,7 @@ try{
   await ridden();await page.waitForTimeout(500);await shot('arrived');assert.ok(far(await at(),last)<4,'set down at the last stop')
  }
  if(!part||part==='call'){
-  const post=stopPosts().find(p=>p.id===plan.end);await place(0,10);await page.waitForTimeout(600);for(const k of [0,1,2,3]){const a=post.yaw+k*Math.PI/2;if(await place(post.x+Math.sin(a)*.9,post.z+Math.cos(a)*.9,a+Math.PI).then(()=>true,()=>false))break};await label('복슬 버스 부르기')
+  const post=stopPosts().find(p=>p.id===plan.end&&p.lines.includes(plan.line));await place(0,10);await page.waitForTimeout(600);for(const k of [0,1,2,3]){const a=post.yaw+k*Math.PI/2;if(await place(post.x+Math.sin(a)*.9,post.z+Math.cos(a)*.9,a+Math.PI).then(()=>true,()=>false))break};await label('복슬 버스 부르기')
   await pick(line.base,'call');await label('번 타기');await page.waitForTimeout(500);await shot('called');await page.click('#use');await page.waitForFunction(()=>window.review.riding());await ridden();await page.waitForTimeout(400);await shot('home')
   assert.ok(far(await at(),door)<1.5,'set down at '+stopName(line.base))
  }
