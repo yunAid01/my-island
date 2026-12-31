@@ -6,6 +6,7 @@ import {moveOffFarm} from '../../../../src/world/farming/farm-move.ts'
 import {haveSeed} from '../../../../src/world/farming/meadow.ts'
 import {nearOrchard} from '../../../../src/world/farming/orchard.ts'
 import {validFreePlots} from '../../../../src/world/farming/free-farm-save.js'
+import {blocksDecor,changeDecor} from '../../../../src/world/plaza/village-decor.ts'
 import {settlement} from '../../../../src/world/land/settlement.ts'
 
 test('all thirty-six beds lie on one farm below the orchard, none on another',()=>{
@@ -44,4 +45,23 @@ test('private beds where the farm now stands move to the nearest lawn with their
  assert.ok(validFreePlots(s.freePlots)&&s.freePlots.every(p=>!onFarm(p.x,p.z,1.2)))
  assert.deepEqual(s.freePlots.map(p=>[p.crop,p.watered]),before)
  assert.equal(moveOffFarm(s),0)
+})
+
+const crop=(x,z)=>({region:'home',seed:0,x,z,crop:2,watered:7,dug:true})
+const covered=(s,p)=>[-1.15,-.575,0,.575,1.15].some(a=>[-1.15,-.575,0,.575,1.15].some(b=>blocksDecor(s.decor,p.x+a,p.z+b)))
+test('a moved bed keeps clear of ornaments, also one that an earlier version put under one',()=>{
+ for(const kind of ['bench','fir','brazier'])for(const [x,z] of [[-27,18],[-21,9]]){
+  const s=settlement(null);s.decor=[[kind],[kind,-18,30,0]]
+  assert.equal(changeDecor(s,0,[-21,9,0]),'','the ornament stood there before any bed')
+  s.freePlots=[crop(x,z)]
+  assert.equal(moveOffFarm(s),1);const [p]=s.freePlots
+  assert.ok(!covered(s,p)&&!onFarm(p.x,p.z,1.2)&&validFreePlots(s.freePlots),kind+' '+p.x+','+p.z)
+  assert.deepEqual([p.crop,p.watered,p.dug,s.decor[0].slice(1)],[2,7,true,[-21,9,0]])
+  assert.equal(moveOffFarm(s),0,'and stays put afterwards')
+ }
+})
+test('a bed with an ornament properly beside it is left alone',()=>{
+ const s=settlement(null);s.decor=[['bench']];s.freePlots=[crop(-21,9)]
+ assert.equal(changeDecor(s,0,[-18,9,1]),'')
+ assert.equal(moveOffFarm(s),0);assert.deepEqual(s.freePlots,[crop(-21,9)])
 })
