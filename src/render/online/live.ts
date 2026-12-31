@@ -140,7 +140,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   if(!next)return
   last=next.value;lastAction=next.action;sent=now;told=latest;const letter=mail.letter(latest),stand=decks.letter(latest)
   if(letter)send('broadcast',{type:'broadcast',event:'look',payload:{role,session,...letter}});if(stand)send('broadcast',{type:'broadcast',event:'deck',payload:{role,session,...stand}})
-  const scenery=house?.letter(!!current(role^1))
+  const scenery=house?.letter(roles.some(current))
   if(scenery)send('broadcast',{type:'broadcast',event:'house',payload:{role,session,scenery}})
   send('broadcast',{type:'broadcast',event:'pose',payload:{...decks.bare(mail.bare(latest)),...walk?.tell(latest,now,onFoot(latest)),session,revision:version,serial:++serial}})
  }

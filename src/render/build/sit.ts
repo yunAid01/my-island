@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {builtSeatAt,builtSeats,seatNow,type BuiltSeat} from '../../world/build/places.ts'
 import {swingShape} from '../../world/build/works.ts'
+import {givesWay,type Spot} from '../../world/homestead/seat-manners.ts'
 import type {Actor} from '../highland/rest.ts'
 import {keepTime,push,ridden,swayAngle,timeNow} from './sway.ts'
 
-type Spot={x:number,y?:number,z:number}
 type Trip={players:readonly Actor[],active:number,free:boolean,seconds:number,t:number}
 const upright=new T.Quaternion(),{bar}=swingShape
 // How far out the ropes of a built swing hang.
@@ -13,7 +13,7 @@ const ropes=.42
 const reach={wheel:4.4,round:4.1,seesaw:3.2,bounce:3.4} as const
 const same=(a:BuiltSeat,b:BuiltSeat)=>Math.hypot(a.x-b.x,a.z-b.z)<.05&&Math.abs(a.y-b.y)<.05
 // Sitting on what 꾸익 건설 built: swings, the hot spring and the tower's look-out.
-export function builtRest(friends:()=>readonly Spot[]){
+export function builtRest(friends:()=>readonly Spot[],own=()=>0){
  let seat:BuiltSeat|undefined,leaving=false,last=0,began=0,mix=0
  const from=new T.Vector3(),eye=new T.Vector3(),aim=new T.Vector3(),turn=new T.Quaternion(),posed=new Set<Actor>(),leans=new WeakMap<Actor,number>()
  function ride(actor:Actor,s:BuiltSeat,t:number){
@@ -59,6 +59,8 @@ export function builtRest(friends:()=>readonly Spot[]){
     if(Number.isNaN(from.x))from.copy(me.root.position)
     // Rebuilt somewhere else, or gone: whoever sat there is on their feet again.
     seat=builtSeats().find(s=>same(s,seat!))
+    // Two sat down at once: the later number takes the next place, or gets up.
+    if(seat&&givesWay(t-began,own(),friends(),p=>builtSeatAt(p,timeNow())===seat)){const old=seat,next=choose(me.root.position.x,me.root.position.z);if(next&&!next.ride===!old.ride){seat=next;began=t}else leaving=true}
     if(!seat||!free||leaving){if(free)me.root.position.copy(from);seat=undefined}
    }
    leaving=false

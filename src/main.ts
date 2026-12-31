@@ -489,7 +489,7 @@ function drawFrame(){
   if(localDraft){const r=tour.trip.where(),age=weatherAge(r,worldTime),active=age>=0&&age<15,weather=r==='ice'&&active?'snow':r==='sky'&&active?'wind':r==='lava'&&active?'heat':rainStrength(r,worldTime)>0||islandSky().rain>0?'rain':'clear';syncNativeWearable(actor.root,i,t,true,r,weather,(new Date(wallTime).getUTCHours()+9)%24)}
  })
  const pilotPeers=(farmVisibility.enabled||huntPreview?live?.others():undefined)?.filter(other=>samePlace(other,tour.trip.where(),tour.trip.seed()))
- if(farmVisibility.enabled)farmVisibility.observe(live?.farmHints()??[]);const {sampled,sampleAge,here,remoteAge,peerAction}=observePeer(peer,t,farmVisibility.enabled&&!!pilotPeers?.some(other=>farmAction(other.action)));if(live&&garden)garden.tick(live.bedsHint(),tour.trip.where()==='home'&&!!pilotPeers?.length&&onFarm(me.position.x,me.position.z,6))
+ if(farmVisibility.enabled)farmVisibility.observe(live?.farmHints()??[]);const {sampled,sampleAge,here,remoteAge,peerAction}=observePeer(peer,t,farmVisibility.enabled&&!!pilotPeers?.some(other=>farmAction(other.action)),pilotPeers);if(live&&garden)garden.tick(live.bedsHint(),tour.trip.where()==='home'&&!!pilotPeers?.length&&onFarm(me.position.x,me.position.z,6))
  roster?.tick()
  pair?.tick()
  fun.tick(t)
