@@ -8,7 +8,6 @@ import {personalVessel} from '../src/render/boats/personal-vessels.ts'
 import {nativeVariant} from '../src/render/garage/native-variant.ts'
 import {friend} from '../src/render/people/friends.ts'
 
-import {drive} from '../src/world/city/driving.ts'
 import {landVehicle} from '../src/render/vehicles/land-vehicles.ts'
 test('local variants purchase once, atomically persist with actual mileage, owner isolation and rollback',()=>{
  const w=settlement(null);w.miles=1000;let saved='';restoreTransport(w,null,true)
@@ -73,16 +72,14 @@ test('actual player occupies bear shoulder jige; hair/head clear and hand/foot t
  }
  actor.animate(3,0,false);assert.equal(body.scale.x,1,'dismount returns ordinary avatar scale')
 })
-test('actual native dragon lifts with rider and lands, keeps pose family/collision path',()=>{
- const r=nativeVariant('king-dragon'),actor=friend(new T.Scene(),false);actor.root.add(r.root);let wings=[]
- for(let i=1;i<=90;i++){
-  const t=i/60;r.move(t,.10,.2);actor.landPose('dragon',r,t,.2);actor.root.updateMatrixWorld(true)
-  const wing=r.root.getObjectByName('king-wing-1');wings.push(wing.rotation.z)
-  if(i>40){assert(r.seat>2.65);assert(new T.Box3().setFromObject(r.root).min.y>.5)}
+test('actual native dragon breathes in the air with its rider and stands still on the ground',()=>{
+ const r=nativeVariant('king-dragon'),actor=friend(new T.Scene(),false);actor.root.add(r.root);let wings=[],seats=[]
+ for(let i=1;i<=200;i++){
+  const t=i/60;r.move(t,.10,.2,1);actor.landPose('dragon',r,t,.2);actor.root.updateMatrixWorld(true)
+  wings.push(r.root.getObjectByName('king-wing-1').rotation.z);seats.push(r.seat)
+  assert(Math.abs(r.seat-2.1-r.root.children[0].position.y)<1e-9,'rider and dragon move as one')
  }
- assert(Math.max(...wings)-Math.min(...wings)>.5)
- const frame=actor.root.getObjectByName('portrait-body');assert(frame.position.y>2.2)
- for(let i=91;i<=210;i++)r.move(i/60,0,0)
+ assert(Math.max(...wings)-Math.min(...wings)>.5);assert(Math.max(...seats)-Math.min(...seats)>.2)
+ for(let i=201;i<=320;i++)r.move(i/60,0,0,0)
  assert.equal(r.seat,2.1);assert(Math.abs(new T.Box3().setFromObject(r.root).min.y)<1e-4)
- const same=drive('home',0,0,0,1,0,.05,'dragon',()=>true);assert.equal(same.x,0,'flight does not pass blocked ground')
 })

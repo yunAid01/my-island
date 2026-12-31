@@ -1,3 +1,4 @@
+import {waitingAt} from '../pets/ground-wait.ts'
 import {builtSeatAt,type BuiltSeat} from './places.ts'
 
 type Spot={x:number,y:number,z:number}
@@ -5,6 +6,7 @@ const spots=new WeakMap<BuiltSeat,{x:number,z:number}>()
 // Pets do not come along on rides, up the tower or into the water. They wait on
 // the grass beside it, as if their owner stood there.
 export function petsWaitAt<P extends Spot>(p:P,seconds:number,floor:(x:number,z:number)=>number|null):P|Spot{
+ const flown=waitingAt(p);if(flown)return flown
  const s=builtSeatAt(p,seconds)
  if(!s||!s.ride&&!s.view&&floor(s.x,s.z)!==null)return p
  let q=spots.get(s)
