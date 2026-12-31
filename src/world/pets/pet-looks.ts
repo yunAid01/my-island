@@ -2,9 +2,9 @@ import type {BoksulLook} from '../talk/boksul.ts'
 import type {PetJewels} from './pet-shop.ts'
 import {dressedPets,isPetSet,petTrailKinds,type PetRack} from '../plaza/new-town-save.js'
 
-// The three white pups use the same model but have independent wardrobes.
+// The white pups use the same model but have independent wardrobes.
 // Each player's YongYong uses that player's own outfit and walking trail.
-export const rosters=[['boksul','tiger','curl','plaza','dragon'],['park','wawa','dragon']] as const
+export const rosters=[['boksul','tiger','curl','dragon'],['park','wawa','dragon']] as const
 export type PetId=typeof rosters[number][number]
 // 혜린's 시루 has no rack of his own but wears what the shop sells.
 export type DressId=PetId|'siru'
@@ -18,21 +18,24 @@ export type PetWear=Partial<Record<PetId,number>>
 export type PetState={role:number,boksul?:BoksulLook,petOutfits?:PetOutfits,companionLooks?:PetOutfits,companionWear?:PetWear,companionTrail?:number,companionJewels?:PetJewels,siru?:number}
 export const petNames:Record<DressId,string>={
  siru:'시루',
- boksul:'복슬이',tiger:'아기 호랑이',curl:'곱슬이',plaza:'광장 복슬이',
+ boksul:'복슬이',tiger:'아기 호랑이',curl:'곱슬이',
  park:'복슬이',wawa:'와와',dragon:'용용이'
 }
 export function caresFor(role:number,id:string):id is PetId{
  return (role===0||role===1)&&rosters[role].some(p=>id===p)
 }
+// The pup that stood in the plaza is gone. Old saves and players who have not
+// reloaded yet still name it, so checks accept the id and nothing shows it.
+export const knowsPet=(role:number,id:string):id is PetId=>caresFor(role,id)||role===0&&id==='plaza'
 export const isPetLook=(look:unknown):look is PetLook=>petLooks.some(id=>id===look)
 export function validOutfits(data:unknown,role:number):data is PetOutfits{
  return !!data&&typeof data==='object'&&Object.getPrototypeOf(data)===Object.prototype&&
-  Object.entries(data).every(([id,look])=>caresFor(role,id)&&isPetLook(look))
+  Object.entries(data).every(([id,look])=>knowsPet(role,id)&&isPetLook(look))
 }
 export const shopLook=(look:string)=>look.startsWith('shop-')?Number(look.slice(5)):undefined
 export function validPetWear(data:unknown,role:number):data is PetWear{
  return !!data&&typeof data==='object'&&Object.getPrototypeOf(data)===Object.prototype&&
-  Object.entries(data).every(([id,n])=>caresFor(role,id)&&isPetSet(n))
+  Object.entries(data).every(([id,n])=>knowsPet(role,id)&&isPetSet(n))
 }
 export const emptyRack=():PetRack=>({owned:[],trails:[],wearing:{},trail:-1})
 export const rackOf=(s:{petRack?:PetRack}):PetRack=>s.petRack??emptyRack()

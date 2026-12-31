@@ -8,7 +8,6 @@ const tricks={
  boksul:{kind:'love',name:'하트 뿅뿅'},
  tiger:{kind:'roar',name:'아기 맹수의 포효'},
  curl:{kind:'spin',name:'빙글빙글 솜사탕'},
- plaza:{kind:'stars',name:'광장 별똥별'},
  park:{kind:'bloom',name:'사뿐사뿐 꽃길'},
  wawa:{kind:'song',name:'꼬리 왈츠'},
  dragon:{kind:'fire',name:'불 뿜기'}
@@ -79,11 +78,6 @@ export function performanceAt(kind:Trick,t:number){
   spin=4*PI*smooth((t-.49)/1.88)
   open+=1.31*power;step=sin(spin*2)*power
   lean=.15*power;hop=.3*leap(t,1.99,.47)
-  break
- case 'stars':
-  hop=.61*leap(t,.5,.65)+.32*leap(t,1.77,.47)
-  reach+=1.23*power;open+=power*(1.1+.24*beat)
-  turn=.24*power*sway;nod-=.32*power
   break
  case 'bloom':
   step=beat*power;lean=-.13*step;shift=.33*step
