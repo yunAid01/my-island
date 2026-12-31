@@ -101,7 +101,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
     players.forEach((actor,i)=>{
      if(!mine(i)||!party[n])return
      const {owner,from}=party[n]!,r=actor.root
-     if(leaving){const o=buses[at]!.home()?bayDoor(at):doorOf(bus,exitSide(bus)),k=n*1.1,s=Math.sin(o.yaw),c=Math.cos(o.yaw);from.set(o.x-s*k,o.y,o.z-c*k)}
+     if(leaving){const b=buses[at]!,o=b.home()||b.course!.back&&b.goal>b.course!.total-1?bayDoor(at):doorOf(bus,exitSide(bus)),k=n*1.1,s=Math.sin(o.yaw),c=Math.cos(o.yaw);from.set(o.x-s*k,o.y,o.z-c*k)}
      sit(actor,owner,bus,t,into)
      if(into<1){r.position.lerpVectors(from,r.position,into);r.position.y+=Math.sin(Math.PI*into)*.8}
      if(leaving&&into<.5)r.rotation.y=bus.yaw+Math.PI

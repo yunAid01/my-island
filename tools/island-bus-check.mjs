@@ -60,9 +60,9 @@ try{
   await ridden();await page.waitForTimeout(500);await shot('arrived');assert.ok(far(await at(),last)<4,'set down at the last stop')
  }
  if(!part||part==='call'){
-  const post=stopPosts().find(p=>p.id===plan.end);await place(0,10);await page.waitForTimeout(600);await place(post.x+Math.sin(post.yaw)*.9,post.z+Math.cos(post.yaw)*.9,post.yaw+Math.PI);await label('복슬 버스 부르기')
+  const post=stopPosts().find(p=>p.id===plan.end);await place(0,10);await page.waitForTimeout(600);for(const k of [0,1,2,3]){const a=post.yaw+k*Math.PI/2;if(await place(post.x+Math.sin(a)*.9,post.z+Math.cos(a)*.9,a+Math.PI).then(()=>true,()=>false))break};await label('복슬 버스 부르기')
   await pick(line.base,'call');await label('번 타기');await page.waitForTimeout(500);await shot('called');await page.click('#use');await page.waitForFunction(()=>window.review.riding());await ridden();await page.waitForTimeout(400);await shot('home')
-  assert.ok(far(await at(),door)<5,'set down at '+stopName(line.base))
+  assert.ok(far(await at(),door)<1.5,'set down at '+stopName(line.base))
  }
  assert.deepEqual(errors,[]);console.log('ok',width,line.num,plan.end,part??'all')
 }catch(e){console.log(await browser.contexts()[0]?.pages()[0]?.evaluate(()=>[document.querySelector('#use')?.textContent,window.review.at()].join(' ')));await browser.contexts()[0]?.pages()[0]?.screenshot({path:'.local-only/bus/failed.png'});throw e}finally{await browser.close();server.close()}
