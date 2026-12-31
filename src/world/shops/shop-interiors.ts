@@ -5,6 +5,7 @@ import {vehicles} from '../vehicles/garage.ts'
 import {watercraft} from '../boats/watercraft.js'
 import {price} from '../plaza/high-street.ts'
 import {hammerShop} from './hammer-shop.ts'
+import {mineCave,mineShop} from './mine-rooms.ts'
 import type {TownKey} from '../plaza/new-town.ts'
 import {harbourHall} from '../homestead/harbour-hall.ts'
 import {aquariumHall} from '../harbor-town/aquarium-hall.ts'
@@ -30,10 +31,6 @@ const rail:readonly (readonly [number,number])[]=[
  [-2.1,-3.2],[-3.25,-3.2],[-4.4,-3.2],[-5.25,-1.5],[-5.25,-.4],[-5.25,.7],
  [2.1,-3.2],[3.25,-3.2],[4.4,-3.2],[5.25,-1.5],[5.25,-.4],[5.25,.7],
  [-2.4,-.2],[2.4,-.2],[-5.25,1.8],[5.25,1.8],[0,.1]
-]
-// Ore grows along the cave walls and on two islands of rock in the middle.
-const veins:readonly (readonly [number,number])[]=[
- [-7.9,-3.6],[-5.2,-5.3],[-2,-5.4],[1.3,-5.3],[4.9,-5.3],[7.9,-3.5],[8,-.2],[-8.1,-.2],[-4.4,-1.9],[5.3,-1.8],[-7.8,3.3],[7.8,3.2]
 ]
 export const interiors={
  fishing:{name:'파도 낚시용품점',keeper:'모래',x:4.5,z:3.7,stands:[
@@ -77,15 +74,9 @@ export const interiors={
   bar('keeper','몽실이에게 말 걸기',0,-2.05,-4.1,1.1),
   ...([[-4.3,-2.1],[-4.3,-.5],[-4.3,1.1],[4.3,-2.1],[4.3,-.5]] as const).map(([x,z],i)=>stand('look'+i,'펫 옷 고르기',x,z,.5,.5)),
   stand('gem','루비 진열장 보기',4.3,1.2,.55,.6)]},
- mineshop:{name:'곡괭이 상회',keeper:'우직이',x:5,z:3.9,stands:[
-  bar('keeper','우직이에게 광물 팔기',0,-1.6,-3.9,1.25),
-  ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
-  stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
- hammers:hammerShop,harbour:harbourHall,
+ mineshop:mineShop,hammers:hammerShop,harbour:harbourHall,
  aquarium:aquariumHall,
- garden:gardenRoom,insectarium:insectRoom,greenhouse,bughouse,
- mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
-  stand('cart',undefined,2.6,.2,.62,.95),stand('prop',undefined,-3.1,-1.1,.22,.22),stand('prop',undefined,3.1,-3.6,.22,.22))}
+ garden:gardenRoom,insectarium:insectRoom,greenhouse,bughouse,mine:mineCave
 } as const satisfies Record<string,Interior>
 export type InteriorKey=keyof typeof interiors
 // These four arrive with the later part of the game (src/render/plaza/new-town.ts).
