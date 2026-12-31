@@ -7,6 +7,7 @@ import {berths} from '../../world/harbor/marina.ts'
 import {berthRow} from '../shops/berth-row.ts'
 import {carve} from '../parts/carvings.ts'
 import {rails} from '../vehicles/lunar-train.ts'
+import {dock} from './dock/index.ts'
 import * as T from 'three'
 import {harbor,rise,span} from '../../world/harbor/harbor.ts'
 import {type Region} from '../../world/land/terrain.ts'
@@ -17,46 +18,9 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
  const g=group(parent)
  const port=group(g,x/span,y/rise,start/span)
  port.scale.set(1/span,1/rise,1/span)
- const color=trim[id]
- const [wood,grain,beam]=materials[id]
- const length=end-start,count=Math.ceil(length/.46),step=length/count
- for(let i=0;i<count;i++){
-  box(port,i%3?wood:grain,0,-.117,(i+.5)*step,3.62,.23,step-.014)
-  // Two nail heads where each plank crosses a stringer.
-  for(const s of [-1,1])for(const n of [-.11,.11])
-   box(port,beam,s*1.37,-.0,(i+.5)*step+n*step*1.6,.05,.012,.05)
- }
- // Edge boards hide the plank ends; a rubbing strake takes boat contact.
- for(const s of [-1,1]){
-  box(port,grain,s*1.84,-.12,length/2,.07,.27,length)
-  box(port,beam,s*1.89,-.2,length/2,.05,.06,length)
- }
- for(const s of [-1,1]){
-  box(port,beam,s*1.37,-.31,length/2,.24,.32,length)
-  for(let i=0;i<5;i++){
-   const z=.29+(length-.58)*i/4
-   const low=id==='sky'?-.62:id==='deep'?-11-y:-3.4-y
-   box(port,beam,s*1.68,(low+.78)/2,z,.27,.78-low,.27)
-   box(port,color,s*1.68,.78,z,.36,.2,.36)
-   // Iron hoops near the deck and at the waterline, plus a mooring cleat.
-   for(const y of [-.42,-.95])box(port,color,s*1.68,y,z,.31,.05,.31)
-   box(port,beam,s*1.9,.03,z+.42,.08,.07,.36)
-   for(const e of [-1,1])box(port,beam,s*1.9,-.02,z+.42+e*.12,.07,.08,.07)
-   // Diagonal cross bracing to the next pile keeps the bent from racking.
-   if(i<4&&id!=='sky'){
-    const next=.29+(length-.58)*(i+1)/4,gap=next-z,top=-.42,bottom=Math.max(low+.4,-1.9)
-    const run=Math.hypot(gap,top-bottom),pitch=Math.atan2(top-bottom,gap)
-    for(const dir of [-1,1]){
-     const brace=box(port,beam,s*1.68+s*.15,(top+bottom)/2,(z+next)/2,.07,.12,run)
-     brace.rotation.x=dir*pitch
-    }
-   }
-   if(i===4)oval(port,0xffed98,s*1.68,1.07,z,.18,.29,.18)
-   if(i%2===0)detail(port,id,s,z,beam)
-   if(id==='sky')oval(port,0xf5fbff,s*1.41,-.56,z,.87,.53,1.35)
-  }
- }
+ const length=end-start
  if(id==='home'){
+  homeDeck(port,length,y)
   promenade(port,length)
   berthRow(port,start,trim)
  }
@@ -88,55 +52,44 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
  }
  const flagBase=group(parent,x/span,y/rise,start/span)
  flagBase.scale.set(1/span,1/rise,1/span)
- return islandBanner(flagBase,id,length)
+ const burn=id==='home'?undefined:dock(flagBase,id,seed),wave=islandBanner(flagBase,id,length)
+ return (t:number)=>{wave(t);burn?.(t)}
 }
 
-const trim={home:0x3678b6,lava:0xe24729,sky:0x60c7df,ice:0x478ad9,amazon:0x61a23e,deep:0x7057ae,desert:0xe99332,squirrel:0xb65733,moon:0x6f5ec5}
-const materials={
- home:[0xfff7e8,0xe6efeb,0x89acb4],lava:[0x453646,0x62414a,0x322c3b],sky:[0xffdea0,0xffefce,0x8c725b],
- ice:[0x9ecddb,0xbaedf5,0x487394],amazon:[0x8a552e,0xbb863d,0x39553a],deep:[0x34476e,0x376783,0x25344c],
- desert:[0xc78748,0xdba764,0x9c4625],squirrel:[0x8c4528,0xb57339,0x61381f],moon:[0x515374,0x7477a1,0x2d2947]
-} as const
-function detail(p:T.Group,id:Region,s:number,z:number,beam:number){
- const g=group(p,s*1.72,0,z)
- switch(id){
-  case 'home':
-   box(g,0xf7d183,0,.56,0,.303,.115,.3)
-   break
-  case 'lava':
-   box(g,beam,0,.954,0,.58,.225,.59)
-   for(const i of [-1,0,1])carve('flame',g,i?0xf65321:0xffbd33,i*.15,1.29,0,.147,i?.32:.5,.19)
-   break
-  case 'sky':
-   for(let k=0;k<4;k++)carve('wing',g,k%2?0xffecab:0xfffaf1,s*(.22+k*.18),.72+k*.29,0,.31,.5,.105).rotation.z=-s*.55
-   break
-  case 'ice':
-   for(const i of [-1,0,1])carve('pin',g,i?0x92e6ff:0xcafaff,s*.33,.63,i*.29,.198,i?.59:1.16,.18).rotation.x=i*.31
-   break
-  case 'amazon':
-   for(const i of [-1,0,1])box(g,0xa39341,s*.24,.61,i*.189,.132,1.64+i*.33,.14)
-   for(let i=0;i<5;i++)carve('leaf',g,i%2?0x457949:0x80ae41,s*.46,1.37,0,.17,.689,.079).rotation.set(i*.47,i,-s*.71)
-   break
-  case 'deep':
-   for(let i=-2;i<=2;i++)carve('crest',g,i%2?0xf18ab7:0x77ece4,s*.22,.65,.16*i,.143,.61+.18*Math.cos(i),.12).rotation.x=.35*i
-   carve('spark',g,0x91ffff,s*.26,1.57,0,.254)
-   break
-  case 'desert':
-   box(g,beam,0,1.46,0,.113,3.11,.113)
-   for(let k=0;k<5;k++)box(g,k%2?0xf49a51:0x9f343c,s*.37,2.89,k*.337- .674,1.31,.097,.34).rotation.z=s*.19
-   break
-  case 'squirrel':
-   carve('chest',g,0xfbb258,0,1.13,0,.325,.42,.32)
-   carve('cap',g,0x743b26,0,1.41,0,.39,.19,.35)
-   carve('leaf',g,0x97bd45,s*.18,1.64,0,.15,.31,.066)
-   break
-  case 'moon':
-   box(g,beam,0,1.26,0,.19,2.73,.19)
-   box(g,0xffcd7a,0,2.45,0,.39,.54,.38)
-   carve('spark',g,0xabefff,0,2.97,0,.298,.36,.209)
+function homeDeck(port:T.Group,length:number,y:number){
+ const [wood,grain,beam]=[0xfff7e8,0xe6efeb,0x89acb4],color=trim.home,low=-3.4-y
+ const count=Math.ceil(length/.46),step=length/count
+ for(let i=0;i<count;i++){
+  box(port,i%3?wood:grain,0,-.117,(i+.5)*step,3.62,.23,step-.014)
+  // Two nail heads where each plank crosses a stringer.
+  for(const s of [-1,1])for(const n of [-.11,.11])
+   box(port,beam,s*1.37,-.0,(i+.5)*step+n*step*1.6,.05,.012,.05)
+ }
+ for(const s of [-1,1]){
+  // Edge boards hide the plank ends; a rubbing strake takes boat contact.
+  box(port,grain,s*1.84,-.12,length/2,.07,.27,length)
+  box(port,beam,s*1.89,-.2,length/2,.05,.06,length)
+  box(port,beam,s*1.37,-.31,length/2,.24,.32,length)
+  for(let i=0;i<5;i++){
+   const z=.29+(length-.58)*i/4
+   box(port,beam,s*1.68,(low+.78)/2,z,.27,.78-low,.27)
+   box(port,color,s*1.68,.78,z,.36,.2,.36)
+   // Iron hoops near the deck and at the waterline, plus a mooring cleat.
+   for(const y of [-.42,-.95])box(port,color,s*1.68,y,z,.31,.05,.31)
+   box(port,beam,s*1.9,.03,z+.42,.08,.07,.36)
+   for(const e of [-1,1])box(port,beam,s*1.9,-.02,z+.42+e*.12,.07,.08,.07)
+   // Diagonal cross bracing to the next pile keeps the bent from racking.
+   if(i<4){
+    const next=.29+(length-.58)*(i+1)/4,gap=next-z,top=-.42,bottom=Math.max(low+.4,-1.9)
+    const run=Math.hypot(gap,top-bottom),pitch=Math.atan2(top-bottom,gap)
+    for(const dir of [-1,1])box(port,beam,s*1.83,(top+bottom)/2,(z+next)/2,.07,.12,run).rotation.x=dir*pitch
+   }else oval(port,0xffed98,s*1.68,1.07,z,.18,.29,.18)
+   if(i%2===0)box(port,0xf7d183,s*1.72,.56,z,.303,.115,.3)
+  }
  }
 }
 
+const trim={home:0x3678b6,lava:0xe24729,sky:0x60c7df,ice:0x478ad9,amazon:0x61a23e,deep:0x7057ae,desert:0xe99332,squirrel:0xb65733,moon:0x6f5ec5}
 export function setDepartureRail(home:T.Object3D,route?:Region){
  const station=home.getObjectByName('departure-rail')
  if(station)station.visible=route==='moon'
