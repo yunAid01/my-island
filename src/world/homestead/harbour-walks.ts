@@ -42,7 +42,7 @@ export const avenue=lay([[court.x+court.r-.5,court.z],[stationCross.x-stationCro
 export const pierBranch=lay([[court.x+1.5,court.z-court.r+.3],[-44.3,-106],[-45.5,-108.6],[-48,-109.55],[pierGate.x+.2,pierGate.z]],.95,4)
 export const harbourWays:readonly Walk[]=[avenue,pierBranch,trim(ruled(upTo(hillBusLane))),trim(ruled(slopeTopLane)),
  // From the stairs to the bridge of the lighthouse, the ways round the park, and the lay-by.
- ruled([...highlandLanes[1],...highlandLanes[2].slice(1)]),ruled(from(parkLanes[0])),trim(ruled(from(parkLanes[1]))),ruled(from(parkLanes[2])),ruled(upTo(from(parkLanes[3]))),{...ruled(hillBayWay.map(([,z]):Spot=>[highlandLanes[2][5][0]+2.66,z]),1.2),across:4}]
+ ruled([...highlandLanes[1],...highlandLanes[2].slice(1)]),ruled(from(parkLanes[0])),trim(ruled(from(parkLanes[1]))),ruled(from(parkLanes[2])),ruled(upTo(from(parkLanes[3]))),ruled(from(parkLanes[4])),{...ruled(hillBayWay.map(([,z]):Spot=>[highlandLanes[2][5][0]+2.66,z]),1.2),across:4}]
 /** The paths to the friends' doors, which come and go with their houses. */
 export const hamletWays:readonly Walk[]=hamletLanes.map(line=>ruled(from(line),.95))
 /** Is this spot on the bricks, or within `margin` of them? */

@@ -1,10 +1,10 @@
 import type {Joiner} from '../parts/house-kit.ts'
-import {parkBenches,parkTables} from '../../world/homestead/hill-park.ts'
+import {parkBenches,parkTables} from '../../world/homestead/park-plan.ts'
 const oak=0xb67c4c,cream=0xfff3d8,green=0x779e72
 export function hillPicnic(k:Joiner,level:number){
  for(const [i,[x,z]] of parkTables.entries()){
   // Low checkered picnic blanket, basket and shared wooden table.
-  for(let a=0;a<6;a++)for(let b=0;b<4;b++)k.box((a+b)%2?cream:i?0xb3cfa2:0xe7aa8b,x+(a-2.5)*.55,level+.025,z+(b-1.5)*.55,.55,.035,.55)
+  for(let a=0;a<6;a++)for(let b=0;b<4;b++)k.box((a+b)%2?cream:i%3?0xb3cfa2:0xe7aa8b,x+(a-2.5)*.55,level+.025,z+(b-1.5)*.55,.55,.035,.55)
   k.box(oak,x,level+.72,z,2.4,.15,1.1,undefined,.04)
   for(const u of [-.84,.84])for(const v of [-.38,.38])k.box(0x906041,x+u,level+.35,z+v,.13,.69,.13)
   for(const v of [-1,1])k.box(oak,x,level+.38,z+v,2.3,.12,.38,undefined,.03)

@@ -11,7 +11,7 @@ import {validRack,type RareRack} from '../forge/rare-weapons.ts'
 import {buyWorms,validFruit} from '../shops/provisions.ts'
 import {validPicked} from '../farming/fruit-picking.ts';import {validWoods,type Woods} from '../timber/woods-save.js'
 import {validIsleBait,type IsleBaitBag} from '../fishing/gear/isle-bait-save.js';import {validBait,consumeBait,type BaitStock} from '../fishing/gear/bait.ts'
-import {ids,type Region} from './terrain.ts'
+import {validHalls,type Halls} from '../halls/save.js';import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
 import {bedsPerField,plotCenters} from '../farming/fields.ts'
 import type {Weapon} from '../forge/equipment.ts'
@@ -39,7 +39,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  isles?:Record<string,number>,woods?:Woods,furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,roomFinishes?:RoomFinishes,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],picked?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,build?:string,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,isleBait?:IsleBaitBag,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,presents?:number,attendance?:Attendance
+ defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,build?:string,eastFarm?:boolean,halls?:Halls,forage?:Forage,insects?:Insects,bait?:BaitStock,isleBait?:IsleBaitBag,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,presents?:number,attendance?:Attendance
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 export function settlement(data:string|null):Settlement{
@@ -73,7 +73,7 @@ export function settlement(data:string|null):Settlement{
   for(const key of ['cupboard','dishes'] as const){
    const list=v[key]
    if(!Array.isArray(list)||list.length!==4||!list.every(natural))delete v[key]
-  }
+  };if(!validHalls(v.halls))delete v.halls
   if(!validForage(v.forage))delete v.forage
   if(!validInsects(v.insects))delete v.insects
   if(typeof v.eastFarm!=='boolean')delete v.eastFarm

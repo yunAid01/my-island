@@ -4,7 +4,8 @@ import {settlement} from '../../../../src/world/land/settlement.ts'
 import {changeTackle,equippedTackle,tackle,validFishingKit} from '../../../../src/world/fishing/gear/fishing-kit.js'
 import {buyRod} from '../../../../src/world/fishing/gear/fishing-rods.ts'
 import {gearCode,gearOf,readGear,starterGear,validGear} from '../../../../src/world/fishing/gear/fishing-gear.ts'
-import {FishingChallenge} from '../../../../src/world/fishing/encounter/fishing-challenge.ts'
+import {rodWords,tackleWords} from '../../../../src/render/fishing/market/gear-words.ts'
+import {rodSpec} from '../../../../src/world/fishing/gear/fishing-rods.ts'
 import {publicPose,readPose} from '../../../../src/world/talk/pair.ts'
 test('lines are bought like other tackle, and saves from before lines or nets stay valid',()=>{
  const home=settlement(null);home.miles=5000
@@ -15,12 +16,10 @@ test('lines are bought like other tackle, and saves from before lines or nets st
  assert.ok(changeTackle(home,'line','braid',true));assert.equal(home.miles,4550)
  const again=settlement(JSON.stringify(home));assert.equal(equippedTackle(again,'line').id,'braid')
 })
-test('a tougher line only slows the fish, never the timing window',()=>{
- for(const rare of [false,true]){
-  const plain=new FishingChallenge(0,rare,.3,.36,0,.5),tough=new FishingChallenge(0,rare,.3,.36,0,.5,.12)
-  assert.ok(Math.abs(tough.speed/plain.speed-.88)<1e-9);assert.equal(tough.tolerance,plain.tolerance)
-  assert.equal(new FishingChallenge(0,rare,.3,.36,0,.5,9).speed,tough.speed)
- }
+test('the shop says what each piece really does',()=>{
+ assert.deepEqual(tackle.line.map(l=>tackleWords('line',l.bonus)),['기본 장비','간 보기 20% 줄어듦','간 보기 40% 줄어듦','간 보기 60% 줄어듦'])
+ assert.deepEqual(tackle.reel.map(l=>tackleWords('reel',l.bonus)),['기본 장비','물고기가 15% 빨리 다가옴','물고기가 30% 빨리 다가옴','물고기가 45% 빨리 다가옴'])
+ assert.equal(tackleWords('float',.15),'풍덩 +0.15초');assert.match(rodWords(rodSpec('comet'),0),/^풍덩 \+0\.72초 · 희귀 \+12%p · 현재 미끼 20%/)
 })
 test('equipped tackle is described in six digits and starter gear in none',()=>{
  const home=settlement(null);home.miles=9000

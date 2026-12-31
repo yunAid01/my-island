@@ -3,7 +3,7 @@ import {railStairGround,railStairNear} from './rail-stairs.ts'
 import {westStationLayout} from './station-layout.ts'
 import {expressTree} from './west-express-geometry.js'
 import {nearPoints} from '../land/near.ts'
-import {descentGround,descentShape,parkBlocked,parkReserved} from './hill-park.ts'
+import {descentGround,descentShape,hillParkBlocked,parkReserved} from './hill-park.ts'
 import {smooth} from '../smooth.ts'
 import {shoulderGround,shoulderRise} from './hill-shoulder.ts'
 import {slopeGround} from './hill-slope.ts'
@@ -60,11 +60,11 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  return y>6.1&&(z>-74&&Math.abs(x)<37||highlandOutside(x,z)<-1)?y:undefined
 }
 // A few trees along the way; the rest of the lawn is free for everybody's own plans.
-export const highlandTrees=[[38.6,-63.6],[39.5,-86],[19,-87],[26,-100.5],[-20,-72],[-27,-71],[-32,-84],[-50,-88],[-54,-112],[-38,-136],[-8,-140],[22,-138],[50,-128],[58.5,-126],[25,-133]] as const
+export const highlandTrees=[[38.6,-63.6],[39.5,-86],[19,-87],[26,-100.5],[-20,-72],[-27,-71],[-32,-84],[-50,-88],[-54,-112],[-33,-106],[-14,-105.4],[22,-138],[50,-128],[58.5,-126],[25,-133]] as const
 // Boulders and the stream above the falls.
 const torrent=(x:number,z:number,margin=0)=>Math.abs(x)<15.5+margin&&z>-94-margin&&z<-60
 const nearHillTree=nearPoints(highlandTrees)
 // Two of the trees make way for the station in the west.
 const nearTrunk=[nearHillTree,nearPoints(highlandTrees.map(([a,b])=>expressTree(a,b)))] as const
-export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||parkBlocked(x,z)||courtBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||nearTrunk[westStationLayout()?1:0](x,z,.95))
+export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||hillParkBlocked(x,z)||courtBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||nearTrunk[westStationLayout()?1:0](x,z,.95))
 export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||courtReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||nearCrossing(x,z,margin)||nearHillTree(x,z,1.9+margin))

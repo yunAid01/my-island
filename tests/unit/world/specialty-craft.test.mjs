@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {islandIds,tiers} from '../../../src/world/gear-dungeon/gear.ts'
-import {craftKinds,specialty,craftSpecialty,equippedSpecialty,anglingEffects,pilotCatch,pilotCast,pilotFight,gatheringEffect,gatherYield,clothingComfort} from '../../../src/world/gear-dungeon/specialty-craft.ts'
+import {craftKinds,specialty,craftSpecialty,equippedSpecialty,anglingEffects,pilotCatch,pilotCast,gatheringEffect,gatherYield,clothingComfort} from '../../../src/world/gear-dungeon/specialty-craft.ts'
 import {catchRarity,canCatch} from '../../../src/world/fishing/catalog/fishing.ts'
 const deep={region:'deep',water:'deep',weather:'clear'},ice={region:'ice',water:'lake',weather:'snow'}
 const gear=(island,kind,tier=10)=>({island,kind,tier})
@@ -27,9 +27,9 @@ test('rod and bobber create actual fish rarity, cast timing, aim, and challenge 
  assert.ok(i.precision>d.precision)
  assert.ok(d.castWindow>other.castWindow)
  const a=pilotCast(0,.5,base),b=pilotCast(0,.5,d)
- assert.equal(a.strike(a.bite+1.5),'miss');assert.equal(b.strike(b.bite+1.5),'caught')
- const f=pilotFight(0,true,.4,base),g=pilotFight(0,true,.4,d)
- assert.ok(g.duration>f.duration&&g.tolerance>f.tolerance&&g.perfectTolerance>f.perfectTolerance)
+ assert.equal(a.strike(a.bite+1.1),'late');assert.equal(b.strike(b.bite+1.1),'caught')
+ const f=pilotCast(0,.4,base,true),g=pilotCast(0,.4,d,true)
+ assert.ok(g.window>f.window&&g.bite<f.bite)
  assert.deepEqual(anglingEffects('basic',0,{...deep,water:'net'},gear('deep','rod'),gear('deep','float')),anglingEffects('basic',0,{...deep,water:'net'}))
  assert.ok(anglingEffects('comet',3,deep,gear('deep','rod'),gear('deep','float')).rare<=.45)
 })

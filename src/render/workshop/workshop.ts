@@ -6,8 +6,8 @@ import { lavaRodSale,localLavaDraft } from '../../world/fishing/lava-fishing.ts'
 import { ownsRod,equipRod } from '../../world/fishing/gear/fishing-rods.ts'
 import { nativeEquippedSpecialty } from '../../app/local-specialty.ts'
 import { nativeToolEffects } from '../../world/gear-dungeon/native-tools.ts'
-import { islandSky } from '../../island-time.ts'
-import { islandNow } from '../../island-time.ts'
+import { portShelf } from '../halls/port-shelf.ts'
+import { islandNow,islandSky } from '../../island-time.ts'
 import { axeReach } from '../../world/land/island-trees.ts'
 import { marketMenus } from '../market-square/market-menus.ts'
 import { atWorkReach,workStance } from '../../world/forge/work-stance.ts'
@@ -241,7 +241,7 @@ export function workshop(ctx:Host){
    farmTime,freeObstacle,riceBlocked,awayTree})
  }
  const content=()=>renderPanel().content()
- const portPage=()=>renderPanel().portPage()
+ const portPage=()=>{renderPanel().portPage();portShelf(panel,s,ctx.region(),{now:islandNow,locked:()=>!!ctx.profile?.locked(),bought(){save();portPage()}})}
  // One short line under each tool: what it can do for you right now.
  function toolNotes():ToolNotes{
   const home=ctx.onHome(),now=farmTime(),stages=s.plots.filter(p=>p.crop>=0).map(p=>stage(p,now)),ripe=stages.filter(n=>n===3).length

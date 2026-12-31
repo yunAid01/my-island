@@ -23,6 +23,7 @@ export const jobs={
  hammers:{period:14,offset:4,pitch:.20,scan:.24,left:.52,right:1.28,spread:.18,beat:2.8},
  aquarium:{period:20,offset:5,pitch:.09,scan:.37,left:.95,right:.49,spread:.44,beat:.7},
  insectarium:{period:15,offset:6,pitch:.17,scan:.16,left:.30,right:1.30,spread:.09,beat:1.3},
+ sauna:{period:21,offset:4,pitch:.20,scan:.14,left:.52,right:.60,spread:.10,beat:.6},
  garden:{period:18,offset:3,pitch:.30,scan:.20,left:.36,right:.91,spread:.14,beat:1.6},
  studio:{period:14,offset:4,pitch:.18,scan:.24,left:.62,right:.80,spread:.18,beat:1.8},
  ticket:{period:11,offset:1,pitch:.23,scan:.12,left:.67,right:.83,spread:.16,beat:3},

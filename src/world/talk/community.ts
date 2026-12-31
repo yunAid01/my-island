@@ -7,6 +7,7 @@ import {ids,type Region} from '../land/terrain.ts'
 import {harbor} from '../harbor/harbor.ts'
 import {ground} from '../travel/journey.ts'
 import {fieldMonster} from '../monsters/field-monsters.ts'
+import type {Wild} from '../monsters/roster.ts'
 
 const roster={
  home:[...families.map(group=>group[0]!.name),'밤송이깨비','풀잎뿔새','달빛토끼'],
@@ -23,7 +24,7 @@ export function residentName(id:Region,index:number){
  return index>=0&&index<roster[id].length-3?roster[id][index]:undefined
 }
 // The last three roster entries are the ground, flying and rare inhabitants.
-export function fieldName(id:Region,slot:number,rank=fieldMonster(id,slot)){
+export function fieldName(id:Region,slot:number,rank:Pick<Wild,'name'>=fieldMonster(id,slot)){
  return rank.name??roster[id].at(-3+slot%2)!
 }
 // World units. The local lane runs past the front doors, then bends uphill.

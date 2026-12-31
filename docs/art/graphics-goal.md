@@ -53,13 +53,9 @@
 |---|---|---|
 | ![도구 고리](../reviews/assets/graphics-goal/step1-tool-ring-mobile.jpg) | ![가방](../reviews/assets/graphics-goal/step1-bag-mobile.jpg) | ![용암·얼음·아마존](../reviews/assets/graphics-goal/step1-roads-day.jpg) |
 
-### 낚시 힘겨루기
+### 낚시
 
-캐릭터 뒤에서 물 위를 내려다보는 시점으로 바꿨다. 위에는 줄 게이지·하트·남은 시간, 물 위에는 타이밍 동그라미가 뜬다. 한가운데를 맞히면 크리티컬, 하트 동그라미는 잃은 기회를 돌려준다. 희귀할수록 빠르고 박자가 불규칙하다. 걸린 물고기는 종류와 상관없이 똑같은 흰 실루엣이라 잡기 전에는 알 수 없다.
-
-| PC | 모바일 |
-|---|---|
-| ![낚시](../reviews/assets/graphics-goal/step1-fishing.jpg) | ![낚시](../reviews/assets/graphics-goal/step1-fishing-mobile.jpg) |
+캐릭터 뒤에서 물 위를 내려다본다. 실제 크기를 닮은 그림자가 찌로 다가와 최대 네 번 간을 보고, 찌가 풍덩 잠길 때 한 번 누르면 잡힌다. 희귀할수록 간 보기가 많고 세며 풍덩이 짧다. 그림자는 크기만 알려 주고 종류는 잡기 전에는 알 수 없다.
 
 ## 참고 영상 2: 집·상점·마당
 
