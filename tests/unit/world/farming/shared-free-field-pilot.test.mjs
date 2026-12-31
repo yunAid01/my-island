@@ -56,7 +56,7 @@ test('proposed shared CAS rejects two digs or harvests at one revision; two acco
   restored.ack=reconcileFreeLedger(restored.home,restored.ack,due)
   assert.deepEqual(restored,before)
  }
- assert.equal(a.home.stock[3],1);assert.equal(a.home.miles,150)
+ assert.equal(a.home.stock[3],1);assert.equal(a.home.miles,130)
  assert.equal(b.home.seeds[3],1);assert.equal(b.home.miles,130)
 })
 
@@ -98,7 +98,7 @@ test('connected row expansion is charged once, and a conflicting blocked expansi
  assert.equal(a.home.miles,115);assert.equal(b.home.miles,100)
 })
 test('receipt underflow, decreasing or oversized counters cannot mutate a profile',()=>{
- const a=player(),original=structuredClone(a.home)
+ const a=player();a.home.harvested=1;const original=structuredClone(a.home)
  const due=emptyFreeLedger();due.seeds[0]=3
  assert.equal(reconcileFreeLedger(a.home,a.ack,due),false)
  assert.deepEqual(a.home,original)

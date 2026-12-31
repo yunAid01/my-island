@@ -32,7 +32,7 @@ test('growing rice from an old save yields one saleable stack without losing oth
  assert.ok(valid(s))
  assert.ok(perform(s,{type:'sell',i:3},deadline))
  assert.ok(!perform(s,{type:'sell',i:3},deadline))
- assert.equal(s.miles,old.miles+20+prices.sale[3])
+ assert.equal(s.miles,old.miles+prices.sale[3])
  assert.deepEqual(s.stock,[3,2,7,0])
  assert.equal(valid({...s,stock:[0,0,0,0,0]}),false)
  assert.equal(valid({...s,seeds:[0,0,0,-1]}),false)

@@ -18,13 +18,13 @@ export function reconcileFreeLedger(home:Settlement,ack:FreeFieldLedger,due:Free
  const cost=due.miles-ack.miles,total=crops.reduce((a,b)=>a+b,0)
  const stock=due.harvests.map((_,i)=>(home.stock[i]??0)+crops[i]!)
  const remaining=due.seeds.map((_,i)=>(home.seeds?.[i]??0)-seeds[i]!)
- const reward=total*20,gross=home.miles+reward,miles=gross-cost,harvested=home.harvested+total
- if(![...seeds,...crops,cost,total,reward,gross,miles,harvested,...stock,...remaining].every(safe))return false
+ const miles=home.miles-cost,harvested=home.harvested+total
+ if(![...seeds,...crops,cost,total,miles,harvested,...stock,...remaining].every(safe))return false
  if(total){
   home.stock=stock.slice(0,home.stock.length===4||stock[3]?4:3)
   home.harvested=harvested
  }
  if(seeds.some(Boolean))home.seeds=remaining
- if(total||cost)home.miles=miles
+ if(cost)home.miles=miles
  return structuredClone(due)
 }

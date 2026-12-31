@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {aimTill,standsOn} from '../../../../src/world/farming/till-aim.ts'
+import {aimTill,before,lawnSpots,standsOn} from '../../../../src/world/farming/till-aim.ts'
 const lawn=(taken=[])=>{const l=[];for(let x=-6;x<=6;x+=3)for(let z=-6;z<=6;z+=3)if(!taken.some(b=>b.x===x&&b.z===z))l.push({x,z});return l}
 const at=c=>c&&[c.x,c.z]
 test('the square before the player is meant, wherever between squares they stand',()=>{
@@ -22,4 +22,18 @@ test('a square beside the field wins over a loose one, and the choice does not f
 test('nothing out of reach is offered, and standing on a bed is told from standing by it',()=>{
  assert.equal(aimTill([{x:9,z:0}],{x:0,z:0,yaw:0},[]),undefined)
  assert.ok(standsOn({x:.6,z:-.9},{x:0,z:0}));assert.ok(!standsOn({x:0,z:1.34},{x:0,z:0}))
+})
+
+test('on open lawn the bed lies right before the feet, whichever way one faces',()=>{
+ for(const x of [10.2,11,12.4])for(const z of [-7.3,-6,-4.6])for(let yaw=0;yaw<6.2;yaw+=.7){
+  const who={x,z,yaw},want=before(who),[c]=lawnSpots(want,who,[])
+  assert.ok(Math.hypot(c.x-want.x,c.z-want.z)<=.71&&Number.isInteger(c.x)&&Number.isInteger(c.z))
+ }
+})
+test('near a bed the row goes on neatly, further away the feet decide again',()=>{
+ const bed={x:1,z:-1},first=(x,z,yaw=Math.PI)=>at(lawnSpots(before({x,z,yaw}),{x,z},[bed])[0])
+ assert.deepEqual(first(4.7,1.3),[4,-1]);assert.deepEqual(first(3.6,.2),[4,-1])
+ assert.deepEqual(first(1,.34),[1,-4],'after digging, the next in the row')
+ assert.deepEqual(first(6.8,1),[7,-1])
+ for(const c of lawnSpots(before({x:3,z:1,yaw:Math.PI}),{x:3,z:1},[bed]))assert.ok(Math.abs(c.x-1)>=2.5||Math.abs(c.z+1)>=2.5)
 })

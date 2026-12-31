@@ -104,6 +104,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
    else{action??=shortcut;shortcut=hit}
   }
   // On every island: F uses what is in the hand, Space is for people, doors and everything else nearby.
+  studio.offerClearing(!unavailable&&!onWaterpark&&!riding&&!rides.current())
   say(quick,'F',shortcut);say(use,action?.swing?'F':'Space',action)
   return was={shortcut,action,inYard,watching}
  }
