@@ -18,7 +18,7 @@ export const orchardHedges:readonly Line[]=[
  [left,back,-29-gate,back],[-29+gate,back,-26,back]
 ]
 // Bare earth under both halves of the farm.
-export const farmyards=farmFields.map(f=>({x:f.x,z:f.z,w:f.half+.5,d:6.4}))
+export const farmyards=farmFields.map(f=>({x:f.x,z:f.z,w:f.half+.5,d:6.3}))
 // The straw man and the little windmill look over the beds from the verge.
 export const farmFigures={scarecrow:[-21.4,24.9],windmill:[-10.6,12.4]} as const
 export const onFarmyard=(x:number,z:number)=>farmyards.some(y=>Math.abs(x-y.x)<y.w&&Math.abs(z-y.z)<y.d)
