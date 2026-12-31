@@ -4,7 +4,7 @@ import {highlandLanes,highlandOutside} from '../homestead/highland.ts'
 import {highlandLevel} from '../homestead/hill-steps.ts'
 import {nearHomeRoad} from '../homestead/roads.ts'
 import {hillLot,hillLotSite,homeSites} from '../homestead/sites.ts'
-import {hillFence,seaGate} from '../homestead/hill-fence.ts'
+import {hillFence,roadGateWay,seaGate} from '../homestead/hill-fence.ts'
 import {nearCrossing} from '../homestead/lighthouse.ts'
 import {hamletLanes} from '../residents/club/hill-footprint.js'
 
@@ -32,7 +32,7 @@ export function onPlot(role:number,x:number,z:number){
 // the yard on the hill, so it counts there as well as the way to the door.
 // So do the boardwalk and the path to the bench in the back yard, a little wider.
 const shoreWay=nearLines([longLanes[3]!,[[boardwalks[1].from,boardwalks[1].z],[boardwalks[1].to,boardwalks[1].z]]])
-const hillWay=nearLines([hamletLanes[0]!,[[seaGate.x-1,seaGate.z],[seaGate.x+1.6,seaGate.z]],...highlandLanes])
+const hillWay=nearLines([hamletLanes[0]!,[[seaGate.x-1,seaGate.z],[seaGate.x+1.6,seaGate.z]],roadGateWay,...highlandLanes])
 export const nearWay=(role:number,x:number,z:number,width:number)=>role===hillLot?hillWay(x,z,width)||shoreWay(x,z,width+.3):nearHomeRoad(x,z,width)
 // The building table looks down at a slant: higher ground needs an earlier aim.
 export function plotView(role:number):Point|undefined{

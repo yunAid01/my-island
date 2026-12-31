@@ -4,6 +4,7 @@ import {parkLanes} from './hill-park.ts'
 import {highlandLanes} from './highland.ts'
 import {hamletLanes} from '../residents/club/hill-footprint.js'
 import {harbourBay,hillBayWay} from '../island-bus/station-bay.ts'
+import {roadGateWay} from './hill-fence.ts'
 import type {Spot} from './wild-shore.ts'
 
 // The brick walks before 언덕항구: a round court at its doors, one straight
@@ -42,7 +43,9 @@ export const avenue=lay([[court.x+court.r-.5,court.z],[stationCross.x-stationCro
 export const pierBranch=lay([[court.x+1.5,court.z-court.r+.3],[-44.3,-106],[-45.5,-108.6],[-48,-109.55],[pierGate.x+.2,pierGate.z]],.95,4)
 export const harbourWays:readonly Walk[]=[avenue,lay(harbourBay,1.2),pierBranch,trim(ruled(slopeTopLane)),
  // The stairs of the village, the way to the lighthouse, the main road and the park gates.
- ruled(upTo(highlandLanes[1])),ruled(from(highlandLanes[2])),ruled(parkLanes[0]),trim(ruled(from(parkLanes[1]))),ruled(from(parkLanes[2])),ruled(from(parkLanes[3])),{...ruled(hillBayWay.map(([,z]):Spot=>[parkLanes[0][1][0]+2.66,z]),1.2),across:4}]
+ ruled(upTo(highlandLanes[1])),ruled(from(highlandLanes[2])),ruled(parkLanes[0]),trim(ruled(from(parkLanes[1]))),ruled(from(parkLanes[2])),ruled(from(parkLanes[3])),{...ruled(hillBayWay.map(([,z]):Spot=>[parkLanes[0][1][0]+2.66,z]),1.2),across:4},
+ // Through the gate in the front fence of the house on the hill.
+ ruled(from(roadGateWay),.95)]
 /** The paths to the friends' doors, which come and go with their houses. */
 export const hamletWays:readonly Walk[]=hamletLanes.map(line=>ruled(from(line),.95))
 /** Is this spot on the bricks, or within `margin` of them? */
