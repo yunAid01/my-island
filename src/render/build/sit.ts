@@ -61,7 +61,7 @@ export function builtRest(friends:()=>readonly Spot[],own=()=>0){
     seat=builtSeats().find(s=>same(s,seat!))
     // Two sat down at once: the later number takes the next place, or gets up.
     const ahead=seat?givesWay(t-began,own(),friends(),p=>builtSeatAt(p,timeNow())===seat):0
-    if(seat&&ahead){const old=seat,next=choose(me.root.position.x,me.root.position.z)[ahead-1];if(next&&!next.ride===!old.ride){seat=next;began=t}else leaving=true}
+    if(seat&&ahead){const old=seat,all=choose(me.root.position.x,me.root.position.z),next=all[Math.min(ahead,all.length)-1];if(next&&!next.ride===!old.ride){seat=next;began=t}else leaving=true}
     if(!seat||!free||leaving){if(free)me.root.position.copy(from);seat=undefined}
    }
    leaving=false

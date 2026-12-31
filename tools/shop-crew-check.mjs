@@ -20,8 +20,8 @@ const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.h
 const hook=`window.review={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},
 stand(x,z){players[active].root.position.set(x,0,z)},spot(){const p=players[active].root.position;return [p.x,p.z]},home:()=>studio.state(),wearing:()=>tailor.wearing(active),riding:()=>rides.current(),calls:()=>renderer.info.render.calls};
 islandHud();`
-assert.ok(src.includes('\nislandHud();'))
-const {outputFiles}=await build({stdin:{contents:src.replace('\nislandHud();',()=>'\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+assert.ok(src.includes(';islandHud();'))
+const {outputFiles}=await build({stdin:{contents:src.replace(';islandHud();',()=>';\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){
   const choose=req.headers['x-island-role']==='choose'

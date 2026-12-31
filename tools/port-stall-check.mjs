@@ -15,8 +15,8 @@ day(){const now=new Date(globalThis.islandClimate.now()+9*36e5),h=now.getUTCHour
 ready:()=>!!scene.getObjectByName('island-cruise'),
 aerial(x,y,z,u,v,w,fov=42){const c=new T.PerspectiveCamera(fov,innerWidth/innerHeight,.3,900);c.position.set(x,y,z);c.lookAt(u,v,w);const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(null);renderer.render(scene,c);scene.fog=fog;return renderer.domElement.toDataURL('image/png')}};
 islandHud();`
-assert.ok(src.includes('\nislandHud();'))
-const {outputFiles}=await build({stdin:{contents:src.replace('\nislandHud();',()=>'\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+assert.ok(src.includes(';islandHud();'))
+const {outputFiles}=await build({stdin:{contents:src.replace(';islandHud();',()=>';\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){const choose=req.headers['x-island-role']==='choose';res.setHeader('Content-Type',choose?'application/json':'text/plain');res.end(choose?JSON.stringify({group:'owners'}):outputFiles[0].text)}
  else{res.setHeader('Content-Type','text/html');res.end(html)}

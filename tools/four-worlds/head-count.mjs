@@ -22,7 +22,7 @@ const enter=a=>island.join(labels[world],a,{size:{width:640,height:480},fps:12,s
  await p.route('**/api/game',async r=>{const got=await r.fetch(),body=await got.text();await r.fulfill({response:got,body:body.replace(/\{zone:"home",seed:0,x:\w+\.door\.x,z:\w+\.door\.z,yaw:0\}/,JSON.stringify({zone:'home',seed:0,...start,yaw:0}))})})
 }})
 const sees=p=>p.evaluate(()=>(document.querySelector('#pocketMap [data-open]')?.dataset.members??'').split(',').filter(Boolean).length)
-async function until(what,check,most=30){const from=Date.now();let v;while(Date.now()-from<most*1000){v=await check();if(v===true)return say(what,((Date.now()-from)/1000).toFixed(1)+'s');await wait(300)}assert.fail(what+': '+JSON.stringify(v))}
+async function until(what,check,most=30){const from=Date.now();let v;while(Date.now()-from<most*1000){v=await check();if(v===true)return say(what,((Date.now()-from)/1000).toFixed(1)+'s');await wait(300)}console.log(island.requests.slice(-25),island.errors.slice(-8),[...island.topics].map(([k,v])=>[k,v.size]));await Promise.all(island.pages.map((p,i)=>p.screenshot({path:`${out}/failed-${i}.png`}).catch(()=>{})));assert.fail(what+': '+JSON.stringify(v))}
 const all=(seats,n)=>async()=>{const v=await Promise.all(seats.map(s=>sees(s.p)));return v.every(k=>k===n)||v}
 try{
  const seats=[];for(const [i,a] of who.entries()){
@@ -35,14 +35,15 @@ try{
   seats.push(await enter(a))
  }
  for(const t of island.topics.values())t.add(ear)
- await until('everyone sees everyone',all(seats,who.length))
+ // Five games on one computer: the last one may need long to get going at all.
+ await until('everyone sees everyone',all(seats,who.length),120)
  await until('all are at the bench',()=>last.size===who.length||[...last.keys()])
  const label=await Promise.all(seats.map(s=>s.p.locator('#use').innerText().catch(()=>'')));say('offered',label)
  await Promise.all(seats.map(s=>s.p.evaluate(()=>document.querySelector('#use').click())))
  const seatOf=p=>seaBenchSeats.findIndex(s=>Math.hypot(s.x-p.x,s.z-p.z)<.3),placed=()=>who.map((_,r)=>seatOf(last.get(r)))
  await wait(6000)
  const now=placed();say('seats after sitting down together',now)
- const held=now.filter(n=>n>=0);assert.equal(new Set(held).size,held.length,'two on one seat');assert.ok(held.length)
+ const held=now.filter(n=>n>=0);assert.equal(new Set(held).size,who.length,'everybody on a seat of their own')
  await Promise.all(seats.map((s,i)=>s.p.screenshot({path:`${out}/${world}${count}-${i}.png`})))
  const gone=seats.pop();await gone.context.close();if(seats.length>1)await until('one left',all(seats,who.length-1))
  seats.push(await enter(gone.login));await until('back again',all(seats,who.length))

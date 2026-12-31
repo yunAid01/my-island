@@ -15,8 +15,8 @@ const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.h
 const hook=`window.review={go(zone,x,z){tour.resume({zone,seed:0,x,z,yaw:0,route:2})},hold:tool=>hold(tool),swinging:()=>jobs.attack(clock.elapsedTime)>=0,
 stand(x,z){players[active].root.position.set(x,0,z)}};
 islandHud();`
-assert.ok(src.includes('\nislandHud();'))
-const {outputFiles}=await build({stdin:{contents:src.replace('\nislandHud();',()=>'\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+assert.ok(src.includes(';islandHud();'))
+const {outputFiles}=await build({stdin:{contents:src.replace(';islandHud();',()=>';\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){
   const choose=req.headers['x-island-role']==='choose'

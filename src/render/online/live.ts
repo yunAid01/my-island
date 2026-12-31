@@ -64,7 +64,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   session=crypto.randomUUID?.()??crypto.getRandomValues(new Uint32Array(4)).join('-')
   const ws=socket=new WebSocket(url)
   pong=Date.now()
-  ws.onopen=()=>send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:locked},...(locked?{access_token:auth}:{})},'1')
+  ws.onopen=()=>{pong=Date.now();send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:locked},...(locked?{access_token:auth}:{})},'1')}
   ws.onmessage=e=>{
    if(closed||ws!==socket||typeof e.data!=='string'||e.data.length>longestLetter)return
    try{

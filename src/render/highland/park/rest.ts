@@ -42,7 +42,7 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
    if(seat&&!on)seat=undefined
    // Two sat down at once: the later number takes the next place, or gets up.
    const ahead=seat?givesWay(t-began,me(),friends(),p=>restSeatAt(p.x,p.z)===seat):0
-   if(seat&&ahead){const old=seat,next=free(old.x,old.z,s=>(s.swing===undefined)===(old.swing===undefined)&&s.bath===old.bath,()=>4)[ahead-1];if(next){seat=next;began=t}else stand()}
+   if(seat&&ahead){const old=seat,all=free(old.x,old.z,s=>(s.swing===undefined)===(old.swing===undefined)&&s.bath===old.bath&&s.sea===old.sea,()=>old.sea?7:4),next=all[Math.min(ahead,all.length)-1];if(next){seat=next;began=t}else stand()}
    if(leaving){const s=leaving;leaving=undefined;if(on){const to=s.out??{x:s.x+Math.sin(s.yaw)*.95,z:s.z+Math.cos(s.yaw)*.95};own.root.position.set(to.x,s.y===undefined||s.y>seatFloor?seatFloor:0,to.z);own.root.rotation.set(0,s.yaw,0)}}
    seats=players.map((a,i)=>{
     if(i===active)return seat

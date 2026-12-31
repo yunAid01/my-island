@@ -91,3 +91,13 @@ test('five at one board game: all moves arrive, one leaving ends it for all',()=
  for(let n=0;n<10;n++){const {turn,seq}=group[2].view().board;assert.ok(group[turn].play(n%7));tick();tick();time+=1400;tick();tick();for(const s of group)assert.equal(s.view().board.seq,seq+1)}
  tick([0,1,2,3]);tick([0,1,2,3]);for(const i of [0,1,2,3])assert.equal(group[i].view().mode,'idle')
 })
+test('a connection that takes a minute to open is kept, not closed the moment it opens',async t=>{
+ t.mock.timers.enable({apis:['Date','setInterval','setTimeout'],now:1e12})
+ const real=globalThis.WebSocket,made=[];t.after(()=>{globalThis.WebSocket=real})
+ globalThis.WebSocket=class{constructor(){this.readyState=0;this.sent=[];made.push(this)}send(m){this.sent.push(JSON.parse(m))}close(){this.shut=true}}
+ const {connect}=await import('../src/render/online/live.ts'),live=connect(4,'walk-slow');t.after(()=>live.stop())
+ // The page itself was busy: no timer ran while the connection was being made.
+ t.mock.timers.setTime(1e12+60000);made[0].shut=false
+ made[0].readyState=1;made[0].onopen();t.mock.timers.tick(20000);made[0].onmessage({data:JSON.stringify({event:'phx_reply',topic:made[0].sent[0].topic,ref:'1',payload:{status:'ok'}})})
+ assert.equal(made[0].shut,false);assert.ok(live.ready())
+})
