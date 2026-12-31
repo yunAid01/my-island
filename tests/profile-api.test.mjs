@@ -53,6 +53,10 @@ test('reject forged roles, invalid progress, oversized payloads and unrelated fi
  assert.equal((await request(token,{op:'load',large:'z'.repeat(70000)})).status,413)
  assert.equal(fetch.mock.calls.length,queries)
 })
+test('the pickaxe from the starting bag is accepted as the tool in hand',async t=>{
+ setup(t);const token=await getToken(0)
+ assert.notEqual((await request(token,{op:'save',revision:0,state:{...state,tool:'pick'}})).status,400)
+})
 test('the full fish catalogue and fresh home are accepted',()=>{
  const journal=Object.fromEntries(fish.map(f=>[f.name,{count:0,total:1,best:14,donated:true}]))
  assert.equal(validProfile({...state,fish:journal},0),true)

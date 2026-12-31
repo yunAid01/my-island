@@ -1,4 +1,5 @@
 import { relicRank as readRelicRank,rankReason,upgradeRelic } from '../../world/gear-dungeon/native-relic-ranks.ts'
+import { bagOf } from '../../world/forge/mine.ts'
 import { chosenRare } from '../../world/forge/rare-weapons.ts'
 import type { IslandId } from '../../world/land/islands.ts'
 import type { Tier } from '../../world/gear-dungeon/gear.ts'
@@ -24,7 +25,7 @@ export function workshopRewards(ctx:Host,s:ReturnType<typeof settlement>,book:Re
   return extraWood(s,c,{region:ctx.region(),weather:islandSky().rain>0?'rain':'clear',hour},Math.random())
  }
  const relicRank=(id:IslandId|undefined,owner=ctx.active())=>adventureLoot()&&[0,1].includes(owner)?readRelicRank(book.loot(owner),s.relics,id):1 as Tier
- const equippedRelicRank=(tool:Tool,owner=ctx.active())=>relicRank(chosenRare(s,tool),owner)
+ const equippedRelicRank=(tool:Tool,owner=ctx.active())=>tool==='pick'?bagOf(s).pick+1:relicRank(chosenRare(s,tool),owner)
  const relicUpgradeReason=(id:IslandId,wins:number)=>!adventureLoot()?'로컬 모드에서만 강화할 수 있어요.':rankReason(s,book.loot(ctx.active()),id,wins)
  function rankRelic(id:IslandId,wins:number,expected:Tier){
   if(!adventureLoot()||ctx.region()!==id||![0,1].includes(ctx.active()))return '이 섬 제작소에서만 강화할 수 있어요.'
