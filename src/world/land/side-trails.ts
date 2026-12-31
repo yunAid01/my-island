@@ -9,30 +9,45 @@ export type TrailLook='road'|'path'|'stones'
 export type SideTrail={line:Point[],look:TrailLook}
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 type Ground={
- lines:Point[][],ends:readonly Point[],reach:readonly Point[],pass:Pass,
+ lines:Point[][],ends:readonly Point[],reach:()=>readonly Point[],pass:Pass,
+ /** Remembers the open places once they have been looked for. */
+ known:(look:()=>Point[])=>Point[],
  /** Level, dry and out of harm's way: somewhere to sit down and look. */
  rest:(p:Point)=>boolean,
  search:(a:Point,b:Point)=>Point[]
 }
-export function sideTrails({lines,ends,reach,pass,rest,search}:Ground){
+export function sideTrails({lines,ends,reach,pass,known,rest,search}:Ground){
  const trails:SideTrail[]=[],views:Point[]=[]
- // Look-outs: open spots at the edge that no lane comes near yet.
- const open=(p:Point)=>[0,1,2,3,4,5,6,7].every(k=>pass(p.x+4.2*Math.cos(k*Math.PI/4),p.z+4.2*Math.sin(k*Math.PI/4)))
- const quiet=reach.filter(p=>Math.hypot(p.x,p.z)<120&&pass(p.x,p.z)&&open(p)&&rest(p)).map(p=>({p,far:Infinity}))
- const mark=(line:readonly Point[])=>{const net=pathNetwork([line]);for(const q of quiet){const t=net.touch(q.p,q.far);if(t)q.far=gap(t.at,q.p)}}
- lines.forEach(mark)
- for(let i=0;i<5&&views.length<3;i++){
-  const best=quiet.reduce((a,b)=>b.far>a.far&&b.far<90||a.far>=90?b:a,quiet[0]!)
-  if(!best||best.far<30||best.far>=90)break
-  const touch=pathNetwork(lines).touch(best.p,90)
-  const way=touch?search(touch.at,best.p):[]
-  if(!touch||!way.length||lengthOf([touch.at,...way])>best.far*1.8){best.far=0;continue}
-  const line=[splitAt(lines,touch),...way]
-  lines.push(line);mark(line);views.push(best.p);trails.push({line,look:'stones'})
+ // Stepping stones to one look-out after the other, from the nearest lane.
+ function stones(lines:Point[][],pick:(i:number)=>Point|undefined,laid?:(line:Point[],p:Point)=>void){
+  for(let i=0,made=0;i<5&&made<3;i++){
+   const p=pick(i)
+   if(!p)break
+   const touch=pathNetwork(lines).touch(p,90),way=touch?search(touch.at,p):[]
+   if(!touch||!way.length||lengthOf([touch.at,...way])>gap(touch.at,p)*1.8)continue
+   const line=[splitAt(lines,touch),...way]
+   lines.push(line);laid?.(line,p);made++
+  }
  }
+ // Look-outs: open spots at the edge that no lane comes near yet, the loneliest first.
+ const picked=known(()=>{
+  const open=(p:Point)=>[0,1,2,3,4,5,6,7].every(k=>pass(p.x+4.2*Math.cos(k*Math.PI/4),p.z+4.2*Math.sin(k*Math.PI/4)))
+  const quiet=reach().filter(p=>Math.hypot(p.x,p.z)<120&&pass(p.x,p.z)&&open(p)&&rest(p)).map(p=>({p,far:Infinity}))
+  const mark=(line:readonly Point[])=>{const net=pathNetwork([line]);for(const q of quiet){const t=net.touch(q.p,q.far);if(t)q.far=gap(t.at,q.p)}}
+  const draft=lines.map(line=>[...line]),order:Point[]=[]
+  draft.forEach(mark)
+  stones(draft,()=>{
+   const best=quiet.reduce((a,b)=>b.far>a.far&&b.far<90||a.far>=90?b:a,quiet[0]!)
+   if(!best||best.far<30||best.far>=90)return
+   best.far=0;order.push(best.p)
+   return best.p
+  },mark)
+  return order
+ })
+ stones(lines,i=>picked[i],(line,p)=>{views.push(p);trails.push({line,look:'stones'})})
  // Round trips: two ends close to each other but a long walk apart.
  const goals=[...ends,...views],pairs=goals.flatMap((a,i)=>goals.slice(i+1).map(b=>({a,b})))
- const steps=latticeWalk(reach)
+ const steps=latticeWalk(reach())
  const tried=new Set<typeof pairs[number]>()
  for(let made=0,i=0;made<3&&i<14;i++){
   const net=pathNetwork(lines)

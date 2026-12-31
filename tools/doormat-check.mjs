@@ -5,12 +5,14 @@ import {pinMenu} from './pinned-menu.mjs'
 import {createServer} from 'node:http'
 import {mkdir,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {interior,interiorKeys} from '../src/world/shops/shop-interiors.ts'
+import {interior,interiorKeys,isOwnRoom} from '../src/world/shops/shop-interiors.ts'
+import {ownRooms} from '../src/world/halls/own-rooms.ts'
 import {housePlan} from '../src/world/homes/house-plan.ts'
 // Indoors, Space leaves from the doormat and from nowhere else: homes, a
 // resident's cottage and every shop. Needs `npm run build` first.
-// `node tools/doormat-check.mjs homes`, `shops` or `cottage` runs one part.
-const part=process.argv[2],runs=name=>!part||part===name
+// `node tools/doormat-check.mjs homes`, `shops` or `cottage` runs one part,
+// `shops greenhouse,bughouse` only the shops named.
+const part=process.argv[2],only=process.argv[3]?.split(','),runs=name=>!part||part===name
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={home(level){room.enter(players[active].root,0,level)},shop(key){enterShop(key)},stand(x,z){players[active].root.position.set(x,0,z)},
 inside:()=>!!gearShop.inside()||room.inside(),z:()=>players[active].root.position.z};
@@ -39,7 +41,8 @@ try{
  const frames=()=>page.evaluate(()=>new Promise(ok=>{let n=0;const f=()=>++n>5?ok():requestAnimationFrame(f);f()}))
  const stand=(x,z)=>page.evaluate(([x,z])=>window.review.stand(x,z),[x,z])
  const shot=name=>page.screenshot({path:'.local-only/doormat-'+name+'.png'})
- async function room(name,front){
+ // A player's own greenhouse and insect house open into the public hall, not outdoors.
+ async function room(name,front,hall){
   await frames();await offered('#use',false)
   await page.keyboard.press('Space');await frames()
   assert.ok(await page.evaluate(()=>window.review.inside()),name+': Space just inside the door does not leave')
@@ -50,11 +53,15 @@ try{
   await offered('#use',true);await shot(name+'-on')
   await stand(1.25,front-.9);await frames();await offered('#use',false)
   await stand(0,front-.3);await offered('#use',true)
-  await page.keyboard.press('Space');await page.waitForFunction(()=>!window.review.inside(),undefined,{timeout:20000})
+  await page.keyboard.press('Space');await page.waitForFunction(hall=>hall?document.querySelector('#game').dataset.shop===hall:!window.review.inside(),hall,{timeout:20000})
   console.log('ok',name)
  }
  if(runs('homes'))for(const level of [0,3]){await page.evaluate(l=>window.review.home(l),level);await room('home'+level,housePlan(level).depth/2)}
- if(runs('shops'))for(const key of interiorKeys){await page.evaluate(k=>window.review.shop(k),key);await page.waitForSelector('#game.shop-open[data-shop='+key+']');await room(key,interior(key).z)}
+ if(runs('shops'))for(const key of only??interiorKeys){await page.evaluate(k=>window.review.shop(k),key);await page.waitForSelector('#game.shop-open[data-shop='+key+']');
+  const hall=isOwnRoom(key)?Object.values(ownRooms).find(r=>r.room===key).from:undefined
+  await room(key,interior(key).z,hall)
+  if(hall){await frames();await offered('#use',false);await stand(0,interior(hall).z-.3);await offered('#use',true);await page.keyboard.press('Space');await page.waitForFunction(()=>!window.review.inside(),undefined,{timeout:20000});console.log('ok',key,'then out through',hall)}
+ }
  if(runs('cottage')){
   await page.click('#residents');await page.locator('.neighborList [data-neighbor="hyoseon"] .visit').click()
   await page.waitForSelector('.houseVisit:visible',{timeout:60000});await page.click('.houseVisit');await page.waitForSelector('#cottageTitle:visible',{timeout:60000})

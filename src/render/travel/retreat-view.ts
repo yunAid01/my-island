@@ -4,15 +4,15 @@ import {islandForge} from '../forge/island-forge.ts'
 import {rareModel} from '../forge/rare-model.ts'
 import {archway} from '../parts/archway.ts'
 import * as T from 'three'
+import type {Slow} from '../../world/slow-work.ts'
 import type {Region} from '../../world/land/terrain.ts'
-import {retreatStage,retreats,type Retreat} from '../../world/travel/retreat.ts'
+import {retreats,type Retreat} from '../../world/travel/retreat.ts'
 import {dwelling} from '../homes/dwellings.ts'
 import {ground} from '../../world/travel/journey.ts'
 import {retreatSites} from '../../world/travel/retreat-sites.ts'
 import {carve,type Cut} from '../parts/carvings.ts'
 import {group,batch,box,shape} from '../pets/toys.ts'
-import {produce} from './retreat-produce.ts'
-import {forms} from '../parts/forms.ts'
+import {garden} from './retreat-garden.ts'
 
 type Island=Exclude<Region,'home'>
 type Point={x:number,z:number}
@@ -26,54 +26,7 @@ const boulder=new T.DodecahedronGeometry(1)
 const cone=new T.ConeGeometry(1,1,9)
 const bank=new T.CylinderGeometry(1,1,1,30)
 
-function garden(bed:T.Group,id:Island){
- const timber=group(bed),shoots=group(bed,0,.19),fruit=group(shoots)
- shoots.name='retreat-shoots'
- fruit.name='retreat-fruit'
- box(timber,wood,0,-.085,0,2.21,.23,1.83)
- const soil=box(timber,0x915336,0,.096,0,2.12,.191,1.76)
- for(const a of sides){
-  box(timber,oak,a*1.106,.143,0,.111,.28,1.96)
-  box(timber,wood,0,.143,a*.904,2.216,.28,.113)
-  for(const b of sides){
-   box(timber,oak,a*1.109,.184,b*.904,.18,.375,.18)
-   box(timber,gold,a*1.109,.386,b*.904,.079,.038,.083)
-  }
- }
- const leaves=group(shoots)
- for(let j=0;j<6;j++){
-  const x=(j%3-1)*.658,z=j<3?-.422:.334
-  box(leaves,0x487431,x,.256,z,.064,.53,.063)
-  for(let k=0;k<5;k++){
-   const branch=group(leaves,x,.121+k*.047,z)
-   branch.rotation.y=k*2.37
-   shape(branch,forms.leaf,k%2?0x408b42:0x9fc940,0,0,0,.58,.286,.421).rotation.z=-.38
-  }
-  produce(group(fruit,x,.567,z+.018),id)
- }
- const glint=carve('spark',bed,cream,.54,1.19,.12,.142,.211,.038)
- const basket=group(bed,-.52,.196,.488)
- basket.scale.setScalar(.68)
- for(const s of sides){
-  box(basket,wood,s*.568,.277,0,.083,.55,.77)
-  for(const y of [.131,.406])box(basket,oak,0,y,s*.39,1.19,.223,.058)
- }
- for(let k=0;k<4;k++)produce(group(basket,(k%2-.5)*.548,k===3?.69:.477,k<2?.145:-.154),id)
- const damp=box(bed,0x563730,0,soil.position.y+.102,0,2.13,.018,1.76)
- batch(timber);batch(leaves);batch(fruit);batch(basket)
- return (s:Retreat,t:number,now:number)=>{
-  const stage=retreatStage(s,id,now),ready=stage==='ripe'
-  const growth=s.watered?Math.min(1,Math.max(0,(now-s.watered)/(retreats[id].seconds*1000))):0
-  shoots.visible=stage!=='empty';damp.visible=!!s.watered
-  shoots.scale.y=stage==='seed'?.266:.46+.54*growth
-  shoots.rotation.z=.024*Math.sin(t*1.72)
-  fruit.visible=ready;glint.visible=ready
-  glint.rotation.z=t*1.59
-  basket.visible=stage==='empty'&&s.stock>0
- }
-}
-
-function villa(home:T.Group,id:Island){
+function* villa(home:T.Group,id:Island):Slow<(s:Retreat,t:number)=>void>{
  const base=group(home)
  box(base,0x645351,0,-.10,0,3.71,.36,2.76)
  for(let i=-4;i<=4;i++)box(base,i%2?oak:0xc37d43,.409*i,.1,0,.403,.085,2.82)
@@ -103,8 +56,8 @@ function villa(home:T.Group,id:Island){
  box(site,wood,0,2.877,0,.18,.16,2.564)
  for(let k=0;k<4;k++)box(site,k%2?retreats[id].color:cream,-.77,2.412,-1.021+k*.332,2.072,.07,.33).rotation.z=.588
  carve(crest[id],site,gold,0,2.237,1.129,.21,.22,.075)
- batch(site)
- const styles=[0,1,2].map(i=>{
+ batch(site);yield
+ const style=(i:number)=>{
   const g=group(home,0,.148)
   g.name='retreat-villa-'+i
   g.scale.set(1,1,.81)
@@ -137,7 +90,9 @@ function villa(home:T.Group,id:Island){
   batch(g)
   if(rotor instanceof T.Group){batch(rotor);g.add(rotor)}
   return {g,rotor}
- })
+ }
+ const styles:ReturnType<typeof style>[]=[]
+ for(let i=0;i<3;i++){styles.push(style(i));yield}
  return (s:Retreat,t:number)=>{
   site.visible=!s.built
   styles.forEach(({g,rotor},i)=>{
@@ -188,8 +143,9 @@ function enclosure(fence:T.Group,id:Island,height:(x:number,z:number)=>number){
  return barrier
 }
 
-export function retreatScenery(scene:T.Scene,id:Island,seed:number){
- const root=group(scene)
+export type RetreatView={root:T.Group,tick:(t:number,s:Retreat,now:number,fighting:boolean,player?:Point,working?:boolean)=>void,dispose:()=>void}
+export function* raisingRetreat(id:Island,seed:number):Slow<RetreatView>{
+ const root=new T.Group()
  root.name='retreat-sites'
  const {house,plot,arena}=retreatSites(id,seed)
  function place(name:string,{x,z}:Point){
@@ -218,17 +174,17 @@ export function retreatScenery(scene:T.Scene,id:Island,seed:number){
   }
   return group(parent,0,top)
  }
- const build=villa(footing(place('house',house),1.85,1.38),id)
- const grow=garden(footing(place('plot',plot),1.1,.95),id)
+ const build=yield* villa(footing(place('house',house),1.85,1.38),id)
+ const grow=garden(footing(place('plot',plot),1.1,.95),id);yield
  const forgeBase=footing(place('forge',forgeSite(id,seed)),2.1,1.3)
- const forge=islandForge(forgeBase,id)
+ const forge=islandForge(forgeBase,id);yield
  const blade=rareModel(id),long=rarePlans[id].type==='spear'
  blade.rotation.x=-Math.PI/2
  blade.position.set(1.27,long?.934:.892,.96)
  blade.scale.setScalar(long?.65:.96)
- forgeBase.add(blade)
+ forgeBase.add(blade);yield
  const gate=place('gate',{x:arena.x,z:arena.z+1.6})
- const glow=archway(footing(gate,3.53,.207),id,crest[id])
+ const glow=archway(footing(gate,3.53,.207),id,crest[id]);yield
  const fence=place('fence',arena)
  const barrier=enclosure(fence,id,(x,z)=>(ground(id,seed,x+arena.x,z+arena.z)??fence.position.y)-fence.position.y)
  function tick(t:number,s:Retreat,now:number,fighting:boolean,player?:Point,working=false){
@@ -245,5 +201,5 @@ export function retreatScenery(scene:T.Scene,id:Island,seed:number){
   forge.dispose()
   glow.dispose()
  }
- return {tick,dispose}
+ return {root,tick,dispose}
 }
