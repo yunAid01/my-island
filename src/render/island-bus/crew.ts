@@ -32,6 +32,7 @@ export function busCrew(){
    if(first===from)from=next
    return [first,...wayBetween(first,to)]
   }
+  const atCorner=()=>flat(p,spotOf(from))<.3
   const kerb=():Spot3=>{const q=atBay(line,{u:side*1.45,v:door.z});return {x:q.x,y:walkingGround('home',0,q.x,q.z)??q.y,z:q.z}}
   return {
    pose:p,line,
@@ -40,8 +41,8 @@ export function busCrew(){
    /** Still on his way to the wheel, or down from it. */
    busy:(t:number)=>!!way&&t-last<1,
    atPost:()=>!seated&&!way&&!path.length&&from===post,
-   /** Whose way he is in just now, on foot before the nose of a bus. */
-   before:(t:number)=>t-last<1&&path[0]&&!way&&!seated?crossed(from,path[0]):undefined,
+   /** Whose way he is in just now, on foot before the nose of a bus; not while he waits at the corner for it. */
+   before:(t:number)=>t-last<1&&path[0]&&!way&&!seated&&!atCorner()?crossed(from,path[0]):undefined,
    /** In which circle he takes part in a talk. */
    talks:(t:number)=>t-last<1&&!seated&&!way&&!path.length&&p.act==='chat'?circleOf(from):undefined,
    turn,sits:()=>lifted(from)>0,
@@ -75,8 +76,9 @@ export function busCrew(){
     const q=path[0]
     if(q){
      const to=stand(q),over=crossed(from,q),ahead=Math.atan2(to.x-p.x,to.z-p.z),blocked=far<.95&&Math.cos(facing!-ahead)>.3
-     // He waits for a bus that is about to go, and for whoever stands in his way.
-     if(blocked||over!==undefined&&over!==line&&!clear(over)&&flat(p,spotOf(from))<.3){put(p,ahead,dt);return}
+     // He waits for a bus that is about to go, and for whoever stands in his way,
+     // but never before its nose, where it would have to wait for him.
+     if(over===undefined?blocked:atCorner()&&(blocked||over!==line&&!clear(over))){put(p,ahead,dt);return}
      const l=flat(to,p),go=Math.min(l,stroll*dt),u=l>.001?go/l:1
      put({x:p.x+(to.x-p.x)*u,y:p.y+(to.y-p.y)*u,z:p.z+(to.z-p.z)*u},l>.03?ahead:p.yaw,dt)
      if(l-go<.01){from=q;path.shift()}

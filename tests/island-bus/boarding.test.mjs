@@ -77,3 +77,17 @@ test('at the wheel when the bus is wanted, from wherever he is, without a leap',
 test('a driver who has gone home is not to be found where he was last seen',()=>{
  const him=busCrew()[1],bay=bayPlace(1);him.tick(bay,false,[],5,5);assert.ok(him.here(5.5));assert.ok(!him.here(7))
 })
+test('a driver waiting at the corner does not hold the bus he waits for; one before its nose does, and never stops there',()=>{
+ const run=(clear,people=()=>[])=>{
+  const him=busCrew()[0],seen=[],bay=bayPlace(0);let t=50
+  for(;t<75;t+=1/30){him.tick(bay,false,people(him.pose),t,t,k=>clear(k,him));seen.push({t,before:him.before(t),x:him.pose.x,z:him.pose.z})}
+  return seen
+ }
+ const nose=bayPlace(1).x,shut=run(k=>k!==1)
+ assert.ok(shut.every(s=>s.before!==1),'holds the bus he waits for');assert.ok(shut.at(-1).x>nose+busHalf,'waits on his side')
+ // The bus is wanted once he has stepped off: it waits, he gets across.
+ const open=run(()=>true);assert.ok(open.some(s=>s.before===1&&Math.abs(s.x-nose)<busHalf));assert.ok(open.at(-1).x<nose-busHalf)
+ let off=false;const late=run((k,him)=>{if(k===1&&him.pose.x<nose+.9)off=true;return k!==1||!off});assert.ok(late.at(-1).x<nose-busHalf,'gets across')
+ // Somebody in his way before the nose cannot keep him, and the bus, there.
+ const met=run(()=>true,p=>Math.abs(p.x-nose)<.6?[{x:p.x-.5,z:p.z}]:[]);assert.ok(met.at(-1).x<nose-busHalf,'stuck before the bus')
+})
