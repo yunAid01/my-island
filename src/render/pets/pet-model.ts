@@ -32,8 +32,8 @@ export function suiting(rig:PetRig,id:DressId,changed:()=>void){
 
 // The fitting room and island use the very same rigs and costume mounts.
 export function petModel(scene:T.Scene,id:PetId){
- const kind=id==='boksul'||id==='park'||id==='plaza'?'pajamas':id
- const model=id==='dragon'?plazaDragon(scene):walker(scene,kind as Exclude<typeof kind,'dragon'>,id==='plaza',true)
+ const kind=id==='boksul'||id==='park'?'pajamas':id
+ const model=id==='dragon'?plazaDragon(scene):walker(scene,kind as Exclude<typeof kind,'dragon'>,false,true)
  const {rig,dress:classic,move:step}=model
  const suit=suiting(rig,id,()=>seatCharm(model.root))
  function dress(look:WornLook){const n=shopLook(look);classic(n===undefined?look as PetLook:'base');suit.ask(n);seatCharm(model.root)}

@@ -33,19 +33,18 @@ test('performers keep their roots and land the supporting shoe on all three scor
 
 test('all pets join their own leader with or without costumes and return to idle',()=>{
  const group=petTeams(new Scene(),null),players=[{root:new Group()},{root:new Group()}]
- const {pets,teams}=group
+ const {teams}=group
  const frame={key:'home/0',active:0,casting:false,dt:1/60,elapsed:1/60,t:0,floor:()=>0}
  for(const style of ['base','bunny']){
-  for(const pet of [...pets,...teams.flatMap(team=>team.pets)])pet.dress(style)
+  for(const pet of teams.flatMap(team=>team.pets))pet.dress(style)
   for(const seat of [0,1])for(const game of Object.keys(dances)){
    const dance=i=>i===seat?danceStep(game,frame.t,i):undefined
    for(const t of [.28,1.81,3.02]){
     frame.t=t
     movePetTeams(teams,players,{...frame,dance})
-    pets[0].move(t,0,1/60,dance(0))
     teams.forEach((team,i)=>{
      const d=dance(i)
-     for(const pet of i?team.pets:[...team.pets,...pets]){
+     for(const pet of team.pets){
       const dragon=pet.root.name==='dragon'
       const stage=pet.root.getObjectByName(dragon?'dragon-flight':'pet-step')
       assert.ok(Math.abs(stage.rotation.y-(d?.spin??0))<.0001)

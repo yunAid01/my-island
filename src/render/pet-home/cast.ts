@@ -14,7 +14,7 @@ import type {petFreedom} from './freedom.ts'
 export type State=PetState&{daycare?:readonly PetId[],loose?:number}
 export type CastContext={live:{get:(role:number)=>Pose|null}|null,active:()=>0|1,companions:ReturnType<typeof petTeams>,freedom:ReturnType<typeof petFreedom>,packet:(seat:0|1)=>object}
 type Loose={model:CompanionModel,look:unknown}
-export const placeOf=(v:TravelPetVisitor)=>v.id==='siru'?4:rosters[v.role%2]!.filter(p=>p!=='plaza').findIndex(p=>p===v.id)
+export const placeOf=(v:TravelPetVisitor)=>v.id==='siru'?4:rosters[v.role%2]!.findIndex(p=>p===v.id)
 /** The models of the pets that run free, and whose they are. */
 export function petCast(yard:T.Object3D,ctx:CastContext){
  const models=new Map<number,Loose>()

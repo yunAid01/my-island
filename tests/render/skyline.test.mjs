@@ -50,7 +50,7 @@ test('walking to the map marker routes around the back wall to the front terrace
    const seed=7,site=skylineSite(id,seed)
    const actor=new Group(),other=new Group()
    actor.position.set(site.x,0,site.z-5)
-   const walks=autoWalk([actor,other],[],()=>0,noop,assert.fail,()=>id,()=>seed,()=>false,true)
+   const walks=autoWalk([actor,other],()=>0,noop,assert.fail,()=>id,()=>seed,()=>false,true)
    let arrived=false
    walks.walk(site.goal.x,site.goal.z,()=>{arrived=true})
    for(let i=0;i<250&&walks.busy();i++){

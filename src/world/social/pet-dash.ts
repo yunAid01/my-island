@@ -11,7 +11,7 @@ export type Recall=TagReceipt|{kind:'recall',until:number}
 export type Player=Pick<Pose,'role'|'x'|'y'|'z'|'game'|'hammerOff'|'vehicle'|'tubes'|'rail'|'carpool'|'fall'|'daycare'|'action'|'tool'|'snack'|'fishing'>&{yaw?:number}
 export type Follower={slot:number,x:number,y:number,z:number}
 const claimOffset=12000,tagWindow=4000
-const ids=rosters.map(list=>list.filter(p=>p!=='plaza'))
+const ids=rosters as readonly (readonly DressId[])[]
 export const ownerOf=(slot:number)=>Math.floor(slot/5)
 export function petAt(slot:number):DressId|undefined{
  if(!Number.isInteger(slot)||slot<0||slot>=5*seatLimit())return
