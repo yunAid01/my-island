@@ -11,7 +11,7 @@ const {sin,cos,PI}=Math
 const tau=2*PI
 const inks:Record<Trick,number[]>={
  love:[0xff507d,0xff9a9d,0xff699c],roar:[0xff781a,0xffcf3c,0xfff1a1],spin:[0xff8abe,0xa28bff,0x4edeca],
- stars:[0xffca37,0xfff099,0xff9028],bloom:[0xf86381,0xffda38,0xff9f40],song:[0x19cfa9,0xff6387,0x7651d2],
+ bloom:[0xf86381,0xffda38,0xff9f40],song:[0x19cfa9,0xff6387,0x7651d2],
  fire:[0xff5212,0xffa628,0xffed84],comet:[0x6963ff,0x00c8ff,0xe2ffff]
 }
 function charm(kind:Trick){
@@ -160,9 +160,6 @@ function specialEffects(root:T.Group,kind:Trick){
     plate.position.set(side*(.51+.72*u),.64+1.54*u+.11*sin(9*t+i),.28)
     plate.rotation.z=side*.3+.14*sin(7*t+i)
     scale=.23*w
-   }else if(kind==='stars'){
-    plate.position.set(1.34*cos(a)-.49*u,2.98-2.68*u,.41+.54*sin(a))
-    scale=.28*w;plate.rotation.z=t*3+a
    }else{
     plate.position.set(1.07*cos(a+t*4),.45+1.77*u,1.07*sin(a+t*4))
     scale=.16*w;plate.rotation.z=t*3+a
@@ -180,7 +177,6 @@ const badges:Record<Trick,string>={
  love:'M16 28C-12 8 9 -1 16 10C23 -1 44 8 16 28Z',
  roar:'M4 19L12 14L6 6L17 10L23 3L22 13L30 15L21 20L24 29L15 23L8 28L10 20Z',
  spin:'M16 2C33 2 35 28 16 29C-2 29 1 6 16 7C27 7 27 23 16 23C9 23 9 13 16 13C12 18 21 20 21 15C21 7 6 8 7 19C10 32 34 21 23 8Z',
- stars:'M16 2L20 11L30 12L22 19L25 29L16 23L7 29L10 19L2 12L12 11Z',
  bloom:'M16 8C6 -5 0 12 8 16C-4 27 12 32 16 24C24 35 35 21 24 16C34 7 20 -1 16 8Z',
  song:'M9 19V6L27 3V22C26 31 12 26 21 19H24V10L13 12V24C10 34 -3 25 5 20Z',
  fire:'M16 30Q-1 27 9 10L13 15Q18 7 14 2Q27 5 23 17L28 14Q32 28 16 30Z',
@@ -198,7 +194,7 @@ export function petSkills(team:Team,active:()=>Seat,staying:(root:T.Group)=>bool
   if(seat!==active()||!skillFor(seat,id))return '내 펫을 골라 줘!'
   const {root}=team.model(seat,id)
   if(staying(root))return '유치원에서 먼저 데려와 줘!'
-  if(!root.visible)return id==='plaza'?'광장 복슬이는 본섬에 있어!':'함께 산책할 때 할 수 있어!'
+  if(!root.visible)return '함께 산책할 때 할 수 있어!'
   const t=now(),wait=clock.wait(seat,id,t)
   if(wait)return wait+'초 뒤에 다시 할 수 있어!'
   if(queued||current||clock.busy(t))return '친구가 재주를 부리는 중이야!'
@@ -282,7 +278,7 @@ export function petSkills(team:Team,active:()=>Seat,staying:(root:T.Group)=>bool
   }
   const age=t-current.start,{pose,power,show}=performanceAt(current.kind,age)
   // Borrow only the displayed transform. The regular walk, collision position
-  // and even the plaza pet's home coordinates remain authoritative underneath.
+  // and every pet's own coordinates remain authoritative underneath.
   stage.position.set(spot.x,spot.y,spot.z)
   const near=root.position.distanceToSquared(stage.position)<8
   if(near)stage.position.lerp(root.position,1-show)

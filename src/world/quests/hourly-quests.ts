@@ -54,8 +54,8 @@ function objective(kind:number,topic:number,from:number){
  }else if(kind===4){
   goal=topic<6?1:topic-5
   target=topic<6?'bug:'+topic:'any'
-  action=topic<6?'본섬에서 뜰채로 '+insects[topic]!.name+' 잡기':'본섬에서 뜰채로 곤충 '+goal+'마리 잡기'
-  description=topic<6?insects[topic]!.place+'에서 '+insects[topic]!.name+'를 잡아 볼래? 도감에 새 기록을 남겨 줘.':'뜰채로 곤충 '+goal+'마리를 새로 만나 봐. 종류는 자유야.'
+  action=topic<6?'본섬에서 잠자리채로 '+insects[topic]!.name+' 잡기':'본섬에서 잠자리채로 곤충 '+goal+'마리 잡기'
+  description=topic<6?insects[topic]!.place+'에서 '+insects[topic]!.name+'를 잡아 볼래? 도감에 새 기록을 남겨 줘.':'잠자리채로 곤충 '+goal+'마리를 새로 만나 봐. 종류는 자유야.'
  }else{
   goal=topic+1
   target=kind===5?'flower':'mushroom'

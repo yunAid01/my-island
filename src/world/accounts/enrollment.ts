@@ -1,12 +1,12 @@
 import {isSeat} from '../homes/house-lots.ts'
-import {caresFor,rosters,type PetId} from '../pets/pet-looks.ts'
+import {knowsPet,rosters,type PetId} from '../pets/pet-looks.ts'
 
 export function validEnrollment(value:unknown,role:number):value is PetId[]{
  if(!Array.isArray(value)||!isSeat(role))return false
  const seat=role%2
- if(value.length>rosters[seat]!.length||Object.keys(value).length!==value.length)return false
+ if(Object.keys(value).length!==value.length)return false
  for(let i=0;i<value.length;i++){
-  if(!caresFor(seat,value[i])||value.indexOf(value[i])!==i)return false
+  if(!knowsPet(seat,value[i])||value.indexOf(value[i])!==i)return false
  }
  return true
 }

@@ -28,7 +28,7 @@ test('stage walk pairs local dancers, leaves the network partner under their own
  for(const online of [false,true]){
   const players=[-1,1].map(x=>({position:new Vector3(x,0,2),rotation:{y:0}}))
   const noop=()=>{}
-  const walks=autoWalk(players,[],()=>0,noop,noop,()=>'home',()=>0,stageBlocked,online)
+  const walks=autoWalk(players,()=>0,noop,noop,()=>'home',()=>0,stageBlocked,online)
   let arrived=false
   walks.stage(()=>{arrived=true})
   for(let i=0;i<200&&walks.busy();i++)walks.step(.05)

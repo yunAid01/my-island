@@ -10,12 +10,12 @@ export function travelPetVisitors(state:State,world='kkuik'):TravelPetVisitor[]{
  // Pets let loose stay at home.
  if(!isSeat(role)||state.loose!==undefined)return []
  const seat=role%2
- const visible:TravelPetVisitor[]=rosters[seat]!.filter(id=>id!=='plaza'&&!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor({...state,petOutfits:state.petOutfits??state.companionLooks},id),...(state.companionJewels?.[id]!==undefined?{jewel:state.companionJewels[id]}:{}),...(state.companionTrail!==undefined?{trail:state.companionTrail}:{})}))
+ const visible:TravelPetVisitor[]=rosters[seat]!.filter(id=>!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor({...state,petOutfits:state.petOutfits??state.companionLooks},id),...(state.companionJewels?.[id]!==undefined?{jewel:state.companionJewels[id]}:{}),...(state.companionTrail!==undefined?{trail:state.companionTrail}:{})}))
  if(siruOwner(world,role))visible.push({role,id:'siru',look:siruLook(state.siru)})
  return visible
 }
 export function travelPetSlot(role:number,id:TravelPetVisitor['id']){
  if(!isSeat(role))return -1
- const index=id==='siru'?4:rosters[role%2]!.filter(p=>p!=='plaza').findIndex(p=>p===id)
+ const index=id==='siru'?4:rosters[role%2]!.findIndex(p=>p===id)
  return index<0?-1:role*5+index
 }

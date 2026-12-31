@@ -1,6 +1,7 @@
 import {crops,duration,prices,rice,produceName,stage,type Settlement} from '../land/settlement.ts'
-import {bedsPerField,fields} from '../farming/fields.ts'
-import {bedSites,meadows,type Task} from '../farming/meadow.ts'
+import {isShared} from '../farming/farm-beds.ts'
+import {farmFields} from '../farming/fields.ts'
+import {seedPrices,type Task} from '../farming/meadow.ts'
 
 // The farm as a stock list. Every row is a real bed: what the sheet calls a
 // state is the one job that bed is waiting for.
@@ -21,12 +22,11 @@ function row(key:string,target:Target,store:string,place:string,p:Soil,now:numbe
 }
 export function stockRows(s:Settlement,now:number):Row[]{
  const beds=s.plots.map((p,i)=>{
-  const field=Math.floor(i/bedsPerField)
-  return row('bed'+i,{kind:'bed',i},(field+1)+'창고',(fields[field]?.name??'텃밭')+' '+(i%bedsPerField+1)+'번',p,now)
+  const shared=isShared(i)
+  return row('bed'+i,{kind:'bed',i},(shared?2:1)+'창고',farmFields[shared?1:0].name+' '+(shared?i+1:i-3)+'번',p,now)
  })
- const half=bedSites.length/meadows.length
- const grass=(s.meadow?.beds??[]).flatMap((p,i)=>p?[row('grass'+i,{kind:'grass',i},(fields.length+1+Math.floor(i/half))+'창고',
-  meadows[Math.floor(i/half)]!.name+' '+(i%half+1)+'번',p,now)]:[])
+ const grass=(s.meadow?.beds??[]).flatMap((p,i)=>p?[row('grass'+i,{kind:'grass',i},'1창고',
+  farmFields[0].name+' '+(i+9)+'번',p,now)]:[])
  const free=(s.freePlots??[]).filter(p=>p.region==='home').map((p,i)=>
   row('free'+p.x+'/'+p.z,{kind:'free',x:p.x,z:p.z},'외부 보관','내 밭 '+(i+1)+'번',p,now))
  return [...beds,...grass,...free]
@@ -35,17 +35,16 @@ export function stockRows(s:Settlement,now:number):Row[]{
 export const formula=(r:Row)=>r.job?'='+verbs[r.job]+'('+(r.crop<0?'':produceName(r.crop)+', ')+r.place+')':'=자라는중('+produceName(r.crop)+', '+r.place+')'
 /** Seeds that can go into this bed, or why none can. */
 export function orders(s:Settlement,target:Target){
- const shared=target.kind==='bed'
+ const shared=target.kind==='bed'&&isShared(target.i)
  return crops.flatMap((name,crop)=>{
   const left=s.seeds?.[crop]??0
   // The first four beds are the shared garden, which does not grow rice.
-  if(shared?target.i<bedsPerField&&crop===rice:!left)return []
-  return [{crop,label:wares[crop]!,real:name+' 씨앗'+(shared?'':' '+left+'개')}]
+  if(shared&&crop===rice)return []
+  return [{crop,label:wares[crop]!,real:name+' 씨앗'+(shared?'':left?' '+left+'개':' '+seedPrices[crop]+'마일')}]
  })
 }
 export function refusal(s:Settlement,r:Row){
  if(r.job==='water'&&!s.can)return '물뿌리개가 없어요. 마일 상점에서 '+prices.can+'마일에 살 수 있어요.'
- if(r.job==='plant'&&!orders(s,r.target).length)return '씨앗이 없어요. 마일 상점에서 살 수 있어요.'
  return r.job?'':'아직 자라는 중이에요.'
 }
 export const totals=(s:Settlement):[string,number][]=>[['예산 잔액',s.miles],['누적 출고',s.harvested],
