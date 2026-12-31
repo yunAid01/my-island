@@ -1,6 +1,6 @@
 import type {Yard} from '../homes/yard.ts'
 import type {Decor} from '../plaza/village-decor.ts'
-import {kindOf,slotCode} from './kinds.ts'
+import {kindOf,petHouseCode,slotCode} from './kinds.ts'
 import {buildLimit} from './save.js'
 import {decode,encode,grid,type Piece} from './pieces.ts'
 import {inside,local,place} from './shape.ts'
@@ -58,9 +58,16 @@ export function buildSession(store:Store){
   if(before)home.decor=before
   return false
  }
+ // The pet house is taken in hand where it already stands.
+ function lodge(){
+  const s=store.world().petSpot?.()
+  if(!s||pieces.length>=buildLimit||pieces.some(p=>p.code===petHouseCode))return false
+  const p=grid(role,{code:petHouseCode,tint:0,x:s.x,z:s.z,turn:s.angle*180/Math.PI})
+  return !buildSite(store.world().ground,pieces).fit(p).error&&!accept([...pieces,p]).error
+ }
  // Pieces still on the old yard squares join the free ones where they stand.
  function adopt(owner:number){
-  const moved=gather(),yard=store.yard(),old=yardPieces(role,owner,yard)
+  const moved=[gather(),lodge()].some(Boolean),yard=store.yard(),old=yardPieces(role,owner,yard)
   if(!old.length)return moved
   const taken=old.map(p=>p.code-slotCode),slots=taken.map(i=>yard[i]!)
   for(const i of taken)yard[i]='bag'

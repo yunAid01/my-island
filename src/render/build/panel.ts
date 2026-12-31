@@ -1,4 +1,4 @@
-import {kindOf,pieceCodes,tints,type Group} from '../../world/build/kinds.ts'
+import {kindOf,petHouseCode,pieceCodes,tints,type Group} from '../../world/build/kinds.ts'
 import {buildLimit} from '../../world/build/save.js'
 import type {Stocked} from '../../world/build/stock.ts'
 import {piecePhoto} from './models.ts'
@@ -6,7 +6,7 @@ import {css} from './style.ts'
 
 export type Tab=Group
 export type PanelState={title:string,placed:number,tab:Tab,brush?:number,stock:Stocked[],store:Stocked[],message:string,warn:boolean,undo:boolean,redo:boolean,magnet:boolean,
- hand?:{name:string,turn:number,tint:number,placed:boolean,paint:boolean,fire?:string}}
+ hand?:{name:string,turn:number,tint:number,placed:boolean,paint:boolean,single?:true,fire?:string}}
 const tabs:[Tab,string][]=[['fence','울타리'],['castle','성벽'],['path','길'],['garden','정원'],['works','꾸익 건설'],['prop','내 소품']]
 const htmlButton=(act:string,label:string,cls='')=>'<button type="button" data-act="'+act+'"'+(cls?' class="'+cls+'"':'')+'>'+label+'</button>'
 // Only the buttons and words. What they do is decided by whoever opened it.
@@ -46,7 +46,7 @@ export function buildPanel(run:(action:string,value?:number)=>void){
     const b=document.createElement('button');b.type='button';b.dataset.code=String(item.code)
     b.innerHTML=piecePhoto(item.code)+'<span></span>'+(item.count<0?'':'<small></small>')
     b.querySelector('span')!.textContent=item.name
-    const small=b.querySelector('small');if(small)small.textContent=item.price??(s.tab==='works'?item.count?item.count+'개 지을 수 있어':'다 지었어':'가방에 '+item.count+'개')
+    const small=b.querySelector('small');if(small)small.textContent=item.price??(s.tab==='works'?item.count?item.count+'개 지을 수 있어':'다 지었어':item.code===petHouseCode?item.count?'집 옆에 두기':'찾아서 옮기기':'가방에 '+item.count+'개')
     b.disabled=s.tab==='works'&&!item.count
     b.onclick=()=>run(item.price?'buy':'brush',item.code);strip.append(b)
    }
@@ -69,7 +69,7 @@ export function buildPanel(run:(action:string,value?:number)=>void){
    el('.bHand strong').textContent=s.hand.name;turn.value=String(s.hand.turn)
    ink.hidden=!s.hand.paint;[...ink.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s.hand!.tint)))
    act('fire').hidden=!s.hand.fire;act('fire').textContent=s.hand.fire??''
-   act('copy').hidden=act('remove').hidden=!s.hand.placed;act('done').hidden=s.hand.placed
+   act('remove').hidden=!s.hand.placed;act('copy').hidden=!s.hand.placed||!!s.hand.single;act('done').hidden=s.hand.placed
    hand.style.bottom=innerHeight-dock.getBoundingClientRect().top+8+'px'
   }
  }
