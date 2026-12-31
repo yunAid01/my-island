@@ -12,7 +12,7 @@ const patience=16
 export function lineBus(line:number,seen:(p:Place)=>boolean,folk:()=>readonly Spot[]){
  let call:Ride|undefined,wanted:Ride|undefined,ridden=false,stays=0
  const folkWait=waiting(),busWait=waiting()
- const bus={
+ const bus={line,
   trip:undefined as Trip|undefined,course:undefined as Course|undefined,goal:0,push:0,aboard:0,
   meets:[] as readonly Place[],
   /** In the middle of its lane, and where it really is when somebody comes the other way. */

@@ -1,13 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ground} from '../src/world/travel/journey.ts'
+import {ground,walkingGround} from '../src/world/travel/journey.ts'
+import {highlandBlocked} from '../src/world/homestead/highland.ts'
 import {hillLot,yardMiddle} from '../src/world/homestead/sites.ts'
 import {highlandLevel} from '../src/world/homestead/hill-steps.ts'
-import {decode} from '../src/world/build/pieces.ts'
+import {decode,grid} from '../src/world/build/pieces.ts'
 import {buildSite} from '../src/world/build/site.ts'
-import {tryPiece} from '../src/world/build/rules.ts'
+import {snap,tryPiece} from '../src/world/build/rules.ts'
+import {nearestPier} from '../src/world/build/shoreline.ts'
 import {petHouseCode} from '../src/world/build/kinds.ts'
-import {onPlot} from '../src/world/build/plots.ts'
+import {backYard,nearWay,onPlot} from '../src/world/build/plots.ts'
 import {buildSession} from '../src/world/build/session.ts'
 import {firstSave} from '../server/four-worlds/save.js'
 import {validProfile} from '../server/profile-state.js'
@@ -35,7 +37,16 @@ test('the fifth member builds in the yard on the hill, and only there',()=>{
  assert.ok(Math.hypot(back.x-spot.x,back.z-spot.z)<.04)
  assert.ok(validProfile(p,hillLot%2),'each world keeps it with the rest of the save')
  assert.ok(!onPlot(0,spot.x,spot.z))
- assert.ok(!onPlot(hillLot,37,-172),'the shore below the cliff is no part of it')
+ assert.equal(s.add([piece(48,-192),piece(60,-190),piece(52,-180)]).error,'','the low land behind the cliff is the back yard')
+ assert.ok(s.site().standing.slice(-3).every(p=>p.y<3),'its walls stand on the low ground')
+ for(const [x,z] of [[36.4,-169],[38.4,-176],[44,-183.5],[30,-165.4]])assert.ok(nearWay(hillLot,x,z,1.1),'the path stays open to everybody')
+ for(const z of [-106,-107.25,-109])assert.ok(walkingGround('home',0,44,z)!==null&&nearWay(hillLot,44,z,.9),'one walks in from the main road')
+ for(const x of [40,48])assert.ok(highlandBlocked(x,-107.25),'the fence beside the gate is closed')
+ assert.match(s.add([piece(44,-183.5)]).error,/길/)
+ const deck=(x,z)=>{const q=snap(hillLot,s.site(),grid(hillLot,{...piece(x,z),code:320}));return tryPiece(s.site(),world,q).error?undefined:q}
+ assert.ok(nearestPier(backYard,deck),'a fishing deck finds the beach of the back yard')
+ assert.ok(!onPlot(hillLot,16,-160)&&!onPlot(hillLot,-20,-190),'the stairs, the pier and the baths are no part of it')
+ assert.ok(decode(hillLot,p.home.build).some(q=>q.z<-190),'the save reaches that far');assert.ok(backYard.back>-219)
 })
 test('a member on the hill digs real beds in the whole yard, and coming back keeps them',()=>{
  setWestStationLayout(true);selectHillHamlet(5)

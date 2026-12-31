@@ -34,22 +34,26 @@ export const linesAt=(id:StopId)=>lines.flatMap((l,i)=>l.base===id||l.routes.som
 export type Post={id:StopId,x:number,y:number,z:number,yaw:number,away:1|-1,lines:readonly number[]}
 let posts:Post[]|undefined
 const free=(x:number,z:number)=>walkingGround('home',0,x,z)!==null&&!wideBlocked(x,z)&&!storeBlocked(x,z)&&Math.hypot(x-laneSign.x,z-laneSign.z)>1.1&&!hillFenceBlocked(x,z,.5)&&!homeTrees().some(t=>Math.hypot(t.x-x,t.z-z)<2)
+/** Lines that wait on two sides of a road have a sign each, so nobody looks for a bus at the wrong one. */
+const apart=(id:StopId)=>id!=='terminal'&&lines.some(l=>l.base===id)
+export const postAt=(id:StopId,line:number)=>stopPosts().find(p=>p.id===id&&p.lines.includes(line))!
 /** One sign for each stop, beside the road where the bus going out halts. */
 export function stopPosts(){
  return posts??=(()=>{
-  const found:Post[]=[],seen=new Set<StopId>(['terminal'])
+  const found:Post[]=[],seen=new Set<string>(['terminal'])
   routes.forEach((_,i)=>{
    const c=course(i,false)
    for(const h of c.halts){
-    if(seen.has(h.id))continue
-    seen.add(h.id)
+    const own=apart(h.id),key=own?h.id+c.line:h.id
+    if(seen.has(key))continue
+    seen.add(key)
     const p=busOn(c,h.d),s=Math.sin(p.yaw),k=Math.cos(p.yaw)
     // At the end the bus has turned: its free side is the lay-by's.
     const spots=[1.75,1.95,2.2,2.6].flatMap(out=>[1.6,.6,2.6,-.6,-1.8].flatMap(on=>[-1,1].map(side=>({x:p.x+side*out*k+on*s,z:p.z-side*out*s+on*k}))))
     // On the side of the shelter if there is room.
-    const fit=spots.filter(q=>free(q.x,q.z)&&!near(q.x,q.z)),hut=shelters.find(o=>o.id===h.id),over=(q:{x:number,z:number})=>(q.x-p.x)*k-(q.z-p.z)*s
+    const fit=spots.filter(q=>free(q.x,q.z)&&!near(q.x,q.z)),hut=shelters.find(o=>o.id===h.id&&Math.hypot(o.x-p.x,o.z-p.z)<7),over=(q:{x:number,z:number})=>(q.x-p.x)*k-(q.z-p.z)*s
     const at=fit.find(q=>hut&&over(q)*over(hut)>0&&Math.hypot(q.x-hut.x,q.z-hut.z)>1.8)??fit[0]??spots[0]!
-    found.push({id:h.id,...at,y:walkingGround('home',0,at.x,at.z)??p.y,yaw:p.yaw,away:(at.x-p.x)*k-(at.z-p.z)*s>0?1:-1,lines:linesAt(h.id)})
+    found.push({id:h.id,...at,y:walkingGround('home',0,at.x,at.z)??p.y,yaw:p.yaw,away:(at.x-p.x)*k-(at.z-p.z)*s>0?1:-1,lines:own?[c.line]:linesAt(h.id)})
    }
   })
   return found

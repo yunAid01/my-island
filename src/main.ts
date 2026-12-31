@@ -253,7 +253,7 @@ const petHome=laterRoom(()=>import('./render/pet-home/index.ts').then(m=>m.petLi
 const lots:ReturnType<typeof laterRoom<ReturnType<typeof homeGarages>>>=laterRoom(()=>import('./render/homes/home-garage.ts').then(m=>m.homeGarages({home,names:worldNames,me:()=>mailRole(),live:!!live,state:studio.state,friends:()=>live?.others()??[],ground:(x,z)=>walkingGround('home',0,x,z),taken:(x,z)=>ownHome(x,z)||!!petHome.ready()?.blocked(x,z)||studio.yard.covers(x,z)||jettyReserved(x,z),ready:()=>!!petHome.ready()||petHome.lost(),riding:i=>rides.current(i as 0|1),last:rides.latest,walk,garage:()=>rides.show(undefined,true),wardrobe:()=>tailor.show(true)})),()=>{})
 const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||townBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)||busBlocked(x,z)
 const ownHome=(x:number,z:number)=>!!content?.blocked(x,z)||studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z),fixedHome=(x:number,z:number)=>ownHome(x,z)||!!petHome.ready()?.blocked(x,z)||!!lots.ready()?.blocked(x,z),homeBlocked=(x:number,z:number)=>fixedHome(x,z)||studio.yard.blocked(x,z)
-studio.yard.link({obstacles:(x,z)=>fixedHome(x,z)||!!lots.ready()?.reserved(x,z)||jettyReserved(x,z),live,petSpot:role=>petHome.ready()?.spot(role)})
+studio.yard.link({free:outdoors,obstacles:(x,z)=>fixedHome(x,z)||!!lots.ready()?.reserved(x,z)||jettyReserved(x,z),live,petSpot:role=>petHome.ready()?.spot(role)})
 function scenery(x:number,z:number){
  const id=tour.trip.where(),seed=tour.trip.seed(),home=id==='home',key=id+'/'+seed
  if(villageKey!==key){villageKey=key;homes=addresses(id,seed)}

@@ -1,4 +1,5 @@
 import {capeGap} from '../homestead/capes.ts'
+import {longShoreGap} from '../homestead/long-shore.ts'
 import {roadDeck} from '../homestead/roads.ts'
 import {homeHeight} from '../homes/home.ts'
 import {rise,span} from '../harbor/harbor.ts'
@@ -10,6 +11,8 @@ import {place,spread} from './shape.ts'
 // Where a pier can start: its foot on the beach, its end over water deep
 // enough to fish, and every board above both the sand and the waves.
 type Ground=(x:number,z:number)=>number|null
+/** Metres inside the nearest shore: of a home, or of the land below the hill. */
+const shoreGap=(x:number,z:number)=>Math.max(capeGap(x,z),longShoreGap(x,z))
 export const seaBed=(x:number,z:number)=>homeHeight(x/span,z/span)*rise
 const say='바닷가에 걸쳐서 놓아 줘. 넓은 쪽이 바다로 가야 해.',deep=tideLine-.55
 export function landing(p:Piece,kind:Kind,ground:Ground,bed:(x:number,z:number)=>number):{y:number}|{error:string}{
@@ -33,7 +36,7 @@ export function landing(p:Piece,kind:Kind,ground:Ground,bed:(x:number,z:number)=
 export function nearestPier(from:{x:number,z:number},fit:(x:number,z:number)=>Piece|undefined):Piece|undefined{
  const shores=Array.from({length:32},(_,i)=>{
   const s=Math.sin(i*Math.PI/16),c=Math.cos(i*Math.PI/16)
-  for(let r=0;r<90;r+=1.5)if(capeGap(from.x+r*s,from.z+r*c)<0)return {x:from.x+r*s,z:from.z+r*c,r}
+  for(let r=0;r<90;r+=1.5)if(shoreGap(from.x+r*s,from.z+r*c)<0)return {x:from.x+r*s,z:from.z+r*c,r}
   return undefined
  }).filter(p=>p!==undefined).sort((a,b)=>a.r-b.r)
  for(const p of shores){const q=fit(p.x,p.z);if(q)return q}
@@ -41,7 +44,7 @@ export function nearestPier(from:{x:number,z:number},fit:(x:number,z:number)=>Pi
 }
 // The nearest good spot along the line from the lawn straight out to sea.
 export function moor(p:Piece,kind:Kind,fits:(q:Piece)=>boolean):Piece|undefined{
- const h=2.5,dx=capeGap(p.x+h,p.z)-capeGap(p.x-h,p.z),dz=capeGap(p.x,p.z+h)-capeGap(p.x,p.z-h),l=Math.hypot(dx,dz)
+ const h=2.5,dx=shoreGap(p.x+h,p.z)-shoreGap(p.x-h,p.z),dz=shoreGap(p.x,p.z+h)-shoreGap(p.x,p.z-h),l=Math.hypot(dx,dz)
  if(!(l>.2))return
  const turn=Math.atan2(-dx,-dz)*180/Math.PI,foot=kind.base.z!,out=[-dx/l,-dz/l] as const
  const tries=Array.from({length:73},(_,i)=>(i-36)*.4).map(t=>{

@@ -7,6 +7,7 @@ import {deviceOf,errorNote,noteEntry,sendNote} from './note.js'
 import {frames} from './scrub.js'
 import {overview} from './overview.js'
 import {downloadPart,isBackup,restore} from './backups.js'
+import {manage} from './manage.js'
 
 const build=value=>typeof value==='string'&&/^[\w-]{1,12}$/.test(value)?value:''
 // Players' pages may only drop a note here. They can read nothing.
@@ -26,7 +27,8 @@ const owner={
   const data=await downloadPart(key,body)
   return data?{code:200,data}:{code:404}
  },
- restore
+ restore,
+ ...manage
 }
 export default async function admin(req,res){
  res.setHeader('Cache-Control','private, no-store')

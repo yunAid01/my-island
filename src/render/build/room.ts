@@ -50,7 +50,7 @@ export function isleRoom(ctx:RoomOptions){
  const share=shareIsles(ctx.live,islandStorage,()=>ctx.book.build(ctx.active()),(role,text)=>{if(ownerOf(role)===undefined)load(role,text)})
  const world=(owner:number):World=>({role:seatRole(owner),ground:floor,people:ctx.people(),blocked:ctx.obstacles,beds:ctx.beds,petSpot:()=>ctx.petSpot(seatRole(owner))})
  const lit=(owner:number)=>burning(ctx.book.fire(owner),islandNow())
- const editor=buildEditor({home:ctx.home,owner:ctx.active,name:o=>seatNames()[o as 0|1],world,read:ctx.book.build,yard:ctx.book.get,purse:ctx.stock,
+ const editor=buildEditor({home:ctx.home,at:ctx.player,owner:ctx.active,name:o=>seatNames()[o as 0|1],world,read:ctx.book.build,yard:ctx.book.get,purse:ctx.stock,
   locked:ctx.locked,save:ctx.save,reset:ctx.reset,
   write(owner,text){
    ctx.book.setBuild(owner,text);share.changed()

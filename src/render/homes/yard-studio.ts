@@ -3,6 +3,9 @@ import {laterRoom} from '../../app/later-room.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 import type {YardBook} from './yard-book.ts'
 import {capeAt} from '../../world/homestead/capes.ts'
+import {onPlot} from '../../world/build/plots.ts'
+import {seatRole} from '../online/island-storage.ts'
+import {yardCall} from './yard-call.ts'
 import {yardView} from './yard-view.ts'
 import type {isleRoom} from '../build/room.ts'
 import type {Wire} from '../build/share.ts'
@@ -17,7 +20,7 @@ export function yardStudio(ctx:Options){
  let room:ReturnType<typeof laterRoom<ReturnType<typeof isleRoom>>>|undefined
  return {
   focus,
-  link(world:{obstacles:(x:number,z:number)=>boolean,live:Wire|null,petSpot:(role:number)=>PetSpot|undefined}){room=laterRoom(()=>import('../build/room.ts').then(m=>m.isleRoom({...ctx,...world})),ctx.notice)},
+  link(world:{obstacles:(x:number,z:number)=>boolean,live:Wire|null,petSpot:(role:number)=>PetSpot|undefined,free:()=>boolean}){yardCall({mine:()=>{const p=ctx.player();return ctx.onHome()&&world.free()&&onPlot(seatRole(ctx.active()),p.x,p.z)},show:()=>room?.use(r=>r.show())});room=laterRoom(()=>import('../build/room.ts').then(m=>m.isleRoom({...ctx,...world})),ctx.notice)},
   show:()=>room?.use(r=>r.show()),
   open:()=>!!room?.ready()?.open(),
   nearby:(x:number,z:number)=>room?.ready()?.nearby(x,z),

@@ -1,12 +1,16 @@
 import {heavy,kindOf,type Kind} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
-import {line,snap,tryPiece,type World} from '../../world/build/rules.ts'
-import {plotHome} from '../../world/build/plots.ts'
+import {line,ownIsland,snap,tryPiece,type World} from '../../world/build/rules.ts'
+import {backYard,hillLot,plotHome} from '../../world/build/plots.ts'
 import {nearestPier} from '../../world/build/shoreline.ts'
 import type {Site} from '../../world/build/site.ts'
 import type {Touch} from './gestures.ts'
 import type {BuildView} from './view.ts'
 
+// The table opens over the owner when they stand on their own ground.
+export function begin(view:BuildView,role:number,p:{x:number,y:number,z:number}){
+ if(ownIsland(role,p.x,p.z))view.go(p.x,p.z-Math.max(0,p.y)*.77)
+}
 // Where a piece in the hand would go for a finger on the glass.
 export function target(view:BuildView,role:number,site:Site,p:Piece,at:Touch,magnet:boolean){
  const kind=kindOf(p.code)!,{x,z}=spot(view,kind,site,at),q=grid(role,{...p,x,z})
@@ -23,7 +27,7 @@ function spot(view:BuildView,kind:Kind,site:Site,at:Touch):{x:number,z:number}{
 export function seek(view:BuildView,world:World,site:Site,p:Piece){
  if(!kindOf(p.code)!.wet)return ''
  const fit=(x:number,z:number)=>{const q=snap(world.role,site,grid(world.role,{...p,x,z}));return tryPiece(site,world,q).error?undefined:q}
- const at=nearestPier(view.focus,fit)??nearestPier(plotHome(world.role)!,fit)
+ const at=nearestPier(view.focus,fit)??nearestPier(world.role===hillLot?backYard:plotHome(world.role)!,fit)
  if(!at)return '여기에는 데크를 놓을 바닷가가 없어.'
  view.go(at.x,at.z);return ''
 }

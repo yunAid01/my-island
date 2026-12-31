@@ -17,16 +17,18 @@ import {bayPlace,busOn,courseBy,courseCount} from '../../src/world/island-bus/li
 import {arrived,drive,gateAhead,newTrip} from '../../src/world/island-bus/lines/pace.ts'
 import {lines,routes} from '../../src/world/island-bus/lines/plan.ts'
 import {depotBlocked,depotSolid} from '../../src/world/island-bus/lines/depot.ts'
-import {bayDoor,bayDriver,busBlocked,doorOf,setHome,stopName,stopPosts,tripsFrom} from '../../src/world/island-bus/lines/stops.ts'
+import {bayDoor,bayDriver,busBlocked,doorOf,linesAt,postAt,setHome,stopName,stopPosts,tripsFrom} from '../../src/world/island-bus/lines/stops.ts'
 
 setWestStationLayout(true);selectHillHamlet(4)
 const all=Array.from({length:courseCount},(_,k)=>courseBy(k)),trees=homeTrees()
 const corners=p=>[-.85,0,.85].flatMap(u=>[-1.8,0,1.8].map(v=>({x:p.x+u*Math.cos(p.yaw)+v*Math.sin(p.yaw),z:p.z-u*Math.sin(p.yaw)+v*Math.cos(p.yaw),v})))
 const name=c=>lines[c.line].num+' '+routes[c.route].end+(c.back?' back':' out')
 
-test('the bus on the hill only goes between the harbour up there and the house',()=>{
- assert.deepEqual(tripsFrom('harbour').map(t=>t.to),['hill']);assert.deepEqual(tripsFrom('hill').map(t=>t.to),['harbour'])
- assert.ok(tripsFrom('terminal').every(t=>t.to!=='hill'))
+test('59 only goes between 언덕항구 and the house, 24 comes up from the terminal',()=>{
+ assert.deepEqual(tripsFrom('harbour',3).map(t=>t.to),['hill']);assert.deepEqual(new Set(tripsFrom('harbour',0).map(t=>t.to)),new Set(['lantern','plaza','terminal']));assert.deepEqual(tripsFrom('hill').map(t=>t.to),['harbour'])
+ assert.ok(tripsFrom('terminal').every(t=>t.to!=='hill'));assert.equal(tripsFrom('terminal').find(t=>t.to==='harbour').course.line,0);assert.deepEqual(linesAt('harbour'),[0,3])
+ // Two sides of the road, so each has a sign of its own beside its bus.
+ const bay=courseBy(5);for(const [line,at] of [[0,busOn(bay,0)],[3,bayPlace(3)]]){const post=postAt('harbour',line);assert.deepEqual(post.lines,[line]);assert.ok(Math.hypot(post.x-at.x,post.z-at.z)<4,'the sign of '+line+' stands where its bus waits')}
 })
 test('four numbers, each with a colour of its own',()=>{
  assert.deepEqual(lines.map(l=>l.num),['24','40','720-3','59'])
@@ -70,7 +72,7 @@ test('a bus is never on the rails while the arms are down',()=>{
  }
 })
 test('each stop has one sign one can walk up to, off every road the buses use',()=>{
- const posts=stopPosts();assert.equal(new Set(posts.map(p=>p.id)).size,posts.length)
+ const posts=stopPosts();assert.equal(new Set(posts.map(p=>p.id+(p.id==='harbour'?p.lines:''))).size,posts.length)
  const served=new Set(all.flatMap(c=>c.halts.map(h=>h.id)));served.delete('terminal');assert.deepEqual(new Set(posts.map(p=>p.id)),served)
  for(const p of posts){
   assert.ok(stopName(p.id)&&p.lines.length&&tripsFrom(p.id).length>0,p.id);assert.notEqual(walkingGround('home',0,p.x,p.z),null)

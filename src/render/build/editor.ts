@@ -11,12 +11,12 @@ import {brazierSlot} from '../../world/homes/hearth.ts'
 import {gestures,type Touch} from './gestures.ts'
 import {buildPanel,tabs,type Tab} from './panel.ts'
 import {buildGhost} from './ghost.ts'
-import {hint,row,seek,target} from './aiming.ts'
+import {begin,hint,row,seek,target} from './aiming.ts'
 import {buildKeys} from './keys.ts'
 import {buildView} from './view.ts'
 
 export type EditorOptions={
- home:T.Object3D,owner:()=>number,name:(owner:number)=>string,world:(owner:number)=>World,
+ at:()=>T.Vector3Like,home:T.Object3D,owner:()=>number,name:(owner:number)=>string,world:(owner:number)=>World,
  read:(owner:number)=>string,write:(owner:number,text:string)=>void,yard:(owner:number)=>Yard,purse:()=>Home,
  locked:()=>boolean,save:()=>boolean,reset:()=>void,show:(owner:number,site:Site)=>void,
  fire:{label:(owner:number)=>string,toggle:(owner:number)=>string}
@@ -136,7 +136,7 @@ export function buildEditor(ctx:EditorOptions){
   session=buildSession({read:()=>ctx.read(owner),write:text=>ctx.write(owner,text),yard:()=>ctx.yard(owner),home:ctx.purse,world})
   if(!ctx.locked()&&session.adopt(owner))ctx.save()
   view=buildView(w.ground,h);brush=undefined;chosen=undefined;say('')
-  panel.show();view.fit(Math.min(innerWidth,innerHeight*1.5));draw();sync()
+  begin(view,w.role,ctx.at());panel.show();view.fit(Math.min(innerWidth,innerHeight*1.5));draw();sync()
  }
  function hide(){clear();panel.hide();ctx.reset();if(session)ctx.show(owner,session.site())}
  let second=0

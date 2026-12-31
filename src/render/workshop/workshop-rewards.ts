@@ -55,7 +55,7 @@ export function workshopRewards(ctx:Host,s:ReturnType<typeof settlement>,book:Re
   if(!ctx.onHome())return
   const entry=document.createElement('button')
   entry.id='openYard'
-  entry.innerHTML=propPhoto('bloom')+'내 섬 꾸미기'
+  entry.innerHTML=propPhoto('bloom')+'내 집 꾸미기'
   entry.onclick=()=>{host.closest('dialog')?.close();yard.show()}
   const village=document.createElement('button')
   village.id='openDecor'

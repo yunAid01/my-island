@@ -1,24 +1,61 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark"><link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg"><title>죽전의 숲 관리실</title>
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg"><title>죽전의 숲 관리실</title>
 <style nonce="{{nonce}}">/*admin.css*/</style></head><body>
-<header><h1>죽전의 숲 관리실</h1><p id="fresh" role="status"></p><button id="leave" type="button" class="quiet" hidden>나가기</button></header>
+<header><h1>죽전의 숲 관리실</h1><nav id="tabs" aria-label="관리실 화면" hidden><button type="button" data-tab="dash">계기판</button><button type="button" data-tab="server">배포·서버</button><button type="button" data-tab="faults">접속·오류</button><button type="button" data-tab="data">데이터베이스</button><button type="button" data-tab="logs">로그</button><button type="button" data-tab="backup">백업</button></nav><p id="fresh" role="status"></p><button id="leave" type="button" class="quiet" hidden>나가기</button></header>
 <form id="gate" hidden><h2>주인만 들어올 수 있어요</h2><p>게임에서 쓰는 내 이름과 개인 암호를 넣어 주세요. 게임 접속은 끊기지 않아요.</p>
 <label for="login">내 이름 또는 아이디</label><input id="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
 <label for="secret">내 개인 암호</label><input id="secret" type="password" autocomplete="current-password" maxlength="128" required>
 <button type="submit">들어가기</button><p id="gateNote" role="alert"></p></form>
 <main id="board" hidden>
-<section id="verdict" aria-live="polite"><span id="verdictMark" aria-hidden="true"></span><div><h2 id="verdictTitle"></h2><ul id="verdictWhy"></ul></div></section>
-<div id="tiles"></div>
-<div id="columns"><div>
-<section><h2>지금 누가 있나요</h2><div id="people"></div></section>
-<section><h2>서버 상태</h2><ul id="health" class="rows"></ul></section>
-</div><div>
-<section><h2>오류</h2><div id="errors"></div></section>
-<section><h2>백업</h2><p class="hint">누가 접속한 날에는 하루 한 번 저절로 백업돼요. 자동 백업은 최근 14개, 직접 만든 것과 되돌리기 직전 것은 10개씩 남아요.</p>
-<button id="makeBackup" type="button">지금 백업하기</button><p id="backupNote" role="status"></p><div id="backups"></div></section>
-<section><h2>최근 기록</h2><div id="events"></div></section>
-</div></div></main>
+<div id="dash" class="panel">
+<ul id="lamps"></ul>
+<section id="cluster"><svg class="dial" id="dialPeople" viewBox="0 8 400 352" role="img"></svg>
+<div id="screen"><svg class="scene" viewBox="0 0 400 138" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+   <rect width="400" height="138" fill="#17323c"/>
+   <circle cx="318" cy="38" r="15" fill="#f6dfa4"/>
+   <path d="M0 78H400V138H0z" fill="#1f5561"/>
+   <path d="M20 92Q60 44 118 58T214 40Q262 32 300 62T392 92z" fill="#2f6b4a"/>
+   <path d="M70 92Q130 62 200 70T350 92z" fill="#3f8557"/>
+   <path d="M300 62V34h12v32z" fill="#efe6d2"/><path d="M297 34h18l-9-10z" fill="#d9573a"/>
+   <path d="M96 60l10-24 10 24zM112 58l8-20 8 20zM226 46l9-22 9 22z" fill="#25573c"/>
+   <path d="M0 92H400V138H0z" fill="#2a3035"/><path d="M0 92H400" stroke="#d8c08a" stroke-width="5"/>
+   <g class="road" stroke="#e8e2d0" stroke-width="3" stroke-dasharray="32 28"><path d="M0 124H480"/></g>
+   <g class="car">
+    <path d="M152 108V94q0-8 10-9l12-2 12-24q3-5 10-5h30q8 0 12 6l13 22 12 3q9 2 9 10v13z" fill="#ffc93c" stroke="#171a1c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M181 82l10-19q1-3 5-3h28q5 0 7 3l11 19z" fill="#cfe9ee" stroke="#171a1c" stroke-width="2.5"/>
+    <g transform="translate(189 42) scale(.215)" stroke="#171a1c" stroke-width="7"><circle cx="180" cy="122" r="17" fill="#34332b"/><path d="M22 108q-14 2-12 16t20 14q8 42 70 42t68-42q18-2 18-16t-16-14z" fill="#ffe3c0"/><path d="M22 110Q20 24 100 22t78 88q-14-2-20-12l-14-22-6 26-36-2-8-30-14 28-30 2-6-18-12 24z" fill="#34332b" stroke-linejoin="round"/><ellipse cx="54" cy="120" rx="19" ry="14" fill="#fff"/><ellipse cx="126" cy="120" rx="19" ry="14" fill="#fff"/><path d="M74 140h38v28H74z" fill="#f47c80"/><g fill="#f0716f" stroke="none"><circle cx="46" cy="151" r="10"/><circle cx="137" cy="151" r="10"/></g></g>
+    <path d="M180 83h63" stroke="#171a1c" stroke-width="3"/>
+    <rect x="263" y="91" width="9" height="7" rx="3" fill="#fff4cf"/>
+   </g>
+   <g fill="#171a1c"><circle cx="178" cy="109" r="12"/><circle cx="246" cy="109" r="12"/></g>
+   <g class="wheel"><circle cx="178" cy="109" r="6" fill="#cfd4d6"/><path d="M178 103v12M172 109h12" stroke="#171a1c" stroke-width="2"/></g>
+   <g class="wheel"><circle cx="246" cy="109" r="6" fill="#cfd4d6"/><path d="M246 103v12M240 109h12" stroke="#171a1c" stroke-width="2"/></g>
+  </svg>
+<div class="info"><b id="ver"></b><h2 id="verdictTitle"></h2><p id="verName"></p><p id="verMeta"></p><div id="gear" aria-hidden="true"><span>P</span><s>R</s><span>N</span><span>D</span></div></div></div>
+<svg class="dial" id="dialSpeed" viewBox="0 8 400 352" role="img"></svg></section>
+<section id="verdict" aria-live="polite" hidden><ul id="verdictWhy"></ul></section>
+<div id="cards"></div></div>
+<div id="server" class="panel columns" hidden><section><h2>운영 배포</h2><ul id="release" class="rows"></ul><h3>최근 배포</h3><ul id="releases" class="rows"></ul></section>
+<section><h2>서버 상태</h2><ul id="health" class="rows"></ul></section></div>
+<div id="faults" class="panel columns" hidden><section><h2>오류</h2><div id="errors"></div></section>
+<section><h2>지금 누가 있나요</h2><div id="people"></div></section></div>
+<div id="data" class="panel" hidden><p class="notice" id="dataNotice" hidden></p>
+<div id="shelves" role="group" aria-label="표 고르기"></div>
+<section id="tableBox"><div class="bar"><h2 id="tableName"></h2><input id="find" type="search" aria-label="이 표에서 찾기" placeholder="이름, 월드, 글자로 찾기" maxlength="60"></div>
+<p class="hint" id="tableHint"></p><div class="scroll"><table id="table"></table></div><div class="bar"><span id="tableCount"></span><button type="button" class="quiet" id="prev">이전</button><button type="button" class="quiet" id="next">다음</button></div></section>
+<section id="docBox" hidden></section></div>
+<div id="logs" class="panel" hidden><p class="notice" id="logNotice" hidden></p>
+<section><div class="bar"><h2>로그</h2><span id="live"><i></i><span>10초마다 새로 봐요</span></span><button type="button" class="quiet" id="pause" aria-pressed="false">멈추기</button></div>
+<div class="filters"><select id="logKind" aria-label="종류"></select><select id="logWho" aria-label="사람"></select><select id="logWorld" aria-label="월드"></select><input id="logFind" type="search" aria-label="로그 내용에서 찾기" placeholder="오류 내용으로 찾기" maxlength="60"></div>
+<ol id="logList"></ol><button type="button" class="quiet" id="older" hidden>더 옛날 기록</button>
+<p class="hint">최근 5,000개까지 남아요. 서버가 직접 남긴 원본 로그는 <a href="https://vercel.com/jiwons-projects-a2a608c9/my-island/logs" target="_blank" rel="noopener">Vercel 로그</a>에서 볼 수 있어요.</p></section></div>
+<div id="backup" class="panel" hidden><section><h2>백업</h2><p class="hint">누가 접속한 날에는 하루 한 번 저절로 백업돼요. 자동 백업은 최근 14개, 직접 만든 것과 되돌리기 직전 것은 10개씩 남아요.</p>
+<button id="makeBackup" type="button">지금 백업하기</button><p id="backupNote" role="status"></p><div id="backups"></div></section></div>
+</main>
+<dialog id="sure"><form><h2 id="sureTitle"></h2><p class="warn" id="sureText"></p><ul id="sureList"></ul>
+<div id="sureAsk"><label for="surePhrase">확인을 위해 아래 글자를 그대로 적어 주세요<br><b id="sureWords"></b></label><input id="surePhrase" autocomplete="off"></div>
+<p id="sureNote" role="alert"></p><div class="pair"><button type="button" class="quiet" id="sureCancel">그만두기</button><button type="submit" id="sureGo"></button></div></form></dialog>
 <dialog id="restore"><form><h2>백업으로 되돌리기</h2><p id="restoreFrom"></p>
 <label for="restoreWorld">어느 월드</label><select id="restoreWorld"></select>
 <label for="restoreWho">누구</label><select id="restoreWho"></select>

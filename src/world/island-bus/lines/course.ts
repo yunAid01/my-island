@@ -15,7 +15,8 @@ import {paceAlong} from './pace.ts'
 // A course is one drive from stand to stand: out from the terminal to the end
 // of a route, or home again. It is worked out once, two samples a metre.
 export type Halt={id:StopId,d:number}
-export type Course={route:number,line:number,back:boolean,at:Float32Array,total:number,pace:Float32Array,halts:readonly Halt[],gates:readonly {i:number,d:number}[],bridge:readonly [isle:number,from:number,to:number]|undefined}
+export type Course={route:number,line:number,back:boolean,at:Float32Array,total:number,pace:Float32Array,halts:readonly Halt[],gates:readonly {i:number,d:number}[],/** The bridge or slope it has to itself, `isle` 4 for the slope. */
+ bridge:readonly [isle:number,from:number,to:number]|undefined}
 export const step=.5
 type Centre={line:readonly Spot[],rise:readonly number[],keep:readonly number[],bridge:number}
 const gap=(a:Spot,b:Spot)=>Math.hypot(a[0]-b[0],a[1]-b[1])
@@ -82,6 +83,12 @@ const gates=(at:Float32Array,n:number)=>railCrossings.flatMap((g,i)=>{
  for(let k=1;k<n-1;k++){const d=(j:number)=>Math.hypot(at[j*3]!-g[0],at[j*3+2]!-g[1]);if(d(k)<2.4&&d(k)<=d(k-1)&&d(k)<d(k+1))found.push({i,d:k*step})}
  return found
 }).sort((a,b)=>a.d-b.d)
+/** The slope up the hill is shared with the bus of the kindergarten like a bridge. */
+export const slopeWait=4
+function slope(at:Float32Array,n:number):Course['bridge']{
+ const on:number[]=[];for(let k=0;k<n;k++)if(onSlope(at[k*3]!,at[k*3+2]!,1.6))on.push(k*step)
+ return on.length?[slopeWait,on[0]!,on.at(-1)!]:undefined
+}
 function build(route:number,back:boolean):Course{
  const c=centre(route),plan=routes[route]!,raw=points(route,c,back)
  // Even steps along the wheels, with every corner eased.
@@ -95,7 +102,7 @@ function build(route:number,back:boolean):Course{
  const way:Halt[]=plan.stops.map(id=>({id,d:where(stopSpots[id]!)})),base=lines[plan.line]!.base,ends:Halt[]=back?[{id:plan.end,d:0},{id:base,d:total}]:[{id:base,d:0},{id:plan.end,d:total}]
  const halts=[ends[0]!,...way.sort((a,b)=>a.d-b.d),ends[1]!],rails=gates(at,n),isle=plan.isle
  const deck=c.bridge<1e9?where(c.line[c.bridge]!):0
- return {route,line:plan.line,back,at,total,halts,gates:rails,pace:paceAlong(at,n,rails.map(g=>g.d)),bridge:isle===undefined?undefined:back?[isle,0,deck+8]:[isle,deck-8,total]}
+ return {route,line:plan.line,back,at,total,halts,gates:rails,pace:paceAlong(at,n,rails.map(g=>g.d)),bridge:isle===undefined?slope(at,n):back?[isle,0,deck+8]:[isle,deck-8,total]}
 }
 const made=new Map<number,Course>()
 /** The way out of route `r`, or its way home. */
