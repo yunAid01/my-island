@@ -570,7 +570,7 @@ function drawFrame(){
  const decorCamera=studio.decor.draw(t)
  const yardCamera=studio.yard.draw(t)??decorCamera
  away.update(sailing||tour.visible()?'home':id,tour.trip.seed(),t,farmAction(task.action)?task.dt:Infinity)
- if(angler.screen(renderer,t,players[active],{night:duskLevel.value,rain:islandSky().rain})||away.draw(renderer,t))return
+ if(angler.screen(renderer,t)||away.draw(renderer,t))return
  if(software&&!sailing&&!tour.visible()&&(studio.open()||fun.open()||document.getElementById('fishBook')?.hasAttribute('open'))){
   chat.draw()
   return

@@ -1,4 +1,4 @@
-import {frameFight} from '../fishing/angling/fishing-view.ts'
+import {frameCast} from '../fishing/angling/fishing-view.ts'
 import * as T from 'three'
 import {rise,span} from '../../world/harbor/harbor.ts'
 import {stageCenter,stageSeats} from '../../world/plaza/concert.ts'
@@ -173,7 +173,7 @@ export function concertStage(home:T.Scene){
   frame(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:number,on:boolean){
    // This is the last word on the island camera each frame, so the fishing
    // shot is applied here too and never needs its own hook in main.ts.
-   frameFight(lens,dt)
+   frameCast(lens,dt)
    blend=reduced?Number(on):T.MathUtils.damp(blend,Number(on),6,dt)
    encore.visible=blend>.035
    if(blend<.001)return
