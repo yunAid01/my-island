@@ -1,8 +1,9 @@
 import { atlasEnvironment } from './atlas-environment.ts'
 import { releaseRemote } from './atlas-resources.ts'
+import type { prepareRetreat } from '../travel/retreat-ahead.ts'
 import type { raiseIsland,Raised } from './raise-island.ts'
 import { islandParts } from '../travel/island-parts.ts'
-import { finish,purse,type Slow } from '../../world/slow-work.ts'
+import { purse,type Slow } from '../../world/slow-work.ts'
 import type { IslandId } from '../../world/land/islands.ts'
 import { expeditionScale,spanFor } from '../../world/land/scale.ts'
 import { expeditionOverviewExtent } from '../../world/travel/expedition-expansion.ts'
@@ -25,8 +26,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  // The island on show, and the work on the next one while it is being built.
  let raised:Raised|undefined,rising:Slow<void>|undefined
  const spend=purse()
- let builder:typeof raiseIsland|undefined,lost=false
- const ready=islandParts().then(([m])=>{builder=m.raiseIsland})
+ let builder:typeof raiseIsland|undefined,retreat:typeof prepareRetreat|undefined,lost=false
+ const ready=islandParts().then(([m,,r])=>{builder=m.raiseIsland;retreat=r.prepareRetreat})
  ready.catch(()=>{lost=true})
  const remote=new T.Group()
  const forest=islandForest(remote,active)
@@ -46,16 +47,18 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  function* raise(id:IslandId):Slow<void>{
   while(!builder)yield
   raised=yield* builder({remote,forest,actors,walker:()=>visible()||trip.busy()?undefined:actors[active()]?.position,cutaway:()=>!visible()},id,seed)
-  rising=undefined
   if(visible())remote.visible=true
+  yield
+  if(retreat)yield* retreat(id,seed)
+  rising=undefined
  }
- const complete=()=>{if(rising&&builder)finish(rising)}
+ const complete=()=>{while(rising&&builder&&!raised)rising.next()}
  // A few milliseconds a frame: more for somebody waiting at the map, less
  // during the walk to the dock and the twenty seconds of the crossing.
  const build=(t:number)=>{if(rising&&builder)spend(rising,t,visible()?14:5)}
  const sail=voyage(scene,home,remote,actors,target,restore,clear,guestRow)
  const trip={...sail,
-  tick(dt:number,t:number){const busy=sail.tick(dt,t);if(remote.visible)complete();else build(t);return busy},
+  tick(dt:number,t:number){const busy=sail.tick(dt,t);if(remote.visible&&!raised)complete();else build(t);return busy},
   resume(spot:Spot,active:number){complete();sail.resume(spot,active)}}
  el('depart').onclick=()=>depart(false)
  el('solo').onclick=()=>depart(true)

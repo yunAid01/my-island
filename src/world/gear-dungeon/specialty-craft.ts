@@ -1,6 +1,6 @@
 import {islandIds,islandGear,tiers,type Tier} from './gear.ts'
-import {fish,canCatch,catchRarity,Cast,type FishingWater} from '../fishing/catalog/fishing.ts'
-import {FishingChallenge} from '../fishing/encounter/fishing-challenge.ts'
+import {fish,canCatch,catchRarity,type FishingWater} from '../fishing/catalog/fishing.ts'
+import {castGear,Nibbles,temperOf} from '../fishing/encounter/nibbles.ts'
 import {rodSpec,type Rod} from '../fishing/gear/fishing-rods.ts'
 import type {Region} from '../land/terrain.ts'
 import type {IslandId} from '../land/islands.ts'
@@ -77,9 +77,8 @@ export function pilotCatch(legacy:Rod,x:Context,hour:number,roll:number,e:Return
  const u=period==='rare'?roll/Math.max(e.rare,.00001):(roll-e.rare)/Math.max(1-e.rare,.00001)
  return choose[Math.min(choose.length-1,Math.floor(clamp(u,0,.999999)*choose.length))]!
 }
-export function pilotCast(start:number,roll:number,e:ReturnType<typeof anglingEffects>){return new Cast(start,roll,e.castWindow)}
-export function pilotFight(start:number,rare:boolean,roll:number,e:ReturnType<typeof anglingEffects>,wild=0,legend=false){
- return new FishingChallenge(start,rare,roll,e.window,e.seconds,wild,0,e.precision,legend)
+export function pilotCast(start:number,roll:number,e:ReturnType<typeof anglingEffects>,rare=false,landmark=false){
+ return new Nibbles(start,roll,temperOf(rare,landmark),castGear(e,e.castWindow,e.seconds,0))
 }
 export type Gather='wood'|'stone'|'fiber'
 export function gatheringEffect(c:Specialty|undefined,region:Region,resource:Gather,weather:Weather){

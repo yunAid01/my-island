@@ -33,7 +33,8 @@ export function petOrders(ctx:Context){
  let clock=0,last=-Infinity,allowed=false,turn=Math.floor(Math.random()*5),ground:Floor=()=>null
  function model(slot:number):Actor|undefined{
   const id=petAt(slot),owner=ownerOf(slot)
-  if(!id)return
+  // Those of somebody at play watch from beside the court.
+  if(!id||ctx.actors[owner]?.root.userData.sideline)return
   const actor:Actor|undefined=id==='siru'||(owner>>1)!==(ctx.role()>>1)?ctx.followers.model(slot):ctx.companions.model(owner%2 as 0|1,id)
   return actor?.root.visible&&!ctx.staying(actor.root)?actor:undefined
  }

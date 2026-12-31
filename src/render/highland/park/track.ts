@@ -7,7 +7,7 @@ import {terrainMesh} from '../../land/garden-terrain-sample.ts'
 // no land from anybody and never blocks a step.
 // Rubber crumb uses the same grain as the granite, on both faces.
 const trackPaint=()=>{const m=parkPaint().stone.clone();m.name='park-track';m.side=T.DoubleSide;return m}
-const half=.72
+const half=1.1
 let known:{x:number,z:number}[]|undefined
 const line=()=>known??=runningLoop()?.points.slice(0,-1)??[]
 export const onParkTrack=(x:number,z:number)=>line().some((a,i,all)=>{

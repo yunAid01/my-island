@@ -13,7 +13,7 @@ export const yardShift={x:.8,z:6.2} as const
 // A fifth member lives up on the hill. That lot has no cape: its yard is the
 // lawn behind the house, clear of the little farm beside it.
 export const hillLot=4,hillLotSite=hillHamletHomes[0]
-const hillYardMiddle={x:44.9,z:-138.9}
+const hillYardMiddle={x:44.9,z:-147.5}
 export const yardMiddle=(role:number)=>{if(role===hillLot)return hillYardMiddle;const h=homeSites[role]!;return {x:h.x-Math.sign(h.x)*yardShift.x,z:h.z+yardShift.z}}
 export function homeSolid(x:number,z:number,grow=0){
  return homeSites.some(h=>{

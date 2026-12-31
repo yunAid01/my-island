@@ -11,7 +11,7 @@ test('picnic furnishing and coastal descent bake finite lightweight 3D geometry'
  const m=p.bake('hill-picnic-preview'),g=m.geometry;g.computeBoundingBox()
  assert.ok(g.attributes.position.count>1000&&g.attributes.position.count<90000)
  for(const v of g.attributes.position.array)assert(Number.isFinite(v))
- assert.ok(g.boundingBox.min.z<=hillPier.front+.01&&g.boundingBox.max.z> -106)
+ assert.ok(g.boundingBox.min.z<=hillPier.front+.01&&g.boundingBox.max.z> -119)
  assert.ok(g.boundingBox.min.y<-2&&g.boundingBox.max.y>7.8)
 })
 

@@ -182,6 +182,8 @@ export function friend(scene:T.Scene,park:boolean){
   head.rotation.x+=nod;head.rotation.y+=turn
   holdCards(arms,reach)
  },toss(age:number,flat:boolean){held.hide();fitArms(false);return tossArm(body,arms[1]!,age,flat)
+ },sport(draw:(rig:{body:T.Group,head:T.Group,arms:readonly T.Group[],legs:readonly T.Group[]})=>void){
+  held.hide();tasting?.hide();fitArms(false);draw({body,head,arms,legs})
  },cradle(){
   held.hide();fitArms(true);cradle(arms)
  },animate(t:number,walk:number,wave:boolean,distance=0,tool:Tool='',relic?:IslandId,gear?:string,rank=1){
