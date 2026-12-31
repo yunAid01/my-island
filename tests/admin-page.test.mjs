@@ -6,6 +6,7 @@ import {frames,scrub} from '../server/admin/scrub.js'
 import {adminSignIn,isAdmin,opening} from '../server/admin/session.js'
 import {errorNote,sendNote} from '../server/admin/note.js'
 import {restore} from '../server/admin/backups.js'
+import {bugState,sendBug} from '../server/admin/bugs.js'
 import {applyChanges,manage} from '../server/admin/manage.js'
 import {initialAccountProfile} from '../server/account-profile-fields.js'
 const key='a'.repeat(64)
@@ -54,6 +55,15 @@ test('the page calls things fine only when they are',async()=>{
  assert.equal(level({},[],undefined),'good');assert.equal(level({},[],{...live,vercel:'failure'}),'bad');assert.equal(level({},[],{...live,vercel:'pending'}),'warn')
  assert.equal(level({build:'0000000'}),'warn');for(const [change,want] of [[{},'unknown'],[{vercel:'pending'},'unknown'],[{vercel:'failure'},'bad']])assert.equal(context.judge({build:'abcdef1',...fine},[],now,{...live,...change,stale:true}).ship.level,want);assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'bad'}]}),'bad');assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'warn'}]}),'warn')
 })
+test('a report is kept in its own words, under the sender the sign-in names, or not at all',async()=>{
+ const asked=[],rpc=async(name,body)=>{asked.push(body);return {ok:asked.length<2}},member={account:'jinju',world:'healing'},body={part:'move',message:'  걸을 수\u0007 없어요\r\n\n\n\n정말 ',place:'꾸익섬\n3, 4',account:'jiwon'}
+ assert.equal((await sendBug(key,member,body,{},rpc)).code,200)
+ assert.equal(asked[0].arg.message,'걸을 수  없어요\n\n정말');assert.equal(asked[0].arg.place,'꾸익섬 3, 4');assert.equal(asked[0].arg.account,'jinju')
+ assert.equal((await sendBug(key,member,body,{},rpc)).code,429)
+ for(const bad of [{},{...body,part:'toString'},{...body,message:' '},{...body,message:'가'.repeat(501)}])assert.equal((await sendBug(key,member,bad,{},rpc)).code,400)
+ for(const bad of [{id:0,state:'new'},{id:1,state:'toString'},{id:'1',state:'new'}])assert.equal((await bugState(key,bad,rpc)).code,400)
+ assert.equal(asked.length,2)
+})
 test('a save is changed only where a value of the same kind already is',()=>{
  const state={home:{miles:5,axe:false,list:[1,2]}},one=(path,value)=>applyChanges(state,[{path,value}])
  assert.equal(one(['home','miles'],9).home.miles,9);assert.equal(state.home.miles,5);assert.equal(one(['home','list','1'],7).home.list[1],7)
@@ -75,7 +85,7 @@ test('nothing but the empty page answers without the owner\'s cookie',async()=>{
  globalThis.fetch=()=>assert.fail('asked the database')
  try{
   const {default:world}=await import('../api/world.js')
-  for(const op of ['overview','backup','resolve','download','restore','tables','rows','doc','log','edit','reset','undo','kick','unlock','unknown'])for(const cookie of [undefined,'__Host-island-admin=1'])for(const authorization of [undefined,'Bearer x']){
+  for(const op of ['overview','backup','resolve','download','restore','tables','rows','doc','log','edit','reset','undo','kick','unlock','bug-state','unknown'])for(const cookie of [undefined,'__Host-island-admin=1'])for(const authorization of [undefined,'Bearer x']){
    const res={code:0,setHeader(){},status(n){this.code=n;return this},end(v){this.body=v}}
    await world({method:'POST',query:{admin:'1'},headers:{'content-type':'application/json',cookie,authorization},body:{op}},res)
    assert.equal(res.code,401,op);assert.equal(res.body,undefined)

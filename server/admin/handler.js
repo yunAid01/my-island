@@ -8,6 +8,7 @@ import {frames} from './scrub.js'
 import {overview} from './overview.js'
 import {downloadPart,isBackup,restore} from './backups.js'
 import {manage} from './manage.js'
+import {bugState,myBugs,sendBug} from './bugs.js'
 
 const build=value=>typeof value==='string'&&/^[\w-]{1,12}$/.test(value)?value:''
 // Players' pages may only drop a note here. They can read nothing.
@@ -17,6 +18,15 @@ async function report(req,res,key,body){
  if(typeof body.message!=='string')return res.status(400).end()
  await sendNote(key,errorNote({source:'page',message:body.message,place:frames(body.stack),build:build(body.build),account:member.account,world:member.world,device:deviceOf(req)}))
  return res.status(204).end()
+}
+// Unlike a fault noticed by itself, a player waits for this answer.
+async function bugBox(req,res,key,body){
+ const member=verifyFour(req.headers?.authorization,key)
+ if(!member)return res.status(401).end()
+ try{
+  const {code,data}=await (body.op==='bug'?sendBug(key,member,body,req):myBugs(key,member))
+  return res.status(code).end(data===undefined?undefined:JSON.stringify(data))
+ }catch(error){return res.status(error?.notInstalled?501:503).end()}
 }
 const owner={
  overview:key=>overview(key).then(data=>({code:200,data})),
@@ -28,6 +38,7 @@ const owner={
   return data?{code:200,data}:{code:404}
  },
  restore,
+ 'bug-state':bugState,
  ...manage
 }
 export default async function admin(req,res){
@@ -47,6 +58,7 @@ export default async function admin(req,res){
  }catch{return res.status(400).end()}
  if(!body||typeof body!=='object'||Array.isArray(body)||typeof body.op!=='string')return res.status(400).end()
  if(body.op==='report')return report(req,res,key,body)
+ if(body.op==='bug'||body.op==='my-bugs')return bugBox(req,res,key,body)
  try{
   if(body.op==='login'){
    const status=await adminSignIn(key,body)

@@ -8,7 +8,8 @@ export async function localIsland(){
  const {db}=await localDatabase(),requests=[]
  const api=Object.fromEntries(await Promise.all(['game','world','profile','garden','hunt','cards','personal-farm','islands'].map(async n=>['/api/'+n,(await import('../../api/'+n+'.js')).default])))
  const server=createServer(async(req,res)=>{
-  const handler=api[req.url]
+  const admin=/^(\/api)?\/admin$/.test(req.url);if(admin)req.query={admin:'1'}
+  const handler=admin?api['/api/world']:api[req.url]
   if(!handler){if(req.url!=='/'){res.statusCode=404;return res.end()}res.setHeader('Content-Type','text/html');return res.end(await readFile('dist/index.html'))}
   let body='';for await(const chunk of req)body+=chunk
   req.body=body;res.status=n=>{res.statusCode=n;return res}

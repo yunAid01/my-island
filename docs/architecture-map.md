@@ -161,7 +161,7 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 멀티플레이·저장 | src/world/talk/pair.ts, api/{profile,garden}.js, server/{profile-state,profile-token,village-rows}.js | src/render/online/profile.ts, src/render/farming/garden-sync.ts | tests/{profile-api,server-runtime,village}.test.mjs, tools/check.mjs |
 | 장기 스토리·출석 | src/world/quests/{island-chronicle,hourly-quests}.ts, attendance.js, life-calendar.js, quest-save.js | src/render/quests/{tale-book,life-calendar,quest-book}.ts | tests/{island-chronicle,quest-variety}.test.mjs, tools/{chronicle-check,life-calendar-check}.mjs |
 | 배포·운영 | .github/workflows/island.yml, vercel.json, tools/{build,production-smoke,deployed-api-check}.mjs | 공개 입장 web/index.html / 인증 api/game.js | docs/ops/release-runbook.md, tests/{production-smoke,server-runtime,ai-rules}.test.mjs, 배포 전후 API 상태 확인 |
-| 관리실 | server/admin/ (api/world.js 경유) | web/admin/, web/error-report.js, tools/admin/{schema,manage}.sql | docs/ops/admin-page.md, tests/admin-page.test.mjs, tools/admin/check.mjs |
+| 관리실 | server/admin/ (api/world.js 경유) | web/admin/, web/error-report.js, src/app/bug-box/, src/world/bug-box/, tools/admin/{schema,manage,bugs}.sql | docs/ops/admin-page.md, tests/admin-page.test.mjs, tools/admin/check.mjs |
 
 공용 진입점 src/main.ts 및 web/index.html의 변경은 작게 유지하고, 여러 작업자가 동일 파일을 수정할 경우 먼저 담당 경로를 조정한다. 대규모 리팩터링이나 포맷 변경은 기능 변경과 분리한다.
 
