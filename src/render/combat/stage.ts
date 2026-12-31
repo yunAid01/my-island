@@ -18,7 +18,8 @@ type Bout={seen:T.Vector3,index:number,at:number,age:number,move:Move,target?:Ta
 type Hurt=Blow&{at:number,yaw:number,from?:Reel}
 const bouts=new WeakMap<T.Object3D,Bout>(),hurts=new WeakMap<T.Object3D,Hurt>(),lights=new WeakMap<T.Object3D,ReturnType<typeof strikeLight>>()
 const tip=new T.Vector3(),heel=new T.Vector3(),box=new T.Box3(),part=new T.Box3(),size=new T.Vector3(),axis=new T.Vector3(),none:Reach={step:0,side:0,rise:0,dip:0}
-const longest=1.9,spotted=new T.Vector3()
+/** The longest lunge, and a little more towards somebody the rules already count as hit. */
+const longest=1.9,certain=2.9,spotted=new T.Vector3()
 const clock=()=>performance.now()/1000
 
 const shown=(o:T.Object3D|null)=>{for(;o;o=o.parent)if(!o.visible)return false;return true}
@@ -44,13 +45,13 @@ const inside=(root:T.Object3D,t:Target,out:T.Vector3)=>{t.model.getWorldPosition
 function measure(root:T.Object3D,f:Fighter,move:Move,target:Target):Reach|undefined{
  posedMove(f,move,contact,none);root.updateWorldMatrix(true,true)
  root.worldToLocal(f.grip.localToWorld(tip.set(0,0,tips[move.weapon])));inside(root,target,heel)
- const step=heel.z-target.r*.55/(root.scale.x||1)-tip.z,over=heel.y-tip.y
- if(step>longest)return
+ const step=heel.z-target.r*(target.r>.6?.9:.55)/(root.scale.x||1)-tip.z,over=heel.y-tip.y
+ if(step>(root.userData.aim?certain:longest))return
  return {step:Math.max(-.35,step),side:T.MathUtils.clamp(heel.x-tip.x,-.8,.8),rise:T.MathUtils.clamp(over,0,1.5),dip:Math.min(.4,Math.max(0,-over)/tips[move.weapon])}
 }
 function hurt(model:T.Object3D,move:Move,yaw:number){
  const health=healthOf(model as T.Group)
- const heavy=1+.08*Math.max(0,(health?.maxHp??3)-3)
+ const heavy=1+.08*Math.max(0,(health?.worth??5)-5)
  hurts.set(model,{at:clock(),yaw,shove:move.shove,lift:move.lift,push:move.shove?.55:.8,weight:heavy,fatal:health?.hp===0})
 }
 impact.reeling=model=>{const h=hurts.get(model);return !!h&&clock()-h.at<1.6}
@@ -87,7 +88,7 @@ export function strikeFrame(root:T.Object3D,fighter:Fighter,weapon:Weapon,age:nu
  if(bout.target&&!bout.bitten){
   // Either of them may still be moving, so the step keeps reaching for the body.
   inside(root,bout.target,tip);bout.reach.step=Math.max(-.35,bout.reach.step+tip.z-bout.seen.z);bout.reach.side+=tip.x-bout.seen.x;bout.reach.rise=T.MathUtils.clamp(bout.reach.rise+tip.y-bout.seen.y,0,1.5);bout.seen.copy(tip)
-  if(bout.reach.step>longest||Math.abs(bout.reach.side)>1.2||!shown(bout.target.model)){bout.target=undefined;bout.reach=none}
+  if(bout.reach.step>(root.userData.aim?certain:longest)||Math.abs(bout.reach.side)>1.2||!shown(bout.target.model)){bout.target=undefined;bout.reach=none}
  }
  const {move,target}=bout,drawn=drawnAge(age,!!target)
  posedMove(fighter,move,drawn,bout.reach);root.updateWorldMatrix(true,true)

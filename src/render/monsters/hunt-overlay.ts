@@ -11,7 +11,7 @@ export function huntOverlay(hunt:SharedHunt){
   // A stale known encounter remains last-known, with its health meter hidden.
   if(!row){model.visible=false;return false}
   if(row.hp<health.hp&&!impact.reeling?.(model))braceMonster(model)
-  health.sync(row.hp);model.visible=row.hp>0||!!impact.fall?.(model)
+  health.life=row.generation;health.sync(row.hp);model.visible=row.hp>0||!!impact.fall?.(model)
   return hunt.fresh()
  }
 }

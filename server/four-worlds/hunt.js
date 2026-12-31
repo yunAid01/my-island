@@ -1,10 +1,14 @@
 // Shared monsters for one four-world village. The caller supplies an atomic
 // multi-document store; every decision below is made from the documents of a
 // single attempt, so a conflict simply replays the rule on fresh data.
-import {chainMost,huntCatalog,huntCommand} from '../hunt-preview.js'
+import {chainMost,huntCommandFor} from '../hunt-preview.js'
+import huntCatalog from './monsters.json' with {type:'json'}
+import {likelySpots} from '../../src/world/monsters/roaming.js'
 import {seatsOf} from '../../src/world/accounts/four-worlds.js'
 import {validProfile} from '../profile-state.js'
 export const respawnMs=50000,cooldownMs=300 // A swing takes 440 ms on screen; the rest is slack for an uneven connection.
+export {huntCatalog}
+export const huntCommand=huntCommandFor(huntCatalog)
 const name=m=>m.region+'/'+m.slot
 const catalog=new Map(huntCatalog.map(m=>[name(m),m]))
 const safe=n=>Number.isSafeInteger(n)&&n>=0
@@ -36,15 +40,16 @@ function view(state,revision,role,profileRevision,now){
   return {region:m.region,slot:m.slot,maxHp:m.hp,hp,generation,deadUntil}
  })}
 }
-function gearAndReach({tool,home,spot},m){
+// The monster moves about the island by a shared clock, so the hunter must stand by one of its places of this moment.
+function gearAndReach({tool,home,spot},m,generation,now){
  const r=tool==='spear'?3.04:tool==='sword'?2.34:0
- if(!r||spot?.zone!==m.region||spot.seed!==0||Math.hypot(spot.x-m.x,spot.z-m.z)>r+m.reach+m.patrol*1.74)return null
+ if(!r||spot?.zone!==m.region||spot.seed!==0||!likelySpots(m.region,m.slot,generation,now/1000).some(p=>Math.hypot(spot.x-p.x,spot.z-p.z)<=r+m.reach+p.patrol*1.74))return null
  const chosen=home.relics?.[tool],relic=chosen&&home.relics.owned.includes(chosen)
  return {power:1+Number(!!home.gear[1])+Number(!!home.forged?.includes(tool))+Number(!!relic),bonus:!!home.gear[2]}
 }
 // Everybody who hit this life of the monster is paid, whoever struck last.
-function pay(state,max,[,,,contributors,bonus],capacity,random){
- const low=12+(max-3)*3,high=26+(max-3)*5,curve=max>=10?1.55:max>=6?1.25:1
+function pay(state,worth,[,,,contributors,bonus],capacity,random){
+ const low=12+(worth-3)*3,high=26+(worth-3)*5,curve=worth>=10?1.55:worth>=6?1.25:1
  for(let role=0;role<capacity;role++){
   if(!(contributors&1<<role))continue
   const seat=structuredClone(seatOf(state,role))
@@ -61,12 +66,12 @@ function strike(state,role,command,gear,capacity,now,random){
  if(sequence!==me.sequence+1)return {error:'sequence'}
  // The saved time may come from a server whose clock is slightly ahead.
  if(Math.abs(now-me.at)<cooldownMs*hits)return {error:'cooldown'}
- const m=[...field(state,id,now)],bit=1<<role,max=catalog.get(id).hp
+ const m=[...field(state,id,now)],bit=1<<role
  if(m[1]!==generation||m[0]===0)return {error:'generation'}
  if(gear.bonus&&!(m[3]&bit))m[4]|=bit
  m[3]|=bit;m[0]=Math.max(0,m[0]-gear.power*hits)
  state.seats[role]={...me,sequence,at:now,target:id,generation}
- if(m[0]===0){m[2]=now+respawnMs;pay(state,max,m,capacity,random)}
+ if(m[0]===0){m[2]=now+respawnMs;pay(state,catalog.get(id).worth,m,capacity,random)}
  state.monsters[id]=m
  return {}
 }
@@ -80,7 +85,7 @@ export async function fourHunt(key,member,command,{transact,now=Date.now,random=
  if(command.op==='attack')return transact(key,member,{read:['hunt','save']},({hunt,save})=>{
   // The first login writes the save; without one there is nobody to strike.
   if(!save.state)return {result:reply(409)}
-  const state=open(hunt,capacity),time=now(),gear=gearAndReach(save.state,catalog.get(name(command)))
+  const state=open(hunt,capacity),time=now(),gear=gearAndReach(save.state,catalog.get(name(command)),command.generation,time)
   const done=strike(state,role,command,gear,capacity,time,random)
   if(done.error)return {result:reply(409,done)}
   const replayed=!!done.replayed,revision=hunt.revision+(replayed?0:1)

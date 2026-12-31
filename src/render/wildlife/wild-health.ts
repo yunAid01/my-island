@@ -10,7 +10,9 @@ function skin(hp:number,maxHp:number){
  const width=192,height=36,rgba=new Uint8Array(width*height*4)
  const full=hp===maxHp,weak=hp<=maxHp/3
  const tone=full?0x42dc9d:weak?0xff6165:0xffbc44
- const sectionWidth=174/maxHp,gapWidth=maxHp===3?2:1.5
+ // A long bar is marked every few points, or the marks would fill it.
+ const parts=maxHp>12?Math.round(maxHp/4):maxHp,per=maxHp/parts
+ const sectionWidth=174/parts,gapWidth=maxHp===3?2:1.5
  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
   const x=i+.5,y=j+.5,k=4*(j*width+i)
   const edge=(v:number)=>Math.hypot(Math.max(Math.abs(x-96)-78,0),y-v)
@@ -18,11 +20,11 @@ function skin(hp:number,maxHp:number){
   let c=d<9?0x614551:d<12?0x302335:d<15?0xfff6db:0x342338
   const alpha=d<17?255:edge(17)<17?100:0
   if(d<9){
-   const section=Math.min(maxHp-1,Math.floor((x-9)/sectionWidth))
+   const section=Math.min(parts-1,Math.floor((x-9)/sectionWidth))
    const u=(x-9)%sectionWidth
-   const gap=(section!==0&&u<gapWidth)||(section!==maxHp-1&&u>=sectionWidth-gapWidth)
+   const gap=(section!==0&&u<gapWidth)||(section!==parts-1&&u>=sectionWidth-gapWidth)
    if(gap)c=0x302335
-   else if(section<hp){
+   else if(maxHp>12?(x-9)/sectionWidth*per<hp:section<hp){
     c=tone
     if(y>24&&d<8)c=full?0xacffcb:weak?0xffbab0:0xffeb90
    }
@@ -44,7 +46,7 @@ function skin(hp:number,maxHp:number){
 const attached=new WeakMap<T.Group,ReturnType<typeof wildHealth>>()
 export function healthOf(model:T.Group){return attached.get(model)}
 
-export function wildHealth(model:T.Group,flying:boolean,maxHp=3,reach=0){
+export function wildHealth(model:T.Group,flying:boolean,maxHp=3,reach=0,worth=maxHp){
  const bar=new T.Sprite(skin(maxHp,maxHp))
  bar.name='wild-health'
  bar.scale.set(1.6,.3,1)
@@ -55,7 +57,9 @@ export function wildHealth(model:T.Group,flying:boolean,maxHp=3,reach=0){
  // cooldowns run on session time. Never compare the two clocks directly.
  let time=0,recent=-Infinity
  const state={
-  hp:maxHp,maxHp,reach,
+  hp:maxHp,maxHp,reach,worth,
+  /** Which life this is. A new one starts somewhere else on the island. */
+  life:0,
   sample(t:number,distance:number,playing:boolean){
    if(t<time)recent=-Infinity
    time=t
@@ -70,7 +74,7 @@ export function wildHealth(model:T.Group,flying:boolean,maxHp=3,reach=0){
   },
   sync(hp:number){if(hp===state.hp||!Number.isInteger(hp)||hp<0||hp>maxHp)return;state.hp=hp;recent=time+3;if(hp)bar.material=skin(hp,maxHp);else bar.visible=false},
   restore(){
-   state.hp=maxHp
+   state.hp=maxHp;state.life++
    recent=-Infinity
    bar.material=skin(maxHp,maxHp)
    bar.visible=false

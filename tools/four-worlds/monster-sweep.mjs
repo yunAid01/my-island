@@ -2,14 +2,18 @@
 // stage, the swing, the shared hunt and the four-world server rules, on a pretend clock with uneven replies.
 // node tools/four-worlds/monster-sweep.mjs [region …]
 import {Group,Matrix4,Scene,Vector3} from 'three'
-import {huntCatalog} from '../../server/hunt-preview.js'
+import {huntCatalog,standing,start} from '../../tests/support/four-world-hunt-fixture.mjs'
+import {wildMonster} from '../../src/world/monsters/roster.ts'
+import {newcomersReady} from '../../src/render/monsters/monster.ts'
+await newcomersReady()
 const stub=()=>({style:{},className:'',textContent:'',hidden:false,setAttribute(){},append(){},remove(){},querySelector:()=>stub(),classList:{toggle(){}}})
 const page={hidden:false,createElement:stub,createElementNS:stub,getElementById:()=>stub(),querySelector:()=>null,addEventListener(){},body:stub(),head:stub()}
 const load=p=>import('../../src/'+p)
-const [{friend},{community,company},{errands},{huntSync},{impact},{healthOf},{span,rise,walkingGround,ground},{fixture}]=await Promise.all([load('render/people/friends.ts'),load('render/talk/community.ts'),load('render/talk/errands.ts'),load('render/monsters/hunt-sync.ts'),load('render/combat/impact.ts'),load('render/wildlife/wild-health.ts'),load('world/travel/journey.ts'),import('../../tests/support/four-world-hunt-fixture.mjs')])
+const [{friend},{community,company},{errands},{huntSync},{impact},{healthOf},{span,rise,walkingGround},{fixture}]=await Promise.all([load('render/people/friends.ts'),load('render/talk/community.ts'),load('render/talk/errands.ts'),load('render/monsters/hunt-sync.ts'),load('render/combat/impact.ts'),load('render/wildlife/wild-health.ts'),load('world/travel/journey.ts'),import('../../tests/support/four-world-hunt-fixture.mjs')])
 await load('render/combat/stage.ts')
 const live=await load('render/talk/community.ts'),turn=()=>new Promise(setImmediate)
-export async function fight(region,m,tool='sword',seconds=22){
+export async function fight(region,row,tool='sword',seconds=14+row.hp*1.4){
+ const m={...row,...standing(row)}
  const f=fixture(),who=f.member('dkrc',0,{near:m,tool}),scene=new Scene(),root=new Group(),notes=[],swings=[],at=new Matrix4(),spot=new Vector3()
  let now=performance.now()+1e6,struck=0,bitten=0,down=0
  const real=performance.now,later=globalThis.setTimeout,due=[];performance.now=()=>now;globalThis.setTimeout=(go,ms=0)=>{due.push([now+ms,go]);return 0}
@@ -29,9 +33,9 @@ export async function fight(region,m,tool='sword',seconds=22){
   if(!spots.length)return {bad:['no footing']}
   me.root.position.copy(spots[0]);let t=0,last=hp0,dead=-1,heap,low=Infinity,high=0,picked=-1,lost=0,drawn=-1,swung=0,fell=false,model,seen=0
   for(;t<seconds&&(dead<0||t-dead<6);t+=1/30){
-   now+=1000/30;f.advance(Math.round(5000/3+t*1000)%2?33:34);const clock=5000+t
+   now+=1000/30;f.advance(Math.round(5000/3+t*1000)%2?33:34);const clock=start/1000+t
    const doc=globalThis.document;delete globalThis.document;visit(clock,me.root.position);globalThis.document=doc
-   model??=live.local?.fieldSlot===slot?live.local.model:undefined
+   model??=root.children.filter(c=>healthOf(c))[slot]
    const action=jobs.tick(region,0,clock,me.root,tool),woozy=impact.dizzy();if(woozy&&!down)down=t
    if(dead>=0&&t-dead>2.5&&heap?.count){
     // Walk over to the first coin, as somebody picking it up would.
@@ -40,7 +44,7 @@ export async function fight(region,m,tool='sword',seconds=22){
    if(dead<0&&!woozy){
     if(Math.round(t*30)%4===0)jobs.swing()
     // Follow it as a player would when its walk takes it out of reach.
-    if(action?.label==='한 발 더 가까이'||!action?.swing){const n=live.local?.fieldSlot===slot?live.local:model&&{x:model.getWorldPosition(spot).x,z:spot.z};if(n){const p=me.root.position,d=Math.hypot(n.x-p.x,n.z-p.z)||1,s=Math.min(.16,Math.max(0,d-reach*.8)),x=p.x+(n.x-p.x)/d*s,z=p.z+(n.z-p.z)/d*s,y=walkingGround(region,0,x,z);if(Number.isFinite(y))p.set(x,y,z);else lost++}}
+    if(action?.label==='한 발 더 가까이'||!action?.swing){const n=live.beast?.fieldSlot===slot?live.beast:model&&{x:model.getWorldPosition(spot).x,z:spot.z};if(n){const p=me.root.position,d=Math.hypot(n.x-p.x,n.z-p.z)||1,s=Math.min(.16,Math.max(0,d-reach*.8)),x=p.x+(n.x-p.x)/d*s,z=p.z+(n.z-p.z)/d*s,y=walkingGround(region,0,x,z);if(Number.isFinite(y))p.set(x,y,z);else lost++}}
    }
    const age=jobs.attack(clock);if(age>=0&&age<drawn||age>=0&&drawn<0){swung++;if(model&&me.root.userData.aim===model)struck++}drawn=age
    me.animate(clock,0,false,0,tool);if(age>=0)me.strike(tool,age);scene.updateMatrixWorld(true)
@@ -49,7 +53,7 @@ export async function fight(region,m,tool='sword',seconds=22){
    if(h&&!h.hp&&dead<0)dead=t
    if(dead>=0&&!fell&&!model.visible)fell=true
    heap??=scene.children.find(c=>c.name==='spoils')
-   if(heap?.visible){seen=Math.max(seen,heap.count);for(let i=0;i<heap.count;i++){heap.getMatrixAt(i,at);spot.setFromMatrixPosition(at);const g=ground(region,0,spot.x,spot.z);if(!Number.isFinite(g))low=-99;else{low=Math.min(low,spot.y-g);high=Math.max(high,spot.y-g)}}}else if(seen&&picked<0)picked=t
+   if(heap?.visible){seen=Math.max(seen,heap.count);for(let i=0;i<heap.count;i++){heap.getMatrixAt(i,at);spot.setFromMatrixPosition(at);const g=walkingGround(region,0,spot.x,spot.z);if(!Number.isFinite(g))low=-99;else{low=Math.min(low,spot.y-g);high=Math.max(high,spot.y-g)}}}else if(seen&&picked<0)picked=t
    for(const d of due.splice(0))if(d[0]<=now)d[1]();else due.push(d)
    waiting.splice(0).forEach(g=>g());await turn();await turn()
   }
@@ -64,10 +68,10 @@ export async function fight(region,m,tool='sword',seconds=22){
  }finally{impact.duel();company.hunt=undefined;performance.now=real;globalThis.setTimeout=later;delete globalThis.document}
 }
 if(process.argv[1].endsWith('monster-sweep.mjs')){
- const {fieldSpawns}=await load('world/monsters/field-spawns.ts'),wanted=process.argv.slice(2);let wrong=0
+ const wanted=process.argv.slice(2);let wrong=0
  for(const region of wanted.length?wanted:[...new Set(huntCatalog.map(m=>m.region))])for(const m of huntCatalog.filter(m=>m.region===region))for(const tool of ['sword','spear']){
   const r=await fight(region,m,tool);if(r.bad.length)wrong++
-  console.log(region,m.slot,fieldSpawns(region,0)[m.slot].name,tool,JSON.stringify({...r,swings:undefined,bad:undefined}),r.bad.length?'BAD '+[...new Set(r.bad)].join(' | '):'ok')
+  console.log(region,m.slot,wildMonster(region,m.slot).name??m.slot,tool,JSON.stringify({...r,swings:undefined,bad:undefined}),r.bad.length?'BAD '+[...new Set(r.bad)].join(' | '):'ok')
  }
  console.log(wrong?wrong+' with something wrong':'PASS');process.exitCode=wrong?1:0
 }

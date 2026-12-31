@@ -4,8 +4,11 @@ import {Scene,Group,Vector3} from 'three'
 import {community,local} from '../../src/render/talk/community.ts'
 import {errands} from '../../src/render/talk/errands.ts'
 import {span,rise} from '../../src/world/travel/journey.ts'
-import {settle} from '../../src/world/talk/community.ts'
+import {slotCount} from '../../src/world/monsters/roster.ts'
 import {healthOf} from '../../src/render/wildlife/wild-health.ts'
+
+import {newcomersReady} from '../../src/render/monsters/monster.ts'
+await newcomersReady()
 
 function field(id='ice'){
  const root=new Group(),actor=new Group()
@@ -37,8 +40,7 @@ const meter=m=>m.getObjectByName('wild-health')
 test('only nearby field monsters wear billboards, including the flying variant',()=>{
  for(const id of ['ice']){
   const {root,visit,beasts,near}=field(id)
-  const wildlife=settle(id,0).wild
-  assert.equal(beasts.length,wildlife.filter(p=>!p.rare).length)
+  assert.equal(beasts.length,slotCount)
   for(const model of root.children)if(!beasts.includes(model))assert.ok(!meter(model))
   for(const [i,model] of beasts.entries()){
    const bar=meter(model)
@@ -75,47 +77,49 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
   return action.label
  }
  const full=bar.material
- assert.match(hit(0),/♥ 3/)
+ assert.match(hit(0),/♥ 8/)
+ healthOf(m).hit(4)
  const amber=bar.material
  assert.notEqual(full,amber)
  assert.equal(meter(other).material,full)
- const third=play.tick('ice',0,.3,actor,'sword');assert.match(third.label,/♥ 2/);assert.equal(bar.material,amber)
+ const third=play.tick('ice',0,.3,actor,'sword');assert.match(third.label,/♥ 3/);assert.equal(bar.material,amber)
  near(m,.8,8);assert.equal(bar.visible,true)
  near(m,5,8);assert.equal(bar.visible,false)
- assert.match(hit(6),/♥ 2/)
+ assert.match(hit(6),/♥ 3/)
  const red=bar.material
  assert.ok(red!==amber&&red!==full)
+ healthOf(m).hit(1)
  assert.match(hit(7),/♥ 1/)
  assert.equal(bar.visible,false)
  const tick=t=>play.tick('ice',0,t,actor,'sword')
  assert.equal(tick(7.1),undefined)
  tick(7.6);assert.equal(m.visible,false)
  near(m,56.9);tick(56.9);assert.equal(m.visible,false)
- tick(57.2)
- near(m,57.3)
+ // Back on its feet at another place, risen out of the ground.
+ const old=m.position.clone();tick(57.2);near(m,57.3);assert.ok(m.position.distanceTo(old)>.05)
+ near(m,58.3)
  assert.ok(m.visible&&bar.visible)
  assert.equal(bar.material,full)
- assert.match(tick(57.3).label,/♥ 3/)
+ assert.match(tick(58.3).label,/♥ 8/)
 })
 
 test('matching forged weapons and pet hammers take off an extra segment each',()=>{
  const {actor,near,beasts}=field()
- const light=beasts.filter(m=>healthOf(m).maxHp===3)
+ const light=beasts.filter(m=>healthOf(m).maxHp===8)
  const results=[]
  for(const [i,[gear,forged]] of [[0,['spear']],[1,[]],[0,['sword']],[1,['sword']]].entries()){
   const play=jobs(gear,forged),m=light[i]
   near(m)
   const tick=t=>play.tick('ice',0,t,actor,'sword')
-  tick(0).run()
-  results.push(tick(.2)?.label.slice(-1))
-  assert.equal(meter(m).visible,i!==3)
+  tick(0).run();tick(.2)
+  results.push(healthOf(m).hp)
  }
- assert.deepEqual(results,['2','1','1',undefined])
+ assert.deepEqual(results,[7,6,6,5])
  assert.equal(meter(light[1]).material,meter(light[2]).material)
 })
 
 test('large expedition enemies have distinct sizes and a max-health meter that resets correctly',()=>{
- const {actor,near,beasts}=field('lava'),chief=beasts.find(m=>healthOf(m).maxHp===12),heavy=beasts.find(m=>healthOf(m).maxHp===10)
+ const {actor,near,beasts}=field('lava'),chief=beasts.find(m=>healthOf(m).maxHp===30),heavy=beasts.find(m=>healthOf(m).maxHp===25)
  assert.ok(chief&&heavy)
  assert.ok(chief.scale.x>beasts[0].scale.x*1.7&&heavy.scale.x>beasts[0].scale.x*2)
  const bar=meter(heavy),health=healthOf(heavy),full=bar.material
@@ -124,15 +128,15 @@ test('large expedition enemies have distinct sizes and a max-health meter that r
  const play=jobs(0,[],()=>true,()=> 'lava')
  near(heavy,0,2.8)
  const hit=play.tick('lava',0,0,actor,'sword')
- assert.ok(hit.label.includes("♥ 10/10"))
+ assert.ok(hit.label.includes("♥ 25/25"))
  hit.run();play.tick('lava',0,.13,actor,'sword')
- assert.equal(health.hp,9)
+ assert.equal(health.hp,24)
  assert.notEqual(bar.material,full)
- health.hit(20)
+ health.hit(30)
  assert.equal(health.hp,0)
  assert.equal(bar.visible,false)
  health.restore()
- assert.equal(health.hp,10)
+ assert.equal(health.hp,25)
  assert.equal(bar.material,full)
 })
 
@@ -146,6 +150,7 @@ test('peaceful main island never creates or targets a wild monster',()=>{
 test('defeat creates a single loot pickup with a fixed random roll, even when reusing the stale strike',()=>{
  const {actor,near,beasts}=field('ice'),m=beasts[0],awards=[]
  const play=jobs(0,[],(...args)=>{awards.push(args);return true})
+ healthOf(m).hit(5)
  for(const t of [0,1,2]){
   near(m,t)
   const action=play.tick('ice',0,t,actor,'sword')
