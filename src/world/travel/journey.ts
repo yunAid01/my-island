@@ -1,5 +1,6 @@
 import {expeditionHeight,deepExpandedRadius,addedSkyFloor} from './expedition-expansion.ts'
 import {bridgeFloor} from '../expedition/ice-bridge.ts'
+import {raftFloor,stageFloor} from '../expedition/raft.ts'
 import {spanFor} from '../land/scale.ts'
 import {harborTerrace} from '../harbor/harbor-terrace.ts'
 import {quayGround} from '../harbor-town/quay.ts'
@@ -111,7 +112,13 @@ export function landing(id:Region,seed:number,row:boolean|number=false){
 // Keep legacy ground sampling for seeded scenery and saved coordinate anchors.
 // Actual walking alone uses the measured trunk footprint.
 export function walkingGround(id:Region,seed:number,x:number,z:number){
+ if(id==='amazon'){const deck=raftFloor(seed,x,z);if(deck!==undefined)return deck}
+ return stillGround(id,seed,x,z)
+}
+/** The same without the rafts, which are never where they were: for paths and places that must not change. */
+export function stillGround(id:Region,seed:number,x:number,z:number){
  if(id==='home'){const built=builtFloor(x,z);if(built!==undefined)return built}
+ if(id==='amazon'){const planks=stageFloor(seed,x,z);if(planks!==undefined)return planks}
  if(id==='ice'){const arch=bridgeFloor(seed,x,z);if(arch!==undefined)return arch}
  const previous=ground(id,seed,x,z,false,true)
  if(previous!==null||id==='home')return previous

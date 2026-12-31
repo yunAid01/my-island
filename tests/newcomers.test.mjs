@@ -59,6 +59,6 @@ for(const id of isles)test(id+': six more people keep the clock without crowding
   for(const g of day.talks(t)){pairs.add(g.members.join());const d=gap(now[g.members[0]],now[g.members[1]]);assert.ok(d>1&&d<3.2)}
   last=now
  }
- assert.ok(pairs.size>=5&&kinds.size>=6,[...pairs,...kinds].join())
+ assert.ok(pairs.size>=3&&kinds.size>=6,[...pairs,...kinds].join())
  assert.equal(JSON.stringify(settle(id,0)),before)
 })

@@ -136,7 +136,8 @@ import { petMirror } from './render/pets/pet-mirror.ts'
 import { contactShade } from './render/sky/daylight.ts'
 import { community } from './render/talk/community.ts'
 import { weatherClock,weatherAge,rainStrength } from './world/sky/island-weather.ts'
-import { phenomenon,settle } from './world/talk/community.ts'
+import { phenomenon } from './world/talk/community.ts'
+import { addresses } from './world/residents/roster/isle-homes.ts'
 import { life } from './render/quests/life.ts'
 import { pier } from './render/sea/pier.ts'
 import { harbor } from './world/harbor/harbor.ts'
@@ -259,7 +260,7 @@ const ownHome=(x:number,z:number)=>!!content?.blocked(x,z)||studio.blocked(x,z)|
 studio.yard.link({obstacles:fixedHome,live})
 function scenery(x:number,z:number){
  const id=tour.trip.where(),seed=tour.trip.seed(),home=id==='home',key=id+'/'+seed
- if(villageKey!==key){villageKey=key;homes=settle(id,seed).residents}
+ if(villageKey!==key){villageKey=key;homes=addresses(id,seed)}
  return (home?homeBlocked(x,z):away.blocked(x,z)||tour.forest.blocked(x,z))||homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))
 }
 let gearShop:WalkInShops
@@ -453,7 +454,7 @@ badge.onclick=()=>{
 }
 let previous=0
 let villageKey=''
-let homes:{x:number,z:number}[]=[]
+let homes:readonly {x:number,z:number}[]=[]
 const label=el('encounter')
 const orbit=walkCamera(el('view'),()=>!tour.visible()&&!tour.trip.busy()&&!fair.open()&&!city.open()&&!room.inside()&&!residents.cottage.inside()&&!firPortrait&&!document.querySelector('dialog[open]'))
 const scratchA=new T.Vector3()

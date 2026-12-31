@@ -21,5 +21,6 @@ for(const id of ['lava','sky','ice','amazon','deep','desert','moon','squirrel'])
  }
  assert.deepEqual(again.life(2,333,false),day.life(2,333,false))
  assert.ok(kinds.has('talk')&&kinds.has('hear')&&kinds.has('walk')&&kinds.size>=6,[...kinds].join())
- assert.ok(pairs.size>=3,[...pairs].join(' '))
+ // They live far apart now, so some pairs are too long a walk to meet in one round.
+ assert.ok(pairs.size>=2,[...pairs].join(' '))
 })

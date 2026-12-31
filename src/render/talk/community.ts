@@ -20,8 +20,9 @@ import {cottageLot} from '../homes/cottage-lot.ts'
 import {rareAnimal} from '../forge/rare.ts'
 import * as T from 'three'
 import {group,box,batch} from '../pets/toys.ts'
-import {span,rise,ground} from '../../world/travel/journey.ts'
-import {settle,foundation} from '../../world/talk/community.ts'
+import {span,rise,walkingGround} from '../../world/travel/journey.ts'
+import {foundation} from '../../world/talk/community.ts'
+import {addresses,homeFooting} from '../../world/residents/roster/isle-homes.ts'
 import {pond} from '../../world/waterpark/waters.ts'
 import {type Region} from '../../world/land/terrain.ts'
 export type Chat={members:readonly [number,number],names:readonly string[],cycle:number}
@@ -31,13 +32,13 @@ export const company:{voice?:()=>Voice|undefined,hunt?:ReturnType<typeof import(
 import {doing} from '../travel/travel-doing.ts'
 import {supportingCommunity} from '../people/supporting-community.ts'
 export function community(parent:T.Object3D,id:Region,seed:number){
- const {residents}=settle(id,seed)
+ const residents=addresses(id,seed)
  const encounters=fieldSpawns(id,seed)
  const water=pond(id)
  const daily=id==='home'?undefined:islandLife(id,seed)
  const houses=group(parent),spills=new T.Group()
  spills.name='window-spills'
- const floorAt=(x:number,z:number)=>ground(id,seed,x,z)
+ const floorAt=(x:number,z:number)=>walkingGround(id,seed,x,z)
  const actors=[...residents,...encounters].map((p,i)=>{
   const model=new T.Group()
   const rare='rare' in p&&p.rare
@@ -46,7 +47,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const x=p.x,z=p.z-1.45
    if(id==='home')cottageLot(houses,spills,seed,i,x,z)
    else{
-    const {high,low}=foundation(id,seed,x,z)!
+    const {high,low}=homeFooting(id,seed,x,z)??foundation(id,seed,x,z)!
     const house=group(houses,x/span,(high+.05)/rise,z/span)
     house.scale.set(1/span,1/rise,1/span)
     dwelling(house,id,i)
@@ -54,7 +55,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
     const depth=high-low+.27
     landing(house,id,depth,i)
     for(let j=0;j<4;j++){
-     const h=(high+.05-ground(id,seed,x,z+2.8)!)*(j+1)/5
+     const h=(high+.05-floorAt(x,z+2.8)!)*(j+1)/5
      box(house,stone,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
     }
    }
@@ -99,7 +100,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
    const z=now?now.z:p.z+1.41*patrol*Math.sin(a)
    const floor=fieldFooting(floorAt,x,z,rank?.radius??0)
    const u=floor===null?p.x:x,v=floor===null?p.z:z
-   const y=floor??ground(id,seed,u,v)!
+   const y=floor??floorAt(u,v)!
    const flies=rare?['sky','deep','lava'].includes(id):(i-residents.length)%2
    const float=move?move(t,a):neighbor?0:flies?1.15+.32*Math.sin(3*a):.14*Math.abs(Math.sin(4*a))
    const distance=player?Math.hypot(u-player.x,v-player.z):999

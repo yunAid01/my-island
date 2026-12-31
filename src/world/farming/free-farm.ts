@@ -15,7 +15,7 @@ import {islandTrees} from '../land/island-trees.ts'
 import {retreatSites,retreatBlocked} from '../travel/retreat-sites.ts'
 import {forgeSite,forgeBlocked} from '../forge/forge-site.ts'
 import {skylineSite,skylineBlocked} from '../sky/skyline.ts'
-import {settle} from '../talk/community.ts'
+import {isleHomes} from '../residents/roster/isle-homes.ts'
 import {trees as homeTrees} from '../land/walk.ts'
 import {groves} from '../homes/home.ts'
 import {forageSites} from '../nature/forage.ts'
@@ -47,7 +47,7 @@ function soil(id:Region,seed:number,p:Point){
  const dock=harbor(id,seed),span=spanFor(id)
  const roads=id==='home'?null:islandPaths(id,seed)
  const trees=id==='home'?[]:islandTrees(id,seed)
- const lots=id==='home'?[]:settle(id,seed).residents
+ const lots=id==='home'?[]:isleHomes(id,seed)
  const retreat=id==='home'?null:retreatSites(id,seed)
  const forge=id==='home'?null:forgeSite(id,seed)
  const landmark=id==='home'?null:skylineSite(id,seed)
