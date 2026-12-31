@@ -66,19 +66,19 @@ function near(x:number,z:number){
 }
 // Beside a waiting bus: on the platform to its left, or on the lawn to its right.
 const beside=(line:number,out:number,on:number):Place=>{const p=bayPlace(line),s=Math.sin(p.yaw),c=Math.cos(p.yaw),l=lines[line]!.base==='terminal'?out:-out;return {...p,x:p.x+l*c+on*s,z:p.z-l*s+on*c}}
-export const bayDriver=(line:number)=>beside(line,1.8,lines[line]!.base==='terminal'?.95:.1)
+export const bayDriver=(line:number)=>beside(line,1.8,lines[line]!.base==='terminal'?1.4:.1)
 export const bayDoor=(line:number)=>beside(line,1.65,lines[line]!.base==='terminal'?-.1:-.95)
 /** Where one steps down from a bus on the road: on its right, the free side at a bay's left. */
 export const doorOf=(p:Place,side=1):Place=>{const s=Math.sin(p.yaw),c=Math.cos(p.yaw);return {...p,x:p.x-side*c*1.5+s*.2,z:p.z+side*s*1.5+c*.2}}
 export const talkReach=2.6
-const home=new Set<number>()
-/** Told by whoever draws the buses: which of them stand in their bays. */
-export const setHome=(line:number,on:boolean)=>{if(on)home.add(line);else home.delete(line)}
+const home=new Set<number>(),away=new Set<number>()
+/** Told by whoever draws the buses: which of them stand in their bays, and whether the driver is at his post. */
+export const setHome=(line:number,on:boolean,post=true)=>{if(on)home.add(line);else home.delete(line);if(post)away.delete(line);else away.add(line)}
 export function busBlocked(x:number,z:number){
  if(depotBlocked(x,z))return true
  for(const line of home){
   const p=bayPlace(line),d=bayDriver(line),s=Math.sin(p.yaw),c=Math.cos(p.yaw),u=x-p.x,v=z-p.z
-  if(Math.abs(u*c-v*s)<busHalf+.3&&Math.abs(u*s+v*c)<busLength/2+.3||Math.hypot(x-d.x,z-d.z)<.55)return true
+  if(Math.abs(u*c-v*s)<busHalf+.3&&Math.abs(u*s+v*c)<busLength/2+.3||!away.has(line)&&Math.hypot(x-d.x,z-d.z)<.55)return true
  }
  return home.size>0&&stopPosts().some(p=>Math.abs(p.x-x)<.35&&Math.abs(p.z-z)<.35)
 }

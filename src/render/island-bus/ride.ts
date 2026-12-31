@@ -7,26 +7,31 @@ import {lines} from '../../world/island-bus/lines/plan.ts'
 import {bayDoor,bayDriver,doorOf,setHome,stopName,stopPosts,talkReach,tripsFrom,type Trip} from '../../world/island-bus/lines/stops.ts'
 import {makeWay,onBridge,setBridgeBusy} from '../../world/island-bus/lines/traffic.ts'
 import {ticketSpot} from '../../world/island-bus/lines/depot.ts'
+import {railClock} from '../../world/island-rail/footing.ts'
 import type {Place} from '../../world/island-bus/lane.ts'
-import {stepFrom} from '../../world/island-bus/meet.ts'
-import {inBus,petPlace,riderSeat} from '../../world/island-bus/seats.ts'
-import {fitPet,minibus,type Passenger,type Pet} from '../island-wide/passengers.ts'
+import {stepFrom} from '../../world/island-bus/meet.ts';import {setRuns} from '../../world/residents/life/aside.ts'
+import {cushion,inBus,petPlace,riderSeat} from '../../world/island-bus/seats.ts'
+import {minibus,type Passenger,type Pet} from '../island-wide/passengers.ts'
 import {lineBus,type LineBus} from './line-bus.ts'
-import {riderFit} from './fit.ts'
+import {riderFit,riderSize} from './fit.ts'
 import {busFleet,type Look} from './fleet.ts'
+import {busCrew} from './crew.ts'
+import {onFoot,outside,passage,sideOf} from './passage.ts'
+import {petParty} from './pet-party.ts'
+import {friendPets,partings,wantedDoors} from './onlookers.ts'
 import {busChoice} from './choice.ts'
 
 type Voyage={players:readonly Passenger[],active:number,role:number,live:boolean,free:boolean,t:number}
-type Home={owner:number,from:T.Vector3}
+type Body={root:T.Object3D}
 export type Folk=()=>readonly {x:number,z:number}[]
-const hopTime=.65,hip=.4,sitting=.55
+const hip=.4
 const hellos=['어서 타! 안전벨트는 꼭 매고.','출발할게, 꽉 잡아!','오늘은 바람이 좋아. 창문 열고 가자!','복슬 버스, 부릉부릉 출발!']
 // Talk to a driver, or call a bus at any stop, and pick where to go; friends
 // aboard are placed from their own pose.
-export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=>[]){
+export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=>[],crowd:()=>readonly Body[]=()=>[]){
  const air=new T.Group();air.name='island-buses';air.scale.set(1/span,1/rise,1/span);home.add(air)
- const fleet=busFleet(air),friends=friendRides(),sizes=riderFit(),choice=busChoice(),eye=new T.Vector3(),view=new T.Frustum(),ball=new T.Sphere(undefined,3.5)
- let on:number|undefined,leaving:{since:number,i:number}|undefined,since=0,now=0,last=0,hello=0,looked=false,told=false,mine=(_:number)=>true,party:Home[]=[]
+ const fleet=busFleet(air),friends=friendRides(),sizes=riderFit(),choice=busChoice(),crew=busCrew(),pass=passage(),pets=petParty(pass),guests=friendPets(),left=partings(),eye=new T.Vector3(),view=new T.Frustum(),ball=new T.Sphere(undefined,3.5)
+ let on:number|undefined,leaving:number|undefined,entering=false,now=0,last=0,hello=0,looked=false,told=false,mine=(_:number)=>true,party:number[]=[]
  const seen=(p:Place)=>{ball.center.set(p.x,p.y+1,p.z);return !looked||Math.hypot(p.x-eye.x,p.z-eye.z)<75&&view.intersectsSphere(ball)}
  const buses:LineBus[]=lines.map((_,i)=>lineBus(i,seen,folk))
  const say=(text:string)=>notice('복슬 기사님: '+text)
@@ -36,28 +41,30 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
  }
  const placeOf=(f:Friend)=>on!==undefined&&same(f,buses[on]!)?buses[on]!.place():busOn(f.course,f.d)
  const busOf=(role:number):Place|undefined=>{
-  if(on!==undefined&&party.some(m=>m.owner===role))return buses[on]!.place()
+  if(on!==undefined&&party.includes(role))return buses[on]!.place()
   const f=friends.of(role);return f&&placeOf(f)
  }
- minibus.pet=(role,index)=>{const p=busOf(role);return p&&inBus(p,petPlace(role,index))}
+ minibus.pet=(role,index)=>{const p=busOf(role);return p&&(guests.at(role,index,p,now)??inBus(p,petPlace(role,index)))}
  minibus.seat=(actor,role,t)=>{
   const {position:p,rotation}=actor.root,f=friends.track(role,p.x,p.z,rotation.y,t)
   if(!f)return false
-  sit(actor,role,placeOf(f),t);return true
+  guests.seen(role,f.v,t);sit(actor,role,placeOf(f),t);return true
  }
- function sit(actor:Passenger,role:number,bus:Place,t:number,u=1){
+ function sit(actor:Passenger,role:number,bus:Place,t:number){
   const q=inBus(bus,riderSeat(role));actor.restPose(t)
-  actor.root.position.set(q.x,q.y-hip*sizes.fit(actor.root,u),q.z);actor.root.rotation.set(0,q.yaw,0)
+  actor.root.position.set(q.x,q.y-hip*sizes.fit(actor.root),q.z);actor.root.rotation.set(0,q.yaw,0)
  }
- function board(i:number){on=i;since=now;told=false;party=[];leaving=undefined;say(hellos[hello++%hellos.length]!)}
- function stop(){if(on!==undefined)buses[on]!.release();on=undefined;leaving=undefined;party=[]}
+ function board(i:number){on=i;entering=true;told=false;party=[];leaving=undefined;pass.clear();pets.clear();say(hellos[hello++%hellos.length]!)}
+ function stop(){if(on!==undefined)buses[on]!.release();on=leaving=undefined;party=[];pass.clear();pets.clear()}
  // Trips from a bay start at once, or where a friend's bus of that line still stands.
  const start=(trip:Trip,before:()=>void)=>{before();const i=trip.course.line,b=buses[i]!;b.depart(trip.course,trip.d,0);board(i)}
  const call=(trip:Trip,where:string,before:()=>void)=>{before();const b=buses[trip.course.line]!;b.come(trip);say(where+'(으)로 갈게. '+lines[trip.course.line]!.num+'번을 기다려 줘!')}
  return {
-  riding:()=>on!==undefined||!!leaving,choosing:choice.open,build:fleet.build,
+  riding:()=>on!==undefined||leaving!==undefined,
+  /** In the seat, for the friends' screens; on foot they simply see somebody walk. */
+  aboard:()=>on!==undefined&&!entering,choosing:choice.open,build:fleet.build,
   nearby(x:number,z:number,before:()=>void){
-   if(leaving)return undefined
+   if(leaving!==undefined||entering)return undefined
    if(on!==undefined){
     const b=buses[on]!,next=b.next()
     if(next&&next.d<b.goal-1)return {label:stopName(next.id)+'에서 내리기',run:()=>{b.goal=next.d;say(stopName(next.id)+'에서 내려 줄게!')}}
@@ -67,9 +74,10 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
     const b=buses[i]!
     if(b.open()&&b.trip){const p=b.place();if(Math.hypot(x-p.x,z-p.z)<5)return {label:lines[i]!.num+'번 타기 · '+stopName(b.goalName()),run:()=>{if(!b.open())return;before();b.leave();board(i)}}}
    }
-   for(let i=0;i<buses.length;i++){
-    const him=bayDriver(i),door=bayDoor(i),{num,base}=lines[i]!
-    if(Math.hypot(x-him.x,z-him.z)>talkReach-.6&&Math.hypot(x-door.x,z-door.z)>1.3)continue
+   // The nearest driver, wherever on his break he is.
+   const reach=(i:number)=>{const him=crew[i]!.pose,door=bayDoor(i),post=bayDriver(i);return Math.min(Math.hypot(x-him.x,z-him.z)-talkReach+.6,Math.hypot(x-post.x,z-post.z)-talkReach+.7,Math.hypot(x-door.x,z-door.z)-1.3)}
+   for(const i of lines.map((_,i)=>i).filter(i=>reach(i)<=0).sort((a,b)=>reach(a)-reach(b))){
+    const {num,base}=lines[i]!
     if(!buses[i]!.home())return {label:num+'번은 운행 중',run:()=>say('조금만 기다려 줘, 금방 돌아올게!')}
     return {label:'복슬 기사님께 말 걸기 · '+num+'번',run:()=>choice.offer(num+'번 어디로 갈까요?',tripsFrom(base,i),trip=>{if(buses[i]!.home())start(trip,before)},before)}
    }
@@ -81,65 +89,56 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
   },
   carry({players,active,role,live,free,t}:Voyage){
    const dt=Math.min(.25,Math.max(0,t-last)),me=players[active]!,p=me.root.position;now=last=t;sizes.settle()
-   if((on!==undefined||leaving)&&!free)stop()
+   if((on!==undefined||leaving!==undefined)&&!free)stop()
    mine=i=>i===active||!live;friends.tick(t)
-   if(on!==undefined&&!party.length)party=players.flatMap((a,i)=>mine(i)?[{owner:live?role:i,from:a.root.position.clone()}]:[])
+   const ours=players.flatMap((a,i)=>mine(i)?[{a,owner:live?role:i}]:[]),low=(o:T.Object3D,small=riderSize)=>cushion-hip*o.scale.x*small
+   if(on!==undefined&&!party.length){const bus=buses[on]!.place();party=ours.map(o=>o.owner);ours.forEach(({a,owner},n)=>pass.enter(a.root,bus,riderSeat(owner),low(a.root),t+n*.5,undefined,a===me))}
    const riding=friends.riding().map(([,f])=>f),walker=on===undefined&&free?p:undefined
    const where=(f:Friend)=>makeWay(busOn(f.course,f.d),[...riding.filter(o=>o!==f).map(o=>busOn(o.course,o.d)),...buses.flatMap(b=>b.trip?[b.lane()]:[])])
    buses.forEach((b,i)=>{
     const others=[...riding.filter(f=>!same(f,b)).map(f=>busOn(f.course,f.d)),...buses.flatMap((o,k)=>k!==i&&o.trip?[o.lane()]:[])]
     const event=b.tick(dt,walker,others,on===i)
     if(event==='gate'&&!told){told=true;say('기차가 지나가면 바로 출발할게!')}
-    if(event==='there'&&on===i){on=undefined;leaving={since:t,i}}
-    setHome(i,b.home()&&!riding.some(f=>f.course.line===i&&!f.course.back&&f.d<3))
+    if(event==='there'&&on===i){on=undefined;leaving=i;const bus=b.place(),o=b.home()||b.course!.back&&b.goal>b.course!.total-1?bayDoor(i):doorOf(bus,exitSide(bus)),side=sideOf(bus,o);ours.forEach(({a,owner},n)=>pass.leave(a.root,bus,riderSeat(owner),low(a.root,1),outside(bus,side,.5,n*1.1),side,t+n*.4))}
+    setHome(i,b.home()&&!riding.some(f=>f.course.line===i&&!f.course.back&&f.d<3),crew[i]!.atPost())
    })
-   const over=(k:number)=>riding.some(f=>f.course.bridge?.[0]===k&&onBridge(f.course,f.d))||buses.some(b=>b.trip&&b.course!.bridge?.[0]===k&&onBridge(b.course!,b.trip.d))
+   setRuns([...riding.map(f=>({course:f.course,d:f.d,v:f.v,lean:0})),...buses.flatMap(b=>b.trip?[{course:b.course!,...b.trip,lean:Math.hypot(b.place().x-b.lane().x,b.place().z-b.lane().z)}]:[])]);const over=(k:number)=>riding.some(f=>f.course.bridge?.[0]===k&&onBridge(f.course,f.d))||buses.some(b=>b.trip&&b.course!.bridge?.[0]===k&&onBridge(b.course!,b.trip.d))
    for(let k=0;k<=slopeWait;k++)setBridgeBusy(k,over(k))
-   const at=on??leaving?.i,into=on!==undefined?T.MathUtils.smoothstep(t-since,0,hopTime):leaving?1-T.MathUtils.smoothstep(t-leaving.since,.15,.15+hopTime):0
+   const at=on??leaving
    if(at!==undefined){
-    const bus=buses[at]!.place();let n=0
-    players.forEach((actor,i)=>{
-     if(!mine(i)||!party[n])return
-     const {owner,from}=party[n]!,r=actor.root
-     if(leaving){const b=buses[at]!,o=b.home()||b.course!.back&&b.goal>b.course!.total-1?bayDoor(at):doorOf(bus,exitSide(bus)),k=n*1.1,s=Math.sin(o.yaw),c=Math.cos(o.yaw);from.set(o.x-s*k,o.y,o.z-c*k)}
-     sit(actor,owner,bus,t,into)
-     if(into<1){r.position.lerpVectors(from,r.position,into);r.position.y+=Math.sin(Math.PI*into)*.8}
-     if(leaving&&into<.5)r.rotation.y=bus.yaw+Math.PI
-     n++
+    ours.forEach(({a,owner},n)=>{
+     const {root}=a,w=pass.step(root,t);if(!w){if(on!==undefined&&!pass.going(root))sit(a,owner,buses[at]!.place(),t);return}
+     onFoot(a,w,t+n*.46,dt);sizes.fit(root,w.size)
     })
-    if(leaving&&into===0){leaving=undefined;party=[]}
+    if(entering&&!pass.busy()&&!pets.waiting()&&!crew[at]!.busy(t))entering=false
+    if(leaving!==undefined&&!ours.some(o=>pass.going(o.a.root))){leaving=undefined;party=[]}
    }else if(free){
     // Nobody is ever driven through.
     const ground=(x:number,z:number)=>walkingGround('home',0,x,z)
-    for(const bus of [...riding.map(where),...buses.flatMap(b=>b.trip?[b.place()]:[])]){
-     const to=stepFrom(bus,p,(x,z)=>ground(x,z)!==null)
-     if(to)p.set(to.x,ground(to.x,to.z)!,to.z)
-    }
+    for(const bus of [...riding.map(where),...buses.flatMap(b=>b.trip?[b.place()]:[])]){const to=stepFrom(bus,p,(x,z)=>ground(x,z)!==null);if(to)p.set(to.x,ground(to.x,to.z)!,to.z)}
    }
-   const wave=(at:Place)=>Math.hypot(p.x-at.x,p.z-at.z)<9?1:0
-   buses.forEach((b,i)=>{const at=b.place(),away=!b.trip&&riding.some(f=>f.course.line===i);fleet.draw(i,away?undefined:{line:i,at,metres:b.trip?.d??0,speed:b.trip?.v??0,push:b.push,post:b.trip?doorOf(at,-1):bayDriver(i),aboard:b.aboard,wave:wave(at)},t,dt,eye)})
+   // Nobody drives off while somebody is in the door.
+   buses.forEach((b,i)=>{if(i===on&&entering||crew[i]!.busy(t)||pass.busy()&&(b.trip?.v??0)<.1)b.hold()})
+   const others=crowd().map(a=>a.root),clock=railClock()??t,wave=(at:{x:number,z:number})=>Math.hypot(p.x-at.x,p.z-at.z)<9?1:0
+   buses.forEach((b,i)=>{
+    const at=b.place(),away=!b.trip&&riding.some(f=>f.course.line===i),{pose}=crew[i]!
+    if(Math.hypot(at.x-eye.x,at.z-eye.z)<60)crew[i]!.tick(at,!!b.trip,[p,...others.filter(o=>o.visible).map(o=>o.position)].reduce((a,q)=>Math.hypot(q.x-at.x,q.z-at.z)<Math.hypot(a.x-at.x,a.z-at.z)?q:a),clock,t)
+    fleet.draw(i,away?undefined:{line:i,at,metres:b.trip?.d??0,speed:b.trip?.v??0,push:b.push,driver:pose,wave:pose.act?0:wave(pose),doors:wantedDoors(at,b.trip?.v??0,[...ours.map(o=>o.a.root),...pets.all()].filter(pass.going),others,crew[i]!.busy(t)?pose:undefined)},t,dt,eye)
+   })
    // Friends driven elsewhere have a bus of their own, one for each company.
    const apart:Look[]=[]
    for(const f of riding){
     const at=where(f);if(on!==undefined&&same(f,buses[on]!)||apart.some(l=>Math.hypot(l.at.x-at.x,l.at.z-at.z)<4))continue
-    apart.push({line:f.course.line,at,metres:f.d,speed:f.v,push:0,post:doorOf(at,-1),aboard:1,wave:wave(at)})
+    apart.push({line:f.course.line,at,metres:f.d,speed:f.v,push:0,wave:0,doors:wantedDoors(at,f.v,[],others)})
    }
+   for(const l of left(riding.map(f=>({line:f.course.line,at:where(f),metres:f.d,speed:f.v})),t))apart.push({...l,push:0,wave:0,doors:wantedDoors(l.at,0,[],others)})
    for(let k=0;k<3;k++)fleet.draw(buses.length+k,apart[k],t,dt,eye)
    fleet.counter(t,dt,eye)
    if(on!==undefined)document.getElementById('game')?.classList.add('railRide')
   },
-  // The pets of whoever is aboard take the seats across.
-  pets(teams:readonly {pets:readonly Pet[]}[],t:number,dt:number,away:(root:Pet['root'])=>boolean){
-   const aboard=new Set<T.Object3D>()
-   if(on!==undefined&&now-since>.25){
-    let n=0;const bus=buses[on]!.place()
-    teams.forEach((team,i)=>{
-     if(!mine(i)||!party[n])return
-     const owner=party[n++]!.owner
-     team.pets.forEach((pet,k)=>{if(away(pet.root))return;const q=inBus(bus,petPlace(owner,k));fitPet(pet.root,sitting);pet.root.position.set(q.x,q.y,q.z);pet.root.rotation.set(0,q.yaw,0);pet.move(t+k*.68,0,dt);aboard.add(pet.root)})
-    })
-   }
-   return (root:Pet['root'])=>aboard.has(root)||away(root)
+  pets:(teams:readonly {pets:readonly Pet[]}[],t:number,dt:number,away:(root:Pet['root'])=>boolean)=>{
+   const at=on??leaving,bus=at===undefined?undefined:buses[at]!.place()
+   return pets.tick(teams.map((team,i)=>({pets:team.pets,owner:mine(i)?party[Math.min(i,party.length-1)]:undefined})),bus,entering?'in':leaving!==undefined?'out':'ride',bus&&exitSide(bus),t,dt,away)
   },
   frame(lens:T.Camera){
    lens.updateMatrixWorld();view.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));lens.getWorldPosition(eye);looked=true

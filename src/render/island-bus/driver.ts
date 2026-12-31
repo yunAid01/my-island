@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {hoop,railJoiner,turned} from '../island-rail/parts.ts'
+import type {Act} from '../../world/island-bus/lines/rest.ts'
 import {petModel} from '../pets/pet-model.ts'
 
 // Paint of his own: the island's house paint opens a window in whatever stands
@@ -33,10 +34,21 @@ export function busDriver(){
  for(const [part,piece] of [[head,cap()],[body,scarf()]] as const){piece.traverse(o=>{if(o instanceof T.Mesh)wear(o)});part.add(piece)}
  return {root,
   // `wave` lifts a paw to somebody close by; `drive` keeps both on the wheel.
-  tick(t:number,dt:number,wave=0,drive=0){
-   pet.move(t,0,dt)
-   if(drive)arms.forEach((a,i)=>{a.rotation.set(-1.25,0,(i?-1:1)*.1+.05*Math.sin(t*3+i))})
-   else if(wave>.01)arms[1]!.rotation.set(0,0,wave*(2.35+.32*Math.sin(t*9)))
+  // `walked` is how far he went since the last time, `act` what he does on his break.
+  tick(t:number,dt:number,wave=0,drive=0,walked=0,act?:Act){
+   pet.move(t,walked,dt)
+   if(drive){arms.forEach((a,i)=>{a.rotation.set(-1.25,0,(i?-1:1)*.1+.05*Math.sin(t*3+i))});return}
+   if(wave>.01)arms[1]!.rotation.set(0,0,wave*(2.35+.32*Math.sin(t*9)))
+   else if(walked>0)return
+   else if(act==='stretch'){
+    // Both paws up, then a lean to either side.
+    const up=.5-.5*Math.cos(t*.9),side=Math.sin(t*.45)
+    arms.forEach((a,i)=>{a.rotation.set(0,0,(i?1:-1)*(.3+2.3*up))});body.rotation.z+=.16*up*side;head.rotation.x-=.16*up
+   }else if(act==='sit'){head.rotation.z+=.09*Math.sin(t*.7);head.rotation.x+=.06+.05*Math.sin(t*1.1)}
+   else if(act==='look'){head.rotation.y+=.42*Math.sin(t*.8);head.rotation.x+=.1}
+   else if(act==='chat'){
+    const talk=Math.max(0,Math.sin(t*.8));head.rotation.x+=.07*talk*Math.sin(t*8)+.05;arms[1]!.rotation.set(-.5*talk,0,talk*(.9+.25*Math.sin(t*6)))
+   }
   }}
 }
 export type BusDriver=ReturnType<typeof busDriver>

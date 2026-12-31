@@ -11,6 +11,7 @@ import {type ResidentId} from '../../../world/residents/dialogue/living-cast.ts'
 import {everydayAct} from './everyday-act.ts'
 import type {GroupRunPhase} from '../../../world/residents/club/group-run.ts'
 import {purse,type Slow} from '../../../world/slow-work.ts'
+import {aside} from '../../../world/residents/life/aside.ts'
 import {residentCanRest} from '../../../world/residents/life/resident-rail.ts'
 
 type Rig=ReturnType<typeof neighborModel>
@@ -25,6 +26,7 @@ const turnTo=(from:number,to:number)=>Math.atan2(Math.sin(to-from),Math.cos(to-f
 // a player first comes near; stops to talk, then catches up on foot.
 export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Object3D)=>Rig,life:Life){
  const chat=travelDialogue()
+ const giveWay=aside()
  let social:{x:number,z:number,speaking:boolean}|undefined
  let rig:Rig|undefined,mine=false,last=-1,behind=0,view:{x:number,z:number}|undefined,ready=false,work:Slow<unknown>|undefined,check=0
  let at:Now={x:0,z:0,yaw:0,stop:0,kind:'walk',speed:0}
@@ -52,6 +54,7 @@ export function clockResident(scene:T.Object3D,reset:()=>void,make:(scene:T.Obje
   // While the talk lasts the walk waits, and afterwards it hurries a little.
   behind=talking&&smooth?behind+dt:smooth?Math.max(0,behind-dt*.35):talking?behind:0
   at=life.at(life.sharedClock?t:t-behind)
+  if(visible)at=giveWay(at,t,talking)
   const teamBusy=!!at.groupRun&&at.groupRun!=='pause'
   if(life.sharedClock&&talking&&(teamBusy||at.speed>.05)){chat.close();talking=false}
   const far=Math.hypot(p.x-at.x,p.z-at.z)

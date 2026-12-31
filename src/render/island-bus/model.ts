@@ -4,6 +4,8 @@ import type {Joiner} from '../parts/house-kit.ts'
 import {disc,hoop,panes,railJoiner,turned} from '../island-rail/parts.ts'
 import {busFloor,driverSeat,guestSeats} from '../../world/island-bus/seats.ts'
 import {signFace} from './sign.ts'
+import {busDoors,doorLeaf} from './doors.ts'
+import {door} from '../../world/island-bus/boarding.ts'
 
 const yolk=0xffc83d,butter=0xffd968,milk=0xfff6e0,cocoa=0x6b4a3a,coal=0x42403f,chrome=0xd9dcd8,seat=0x4f9c93,blush=0xf59a7e
 const half=.9,long=1.8,sill=1.2,eaves=2.5,wheelAt=[-1.06,1.1] as const,wheel=.31
@@ -20,11 +22,22 @@ export function shell(k:Joiner,c:number,w:number,l:number,r:number,from:number,t
  const raw=new T.ExtrudeGeometry(s,{depth:to-from-soft*2,bevelEnabled:soft>0,bevelSize:soft,bevelThickness:soft,bevelSegments:soft>.06?5:2,curveSegments:9})
  raw.rotateX(-Math.PI/2);const g=toCreasedNormals(raw,.7);k.put(g,c,0,from+soft,0,undefined,0);raw.dispose();g.dispose()
 }
+// The same ring in two halves, open at the door on either side.
+function halves(k:Joiner,c:number,w:number,l:number,r:number,from:number,to:number,soft:number,wall:number){
+ for(const e of [1,-1]){
+  const z=door.z*e+door.half+.02+soft,W=w-soft,L=l-soft,R=r-soft,q=w-wall+soft,m=l-wall+soft,o=Math.max(.05,r-wall+soft),s=new T.Shape()
+  s.moveTo(W,z);s.lineTo(W,L-R);s.absarc(W-R,L-R,R,0,Math.PI/2,false);s.lineTo(-W+R,L);s.absarc(-W+R,L-R,R,Math.PI/2,Math.PI,false);s.lineTo(-W,z)
+  s.lineTo(-q,z);s.lineTo(-q,m-o);s.absarc(-q+o,m-o,o,Math.PI,Math.PI/2,true);s.lineTo(q-o,m);s.absarc(q-o,m-o,o,Math.PI/2,0,true);s.lineTo(q,z);s.closePath()
+  const raw=new T.ExtrudeGeometry(s,{depth:to-from-soft*2,bevelEnabled:true,bevelSize:soft,bevelThickness:soft,bevelSegments:2,curveSegments:9})
+  raw.rotateX(-Math.PI/2);if(e>0)raw.rotateY(Math.PI)
+  const g=toCreasedNormals(raw,.7);k.put(g,c,0,from+soft,0,undefined,0);raw.dispose();g.dispose()
+ }
+}
 function sides(k:Joiner){
  for(const s of [-1,1]){
   // Window posts, the rail under the eaves, and the trim along the waist.
-  for(const z of [-.62,.4])k.box(yolk,s*(half-.05),(sill+eaves)/2,z,.09,eaves-sill+.06,.12,undefined,0)
-  k.box(milk,s*(half+.005),.98,0,.03,.1,long*2-1,undefined,0)
+  for(const z of [-.7,-.11,.71])k.box(yolk,s*(half-.05),(sill+eaves)/2,z,.09,eaves-sill+.06,.12,undefined,0)
+  k.box(milk,s*(half+.005),.98,-.69,.03,.1,1.22,undefined,0);k.box(milk,s*(half+.005),.98,.99,.03,.1,.62,undefined,0)
   k.box(cocoa,s*(half+.01),.4,0,.04,.09,1.36,undefined,0)
   // Wheel arches stand proud of the side.
   for(const z of wheelAt){
@@ -35,11 +48,8 @@ function sides(k:Joiner){
   k.tube(cocoa,.022,[[s*(half-.12),2.05,long-.22],[s*(half+.1),2.12,long-.04],[s*(half+.16),1.98,long+.02]],6)
   k.ball(yolk,s*(half+.17),1.86,long+.02,.085,.15,.06);k.ball(chrome,s*(half+.17),1.86,long-.03,.06,.115,.035)
  }
- // A door on either side: two leaves with a handle and a step.
- for(const s of [-1,1]){
-  for(const z of [-.27,.06]){k.box(butter,s*(half+.012),.76,z,.03,.66,.3,undefined,0);k.box(milk,s*(half+.026),.76,z,.02,.5,.18,undefined,0)}
-  k.pole(chrome,s*(half+.05),.82,-.1,.018,.3);k.box(cocoa,s*(half+.07),.3,-.1,.16,.05,.72,undefined,0)
- }
+ // Below the door on either side: the edge of the floor and a step.
+ for(const s of [-1,1]){k.box(yolk,s*(half-.07),.375,door.z,.14,.15,door.half*2+.1,undefined,0);k.box(cocoa,s*(half+.07),.275,door.z,.17,.05,.72,undefined,0)}
 }
 function front(k:Joiner,lamps:ReturnType<typeof panes>){
  const z=long
@@ -83,11 +93,11 @@ function roof(k:Joiner){
  k.box(0xb5673f,.1,eaves+.47,-.85,.62,.28,.42,undefined,.02);for(const x of [-.08,.28])k.box(milk,x,eaves+.47,-.85,.05,.292,.432,undefined,0)
  k.pole(0x7fb7a4,0,eaves+.44,-.25,.13,.78,{rz:Math.PI/2});for(const x of [-.22,.22])k.pole(cocoa,x,eaves+.44,-.25,.137,.05,{rz:Math.PI/2})
 }
-type Parts={hull:T.BufferGeometry,paint:T.Material,lamp:T.Mesh,axle:T.BufferGeometry}
+type Parts={hull:T.BufferGeometry,paint:T.Material,lamp:T.Mesh,axle:T.BufferGeometry,leaf:T.BufferGeometry}
 let parts:Parts|undefined
 function build():Parts{
  const k=railJoiner(611),lamps=panes(),lit=new T.Group()
- shell(k,yolk,half,long,.42,.3,sill,.05,.14);shell(k,butter,half+.02,long+.02,.44,sill-.05,sill+.03,.03,.13)
+ halves(k,yolk,half,long,.42,.3,sill,.05,.14);halves(k,butter,half+.02,long+.02,.44,sill-.05,sill+.03,.03,.13)
  sides(k);front(k,lamps);inside(k);roof(k)
  const hull=k.bake('island-bus-hull');lamps.light(lit,0xfff0b8,.3,1.2)
  for(const s of [-1,1]){
@@ -95,14 +105,14 @@ function build():Parts{
   k.within(s*(half+.07),0,0,{ry:s*Math.PI/2},()=>{disc(k,milk,0,0,0,.17,.03);disc(k,yolk,0,0,.018,.075,.03);for(let i=0;i<5;i++){const a=i*Math.PI*.4;disc(k,cocoa,.12*Math.cos(a),.12*Math.sin(a),.016,.018,.02)}})
  }
  k.pole(coal,0,0,0,.05,half*2-.3,{rz:Math.PI/2})
- return {hull:hull.geometry,paint:new T.MeshStandardMaterial({vertexColors:true,roughness:.5}),lamp:lit.children[0] as T.Mesh,axle:k.bake('axle').geometry}
+ return {hull:hull.geometry,paint:new T.MeshStandardMaterial({vertexColors:true,roughness:.5}),lamp:lit.children[0] as T.Mesh,axle:k.bake('axle').geometry,leaf:doorLeaf(butter,milk,chrome)}
 }
 // One minibus. All of them share their geometry; `roll` turns the wheels by the
 // metres driven and lets the body nod as it pulls away or brakes.
-const painted=new Map<number,T.BufferGeometry>()
+const painted=new WeakMap<T.BufferGeometry,Map<number,T.BufferGeometry>>()
 // The same hull in the colours of a line: only what is yellow changes.
 function hullIn(g:T.BufferGeometry,body:number,light:number){
- let own=painted.get(body)
+ const known=painted.get(g)??new Map<number,T.BufferGeometry>();painted.set(g,known);let own=known.get(body)
  if(!own){
   own=new T.BufferGeometry();own.index=g.index;for(const k in g.attributes)own.setAttribute(k,g.attributes[k]!)
   const old=g.attributes.color!,c=old.clone(),swap=[[new T.Color(yolk),new T.Color(body)],[new T.Color(butter),new T.Color(light)]] as const
@@ -111,18 +121,19 @@ function hullIn(g:T.BufferGeometry,body:number,light:number){
    const r=old.getX(i),g=old.getY(i),u=old.getZ(i)
    for(const [a,b] of swap){const s=r/a.r;if(s>.2&&Math.abs(g-a.g*s)+Math.abs(u-a.b*s)<.05*s){c.setXYZ(i,b.r*s,b.g*s,b.b*s);break}}
   }
-  own.setAttribute('color',c);painted.set(body,own)
+  own.setAttribute('color',c);known.set(body,own)
  }
  return own
 }
 export function islandBus(board='복슬 버스',paint?:{body:number,light:number}){
  const p=parts??=build(),root=new T.Group(),body=new T.Group();root.name='island-bus'
- const hull=new T.Mesh(paint&&paint.body!==yolk?hullIn(p.hull,paint.body,paint.light):p.hull,p.paint);hull.castShadow=hull.receiveShadow=true
+ const tint=(g:T.BufferGeometry)=>paint&&paint.body!==yolk?hullIn(g,paint.body,paint.light):g,doors=busDoors(tint(p.leaf),p.paint);body.add(doors.mesh)
+ const hull=new T.Mesh(tint(p.hull),p.paint);hull.castShadow=hull.receiveShadow=true
  const face=signFace(board,1.06,.27);face.position.set(0,eaves-.13,long+.012)
  const plate=new T.Mesh(boardShape,p.paint);plate.position.set(0,eaves-.13,long-.03);plate.castShadow=true
  const back=signFace(board,.98,.25);back.position.set(0,eaves-.13,-long-.03);back.rotation.y=Math.PI;body.add(hull,p.lamp.clone(),plate,face,back);root.add(body)
  const axles=wheelAt.map(z=>{const m=new T.Mesh(p.axle,p.paint);m.position.set(0,wheel,z);m.castShadow=true;root.add(m);return m})
- return {root,body,roll(metres:number,t:number,speed:number,push=0){
+ return {root,body,doors,roll(metres:number,t:number,speed:number,push=0){
   for(const a of axles)a.rotation.x=metres/wheel
   body.position.y=speed>.1?.012*Math.sin(t*19)*Math.min(1,speed/6):.006*Math.sin(t*9)
   body.rotation.x=-.035*push
