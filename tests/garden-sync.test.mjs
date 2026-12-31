@@ -48,7 +48,7 @@ test('shared planting, watering, growth and single harvest on two devices',async
  const results=await Promise.all([act(x,'harvest'),act(y,'harvest')])
  assert.equal(results.filter(Boolean).length,1)
  assert.equal(a.stock[0]+b.stock[0],1)
- assert.equal(a.miles+b.miles,280)
+ assert.equal(a.miles+b.miles,260)
  assert.deepEqual(a.plots,b.plots)
 })
 test('independent edits survive stale snapshots and only a can owner waters',async()=>{
@@ -83,14 +83,14 @@ test('a missing harvest reply is recovered once by the correct role, even after 
  const back=await db.open(0)
  await back.garden.refresh()
  assert.deepEqual(back.home.stock,[0,0,1])
- assert.equal(back.home.miles,150)
+ assert.equal(back.home.miles,130)
  assert.ok(perform(back.home,{type:'sell',i:2},Date.now()))
  back.profile.change();await back.profile.flush()
  const next=await db.open(0)
  await next.garden.refresh()
  assert.deepEqual(next.profile.state.receipts,[0,0,1])
  assert.deepEqual(next.home.stock,[0,0,0])
- assert.equal(next.home.miles,200)
+ assert.equal(next.home.miles,180)
  assert.equal(next.home.harvested,1)
 })
 test('replay credited crops after a profile outage or a conflicting save without counting twice',async()=>{
@@ -107,7 +107,7 @@ test('replay credited crops after a profile outage or a conflicting save without
   await Promise.all([fresh.garden.refresh(),fresh.garden.refresh()])
   await fresh.profile.flush()
   assert.deepEqual(fresh.home.stock,[0,1,0])
-  assert.equal(fresh.home.miles,mode==='outage'?150:155)
+  assert.equal(fresh.home.miles,mode==='outage'?130:135)
   assert.equal((await db.open()).home.harvested,1)
  }
 })
@@ -171,7 +171,7 @@ test('a later garden read recovers multiple crops while a receipt already in sto
  await garden.refresh();await garden.refresh()
  assert.deepEqual(home.stock,[1,1,3])
  assert.equal(home.harvested,7)
- assert.equal(home.miles,210)
+ assert.equal(home.miles,130)
  assert.deepEqual(profile.state.receipts,[2,2,3])
 })
 test('private crops survive shared updates and rejoining without leaving the owner profile',async()=>{

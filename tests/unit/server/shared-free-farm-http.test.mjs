@@ -41,7 +41,7 @@ test('local authenticated HTTP + durable CAS: two clients, one crop, receipt onc
   await server.close();store.close()
   store=localFarmStore(file);server=await localFarmServer(store,key,()=>now)
   const rejoined=await read(tokens[winner])
-  assert.equal(rejoined.revision,4);assert.equal(rejoined.stock[3],1);assert.equal(rejoined.miles,150)
+  assert.equal(rejoined.revision,4);assert.equal(rejoined.stock[3],1);assert.equal(rejoined.miles,130)
   assert.equal((await call(tokens[winner],cmd('harvest',3))).status,409)
   assert.equal((await read(tokens[winner])).stock[3],1)
   assert.equal((await read(tokens[1])).seeds[3],1)

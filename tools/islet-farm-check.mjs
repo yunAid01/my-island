@@ -84,7 +84,7 @@ try{
   }
   await shot('lawn')
   await press('#quick','밭 일구기');await until(()=>plots().length===1,'dig');await wait(4500);await shot('dug')
-  // With the shovel out the next square comes first; a step onto the soil asks for seeds.
+  // With the shovel out F turns the next square and Space sows the nearest bed.
   await ontoBed()
   await press('#use','씨앗 심기');await wait(1000);await shot('choose')
   await p.locator('#seedTalk [data-seed="0"]').click();await until(()=>plots()[0].crop===0,'plant');await wait(1500)

@@ -1,6 +1,7 @@
 import {worldIn} from '../../world/homestead/isle-frame.ts'
 import {canTill,findFree,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
 import {produceName,stage} from '../../world/land/settlement.ts'
+import {before} from '../../world/farming/till-aim.ts'
 import {haveSeed,type Task} from '../../world/farming/meadow.ts'
 import {farmContact} from '../../world/farming/farm-motion.ts'
 import type {Host,WorkshopState} from './contracts.ts'
@@ -10,25 +11,26 @@ import {freePage} from './panel-content.ts'
 type ControlsInput={
  ctx:Pick<Host,'active'|'variant'|'region'|'freeBlocked'|'people'|'player'|'notice'|'freeVisible'|'garden'|'profile'>,
  s:WorkshopState,panel:HTMLDialogElement,
- working:()=>boolean,distance:(x:number,z:number)=>number,farmTime:()=>number,seed:()=>number,choose:(crop:number)=>void,ask:ReturnType<typeof sowing>['ask'],
+ working:()=>boolean,farmTime:()=>number,seed:()=>number,choose:(crop:number)=>void,ask:ReturnType<typeof sowing>['ask'],
  save:()=>void,show:(page:number)=>void,select:(spot:Point)=>void,
  approachWork:(x:number,z:number,reach:number,arrive:()=>void)=>void,
  begin:(previous:WorkshopState['freePlots'],action:Task,crop:number|undefined,note:string|undefined)=>void
 }
 export function freePlotControls(input:ControlsInput){
- const {ctx,s,panel,working,distance,farmTime,seed,choose,ask,save,show,select,approachWork,begin}=input
+ const {ctx,s,panel,working,farmTime,seed,choose,ask,save,show,select,approachWork,begin}=input
  function freeLocked(){return !!ctx.profile?.locked()||!!(ctx.garden&&!ctx.profile?.ready())}
  function freeObstacle(x:number,z:number){
   return ctx.freeBlocked(x,z)||ctx.people().some(p=>p!==ctx.player().position&&Math.hypot(x-p.x,z-p.z)<.8)
  }
  const here=(p:Point)=>worldIn(ctx.region(),p)
+ // Of the beds in reach, the one the player faces.
  function closeFree(){
-  const p=ctx.player().position
+  const p=ctx.player().position,front=before({x:p.x,z:p.z,yaw:ctx.player().rotation.y},1),far=(q:Point)=>Math.hypot(here(q).x-front.x,here(q).z-front.z)
   return regionPlots(s,ctx.region(),ctx.variant()).filter(q=>{const at=here(q);return Math.hypot(at.x-p.x,at.z-p.z)<2.65})
-   .sort((a,b)=>distance(here(a).x,here(a).z)-distance(here(b).x,here(b).z))[0]
+   .sort((a,b)=>far(a)-far(b))[0]
  }
- // What the bed underfoot is waiting for is one press away. Widening and giving
- // the lawn back are on its page, reached from the tools.
+ // What the nearest bed is waiting for is one press away. Widening is on its
+ // page, reached from the tools.
  function chore(p:NonNullable<ReturnType<typeof closeFree>>){
   const n=stage(p,farmTime()),use=(label:string,type:Task)=>({label,run:()=>careFree(type,p)})
   if(n===3)return use(produceName(p.crop)+' 수확','harvest')
@@ -68,9 +70,14 @@ export function freePlotControls(input:ControlsInput){
     ctx.notice('밭의 상태를 확인하고 다시 해 주세요.');return
    }
    save()
-   begin(previous,type==='restore'?'dig':type,type==='harvest'?oldCrop:undefined,type==='restore'?'잔디 복원 완료!':type==='dig'?'밭을 일궜어요! 이어서 옆 칸도 갈 수 있고, 밭 위에 올라서면 씨앗을 심어요.':undefined)
+   begin(previous,type==='restore'?'dig':type,type==='harvest'?oldCrop:undefined,type==='restore'?'잔디 복원 완료!':type==='dig'?'밭을 일궜어요! 이어서 옆 칸도 갈 수 있고, 밭 앞에서 바로 씨앗을 심어도 돼요.':undefined)
   })
  }
 
- return {freeObstacle,closeFree,chore,at:here,openFree,careFreeExpansion,careFree}
+ /** Only an empty bed somebody tilled goes back to lawn; the farm's own beds stay. */
+ function clearing(){
+  const p=!working()&&!panel.open&&ctx.freeVisible()&&!freeLocked()?closeFree():undefined
+  return p&&p.crop<0?{at:here(p),run:()=>careFree('restore',p)}:undefined
+ }
+ return {clearing,freeObstacle,closeFree,chore,at:here,openFree,careFreeExpansion,careFree}
 }

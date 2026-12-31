@@ -24,7 +24,7 @@ test('canonical account farm capacities do not alias fifth seat or legacy ledger
   assert.equal(propose(row,a,{op:'harvest',index:0,revision:3},p,pose,now+duration[3]-1),null)
   row=apply(row,'harvest',now+duration[3])
   assert.deepEqual(p.home.plots,privatePlots)
-  assert.equal(p.home.miles,150);assert.equal(p.home.seeds[3],0);assert.equal(p.home.stock[3],1)
+  assert.equal(p.home.miles,130);assert.equal(p.home.seeds[3],0);assert.equal(p.home.stock[3],1)
   assert.equal(row.ledgers[a.role].harvests[3],1)
   assert.ok(row.ledgers.slice(0,a.role).every(l=>l.harvests.every(n=>n===0)))
   assert.equal(row.last[a.role].accountId,a.accountId)

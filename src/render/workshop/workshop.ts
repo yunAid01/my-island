@@ -45,6 +45,8 @@ import { farmContact,farmDuration,farmMotion,workDuration } from '../../world/fa
 import type { Pose } from '../../world/talk/pair.ts'
 import type { Host,OrchardMotion } from './contracts.ts'
 import { button,tabs,bench,grovePage,freePage,renderWorkshopPanel } from './panel-content.ts'
+import { before } from '../../world/farming/till-aim.ts'
+import { clearBed } from './clear-bed.ts'
 import { freePlotControls } from './free-plot-controls.ts'
 import { orchardControls } from './orchard-controls.ts'
 import { commonFarmPanel } from './common-farm-panel.ts'
@@ -202,14 +204,14 @@ export function workshop(ctx:Host){
   })
  }
  const sower=sowing({ctx,s,last:()=>seed,busy:()=>working()||panel.open,plant(i,crop){seed=crop;act({type:'plant',i,crop})}})
- const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)||ctx.onHome()&&(yard.covers(x,z)||othersGround(seatRole(ctx.active()),seatLimit(),x,z))},s,panel,working,distance,farmTime,seed:()=>seed,choose:crop=>{seed=crop},ask:sower.ask,save,show,select:spot=>{freeCell=spot},approachWork,
+ const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)||ctx.onHome()&&(yard.covers(x,z)||othersGround(seatRole(ctx.active()),seatLimit(),x,z))},s,panel,working,farmTime,seed:()=>seed,choose:crop=>{seed=crop},ask:sower.ask,save,show,select:spot=>{freeCell=spot},approachWork,
   begin(previous,type,crop,notice){
    freeBefore=previous;harvested=crop;pending=undefined;start=undefined;index=-1
    freeJob=true;job=type;villaNote=notice
    el('game').classList.add('working')
   }
  })
- const {freeObstacle,closeFree,chore,openFree,careFreeExpansion,careFree,at}=free
+ const {freeObstacle,closeFree,chore,openFree,careFreeExpansion,careFree}=free,lawn=clearBed()
  const till=tilling({ctx,s,view:el('view'),scene:ctx.home.parent??ctx.home,obstacle:freeObstacle,free:p=>careFree('dig',p),farm:i=>act({type:'dig',i})})
  // The meadow's own beds, by their slot on the farm.
  function care(type:Task,at:number,crop=seed){
@@ -394,10 +396,10 @@ export function workshop(ctx:Host){
    el('game').classList.remove('working')
    ctx.notice(villaNote??orchardJob?.message??(job==='east'?'내 밭 12칸이 더 생겼어! 함께 밭 뒤쪽이야.':
     job==='upgrade'?'집 확장 완료! 새로 넓어진 방을 둘러보자.':
-    job==='chop'?'목재 3개 · +30마일':job==='harvest'?'수확 완료 · +20마일':job==='water'?'물 주기 완료! 자라는 동안 산책할까?':'완료! T로 도구를 열어 봐.'))
+    job==='chop'?'목재 3개 · +30마일':job==='harvest'?'수확 완료! 작물은 농산물 시장에서 팔아 봐.':job==='water'?'물 주기 완료! 자라는 동안 산책할까?':'완료! T로 도구를 열어 봐.'))
    job='';orchardJob=undefined;villaNote=undefined;freeJob=false
   }
-  ctx.forest.tick(job==='chop'&&index===-1?dt:Infinity);forest.tick();till.tick(t)
+  ctx.forest.tick(job==='chop'&&index===-1?dt:Infinity);forest.tick();till.tick(t,lawn.marked())
   const plots=visiblePlots(t)
   if(panel.open&&(page===0||page===1||page===2||page===grovePage||page===freePage)&&(lastSecond!==Math.floor(islandNow()/1000)||page===0&&fieldKey!==JSON.stringify(plots))){
    lastSecond=Math.floor(islandNow()/1000)
@@ -453,7 +455,7 @@ export function workshop(ctx:Host){
  function nearby(){
   if(atPort())return {label:stores[ctx.region()].name,run:()=>show(4)}
   const free=ctx.freeVisible()?closeFree():undefined
-  if(free&&(free.crop>=0||till.sowable(at(free))))return chore(free)
+  if(free)return chore(free)
   if(!ctx.onHome())return awayTree(3.55)
   const grove=nearGrove()
   if(grove)return grove
@@ -462,11 +464,12 @@ export function workshop(ctx:Host){
    if(home&&(!memberWorld()||i===ctx.active())&&atHomeDoor(home.role,x,z))
     return {label:home.name+'의 집 들어가기',run:()=>ctx.enter(i,s.levels[i]??0)}
   }
-  const i=nearestBed(ctx.player().position.x,ctx.player().position.z),p=farmSoil(s,visiblePlots(ctx.now()))[i]
+  const me=ctx.player(),front=before({x:me.position.x,z:me.position.z,yaw:me.rotation.y},1),faced=nearestBed(front.x,front.z,1.7)
+  const i=faced<0?nearestBed(me.position.x,me.position.z):faced,p=farmSoil(s,visiblePlots(ctx.now()))[i]
   if(p){
-   const n=stage(p,farmTime()),[x,z]=farmCenters[i]!
+   const n=stage(p,farmTime())
    const use=(label:string,type:Action['type'])=>({label,run:()=>act({type,i,crop:seed})})
-   if(n<0&&(!p.dug||till.sowable({x,z})))return p.dug?sower.bed(i):use('밭 일구기','dig')
+   if(n<0)return p.dug?sower.bed(i):use('밭 일구기','dig')
    if(n===0)return s.can?use('물 주기','water'):{label:'물뿌리개 사러 가기',run:()=>show(3)}
    if(n===3)return use(produceName(p.crop)+' 수확','harvest')
    if(n>=0)return {label:'농장 살피기',run:()=>{slot=i;show(0)}}
@@ -477,5 +480,7 @@ export function workshop(ctx:Host){
  // The sheet names a bed; walking there, checks and rewards stay with the workshop.
  const desk={ready:()=>ctx.onHome()&&ctx.freeVisible(),state:()=>s,now:farmTime,bed:(type:Task,i:number,crop=seed)=>{if(type!=='restore'){seed=crop;act({type,i,crop})}},
   grass:(type:Task,i:number,crop=seed)=>{seed=crop;care(type,meadowFrom+i,crop)},free:(type:Task,p:Point,crop=seed)=>{seed=crop;careFree(type,p)}}
- return {desk,markets,decor,yard,book,yardButton,adventureLoot,claimLoot,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,tendVilla,save,saveTransport,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()||sower.open()}
+ /** Asked every frame, also when nothing is on offer, so that the button goes. */
+ const offerClearing=(ready:boolean)=>lawn.offer(ready&&!yard.open()&&!decor.open()?free.clearing():undefined)
+ return {offerClearing,desk,markets,decor,yard,book,yardButton,adventureLoot,claimLoot,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,tendVilla,save,saveTransport,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()||sower.open()}
 }

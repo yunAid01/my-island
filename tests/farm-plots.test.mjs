@@ -36,7 +36,7 @@ test('old plots, inventory and upgrades survive adding two private gardens',()=>
   assert.ok(!perform(next,{type:'harvest',i},deadline))
  }
  assert.deepEqual(next.stock,[2,3,3])
- assert.equal(next.miles,860)
+ assert.equal(next.miles,700)
  assert.equal(next.harvested,8)
  assert.deepEqual(next.plots.slice(0,4),legacy.plots)
  assert.ok(!perform(next,{type:'dig',i:12},100))

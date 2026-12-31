@@ -154,9 +154,9 @@ export function perform(s:Settlement,{type,i,crop=0,miles}:Action,now:number){
   case 'water':
    if(!p||!s.can||stage(p,now)!==0)return false
    p.watered=now;break
-  case 'harvest':
+  case 'harvest': // miles come only when the crop is sold
    if(!p||stage(p,now)!==3)return false
-   s.stock[p.crop]=(s.stock[p.crop]??0)+1;s.harvested++;s.miles+=20;s.plots[i]=empty();break
+   s.stock[p.crop]=(s.stock[p.crop]??0)+1;s.harvested++;s.plots[i]=empty();break
   case 'sell':
    if(!s.stock[i])return false
    s.stock[i]!--;s.miles+=prices.sale[i]!;break

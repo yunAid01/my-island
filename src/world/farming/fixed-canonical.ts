@@ -25,7 +25,7 @@ export function proposeFixedGarden(row:FixedGarden,seat:number,cmd:Command,accou
  home.plots=structuredClone(row.plots)
  const crop=cmd.crop??0,harvest=row.plots[cmd.index]!.crop
  if(cmd.op==='plant'&&(!safe(crop)||crop>3||!home.seeds?.[crop]))return
- if(cmd.op==='harvest'&&(!safe(home.miles+20)||!safe(home.harvested+1)||!safe((home.stock[harvest]??0)+1)))return
+ if(cmd.op==='harvest'&&(!safe(home.harvested+1)||!safe((home.stock[harvest]??0)+1)))return
  if(!perform(home,{type:cmd.op,i:cmd.index,crop},now))return
  next.plots=home.plots
  if(cmd.op==='plant')ledger.seeds[crop]!++
