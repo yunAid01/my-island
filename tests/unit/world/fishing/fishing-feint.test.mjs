@@ -25,13 +25,14 @@ test('seeded fake zones are separate from white/gold windows and cost one life o
   assert.equal(c.hit(t),'fake')
   assert.equal(c.snapshot(t).hearts,before.hearts-1)
   assert.equal(c.snapshot(t).stamina,before.stamina)
-  // A deliberate second hit is another mistake, never a damage/reward exploit.
+  // Deliberate further hits are further mistakes, never a damage/reward exploit.
+  assert.equal(c.hit(t),'fake')
   assert.equal(c.hit(t),'lost');assert.equal(c.snapshot(t).hearts,0)
   assert.equal(c.hit(t),'idle')
   const dodge=make(tier,i/30)
   atFake(dodge)
   for(let t=0;t<dodge.duration;t+=.01)dodge.snapshot(t)
-  assert.equal(dodge.snapshot(dodge.duration).hearts,2)
+  assert.equal(dodge.snapshot(dodge.duration).hearts,3)
  }
 })
 test('ignoring red feints leaves enough genuine white/yellow strikes for every tier',()=>{
@@ -42,7 +43,7 @@ test('ignoring red feints leaves enough genuine white/yellow strikes for every t
    if(s.ready)c.hit(t)
   }
   assert.equal(c.snapshot(c.duration).status,'won',tier+' '+i)
-  assert.equal(c.snapshot(c.duration).hearts,2)
+  assert.equal(c.snapshot(c.duration).hearts,3)
  }
 })
 
@@ -64,5 +65,5 @@ test('rod window, float precision, reel duration and line speed retain real adva
  assert.equal(bare.maxStamina,tuned.maxStamina)
  assert.ok(tuned.tolerance>bare.tolerance&&tuned.perfectTolerance>bare.perfectTolerance)
  assert.ok(tuned.duration>bare.duration&&tuned.speed<bare.speed)
- assert.equal(tuned.snapshot(0).hearts,2)
+ assert.equal(tuned.snapshot(0).hearts,3)
 })
