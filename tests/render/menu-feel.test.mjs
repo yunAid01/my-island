@@ -15,6 +15,11 @@ import {recipes} from '../../src/world/homes/yard.ts'
 import {furnishings} from '../../src/world/furniture/furniture.ts'
 import {order} from '../../src/world/wardrobe/bag.ts'
 
+test('the big aquarium and the fish study never get the opaque menu paper',()=>{
+ const papers=[...bagLook.matchAll(/^(html body dialog:is\([^{]*)\{[^}]*background:#fffaea/gm)].map(m=>m[1])
+ assert.equal(papers.length,1)
+ for(const scene of ['.oceanView','.fishStudy'])assert.ok(papers[0].includes(scene),scene+' shows the 3D scene behind it')
+})
 test('arrow keys move to the item in that direction and stop at the edge',()=>{
  const boxes=[0,1,2,3,4,5].map(i=>({left:i%3*70,top:Math.floor(i/3)*70,width:60,height:60}))
  assert.equal(neighbour(boxes[0],boxes,1,0),1)
