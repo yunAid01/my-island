@@ -40,7 +40,7 @@ test('the mascot, shopkeepers and visitors share the grain shader only on soft s
  const dog=siruModel(new Scene()),shop=animalFigure(new Scene(),'raccoon')
  for(const [m,kind] of [[dog.root.getObjectByName('siru-belly').material,'fur'],
   [dog.root.getObjectByName('floral-quilt').material,'cloth'],[shop.arms[0].children[0].material,'fur'],
-  [cloth,'cloth'],[hairFinish,'hair']]){
+  [cloth,'cloth|plush-cloth'],[hairFinish,'hair|plush-locks']]){
   assert.equal(m.customProgramCacheKey(),'island-grain-'+kind)
  }
  assert.notEqual(shop.eyes.children[0].material.customProgramCacheKey(),'island-grain-fur')

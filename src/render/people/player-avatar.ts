@@ -5,6 +5,7 @@ import {mainLook,mainRole} from '../../world/residents/roster/neighbors.ts'
 import {portraitParts} from '../residents/visual/neighbor-model.ts'
 import {islandStorage,seatRole} from '../online/island-storage.ts'
 import {characterSeat,ownPortrait} from '../../world/homes/house-lots.ts'
+import {plushCharacter} from './idle-life.ts'
 import {batch,box} from '../pets/toys.ts'
 import {readLook} from '../../world/wardrobe/hair.ts'
 import {hatOff,wearHair} from './hair-cut.ts'
@@ -84,10 +85,27 @@ function wearAvatar(root:T.Group,next?:Avatar){
  let choices=closet.get(root)
  if(!choices){choices=new Map();closet.set(root,choices)}
  let look=choices.get(next)
- if(!look){look=isDrawn(next)?drawnLook(next):model(next);choices.set(next,look)}
+ if(!look){
+  look=isDrawn(next)?drawnLook(next):model(next);choices.set(next,look)
+  // The same soft rim and shining hair as the two hosts.
+  plushCharacter(look.head);plushCharacter(look.shirt)
+ }
  active.set(root,look)
  head.add(look.head)
  body.add(look.shirt)
+}
+// Heads and clothes of those who may come by, one at a time while nothing else
+// is going on, so that nobody's arrival holds up a frame.
+export function expectFriends(roots:readonly T.Group[]){
+ if(typeof document==='undefined')return
+ const next=(slot:number)=>{
+  const root=roots[slot],key=ownPortrait(slot)
+  if(!root)return
+  if(key&&!root.visible){wearAvatar(root,key);wearAvatar(root)}
+  later(slot+1)
+ }
+ const later=(slot:number)=>setTimeout(()=>{if('requestIdleCallback' in window)requestIdleCallback(()=>next(slot),{timeout:3000});else next(slot)},700)
+ void drawnReady.then(()=>{if(drawnHere())later(0)})
 }
 export function poseAvatar(root:T.Group,head:T.Group,t:number,wave:boolean,lag:number,covered:boolean){
  const current=active.get(root)
