@@ -9,6 +9,10 @@
       "destination": "/api/world?admin=1"
     },
     {
+      "source": "/admin/notion",
+      "destination": "/api/world?admin=notion"
+    },
+    {
       "source": "/api/admin",
       "destination": "/api/world?admin=1"
     },
@@ -25,7 +29,7 @@
       "includeFiles": "private/islands/*"
     },
     "api/world.js": {
-      "includeFiles": "private/{account-preview.txt,admin.html}"
+      "includeFiles": "private/{account-preview.txt,admin.html,admin-notion.html}"
     }
   },
   "git": {

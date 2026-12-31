@@ -3,9 +3,12 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import vm from 'node:vm'
 import {frames,scrub} from '../server/admin/scrub.js'
-import {adminSignIn,isAdmin,opening} from '../server/admin/session.js'
+import {adminSignIn,isAdmin,isViewer,opening,openingView} from '../server/admin/session.js'
+import {viewable} from '../server/admin/handler.js'
 import {errorNote,sendNote} from '../server/admin/note.js'
+import {notionPage} from '../tools/admin/page.mjs'
 import {restore} from '../server/admin/backups.js'
+import {bugState,sendBug} from '../server/admin/bugs.js'
 import {applyChanges,manage} from '../server/admin/manage.js'
 import {initialAccountProfile} from '../server/account-profile-fields.js'
 const key='a'.repeat(64)
@@ -25,6 +28,19 @@ test('only a cookie signed here, and not expired, opens the admin page',()=>{
  const cookie=opening(key,1800000000000).split(';')[0]
  assert.equal(isAdmin('a=b; '+cookie,key,1800000000001),true)
  for(const [value,k,now] of [[cookie,key,1800000000000+12*3600000],[cookie,'b'.repeat(64),1800000000001],[cookie,undefined,1800000000001],[cookie.replace('=1','=2'),key,1800000000001],[undefined,key,0],['',key,0]])assert.equal(isAdmin(value,k,now),false)
+})
+test('the sign-in inside Notion only looks, and neither cookie passes for the other',()=>{
+ const now=1800000000000,look=openingView(key,now).split(';')[0],own=opening(key,now).split(';')[0]
+ assert.match(openingView(key,now),/HttpOnly; Secure; SameSite=None; Partitioned$/);assert.match(opening(key,now),/SameSite=Strict$/)
+ assert.equal(isViewer(look,key,now+1),true);assert.equal(isViewer(look,key,now+30*24*3600000),false)
+ for(const odd of [look,look.replace('view','admin')])assert.equal(isAdmin(odd,key,now+1),false)
+ for(const odd of [own,own.replace('admin','view')])assert.equal(isViewer(odd,key,now+1),false)
+ assert.deepEqual(viewable,['overview','tables','rows','log'])
+})
+test('the page inside Notion asks only for what it may look at',async()=>{
+ const page=await notionPage(),asked=new Set([...page.matchAll(/ask\('(\w+)'/g)].map(m=>m[1]))
+ assert.deepEqual([...asked].sort(),['log','login','logout','overview','rows','tables']);assert.match(page,/body:JSON\.stringify\(\{op,view:true,/)
+ assert.doesNotMatch(page,/\/\*notion\.|innerHTML/)
 })
 test('other players never reach the password check',async()=>{
  const never=()=>assert.fail('asked the database')
@@ -52,7 +68,16 @@ test('the page calls things fine only when they are',async()=>{
  assert.equal(level({storage:'down'}),'bad');assert.equal(level({realtime:false}),'bad');assert.equal(level({},[{name:'저장',ok:false}]),'bad')
  // The release: silence from GitHub is not a fault, a failed or unfinished release is said out loud.
  assert.equal(level({},[],undefined),'good');assert.equal(level({},[],{...live,vercel:'failure'}),'bad');assert.equal(level({},[],{...live,vercel:'pending'}),'warn')
- assert.equal(level({build:'0000000'}),'warn');assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'bad'}]}),'bad');assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'warn'}]}),'warn')
+ assert.equal(level({build:'0000000'}),'warn');for(const [change,want] of [[{},'unknown'],[{vercel:'pending'},'unknown'],[{vercel:'failure'},'bad']])assert.equal(context.judge({build:'abcdef1',...fine},[],now,{...live,...change,stale:true}).ship.level,want);assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'bad'}]}),'bad');assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'warn'}]}),'warn')
+})
+test('a report is kept in its own words, under the sender the sign-in names, or not at all',async()=>{
+ const asked=[],rpc=async(name,body)=>{asked.push(body);return {ok:asked.length<2}},member={account:'jinju',world:'healing'},body={part:'move',message:'  걸을 수\u0007 없어요\r\n\n\n\n정말 ',place:'꾸익섬\n3, 4',account:'jiwon'}
+ assert.equal((await sendBug(key,member,body,{},rpc)).code,200)
+ assert.equal(asked[0].arg.message,'걸을 수  없어요\n\n정말');assert.equal(asked[0].arg.place,'꾸익섬 3, 4');assert.equal(asked[0].arg.account,'jinju')
+ assert.equal((await sendBug(key,member,body,{},rpc)).code,429)
+ for(const bad of [{},{...body,part:'toString'},{...body,message:' '},{...body,message:'가'.repeat(501)}])assert.equal((await sendBug(key,member,bad,{},rpc)).code,400)
+ for(const bad of [{id:0,state:'new'},{id:1,state:'toString'},{id:'1',state:'new'}])assert.equal((await bugState(key,bad,rpc)).code,400)
+ assert.equal(asked.length,2)
 })
 test('a save is changed only where a value of the same kind already is',()=>{
  const state={home:{miles:5,axe:false,list:[1,2]}},one=(path,value)=>applyChanges(state,[{path,value}])
@@ -68,6 +93,7 @@ test('the deployment stays within the twelve functions of the free plan',async()
  const {readdir}=await import('node:fs/promises'),{rewrites}=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'))
  assert.ok((await readdir(new URL('../api/',import.meta.url))).length<=12)
  for(const source of ['/admin','/api/admin'])assert.equal(rewrites.find(r=>r.source===source)?.destination,'/api/world?admin=1')
+ assert.equal(rewrites.find(r=>r.source==='/admin/notion')?.destination,'/api/world?admin=notion')
 })
 test('nothing but the empty page answers without the owner\'s cookie',async()=>{
  const before={env:process.env.VERCEL_ENV,pass:process.env.ISLAND_PASS,save:process.env.ISLAND_SAVE_KEY},send=globalThis.fetch
@@ -75,9 +101,9 @@ test('nothing but the empty page answers without the owner\'s cookie',async()=>{
  globalThis.fetch=()=>assert.fail('asked the database')
  try{
   const {default:world}=await import('../api/world.js')
-  for(const op of ['overview','backup','resolve','download','restore','tables','rows','doc','log','edit','reset','undo','kick','unlock','unknown'])for(const cookie of [undefined,'__Host-island-admin=1'])for(const authorization of [undefined,'Bearer x']){
+  for(const op of ['overview','backup','resolve','download','restore','tables','rows','doc','log','edit','reset','undo','kick','unlock','bug-state','unknown'])for(const cookie of [undefined,'__Host-island-admin=1','__Host-island-view=1'])for(const authorization of [undefined,'Bearer x'])for(const view of [{},{view:true}]){
    const res={code:0,setHeader(){},status(n){this.code=n;return this},end(v){this.body=v}}
-   await world({method:'POST',query:{admin:'1'},headers:{'content-type':'application/json',cookie,authorization},body:{op}},res)
+   await world({method:'POST',query:{admin:'1'},headers:{'content-type':'application/json',cookie,authorization,host:'island.test',origin:'https://island.test'},body:{op,...view}},res)
    assert.equal(res.code,401,op);assert.equal(res.body,undefined)
   }
  }finally{globalThis.fetch=send;for(const [name,value] of [['VERCEL_ENV',before.env],['ISLAND_PASS',before.pass],['ISLAND_SAVE_KEY',before.save]])if(value===undefined)delete process.env[name];else process.env[name]=value}

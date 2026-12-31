@@ -4,7 +4,7 @@ import {sprout} from './kkutendo.ts'
 import {uiFeel} from './ui-feel.ts'
 import {playBar} from './play-bar.ts'
 
-export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','zoom','graphicsQuality','scenicHud','deskMode','leave'] as const
+export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','zoom','graphicsQuality','bugReport','scenicHud','deskMode','leave'] as const
 const key='kkuik.menu.pinned'
 export function pinnedMenu(read:()=>string|null){
  try{return read()==='1'}catch{return false}

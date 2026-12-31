@@ -1,0 +1,9 @@
+export type Part='look'|'move'|'save'|'friends'|'play'|'etc'
+export type State='new'|'looking'|'fixed'
+export type Report={part:Part,message:string,place:string}
+export type SentReport={id:number,at:string,part:Part,message:string,state:State}
+export const partNames:Readonly<Record<Part,string>>
+export const stateNames:Readonly<Record<State,string>>
+export const messageMax:number,placeMax:number,hourly:number
+export function cleanMessage(text:unknown):string
+export function readReport(body:unknown):Report|null

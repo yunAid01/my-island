@@ -7,9 +7,10 @@ const eventWords={enter:e=>`${people[e.account]} 님이 ${worlds[e.world]}에 �
  'admin-login':()=>'관리실에 들어왔어요','admin-denied':()=>'누군가 관리실 암호를 틀렸어요',backup:()=>'백업을 만들었어요','backup-failed':()=>'자동 백업에 실패했어요',
  restore:e=>`${worlds[e.world]}${e.account?' '+people[e.account]:' 전체'}를 백업으로 되돌렸어요`,
  edit:e=>`${place(e)} 저장을 고쳤어요`,reset:e=>`${place(e)} 저장을 처음으로 돌렸어요`,undo:e=>`${place(e)} 저장을 고치기 전으로 되돌렸어요`,
+ bug:e=>`${people[e.account]} 님이 버그를 신고했어요 (${worlds[e.world]})`,'bug-state':e=>`${people[e.account]} 님 신고의 상태를 바꿨어요`,
  kick:e=>`${people[e.account]} 님 접속을 끊었어요`,unlock:e=>`${people[e.account]} 님 로그인 잠금을 풀었어요`}
-const logGroups={'':['모든 기록',[]],enter:['입장',['enter']],fail:['입장 실패',['denied','admin-denied']],error:['오류',['error','backup-failed']],manage:['관리',['admin-login','backup','restore','edit','reset','undo','kick','unlock']]}
-const logTone=kind=>['error','backup-failed'].includes(kind)?['오류','bad']:['denied','admin-denied'].includes(kind)?['실패','warn']:kind==='enter'?['입장','good']:['관리','']
+const logGroups={'':['모든 기록',[]],bug:['버그 신고',['bug','bug-state']],enter:['입장',['enter']],fail:['입장 실패',['denied','admin-denied']],error:['오류',['error','backup-failed']],manage:['관리',['admin-login','backup','restore','edit','reset','undo','kick','unlock']]}
+const logTone=kind=>['error','backup-failed'].includes(kind)?['오류','bad']:['denied','admin-denied'].includes(kind)?['실패','warn']:kind==='enter'?['입장','good']:kind==='bug'?['신고','warn']:['관리','']
 // What each table is, in plain words, and what its columns are called.
 const shelfWords={docs:['저장','지금 저장된 모든 것이에요. 사람 이름이 있는 줄은 열어서 고칠 수 있어요.'],changes:['고친 기록','관리실에서 저장을 고치기 직전 모습이에요. 최근 60개까지 되돌릴 수 있어요.'],sessions:['접속','사람마다 마지막으로 들어온 곳이에요.'],members:['월드 자리','누가 어느 월드에 자리가 있는지예요.'],attempts:['로그인 시도','10분 안에 20번 틀리면 잠겨요. 여기서 풀 수 있어요.'],
  photos:['사진첩','언제 어디서 찍었는지만 보여요. 사진과 글은 보이지 않아요.'],history:['날짜별 저장','저장마다 그날 처음 바뀌기 전 모습을 일주일 동안 남겨요.'],presence:['접속 신호','게임이 켜져 있으면 20초마다 신호가 와요.'],errors:['오류 모음','같은 오류는 한 줄로 모여요.'],events:['로그 원본','로그 화면에 나오는 기록이에요.'],backups:['백업 목록','백업 화면에서 내려받거나 되돌릴 수 있어요.'],old:['옛 섬 저장','월드를 나누기 전의 저장이에요. 볼 수만 있어요.']}
