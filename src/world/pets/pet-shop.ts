@@ -1,4 +1,4 @@
-import {caresFor,type PetId} from './pet-looks.ts'
+import {caresFor,knowsPet,type PetId} from './pet-looks.ts'
 import {validPetRack,type PetRack} from '../plaza/new-town-save.js'
 export const charms={
  46:{name:'\ud558\ub298\ube5b \uc6d0\uc11d',price:90,color:0x72d6d1},
@@ -32,7 +32,7 @@ export function equipCharm(s:Wallet,seat:number,pet:string,id:number){
  s.petRack=r;return true
 }
 export function validPetJewels(v:unknown,seat:number):v is PetJewels{
- return !!v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype&&Object.entries(v).every(([pet,id])=>caresFor(seat,pet)&&isCharm(id))
+ return !!v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype&&Object.entries(v).every(([pet,id])=>knowsPet(seat,pet)&&isCharm(id))
 }
 export function visibleCharms(r:PetRack|undefined,seat:number):PetJewels{
  const visible:PetJewels={}
