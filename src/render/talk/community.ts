@@ -57,7 +57,7 @@ export function* settling(parent:T.Object3D,id:Region,seed:number):Slow<(t:numbe
   parent.add(model)
   const wild=i>=residents.length?encounters[i-residents.length]!:undefined,rank=wild?.rank??null
   const move=rank?fieldRig(model,id,rank):null
-  const health=rank?wildHealth(model,rank.variant===1,rank.hp,rank.reach,rank.worth):null
+  const health=rank?wildHealth(model,rank.variant===1,rank.hp,rank.reach,rank.worth,{slot:i-residents.length,style:rank.style,flies:rank.variant===1,boss:rank.tier==='chief',stout:rank.tier!=='normal'}):null
   if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span).multiplyScalar(rank?.size??1)
   return {model,p,rare,move,perform,health,rank,rod,wild,float:0,life:0,born:-Infinity}

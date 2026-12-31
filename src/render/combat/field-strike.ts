@@ -2,8 +2,6 @@ import {Vector3,type Group,type Object3D,type Scene} from 'three'
 import {islandNow} from '../../island-time.ts'
 import {weaponArm} from '../../world/combat/swing.ts'
 import {canStrike,isWeapon,type Tool,type Weapon} from '../../world/forge/equipment.ts'
-import {fallLength} from '../../world/combat/reel.ts'
-import {hitStop} from '../../world/combat/beat.ts'
 import {walkingGround as ground} from '../../world/travel/journey.ts'
 import {bonusMileage,monsterMileage,monsterMileageRange} from '../../world/shops/mileage.ts'
 import {tellNews} from '../../world/residents/dialogue/island-news.ts'
@@ -37,6 +35,8 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
   const npc=beast,f=now,health=npc&&healthOf(npc.model)
   if(!f||!npc||npc.fieldSlot===undefined||!npc.model.visible||hidden.has(npc.model)||!health?.hp)return
   const p=f.actor.position,far=Math.max(0,Math.hypot(npc.x-p.x,npc.z-p.z)-health.reach)
+  // Not through a cliff: whoever stands far above or below is out of reach.
+  if(Math.abs((ground(f.id,f.seed,npc.x,npc.z)??p.y)-p.y)>3)return
   return {npc,health,close:canStrike(f.tool,far),linked:!hunt||hunt.can(f.id,f.seed,npc.fieldSlot,health.maxHp)}
  }
  const arm=weaponArm<Aim>(()=>{
@@ -75,7 +75,7 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
   tick(f:Frame){
    now=f;for(const [model,until] of hidden){
     if(f.t>=until){model.visible=true;healthOf(model)?.restore();hidden.delete(model)}
-    else if(f.t>=until-respawn+(impact.after?fallLength+hitStop:.3))model.visible=false
+    else if(f.t>=until-respawn+.3&&!impact.fall?.(model))model.visible=false
    }
    if(isWeapon(f.tool))arm.tick(f.t);else arm.cancel()
    const p=f.actor.position;heap.tick(f.t,p,shop.state().gear[0]?4:2.6)

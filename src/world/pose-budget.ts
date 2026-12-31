@@ -1,18 +1,19 @@
 import type {Pose} from './talk/pair.ts'
+import {fightKey,fightStill} from './combat/fight-pose.ts'
 import {isWeapon} from './forge/equipment.ts'
 import type {WalkForecast} from './social/walk-forecast.ts'
 // Only continuously interpolated values are quantized in the *comparison*,
 // not the actual position packets. Preserve start/end of actions immediately.
 const q=(n:number,unit:number)=>Math.round(n/unit)
 export function poseFingerprint(p:Pose,revision:number){
- const {age,x,y,z,yaw,jump,fishing,snack,...rest}=p
- return JSON.stringify([rest,q(x,.04),q(y,.04),q(z,.04),q(yaw,.035),jump!==undefined,
+ const {age,x,y,z,yaw,jump,fishing,snack,fight,...rest}=p
+ return JSON.stringify([rest,fightStill(fight),q(x,.04),q(y,.04),q(z,.04),q(yaw,.035),jump!==undefined,
   fishing&&{...fishing,seconds:q(fishing.seconds,.8),distance:q(fishing.distance,.12)},
   snack&&{kind:snack.kind},revision])
 }
 export function poseActionKey(p:Pose){
  return JSON.stringify([p.zone,p.seed,p.room,p.park,p.city,p.action,p.wave,p.hammerOff,p.hammerTarget,p.game,p.plot,
-  p.crop,p.fishing?.phase,p.fishing?.species,p.jump!==undefined,p.fall,p.snack?.kind,p.trip?.stage,p.carpool,p.fair?.start,p.fair?.members,p.fair?.bonk])
+  p.crop,p.fishing?.phase,p.fishing?.species,p.jump!==undefined,p.fall,p.snack?.kind,p.trip?.stage,p.carpool,p.fair?.start,p.fair?.members,p.fair?.bonk,fightKey(p.fight)])
 }
 // Friends who cannot see each other only need a pin on the map.
 const place=(p:Pose)=>[p.zone,p.zone==='home'?0:p.seed,p.room,!!p.park,!!p.city].join()

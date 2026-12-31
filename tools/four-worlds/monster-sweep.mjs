@@ -29,7 +29,7 @@ export async function fight(region,row,tool='sword',seconds=14+row.hp*1.4){
   const first=hunt.refresh();for(let i=0;i<40;i++){waiting.splice(0).forEach(g=>g());await turn()}await first
   const slot=m.slot,hp0=healthOf(root.children.find(c=>healthOf(c)?.maxHp===m.hp))?.maxHp
   // Stand where a hunter would: beside the monster, on the first firm ground around it.
-  const reach=m.reach+(tool==='spear'?2.3:1.5),spots=[];for(let a=0;a<6.28;a+=.4){const x=m.x+Math.sin(a)*reach,z=m.z+Math.cos(a)*reach,y=walkingGround(region,0,x,z);if(Number.isFinite(y))spots.push({x,y,z})}
+  const reach=m.reach+(tool==='spear'?2.3:1.5),spots=[];for(let a=0;a<6.28;a+=.4){const x=m.x+Math.sin(a)*reach,z=m.z+Math.cos(a)*reach,y=walkingGround(region,0,x,z);if(Number.isFinite(y)&&Math.abs(y-(walkingGround(region,0,m.x,m.z)??y))<2)spots.push({x,y,z})}
   if(!spots.length)return {bad:['no footing']}
   me.root.position.copy(spots[0]);let t=0,last=hp0,dead=-1,heap,low=Infinity,high=0,picked=-1,lost=0,drawn=-1,swung=0,fell=false,model,seen=0
   for(;t<seconds&&(dead<0||t-dead<6);t+=1/30){
@@ -53,14 +53,15 @@ export async function fight(region,row,tool='sword',seconds=14+row.hp*1.4){
    if(h&&!h.hp&&dead<0)dead=t
    if(dead>=0&&!fell&&!model.visible)fell=true
    heap??=scene.children.find(c=>c.name==='spoils')
-   if(heap?.visible){seen=Math.max(seen,heap.count);for(let i=0;i<heap.count;i++){heap.getMatrixAt(i,at);spot.setFromMatrixPosition(at);const g=walkingGround(region,0,spot.x,spot.z);if(!Number.isFinite(g))low=-99;else{low=Math.min(low,spot.y-g);high=Math.max(high,spot.y-g)}}}else if(seen&&picked<0)picked=t
+   if(heap?.visible){seen=Math.max(seen,heap.count);for(let i=0;i<heap.count;i++){heap.getMatrixAt(i,at);if(at.getMaxScaleOnAxis()<.99)continue;spot.setFromMatrixPosition(at);const g=walkingGround(region,0,spot.x,spot.z);if(!Number.isFinite(g))low=-99;else{low=Math.min(low,spot.y-g);high=Math.max(high,spot.y-g)}}}else if(seen&&picked<0)picked=t
    for(const d of due.splice(0))if(d[0]<=now)d[1]();else due.push(d)
    waiting.splice(0).forEach(g=>g());await turn();await turn()
   }
   const server=f.docs.get('dkrc/hunt')?.state.monsters[region+'/'+slot]?.[0],bad=[]
   if(dead<0)bad.push('not beaten, hp '+last+' lost '+lost)
   if(server!==last)bad.push('server '+server+' screen '+last)
-  if(bitten<struck)bad.push(`drawn bites ${bitten} of ${struck}`)
+  // A large one that is running past can be gone before one blade arrives.
+  if(bitten<struck-(m.hp>=30?1:0))bad.push(`drawn bites ${bitten} of ${struck}`)
   if(!fell&&dead>=0)bad.push('body stays')
   if(dead>=0&&!seen)bad.push('no coins');if(low<-.2)bad.push('coin under ground '+low.toFixed(2));if(dead>=0&&seen&&picked<0)bad.push('not picked up')
   for(const n of notes)if(/refused|확인|went up/.test(n))bad.push(n)

@@ -9,6 +9,7 @@ import {memberCount} from '../../world/homes/house-lots.ts'
 import type {Region} from '../../world/land/terrain.ts'
 import {isPlay} from '../../world/fair/play.ts'
 import {isWeapon} from '../../world/forge/equipment.ts'
+import {impact} from '../combat/impact.ts'
 import {friend} from './friends.ts'
 import {inSlidePose,inSwimPose,waterparkPools} from '../../world/waterpark/waterpark.ts'
 import {mount} from '../wildlife/mount.ts'
@@ -58,7 +59,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
    const step=frame.step
    applyAvatar(root,lookOf(p))
    dressPlayer(root,p.wearing,p.hat)
-   actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool,p.relic,p.gear)
+   impact.friend?.(root,p.fight);actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool,p.relic,p.gear)
    const move=p.action
    const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<workDuration(move)?move:''
    actor.work(task,age,zone==='home'?p.crop:zone)

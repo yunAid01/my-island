@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type {Style} from '../../world/monsters/roster.ts'
 
 // World-space billboards follow the monster root so head turns, wing strokes
 // and hit reactions do not tilt or shear the readout. Cache each max/current
@@ -46,7 +47,9 @@ function skin(hp:number,maxHp:number){
 const attached=new WeakMap<T.Group,ReturnType<typeof wildHealth>>()
 export function healthOf(model:T.Group){return attached.get(model)}
 
-export function wildHealth(model:T.Group,flying:boolean,maxHp=3,reach=0,worth=maxHp){
+/** What kind of fighter it is: which slot it stands on, how it attacks and whether it is too large to flinch. */
+export type Nature={slot:number,style:Style,flies:boolean,boss:boolean,stout:boolean}
+export function wildHealth(model:T.Group,flying:boolean,maxHp=3,reach=0,worth=maxHp,nature?:Nature){
  const bar=new T.Sprite(skin(maxHp,maxHp))
  bar.name='wild-health'
  bar.scale.set(1.6,.3,1)
@@ -57,7 +60,7 @@ export function wildHealth(model:T.Group,flying:boolean,maxHp=3,reach=0,worth=ma
  // cooldowns run on session time. Never compare the two clocks directly.
  let time=0,recent=-Infinity
  const state={
-  hp:maxHp,maxHp,reach,worth,
+  hp:maxHp,maxHp,reach,worth,nature,
   /** Which life this is. A new one starts somewhere else on the island. */
   life:0,
   sample(t:number,distance:number,playing:boolean){

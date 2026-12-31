@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type {Fighter} from './move-pose.ts'
 export type Body=Omit<Fighter,'grip'>
-type State={since:number,hurt:number,push:number,stars?:T.InstancedMesh}
+type State={since:number,stars?:T.InstancedMesh}
 const states=new WeakMap<T.Object3D,State>(),spot=new T.Object3D(),count=5
 let gold:T.MeshBasicMaterial|undefined,shape:T.BufferGeometry|undefined
 function halo(root:T.Object3D){
@@ -12,17 +12,13 @@ function halo(root:T.Object3D){
  const stars=new T.InstancedMesh(shape,gold,count);stars.name='woozy-stars';stars.frustumCulled=false;root.add(stars)
  return stars
 }
-const of=(root:T.Object3D)=>{let s=states.get(root);if(!s)states.set(root,s={since:NaN,hurt:-9,push:1});return s}
-/** A blow just taken: the body snaps away from it. `ahead` is 1 when it came from the front. */
-export function flinch(root:T.Object3D,now:number,ahead:number){const s=of(root);s.hurt=now;s.push=ahead}
+const of=(root:T.Object3D)=>{let s=states.get(root);if(!s)states.set(root,s={since:NaN});return s}
 /** Sits a fallen figure up with stars around its head. The fall itself is the one everybody
  *  already sees online, so a friend's dizzy spell shows without a new message. */
 export function woozyPose(root:T.Object3D,{body,head,arms,limbs}:Body,now:number,own:boolean){
  const fallen=own||root.rotation.z>.12;let s=states.get(root)
  if(!fallen&&!s)return
  s??=of(root)
- const flown=now-s.hurt
- if(flown<.45){const k=(1-flown/.45)**2;body.rotation.x-=.62*k*s.push;head.rotation.x-=.3*k*s.push;body.position.y+=.16*Math.sin(Math.PI*Math.min(1,flown/.22))*k;arms.forEach((a,i)=>{a.rotation.z+=(i?1:-1)*1.3*k})}
  if(!fallen){s.since=NaN;if(s.stars)s.stars.visible=false;return}
  if(!(now>=s.since))s.since=now
  const age=now-s.since
