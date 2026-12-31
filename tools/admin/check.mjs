@@ -7,14 +7,14 @@ import {passwords} from '../four-worlds/scenario.mjs'
 import {manageStory} from './manage-story.mjs'
 import {bugsStory} from './bugs-story.mjs'
 globalThis.WebSocket=class{constructor(){setTimeout(()=>this.onopen?.())}close(){}}
-const [base,more,bugs]=await Promise.all(['schema','manage','bugs'].map(n=>readFile(new URL('./'+n+'.sql',import.meta.url),'utf8'))),sql=base+more+bugs,page=await readFile(new URL('../../private/admin.html',import.meta.url),'utf8')
+const [base,more,bugs]=await Promise.all(['schema','manage','bugs'].map(n=>readFile(new URL('./'+n+'.sql',import.meta.url),'utf8'))),sql=base+more+bugs,built=['admin.html','admin-notion.html'],pages=await Promise.all(built.map(n=>readFile(new URL('../../private/'+n,import.meta.url),'utf8')))
 const {db}=await localDatabase()
-await pretendGame('game');await (await import('node:fs/promises')).writeFile('private/admin.html',page)
+await pretendGame('game');for(const [i,name] of built.entries())await (await import('node:fs/promises')).writeFile('private/'+name,pages[i])
 const api=Object.fromEntries(await Promise.all(['game','world','profile','garden','cards','islands'].map(async n=>[n,(await import('../../api/'+n+'.js')).default])))
-export async function call(name,body,{token,cookie,headers={},method='POST'}={}){
+export async function call(name,body,{token,cookie,headers={},method='POST',view='1'}={}){
  const res={code:0,headers:{},setHeader(k,v){this.headers[k]=v},removeHeader(k){delete this.headers[k]},status(n){this.code=n;return this},end(v){this.body=v}}
  const admin=name==='admin'
- await api[admin?'world':name]({method,body,query:admin?{admin:'1'}:{},headers:{'content-type':'application/json','user-agent':'iPhone Mobile',...(token?{authorization:'Bearer '+token}:{}),...(cookie?{cookie}:{}),...headers}},res)
+ await api[admin?'world':name]({method,body,query:admin?{admin:view}:{},headers:{'content-type':'application/json','user-agent':'iPhone Mobile',...(token?{authorization:'Bearer '+token}:{}),...(cookie?{cookie}:{}),...headers}},res)
  return {...res,json:()=>JSON.parse(res.body)}
 }
 const enter=async(world,login)=>{const r=await call('game',{login,password:passwords[login]},{headers:{'x-island-world':world}});assert.equal(r.code,200);return r.headers['X-Island-Profile']}
@@ -35,6 +35,18 @@ await db.exec('reset role');await db.exec(base);await db.exec('set role anon')
 assert.equal((await own('overview')).json().storage,'ok')
 for(const [op,more] of [['bug-state',{id:1,state:'fixed'}],['tables'],['rows',{table:'docs'}],['log'],['doc',{id:'e/dkrc/jiwon'}],['kick',{account:'jiwon'}]])assert.equal((await own(op,more)).code,501,op)
 await db.exec('reset role');await db.exec(sql);const shown=await db.exec(sql);assert.equal(Number(shown.at(-1).rows[0].tables),8);await db.exec('set role anon')
+// The page inside Notion: its own cookie, looking only, and asked only by our own page.
+const site={host:'island.test',origin:'https://island.test'},look=(op,more={},headers=site,carry=viewCookie)=>call('admin',{op,view:true,...more},{cookie:carry,headers})
+let viewCookie
+assert.equal((await look('login',{login:'jiwon',password:passwords.jiwon},{host:'island.test',origin:'https://app.notion.com'})).code,403)
+assert.equal((await look('login',{login:'yejin',password:passwords.yejin})).code,401)
+const looked=await look('login',{login:'jiwon',password:passwords.jiwon});assert.equal(looked.code,200)
+viewCookie=looked.headers['Set-Cookie'];assert.match(viewCookie,/^__Host-island-view=.*HttpOnly; Secure; SameSite=None; Partitioned$/);viewCookie=viewCookie.split(';')[0]
+for(const [op,more] of [['overview'],['tables'],['rows',{table:'docs'}],['log']])assert.equal((await look(op,more)).code,200,op)
+for(const op of ['backup','resolve','download','restore','doc','edit','reset','undo','kick','unlock','bug-state','constructor'])assert.equal((await look(op)).code,401,op)
+for(const op of ['overview','log','edit'])for(const carry of [viewCookie,viewCookie.replace('view','admin')])assert.equal((await call('admin',{op},{cookie:carry})).code,401,op)
+assert.equal((await look('overview',{},site,cookie)).code,401);assert.equal((await look('overview',{},site,cookie.replace('admin','view'))).code,401)
+for(const origin of [undefined,'null','https://app.notion.com'])assert.equal((await look('overview',{},{host:'island.test',origin})).code,403)
 const later=Date.now()+61000,clock=Date.now;Date.now=()=>later
 
 // Only the owner, only with a cookie this server signed.
@@ -98,17 +110,18 @@ await manageStory({own,enter,load,save,call,db,assert,passwords})
 await bugsStory({own,enter,call,assert})
 // The public key opens none of it.
 for(const q of ['select * from island_admin.backup_docs','select * from island_admin.errors',"select island_admin.copy_all('production','manual')","select public.island_admin_overview_v1('x')","select public.island_admin_act_v1('x','backup','{}')","select * from island_admin.changes","select island_admin.shelf('docs')","select public.island_admin_rows_v1('x','docs','',0)","select public.island_admin_change_v1('x','kick','{}')","select * from island_admin.reports","select public.island_admin_bug_v1('x','mine','{}')"])await assert.rejects(db.query(q),q)
-const shell=await call('admin',undefined,{method:'GET'});assert.equal(shell.code,200);assert.match(shell.headers['Content-Security-Policy'],/default-src 'none'/);assert.ok(!shell.body.includes('{{nonce}}'))
+const shell=await call('admin',undefined,{method:'GET'});assert.equal(shell.code,200);assert.match(shell.headers['Content-Security-Policy'],/default-src 'none'/);assert.ok(!shell.body.includes('{{'));assert.match(shell.headers['Content-Security-Policy'],/frame-ancestors 'none'$/);
+const framed=await call('admin',undefined,{method:'GET',view:'notion'});assert.equal(framed.code,200);assert.ok(!/ask\('(?!login|logout|overview|tables|rows|log')/.test(framed.body),'the view carries no changing request');assert.match(framed.headers['Content-Security-Policy'],/frame-ancestors https:\/\/app\.notion\.com https:\/\/www\.notion\.so https:\/\/notion\.so$/)
 Date.now=clock
 console.log('PASS: owner only, presence, reports, backup, restore, database view, log, changes and bug box on the real SQL')
 if(process.env.SERVE){
  const {createServer}=await import('node:http')
  createServer((req,res)=>{
   let raw='';req.on('data',c=>{raw+=c}).on('end',async()=>{
-   const url=new URL(req.url,'http://localhost'),admin=/^(\/api)?\/admin$/.test(url.pathname),name=admin?'world':url.pathname.slice(5)
+   const url=new URL(req.url,'http://localhost'),inNotion=url.pathname==='/admin/notion',admin=inNotion||/^(\/api)?\/admin$/.test(url.pathname),name=admin?'world':url.pathname.slice(5)
    if(url.pathname==='/')return res.end()
    if(!api[name]){res.statusCode=404;return res.end()}
-   res.status=n=>{res.statusCode=n;return res};req.query=admin?{admin:'1'}:Object.fromEntries(url.searchParams);req.body=raw
+   res.status=n=>{res.statusCode=n;return res};req.query=admin?{admin:inNotion?'notion':'1'}:Object.fromEntries(url.searchParams);req.body=raw
    await api[name](req,res)
   })
  }).listen(Number(process.env.SERVE),()=>console.log('http://localhost:'+process.env.SERVE+'/admin'))

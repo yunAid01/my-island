@@ -4,12 +4,6 @@ const idOf=text=>{
  const word=text.trim(),match=(book,exact)=>Object.entries(book).find(([,name])=>exact?name===word:word.length>1&&name.startsWith(word))?.[0]
  return match(people,true)??match(worlds,true)??match(partWords,true)??match(worlds)??word
 }
-const cell={
- id:v=>shelf==='docs'||shelf==='history'||shelf==='old'?docName(v):'#'+v,doc:docName,at,resolved_at:at,day:v=>at(v).split(' ').slice(0,2).join(' '),bytes:size,world:v=>worlds[v]??v,account:v=>people[v]??v,
- kind:v=>shelf==='backups'?backupKinds[v]??v:logTone(v)[0],what:v=>({edit:'고침',reset:'처음으로',undo:'되돌림'}[v]??v),hung:v=>v?'예':'',home:v=>v?'예':'',seat:v=>v+1+'번',source:v=>v==='page'?'게임 화면':'서버'
-}
-const columnOrder=['id','doc','world','account','login','kind','what','source','message','detail','place','device','build','seat','hung','home','times','tries','docs','day','revision','bytes','at','resolved_at']
-const numeric=['revision','bytes','tries','times','docs','seat']
 async function openData(){
  const r=await ask('tables').catch(()=>null)
  $('dataNotice').hidden=!!r?.ok;$('tableBox').hidden=!r?.ok
@@ -29,10 +23,10 @@ async function readRows(){
  const r=await ask('rows',{table:shelf,find:idOf($('find').value),skip}).catch(()=>null)
  if(turn!==asked)return
  if(!r?.ok){$('tableCount').textContent=refusal(r?.status);return}
- const {rows,total}=await r.json(),columns=rows.length?columnOrder.filter(k=>rows.some(x=>x[k]!==null&&x[k]!==undefined&&x[k]!=='')):[]
+ const {rows,total}=await r.json(),columns=columnsOf(rows)
  const actions={docs:x=>x.id.startsWith('e/')||!x.id.includes('/mail-')?['열기',()=>openDoc(x.id)]:null,changes:x=>['되돌리기',()=>undo(x)],attempts:x=>['잠금 풀기',()=>unlock(x.account)],sessions:x=>['끊기',()=>kick(x.account)]}[shelf]
  $('table').replaceChildren(el('thead',{},el('tr',{},...columns.map(k=>el('th',{className:numeric.includes(k)?'num':''},columnWords[k]??k)),...actions?[el('th',{})]:[])),
-  el('tbody',{},...rows.map(x=>{const act=actions?.(x);return el('tr',{},...columns.map(k=>el('td',{className:['message','detail'].includes(k)?'long':numeric.includes(k)?'num':''},x[k]===null||x[k]===''?'':String((cell[k]??String)(x[k])))),...actions?[el('td',{className:'act'},act?el('button',{type:'button',className:'quiet',onclick:act[1]},act[0]):'')]:[])})))
+  el('tbody',{},...rows.map(x=>{const act=actions?.(x);return el('tr',{},...columns.map(k=>el('td',{className:['message','detail'].includes(k)?'long':numeric.includes(k)?'num':''},cellText(shelf,k,x[k]))),...actions?[el('td',{className:'act'},act?el('button',{type:'button',className:'quiet',onclick:act[1]},act[0]):'')]:[])})))
  $('tableCount').textContent=total?`${(skip+1).toLocaleString()}–${(skip+rows.length).toLocaleString()} / ${total.toLocaleString()}줄`:'찾은 게 없어요'
  $('prev').disabled=!skip;$('next').disabled=skip+rows.length>=total
 }
