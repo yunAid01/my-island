@@ -10,7 +10,7 @@ import {ground} from '../src/world/travel/journey.ts'
 import {depthAt} from '../src/world/land/basins.ts'
 import {homeLots} from '../src/world/talk/community.ts'
 import {route} from '../src/world/land/footpath.ts'
-import {fields} from '../src/world/farming/fields.ts'
+import {onFarm} from '../src/world/farming/fields.ts'
 
 test('the village has a separate dry site clear of the garage, nursery, farms and homes',()=>{
  for(let u=-9.5;u<=9.5;u+=.5)for(let v=-5.5;v<=5.5;v+=.5){
@@ -19,7 +19,7 @@ test('the village has a separate dry site clear of the garage, nursery, farms an
   assert.equal(depthAt('home',x,z),undefined)
   assert.ok(bottaReserved(x,z))
   for(const reserved of [garageReserved,nurseryReserved,tailorReserved,barbecueReserved,nearStage])assert.ok(!reserved(x,z))
-  assert.ok(fields.every(p=>Math.abs(p.x-x)>4||Math.abs(p.z-z)>4.3))
+  assert.ok(!onFarm(x,z))
   assert.ok(homeLots.every(([a,b])=>Math.abs(a-x)>3||Math.abs(b-z)>4))
  }
 })

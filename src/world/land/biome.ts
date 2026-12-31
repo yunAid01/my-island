@@ -1,9 +1,8 @@
 import {sown} from './chance.ts'
 import {spanFor} from './scale.ts'
-import {fields} from '../farming/fields.ts'
+import {formerFields,onFormerMeadow} from '../farming/fields.ts'
 import {habitatLimit} from '../nature/forage-save.js'
 import {nearOrchard} from '../farming/orchard.ts'
-import {nearMeadow} from '../farming/meadow.ts'
 import {historicalStage} from '../plaza/concert.ts'
 import {seededLots,settle} from '../talk/community.ts'
 import {ground} from '../travel/journey.ts'
@@ -55,8 +54,8 @@ export function habitat(id:Region,seed:number){
  const counts=[0,0,0,0,0,0]
  return result.filter(p=>{
   if(id==='home'&&(firstYards(p.x,p.z)||
-   fields.some(f=>Math.abs(p.x-f.x)<3.6&&Math.abs(p.z-f.z)<3.95)||
-   nearMeadow(p.x,p.z)||nearOrchard(p.x,p.z)||historicalStage(p.x,p.z)||
+   formerFields.some(f=>Math.abs(p.x-f.x)<3.6&&Math.abs(p.z-f.z)<3.95)||
+   onFormerMeadow(p.x,p.z)||nearOrchard(p.x,p.z)||historicalStage(p.x,p.z)||
    Math.abs(p.x+7.6)<3.5&&Math.abs(p.z-12.8)<2.8||
    lots.some(h=>Math.abs(p.x-h.x)<2.8&&Math.abs(p.z-h.z-2.88)<2.1)))return false
   if(p.index!==1&&p.index!==2&&!(id==='deep'&&p.index===5))return true

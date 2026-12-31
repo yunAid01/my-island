@@ -1,7 +1,7 @@
 import {worldIn} from '../../world/homestead/isle-frame.ts'
 import {canTill,findFree,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
 import {produceName,stage} from '../../world/land/settlement.ts'
-import type {Task} from '../../world/farming/meadow.ts'
+import {haveSeed,type Task} from '../../world/farming/meadow.ts'
 import {farmContact} from '../../world/farming/farm-motion.ts'
 import type {Host,WorkshopState} from './contracts.ts'
 import type {sowing} from './sowing.ts'
@@ -28,12 +28,12 @@ export function freePlotControls(input:ControlsInput){
    .sort((a,b)=>distance(here(a).x,here(a).z)-distance(here(b).x,here(b).z))[0]
  }
  // What the bed underfoot is waiting for is one press away. Widening and giving
- // the lawn back stay on the page, also reached by shovel.
+ // the lawn back are on its page, reached from the tools.
  function chore(p:NonNullable<ReturnType<typeof closeFree>>){
   const n=stage(p,farmTime()),use=(label:string,type:Task)=>({label,run:()=>careFree(type,p)})
   if(n===3)return use(produceName(p.crop)+' 수확','harvest')
   if(n===0&&s.can)return use('내 밭 물 주기','water')
-  if(n<0)return ask('own',crop=>{choose(crop);careFree('plant',p)},()=>openFree(p))
+  if(n<0)return ask('own',crop=>{choose(crop);careFree('plant',p)})
   return {label:'내 밭 돌보기',run:()=>openFree(p)}
  }
  function openFree(spot:Point){select({x:spot.x,z:spot.z});show(freePage)}
@@ -63,6 +63,7 @@ export function freePlotControls(input:ControlsInput){
    if(working()||freeLocked()||!ctx.freeVisible()||region!==ctx.region()||variant!==ctx.variant()||seat!==ctx.active())return
    const previous=structuredClone(s.freePlots)
    const oldCrop=before?.crop
+   if(type==='plant'&&!haveSeed(s,crop)){ctx.notice('씨앗을 살 마일이 모자라.');return}
    if(!tendFree(s,region,variant,spot,type,crop,farmTime()+(type==='water'?farmContact*1000:0),freeObstacle)){
     ctx.notice('밭의 상태를 확인하고 다시 해 주세요.');return
    }
