@@ -6,6 +6,7 @@ import {homeHeight} from '../homes/home.ts'
 import {ground} from '../travel/journey.ts'
 import {waterparkReserved} from '../waterpark/waterpark.ts'
 import {jettyFloor} from './moorings.ts'
+import {underBridge} from '../homestead/lighthouse.ts'
 
 // Where a small boat floats round 꾸익섬: enough water under the keel, no bridge
 // or pier overhead, and clear of everything that stands in the harbours.
@@ -18,13 +19,14 @@ const boxes:readonly Box[]=[
  // The front pier with its stage, the row of travel ships and the tall ship.
  [-7,7,88,144],[berths[0]!.x-3.4,berths.at(-1)!.x+3.4,117,berths[0]!.z+5.2],[moon.x-2.2,moon.x+2.2,117,147],[tallShip.x-12,tallShip.x+12,tallShip.z-4.6,tallShip.z+4.6],
  // The high pier of 언덕항구, its light, and the liner that waits beside it.
- [-56,-49.5,-164.5,-90],[-107,-49,-164.5,-156],[-101,-65,-157.6,-148.4],
- // The old lighthouse bridge stands on low arches.
- [55,91,-165,-159]
+ [-56,-49.5,-164.5,-90],[-107,-49,-164.5,-156],[-101,-65,-157.6,-148.4]
 ]
 const known=new Map<number,boolean>()
 function firm(x:number,z:number){
- if(homeHeight(x/span,z/span)*rise>keel||ground('home',0,x,z)!==null||quaySolid(x,z)||waterparkReserved(x,z))return true
+ if(homeHeight(x/span,z/span)*rise>keel)return true
+ // The bridges to the lighthouse stand on arches high enough for every boat.
+ const arch=underBridge(x,z);if(arch!==undefined)return !arch
+ if(ground('home',0,x,z)!==null||quaySolid(x,z)||waterparkReserved(x,z))return true
  return boxes.some(([l,r,b,f])=>x>l&&x<r&&z>b&&z<f)
 }
 export function seaBlocked(x:number,z:number){

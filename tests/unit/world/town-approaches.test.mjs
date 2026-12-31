@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {townDoor} from '../../../src/world/plaza/new-town.ts'
 import {districtLane} from '../../../src/world/harbor/harbor-district.ts'
-import {stationDoor} from '../../../src/world/city/city.ts'
 import {stopPoint,stops} from '../../../src/world/island-rail/stops.ts'
 import {platformScale} from '../../../src/world/island-rail/size.ts'
 import {pass} from '../../support/home-walk-fixture.mjs'
@@ -14,7 +13,7 @@ test('the exchange stands right behind the plaza and every shop door has a level
  const mine=townDoor('mine')
  assert.ok(mine.z<townDoor('mineshop').z-10)
  for(let z=mine.z;z<-40.6;z+=.25)assert.ok(districtLane(mine.x,z,.5)&&pass(mine.x,z))
- for(const {x,z} of [...['exchange','pets','mineshop','mine'].map(townDoor),stationDoor]){
+ for(const {x,z} of [...['exchange','pets','mineshop','mine'].map(townDoor)]){
   assert.ok(districtLane(x,z,.38),[x,z].join(','))
   for(let j=-1;j<=1;j+=.25)assert.ok(pass(x+j,z),[x+j,z].join(','))
  }

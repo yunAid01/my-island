@@ -75,7 +75,7 @@ try{
   await page.waitForTimeout(500);await page.evaluate(()=>{window.step(25);window.shoot()});await shot('echo')
   await inside('#bottaVisit',['h2','p','.picks button','.turns button','.clapper button'])
   const echo=await words('#bottaVisit');await page.click('#bottaVisit .turns button:first-child')
-  assert.match(await words('#bottaVisit'),/아령/);await page.keyboard.press('ArrowRight');assert.equal(await words('#bottaVisit'),echo)
+  assert.match(await words('#bottaVisit'),/아령/);await page.keyboard.press('ArrowRight');await page.keyboard.press('Space');assert.equal(await words('#bottaVisit'),echo)
   // From the last line there is always another story and new questions.
   const heard=new Set([echo]),asked=new Set()
   for(let i=0;i<14;i++){
@@ -98,8 +98,8 @@ try{
    assert.match(label,count>2?/외 둘 대화 살짝 엿듣기/:/ · .* 대화 살짝 엿듣기/)
    await page.evaluate(()=>{window.act();window.step(20);window.shoot()});await page.waitForTimeout(1600);await page.evaluate(()=>{window.step(8);window.shoot()});await shot(name)
    await inside('#earTalk',['#earName','p','.pages button'])
-   await page.keyboard.press('ArrowRight');assert.match(await page.innerText('#earTalk .turn'),/^2 \//)
-   await page.keyboard.press('ArrowLeft');assert.match(await page.innerText('#earTalk .turn'),/^1 \//)
+   await page.keyboard.press('Space');await page.keyboard.press('Space');assert.match(await page.innerText('#earTalk .turn'),/^2 \//)
+   await page.focus('#earTalk .back');await page.keyboard.press('Space');assert.match(await page.innerText('#earTalk .turn'),/^1 \//)
    await page.click('#earTalk .away');assert.equal(await page.evaluate(()=>window.isOpen()),false)
    assert.doesNotMatch(await page.evaluate(([s,x,z])=>window.at(s+.5,x,z),[s,g.x+.3,g.z+2.4]),/엿듣기/)
   }

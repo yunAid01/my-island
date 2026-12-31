@@ -2,6 +2,7 @@ import { restoreTransport,encodeTransport } from '../../world/vehicles/local-tra
 import { islandStorage } from '../online/island-storage.ts'
 import { clearTownGround } from '../../world/plaza/new-town.ts'
 import { yardBook } from '../homes/yard-book.ts'
+import { moveOffFarm } from '../../world/farming/farm-move.ts'
 import { settlement } from '../../world/land/settlement.ts'
 import { retireAnnex } from '../../world/homes/annex.ts'
 import type { Host } from './contracts.ts'
@@ -15,7 +16,7 @@ export function workshopSave(ctx:Host,key:string){
   savedRaw=raw;book.restore(raw)
   const home=settlement(raw);restoreTransport(home,raw,ctx.localTransport===true);return home
  }
- const s=ctx.profile?.state.home??load();clearTownGround(s);retireAnnex(s)
+ const s=ctx.profile?.state.home??load();clearTownGround(s);moveOffFarm(s);retireAnnex(s)
  function save(){
   if(ctx.profile){temporary=!ctx.profile.change();return !temporary}
   try{const raw=encodeTransport(s,book.encode(s));islandStorage.setItem(key,raw);savedRaw=raw;temporary=false}

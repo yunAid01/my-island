@@ -16,7 +16,8 @@ test('a longer middle island, and four homes with twice their old room',()=>{
   const i=capeGap(x,z)>-3?1+(x>0?1:0)+(z<0?2:0):0
   area[i]+=4
  }
- assert.ok(Math.abs(area[0]/before[0]-1.9)<.03,area.join(','))
+ // The sports ground and the bridges and rock of the lighthouse are part of it.
+ assert.ok(Math.abs(area[0]/before[0]-2.155)<.03,area.join(','))
  for(let i=1;i<5;i++)assert.ok(Math.abs(area[i]/before[i]-2.67)<.15,area.join(','))
 })
 
@@ -34,7 +35,7 @@ test('west and east meadows cross the former coastline inside the extended loop'
   assert.ok(freeGround(...line.at(-1)),line.at(-1).join(','))
  }
  // Keep a channel around the jetty, the lighthouse, and between the four homes.
- for(const [x,z] of [[68.6,112],[78,-99],[0,149],[-127,12],[144,11],[-110,-87],[113,112]])
+ for(const [x,z] of [[68.6,112],[140,-160],[0,149],[-127,12],[144,11],[-110,-87],[113,112]])
   assert.equal(walkingGround('home',0,x,z),null,[x,z].join(','))
 })
 

@@ -69,7 +69,7 @@ export function commandBar(give:(command:PetCommand)=>void,pitch:(toy:Toy)=>void
  fold()
  row.append(sic,...throws,title)
  bar.append(list,row)
- document.querySelector('#game .fieldActions')!.before(bar)
+ document.getElementById('orderRow')!.prepend(bar)
  return (shown:boolean,current?:PetCommand|Toy,friend?:string)=>{
   if(sic.hidden!==!friend)sic.hidden=!friend
   if(friend&&whom.textContent!==friend){whom.textContent=friend;sic.setAttribute('aria-label',friend+'에게 눈 던지기')}

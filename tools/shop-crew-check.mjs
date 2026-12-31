@@ -52,7 +52,7 @@ async function visit(width,height){
  const miles=()=>page.evaluate(()=>window.review.home().miles)
  for(const [key,door,selector,name] of visits){
   await page.evaluate(({x,z})=>window.review.place(x,z),door)
-  await use(key==='garage'?'탈것 구매점':interiors[key].name);await page.keyboard.press('Space');await page.waitForSelector('#game.shop-open[data-shop='+key+']')
+  await use(key==='garage'?'탈것 판매장':interiors[key].name);await page.keyboard.press('Space');await page.waitForSelector('#game.shop-open[data-shop='+key+']')
   await page.waitForTimeout(500)
   await page.screenshot({path:'.local-only/inside-'+key+'-'+width+'.png'})
   assert.equal(await page.locator('dialog[open]').count(),0,'you look round before any menu opens')

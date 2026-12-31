@@ -1,9 +1,8 @@
-import {mileageShopApron} from '../shops/mileage-shop.ts'
 import type {Settlement} from '../land/settlement.ts'
 import {districtLane,exchangeSite,petSite,hammerShopSite,mineSite,mineShopSite} from '../harbor/harbor-district.ts'
 import {squareBlocked,squareReserved} from '../farming/produce-market.ts'
 import {clerkBlocked} from '../residents/family/clerks.ts'
-import {clubBlocked,clubReserved} from '../residents/club/homes.ts'
+import {clubBlocked,clubReserved,clubTaken} from '../residents/club/homes.ts'
 import {flowerShopBlocked,flowerShopReserved} from '../shops/flower-shop.ts'
 import {stationReserved,westStationLayout} from '../city/city.ts'
 import {hillHamletMode,hillHamletConflicts} from '../residents/club/hill-hamlet.ts'
@@ -20,6 +19,7 @@ import {toWorld} from '../homestead/isle-frame.ts'
 import {storeBlocked} from './high-street.ts'
 import {tailorReserved} from '../shops/tailor-shop.ts'
 import {bottaReserved} from '../residents/botta/botta-village.ts'
+import {garageReserved} from '../vehicles/village-garage.ts'
 import {officeBlocked,officeReserved} from '../build/office.ts'
 
 // The exchange stands behind the plaza. The mine and tool shop stand below the falls.
@@ -44,11 +44,13 @@ export const townKeys=Object.keys(town) as TownKey[]
 export const isTown=(key:string):key is TownKey=>Object.hasOwn(town,key)
 export const townDoor=(key:TownKey)=>{const s=town[key];return {x:s.x,z:s.z+s.d+1.05}}
 export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||capeHallsBlocked(x,z)||squareBlocked(x,z)||flowerShopBlocked(x,z)||clerkBlocked(x,z)||clubBlocked(x,z)||bathBlocked(x,z)||officeBlocked(x,z)||townKeys.some(k=>{const s=town[k];return Math.abs(x-s.x)<s.w&&Math.abs(z-s.z)<s.d})
-export function townReserved(x:number,z:number,margin=0){
- return quayReserved(x,z,margin)||capeHallsReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||officeReserved(x,z,margin)||bathReserved(x,z,margin)||townKeys.some(k=>{
+export const townReserved=(x:number,z:number,margin=0)=>clubReserved(x,z,margin)||townTaken(x,z,margin)
+/** Ground no player may dig or furnish. */
+export function townTaken(x:number,z:number,margin=0){
+ return quayReserved(x,z,margin)||capeHallsReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubTaken(x,z,margin)||officeReserved(x,z,margin)||bathReserved(x,z,margin)||townKeys.some(k=>{
   const s=town[k],front=z-s.z
-  // Leave the existing forage patch beside the mine's narrow approach intact.
-  const width=k==='mine'&&front>s.d+.55+margin?2.2:s.w+.5
+  // Leave the forage patches beside the approaches of the mine and the hammer shop intact.
+  const width=k==='mine'&&front>s.d+.55+margin?2.2:k==='hammers'&&front>s.d+.3+margin?1.2:s.w+.5
   return Math.abs(x-s.x)<width+margin&&front>-s.d-.55-margin&&front<s.d+2.4+margin
  })
 }
@@ -58,19 +60,19 @@ export function nearTown(x:number,z:number){
 // Anything a player had placed or planted here before goes back to its owner:
 // ornaments into the bag, a planted bed as the seed that went into it.
 // So does whatever stood where the railway, a new home or a moved shop is now.
-const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||stationReserved(x,z)||storeBlocked(x,z,.9)||mileageShopApron(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)
+const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||stationReserved(x,z)||storeBlocked(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)||garageReserved(x,z,.9)
 // The straits round the four homes run where there used to be land.
 const sunk=(x:number,z:number)=>{const y=walkingGround('home',0,x,z);return y===null||y<-.4}
 export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){
  // A stale/missed rollout preflight cannot turn a placed crop into a seed.
  if(westStationLayout()){const c=westStationConflicts(s);if(c.decor.length||c.plots.length)return 0}
- if(hillHamletMode()&&!hillHamletConflicts(s).ok)return 0
+ if(hillHamletMode()===4&&!hillHamletConflicts(s).ok)return 0
  let moved=0
- const gone=(saved:{x:number,z:number})=>{const p=toWorld(saved.x,saved.z);return townReserved(p.x,p.z,1.2)||newLane(p.x,p.z)||sunk(p.x,p.z)}
+ const gone=(saved:{x:number,z:number})=>{const p=toWorld(saved.x,saved.z);return townTaken(p.x,p.z,1.2)||newLane(p.x,p.z)||sunk(p.x,p.z)}
  s.decor?.forEach((item,i)=>{
   if(item.length!==4)return
   const {x,z}=toWorld(item[1],item[2])
-  if(townReserved(x,z,.9)||newLane(x,z)||!freeGround(x,z)){s.decor![i]=[item[0]];moved++}
+  if(townTaken(x,z,.9)||newLane(x,z)||!freeGround(x,z)){s.decor![i]=[item[0]];moved++}
  })
  if(s.freePlots?.some(p=>p.region==='home'&&gone(p))){
   s.freePlots=s.freePlots.filter(p=>{

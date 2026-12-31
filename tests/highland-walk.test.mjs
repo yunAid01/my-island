@@ -2,13 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ground} from '../src/world/travel/journey.ts'
 import {highlandBlocked,highlandLanes,highlandLevel,stairs} from '../src/world/homestead/highland.ts'
-import {crossing} from '../src/world/homestead/lighthouse.ts'
-import {nearStation,stationBlocked,stationDoor} from '../src/world/city/city.ts'
+import {onHarbourWalk} from '../src/world/homestead/harbour-walks.ts'
+import {crossings,rest,spot,tower} from '../src/world/homestead/lighthouse.ts'
+import {setWestStationLayout,stationBlocked,stationDoor} from '../src/world/city/city.ts'
 import {townBlocked} from '../src/world/plaza/new-town.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 
-test('one can stroll from the road up the stairs, past the terminal and over the sea bridge',()=>{
- const way=[[stairs.x,-40.6],[stairs.x,stairs.top],...highlandLanes.slice(1).flat(),[crossing.to+1,crossing.z]]
+test('one can stroll from the road up the stairs, past the courts and over the sea bridge',t=>{
+ setWestStationLayout(true);t.after(()=>setWestStationLayout(false))
+ const out=crossings.map(b=>spot(b,b.long+1)),round=[[-.76,2.1],[-.1,2.1],[.64,2.1],[1.4,2.1],[2.14,2.1]].map(([a,r])=>[rest.x+r*Math.sin(a),rest.z+r*Math.cos(a)])
+ const way=[[stairs.x,-40.6],[stairs.x,stairs.top],...highlandLanes.slice(1).flat(),[crossings[0].x,crossings[0].z],[out[0].x,out[0].z],...round,[crossings[1].x,crossings[1].z],[out[1].x,out[1].z]]
  let last=0
  way.slice(1).forEach(([u,v],i)=>{
   const [a,b]=way[i],n=Math.max(1,Math.ceil(Math.hypot(u-a,v-b)/.12))
@@ -21,8 +24,8 @@ test('one can stroll from the road up the stairs, past the terminal and over the
  })
  assert.equal(last,highlandLevel)
  assertHomeRoute({x:stairs.x,z:stairs.bottom+1},stationDoor,'hill station')
- assertHomeRoute(stationDoor,{x:crossing.to+1,z:crossing.z},'lighthouse bridge')
- assert.ok(highlandLanes.slice(1).flat().some(([x,z])=>nearStation(x,z)&&Math.hypot(x-stationDoor.x,z-stationDoor.z)<3))
+ assertHomeRoute(stationDoor,out[1],'lighthouse bridge')
+ assert.ok(onHarbourWalk(stationDoor.x,stationDoor.z,3),'the bricks reach the door of the harbour')
 })
 
 test('the waterfall and boulders block their visible footprint, not the adjoining meadow',()=>{

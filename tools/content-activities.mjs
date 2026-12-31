@@ -46,7 +46,7 @@ export async function checkactivities(page,out,errors){
   await closet.getByRole('button',{name:'닫기',exact:true}).click();console.log('PASS actual existing own wardrobe preview and change persisted, no additional charge')
   assert.deepEqual(errors,[]);await page.close()
  }else if(process.argv.includes('--transport')){
-  await page.evaluate(()=>window.reviewContent.garageDoor());await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('탈것 구매점 들어가기'),undefined,{timeout:30000});await page.click('#use')
+  await page.evaluate(()=>window.reviewContent.garageDoor());await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('탈것 판매장 들어가기'),undefined,{timeout:30000});await page.click('#use')
   await page.waitForFunction(()=>document.getElementById('game').dataset.shop==='garage',undefined,{timeout:30000})
   await page.evaluate(()=>window.reviewContent.insideAt(-6.6,3.0));await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('고글'),undefined,{timeout:30000});await page.click('#use')
   await page.locator('#garage [data-art]').click();const showcase=page.locator('#nativeArtShowcase');await showcase.waitFor({timeout:30000});await showcase.getByLabel('전시 모델').selectOption('road-bike')

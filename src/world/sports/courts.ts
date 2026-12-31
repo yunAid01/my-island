@@ -6,9 +6,9 @@ export type Court={id:Sport,name:string,x:number,z:number,w:number,d:number,turn
 const south=-Math.PI/2
 
 export const courts:Readonly<Record<Sport,Court>>={
- tennis:{id:'tennis',name:'테니스장',x:26.2,z:-116.4,w:10,d:7.8,turn:south,gate:1,gateX:-5.2},
- hoops:{id:'hoops',name:'농구장',x:43,z:-116.4,w:10,d:7.8,turn:south,gate:1,gateX:-4.6},
- futsal:{id:'futsal',name:'풋살장',x:41.6,z:-96.7,w:9.2,d:5.9,turn:0,gate:-1,gateX:0}
+ tennis:{id:'tennis',name:'테니스장',x:102,z:-118,w:10,d:7.8,turn:south,gate:1,gateX:-5.2},
+ hoops:{id:'hoops',name:'농구장',x:122.4,z:-118,w:10,d:7.8,turn:south,gate:1,gateX:-4.6},
+ futsal:{id:'futsal',name:'풋살장',x:112,z:-93.9,w:11,d:7,turn:0,gate:-1,gateX:0}
 }
 export const sports=['tennis','hoops','futsal'] as const satisfies readonly Sport[]
 /** Court metres to the map and back; directions turn the same way. */
@@ -22,7 +22,7 @@ export const courtRoad={z:-104.5,half:1.3} as const
 // Lines and frames, in court metres from the middle.
 export const tennis={long:7.9,wide:3.9,box:4.2,single:3.05,net:.7,post:4.25} as const
 export const hoops={long:8.9,wide:6.2,rim:7.8,high:2.75,ring:.3,board:8.17,pole:9.35,arc:4.9} as const
-export const futsal={long:8.25,wide:5.2,goal:1.5,high:1.55,depth:.62} as const
+export const futsal={long:10,wide:6.2,goal:1.5,high:1.55,depth:.62} as const
 /** The keeper of the score sits up here, the players' bench beside it. */
 export const courtBench={u:-3.4,half:.95} as const
 const benchLine=(c:Court)=>-c.gate*(c.d-.5)
@@ -35,7 +35,7 @@ export function courtAt(x:number,z:number,grow=0):Court|undefined{
 }
 // Fence, net, poles, goals and benches; the gate and the whole floor stay open.
 export function courtBlocked(x:number,z:number){
- if(x<18||x>51.2||z<-127||z>-90.2)return false
+ if(x<93.5||x>131||z<-128.6||z>-86.4)return false
  const c=courtAt(x,z,.2)
  if(!c)return false
  const {u,v}=local(c,{x,z}),rim=Math.min(c.d-Math.abs(v),c.w-Math.abs(u))-fenceInset
@@ -46,6 +46,6 @@ export function courtBlocked(x:number,z:number){
  return Math.abs(u)>futsal.long-.1&&Math.abs(v)<futsal.goal+.22
 }
 /** Ground kept free of ornaments, beds and trees: the courts and their aprons. */
-export const courtReserved=(x:number,z:number,margin=0)=>x>17-margin&&x<52+margin&&z>-127-margin&&z<-89+margin&&
+export const courtReserved=(x:number,z:number,margin=0)=>x>93-margin&&x<131.5+margin&&z>-129-margin&&z<-86+margin&&
  list.some(c=>inside(c,x,z,.3+margin)||
   Math.abs(x-c.x-c.gateX)<gateHalf+margin&&(z-c.z)*c.gate>0&&Math.abs(z-c.z)<Math.abs(courtRoad.z-c.z)+margin)

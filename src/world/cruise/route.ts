@@ -1,5 +1,5 @@
 // Where the two round-the-island ships sail, in world metres. They go outside
-// the home islets, whose bridges are too low to pass under. Yaw is measured
+// the home islets and the lighthouse, whose bridges are too low to pass under. Yaw is measured
 // like every model that looks along +z: 0 is south, a quarter turn is east.
 export type Berth={x:number,z:number,yaw:number}
 export type Point=readonly [x:number,z:number]
@@ -14,7 +14,7 @@ export const frontBerth:Berth={x:-1,z:147.6,yaw:west}
 type Leg={points:readonly Point[],from:Berth,to:Berth,cruise:number,ease:number,swing:readonly [out:number,home:number]}
 // Down the west side to the front harbour, then up the east side home.
 const down:readonly Point[]=[[hillBerth.x,hillBerth.z],[-104,-168],[-140,-179],[-190,-186],[-250,-176],[-295,-135],[-306,-80],[-296,0],[-303,80],[-307,140],[-300,190],[-262,226],[-205,240],[-150,244],[-80,243],[-10,241],[28,232],[43,208],[43,184],[36,163],[19,150.5],[frontBerth.x,frontBerth.z]]
-const up:readonly Point[]=[[frontBerth.x,frontBerth.z],[18,150],[36,163],[46,186],[62,214],[100,234],[165,240],[235,226],[288,186],[307,130],[306,70],[302,0],[308,-70],[308,-125],[278,-175],[215,-207],[150,-226],[80,-232],[10,-234],[-46,-226],[-74,-205],[-83,-184],[hillBerth.x,hillBerth.z]]
+const up:readonly Point[]=[[frontBerth.x,frontBerth.z],[18,150],[36,163],[46,186],[62,214],[100,234],[165,240],[235,226],[288,186],[307,130],[306,70],[302,0],[308,-70],[306,-130],[288,-188],[244,-234],[175,-257],[95,-254],[10,-240],[-46,-226],[-74,-205],[-83,-184],[hillBerth.x,hillBerth.z]]
 export const legs:readonly [Leg,Leg]=[
  {points:down,from:hillBerth,to:frontBerth,cruise:7.8,ease:.62,swing:[30,34]},
  {points:up,from:frontBerth,to:hillBerth,cruise:12.6,ease:1,swing:[46,58]}

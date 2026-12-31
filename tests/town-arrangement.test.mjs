@@ -8,7 +8,7 @@ import {inPlaza} from '../src/world/plaza/plaza.ts'
 import {campfireBlocked} from '../src/world/homestead/campfire.ts'
 import {ground} from '../src/world/travel/journey.ts'
 import {nearStage,stageBlocked} from '../src/world/plaza/concert.ts'
-import {nearMeadow} from '../src/world/farming/meadow.ts'
+import {onFarm} from '../src/world/farming/fields.ts'
 import {nearOrchard} from '../src/world/farming/orchard.ts'
 import {route} from '../src/world/land/footpath.ts'
 import {freeGround} from '../src/world/plaza/village-decor.ts'
@@ -20,7 +20,7 @@ test('the shops stand in one row along the shopping street, and the market lane 
  for(const s of sites)assert.ok(!inPlaza(s.x,s.z)&&[-6,-4,-2,0,2,4,6].some(dx=>homePath(s.x+dx,s.z+3.6)))
  assert.ok(sites.every((s,i)=>sites.every((q,j)=>i===j||Math.abs(s.x-q.x)>=5.8)))
  assert.ok(sites.every(s=>Math.abs(s.z-shops[0].z)<.4))
- const pass=(x,z)=>ground('home',0,x,z)===0&&!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!campfireBlocked(x,z)&&!nearMeadow(x,z)&&!nearOrchard(x,z)
+ const pass=(x,z)=>ground('home',0,x,z)===0&&!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!campfireBlocked(x,z)&&!onFarm(x,z)&&!nearOrchard(x,z)
  for(let x=marketLane.left+.5;x<=marketLane.right-.5;x+=.5){
   assert.ok(pass(x,marketLane.z),`street ${x}`)
   assert.ok(!freeGround(Math.round(x),Math.round(marketLane.z)))
@@ -45,7 +45,7 @@ test('the tackle shop stands on level dry land clear of the market and opens ont
  const {homeReserved}=await import('../src/world/nature/forage.ts')
  for(let x=s.x-2;x<=s.x+2;x++)for(let z=s.z-2;z<=s.z+2;z++){
   assert.ok(Math.abs(ground('home',0,x,z))<.03)
-  assert.ok(!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!nearOrchard(x,z)&&!nearMeadow(x,z))
+  assert.ok(!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!nearOrchard(x,z)&&!onFarm(x,z))
   assert.ok(!freeGround(Math.round(x),Math.round(z))&&homeReserved(x,z))
  }
  for(let x=marketLane.left;x<=marketLane.right;x++)assert.ok(!fishingStoreReserved(x,marketLane.z))

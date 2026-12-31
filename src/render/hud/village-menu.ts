@@ -11,7 +11,7 @@ export type MenuState={
 const arrows={up:'위로',left:'왼쪽으로',right:'오른쪽으로',down:'아래로'}
 export function villageMenu(run:(action:string,value?:number)=>void){
  const panel=document.createElement('dialog')
- panel.id='villageEditor'
+ panel.id='villageEditor';panel.dataset.keys='방향키 옮기기|R 돌리기|Esc 닫기'
  panel.setAttribute('aria-labelledby','villageTitle')
  panel.innerHTML='<style>'+css+'</style><div class="vTop">'+
   '<div class="vTitle"><strong id="villageTitle">섬 꾸미기</strong><span class="vBudget"></span></div>'+

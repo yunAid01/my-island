@@ -47,7 +47,7 @@ import { applyAvatar,avatarChoices } from './render/people/player-avatar.ts'
 import { haircuts } from './render/people/hair-cut.ts'
 import { lookOf } from './world/wardrobe/hair.ts';import { presentHunt } from './app/present-hunt.ts';import { askPresents } from './app/present-post.ts'
 import { garageBlocked } from './world/vehicles/village-garage.ts'
-import { townBlocked } from './world/plaza/new-town.ts';import {heldHammer} from './world/monsters/hammer-kinds.ts';import { busBlocked } from './world/island-bus/stand.ts'
+import { townBlocked } from './world/plaza/new-town.ts';import {heldHammer} from './world/monsters/hammer-kinds.ts';import { busBlocked } from './world/island-bus/lines/stops.ts'
 import { petSkills } from './render/pets/pet-skills.ts'
 import { advanceSnack,type Snack } from './world/plaza/snack.ts'
 import { tastingFocus } from './render/plaza/snack-motion.ts'
@@ -455,7 +455,7 @@ const scratchA=new T.Vector3()
 const frameCamera=islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,school,fir});const photos=laterRoom(()=>import('./app/photos/index.ts').then(m=>m.islandPhotos({token,scope:worldId+'/'+mailRole(),seat:mailRole,names:worldNames,notice,scene,renderer,drawWorld,view:el('view'),hud:el('game'),player:()=>players[active].root,place:()=>({id:tour.trip.where(),seed:tour.trip.seed()}),ground:photoGround,free:outdoors,reset,pose:fun.toggle,wave:greet,room:room.room,ownRoom:()=>room.inside()&&room.visitor()===undefined&&!room.editing(),frameWall:room.photoWall})),notice)
 function photoGround(x:number,z:number){return scenery(x,z)||tour.trip.where()==='home'&&waterparkSwimming(x,z)?null:walkingGround(tour.trip.where(),tour.trip.seed(),x,z)}
 function outdoors():boolean{return !tour.trip.busy()&&!tour.visible()&&!city.open()&&!fair.open()&&!riding()&&!gearShop.inside()&&!room.inside()&&!residents.cottage.inside()&&!abroad.away()&&!firPortrait&&!localMap.opened()&&!studio.open()&&!studio.yard.open()&&!studio.decor.open()&&!studio.working()&&!angler.busy()&&!rides.open()&&!walks.busy()&&!document.querySelector('dialog[open]')}
-const residentsBtn=el('residents'),leapBtn=el('leap'),tipsEl=el('tips'),gameEl=el('game'),noteEl=el('note')
+const residentsBtn=el('residents'),leapBtn=el('leap'),gameEl=el('game'),noteEl=el('note')
 const portraitBodies=players.map(a=>a.root.getObjectByName('portrait-body')!)
 let slowDraw=false
 const drawTravelFrame=travelFrame({renderer,role,players,city,fair,live,choices,hairs,tailor,companions,school,roster,convoy,tables,angler,chat,movement,farAway:abroad.away,farRide:abroad.frame})
@@ -575,10 +575,6 @@ function drawFrame(){
  angler.building.visible=!sailing&&!tour.visible()
  milkyWay(tour.moonVisible(),t)
  leapBtn.hidden=sailing||id!=='moon'
- if(tipsEl.dataset.region!==id){
-  tipsEl.dataset.region=id
-  tipsEl.textContent=id==='moon'?'WASD · 이동　 Space 말 걸기 · 저중력 점프　 F 도구　 Q 캐릭터 전환':'방향키 이동　Space 말 걸기 · 들어가기　F 도구 쓰기　G 도구 바꾸기　M 지도　J 퀘스트　C 채팅　드래그 시점 · R 초기화'
- }
  teams.forEach((team,i)=>team.pets.forEach(pet=>pet.root.visible=players[i]!.root.visible&&!sailing&&!tour.visible()))
  if(sailing||tour.visible()){extraFollowers.clear();chat.draw();angler.peer(me)}
  if(sailing){clubRun.clear();

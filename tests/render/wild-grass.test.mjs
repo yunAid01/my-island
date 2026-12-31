@@ -5,9 +5,8 @@ import {breeze} from '../../src/render/sky/breeze.ts'
 import {farmSite} from '../../src/render/farming/farm-site.ts'
 import {daylight} from '../../src/render/sky/daylight.ts'
 import {nearStage} from '../../src/world/plaza/concert.ts'
-import {nearMeadow} from '../../src/world/farming/meadow.ts'
 import {nearOrchard} from '../../src/world/farming/orchard.ts'
-import {fields} from '../../src/world/farming/fields.ts'
+import {onFarm} from '../../src/world/farming/fields.ts'
 import {span} from '../../src/world/harbor/harbor.ts'
 import {gardenLane} from '../../src/world/talk/community.ts'
 import {height} from '../../src/world/land/terrain.ts'
@@ -126,8 +125,7 @@ test('even the outermost leaves stay on turf clear of fields, paths, pool and co
     for(const drift of [0,1.35]){
      const sway=drift*mesh.geometry.attributes.flex.getX(j)
      const x=point.x*span+.22*sway,z=point.z*span+.094*sway
-     assert.ok(!nearStage(x,z)&&!nearMeadow(x,z)&&!nearOrchard(x,z))
-     assert.ok(!fields.some(f=>Math.abs(f.x-x)<3.6&&Math.abs(f.z-z)<3.95))
+     assert.ok(!nearStage(x,z)&&!onFarm(x,z)&&!nearOrchard(x,z))
      if(Math.abs(x)<28&&Math.abs(z)<26)assert.ok(!lanes.some(hit=>hit(x,z)))
      if(Math.abs(x)<2*span&&z< -7.9*span)assert.ok(poolRadius(x/span,z/span)>1)
     }

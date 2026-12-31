@@ -1,3 +1,4 @@
+import {hillYardFence} from './yard-fence.ts'
 import {rolled} from '../../world/land/chance.ts'
 import {railStairs} from './rail-stairs.ts'
 import {railStair,stairPoint} from '../../world/homestead/rail-stairs.ts'
@@ -62,9 +63,9 @@ export function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean
 export function openHill(home:T.Object3D,preview?:HillPreview,tide={value:0}){
  const root=group(home as T.Group),k=joiner(941),slabs=joiner(947);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
  const sample=terrainMesh(false)
- railStairs(k);hillFlight(k,root);harbourWalks(slabs);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);browGuards(k,sample);slopeRoad(k,slabs,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k,root,tide)
+ railStairs(k);hillFlight(k,root);harbourWalks(slabs);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);browGuards(k,sample);slopeRoad(k,slabs,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);hillYardFence(k,highlandLevel);shoreDescent(k,root,tide)
  const spots:[number,number,number][]=[]
- for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[54.8,-88],[54.8,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
+ for(const [x,z] of [[25.4,-65.8],[20.4,-78],[24.4,-92],[36,-102.5],[56,-102.5],[76.2,-114.5],[76.2,-128.4]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)
  root.add(k.bake('hill-stone'),finishBake(slabs,'hill-lane-stone','stone',1.15));greenery(root,preview?.reserved,sample)
 }

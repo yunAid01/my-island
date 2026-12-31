@@ -180,7 +180,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
   if(layer)return
   reset()
   const view=document.createElement('section')
-  layer=view;view.tabIndex=-1;view.className='cottageView'
+  layer=view;view.tabIndex=-1;view.dataset.arrows='own';view.className='cottageView'
   view.innerHTML='<style>'+style+'</style><div><section><h2 id="cottageTitle"></h2><strong></strong></section><button class="leaveHouse">집 나가기</button></div>'+
    '<div><div class="stick"><i></i></div><span class="hint">걸어가거나 별을 눌러 봐</span><button class="useSpot" hidden></button></div>'
   view.querySelector('h2')!.textContent=name+'의 집'

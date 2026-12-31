@@ -14,7 +14,8 @@ const hamlet=(side:number)=>[...promenade(side),...spots([[-18.6,64],[-21.7,66.3
 const harborGreen=spots([[0,74],[-.1,85],[3.4,88],[6.4,93.7],[8.6,93.65],[11.8,93.65],[14.2,93],[19,91.35],[28,87.8],[34.4,85.1],[36.6,92],[39,100]])
 export const porches:readonly Spot[]=homeLots.map(([x,z],i)=>i<3?{x,z:z+4.33}:friendPorch(i===3?'hyoseon':'hyerin'))
 export const waysHome:readonly (readonly Spot[])[]=[
- [...hamlet(-1.1),...spots([[-25.8,85.4],[-22,88]])],
+ // Over the crossing, behind the two houses on the terraces and round the head of the cove.
+ [...hamlet(-1.1).slice(0,-1),...spots([[-31,72.6],[-35,67.6],[-44,67.6],[-50,71],[-57,74],[-64,78],[-64.6,84.7]])],
  [...hamlet(.1),...spots([[-26.2,85.2],[-30.2,83.6]])],
  [...hamlet(1.3),...spots([[-26.4,85.6],[-30.6,84.6],[-35,81.6],[-38.6,77.4]])],
  [...promenade(.7),...harborGreen],

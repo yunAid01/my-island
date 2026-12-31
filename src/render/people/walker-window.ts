@@ -1,10 +1,12 @@
 import * as T from 'three'
 
-const covers=new WeakSet<T.Object3D>()
+const covers=new WeakSet<T.Object3D>(),solid=new WeakSet<T.Object3D>()
 const walkers=new WeakMap<T.Camera,T.Vector3>()
 export function cover(root:T.Object3D){
  root.traverse(o=>{if(o instanceof T.Mesh)covers.add(o)})
 }
+/** These are never cut open, whatever paint they wear: their lens finds its own way round. */
+export function whole(root:T.Object3D){root.traverse(o=>{solid.add(o)})}
 export const isCover=(o:T.Object3D)=>covers.has(o)
 export function focusWalker(camera:T.Camera,feet:T.Vector3){walkers.set(camera,feet)}
 
@@ -21,7 +23,7 @@ export function walkerWindow(){
   walkerEye.value.set(p.x,p.y+1,p.z).applyMatrix4(camera.matrixWorldInverse)
  }
  function paint(o:T.Object3D,m:T.Material){
-  if(!(m instanceof T.MeshStandardMaterial)||!covers.has(o)&&m.name!=='house-paint'&&m.name!=='orchard-bark-leaves-fruit')return m
+  if(!(m instanceof T.MeshStandardMaterial)||solid.has(o)||!covers.has(o)&&m.name!=='house-paint'&&m.name!=='orchard-bark-leaves-fruit')return m
   const known=variants.get(m)
   if(known)return known
   // Keep live light, wind and grain uniforms. Shared actor materials and

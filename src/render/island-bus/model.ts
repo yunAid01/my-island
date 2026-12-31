@@ -35,9 +35,11 @@ function sides(k:Joiner){
   k.tube(cocoa,.022,[[s*(half-.12),2.05,long-.22],[s*(half+.1),2.12,long-.04],[s*(half+.16),1.98,long+.02]],6)
   k.ball(yolk,s*(half+.17),1.86,long+.02,.085,.15,.06);k.ball(chrome,s*(half+.17),1.86,long-.03,.06,.115,.035)
  }
- // The door on the deck side: two leaves with a handle and a step.
- for(const z of [-.27,.06]){k.box(butter,half+.012,.76,z,.03,.66,.3,undefined,0);k.box(milk,half+.026,.76,z,.02,.5,.18,undefined,0)}
- k.pole(chrome,half+.05,.82,-.1,.018,.3);k.box(cocoa,half+.07,.3,-.1,.16,.05,.72,undefined,0)
+ // A door on either side: two leaves with a handle and a step.
+ for(const s of [-1,1]){
+  for(const z of [-.27,.06]){k.box(butter,s*(half+.012),.76,z,.03,.66,.3,undefined,0);k.box(milk,s*(half+.026),.76,z,.02,.5,.18,undefined,0)}
+  k.pole(chrome,s*(half+.05),.82,-.1,.018,.3);k.box(cocoa,s*(half+.07),.3,-.1,.16,.05,.72,undefined,0)
+ }
 }
 function front(k:Joiner,lamps:ReturnType<typeof panes>){
  const z=long
@@ -97,12 +99,28 @@ function build():Parts{
 }
 // One minibus. All of them share their geometry; `roll` turns the wheels by the
 // metres driven and lets the body nod as it pulls away or brakes.
-export function islandBus(board='복슬 버스'){
+const painted=new Map<number,T.BufferGeometry>()
+// The same hull in the colours of a line: only what is yellow changes.
+function hullIn(g:T.BufferGeometry,body:number,light:number){
+ let own=painted.get(body)
+ if(!own){
+  own=new T.BufferGeometry();own.index=g.index;for(const k in g.attributes)own.setAttribute(k,g.attributes[k]!)
+  const old=g.attributes.color!,c=old.clone(),swap=[[new T.Color(yolk),new T.Color(body)],[new T.Color(butter),new T.Color(light)]] as const
+  for(let i=0;i<c.count;i++){
+   // Low parts are shaded, so it is the hue that tells, not the exact colour.
+   const r=old.getX(i),g=old.getY(i),u=old.getZ(i)
+   for(const [a,b] of swap){const s=r/a.r;if(s>.2&&Math.abs(g-a.g*s)+Math.abs(u-a.b*s)<.05*s){c.setXYZ(i,b.r*s,b.g*s,b.b*s);break}}
+  }
+  own.setAttribute('color',c);painted.set(body,own)
+ }
+ return own
+}
+export function islandBus(board='복슬 버스',paint?:{body:number,light:number}){
  const p=parts??=build(),root=new T.Group(),body=new T.Group();root.name='island-bus'
- const hull=new T.Mesh(p.hull,p.paint);hull.castShadow=hull.receiveShadow=true
+ const hull=new T.Mesh(paint&&paint.body!==yolk?hullIn(p.hull,paint.body,paint.light):p.hull,p.paint);hull.castShadow=hull.receiveShadow=true
  const face=signFace(board,1.06,.27);face.position.set(0,eaves-.13,long+.012)
  const plate=new T.Mesh(boardShape,p.paint);plate.position.set(0,eaves-.13,long-.03);plate.castShadow=true
- body.add(hull,p.lamp.clone(),plate,face);root.add(body)
+ const back=signFace(board,.98,.25);back.position.set(0,eaves-.13,-long-.03);back.rotation.y=Math.PI;body.add(hull,p.lamp.clone(),plate,face,back);root.add(body)
  const axles=wheelAt.map(z=>{const m=new T.Mesh(p.axle,p.paint);m.position.set(0,wheel,z);m.castShadow=true;root.add(m);return m})
  return {root,body,roll(metres:number,t:number,speed:number,push=0){
   for(const a of axles)a.rotation.x=metres/wheel

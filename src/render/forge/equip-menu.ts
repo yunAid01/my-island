@@ -104,14 +104,5 @@ export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool
   for(const tool of ['sword','spear'] as const)if(chosenRare(stock,tool))add(tool,null)
   field.insertBefore(shelf,grid)
  }
- field.onkeydown=e=>{
-  if(!e.key.startsWith('Arrow'))return
-  const buttons=Array.from(field.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
-  const current=buttons.indexOf(e.target as HTMLButtonElement)
-  if(current<0)return
-  e.preventDefault()
-  const dir=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1
-  buttons[(current+dir+buttons.length)%buttons.length]!.focus()
- }
  host.prepend(field)
 }

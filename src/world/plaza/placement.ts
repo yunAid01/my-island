@@ -1,3 +1,4 @@
+import {offFarm} from '../farming/fields.ts'
 import {smooth} from '../smooth.ts'
 import {depthAt} from '../land/basins.ts'
 import {nearGardenLane} from '../talk/community.ts'
@@ -52,5 +53,7 @@ export function habitatPlacement(id:Region,seed:number,x:number,z:number){
 // habitat array (whose entire coordinate order is guarded by a save test).
 export const dragonflyFlower={slot:364,x:2.65,z:30.42} as const
 export function habitatAnchor(id:Region,seed:number,slot:number,x:number,z:number){
- return id==='home'&&seed===0&&slot===dragonflyFlower.slot&&Math.abs(x-1.57)<.05&&Math.abs(z-30.42)<.05?dragonflyFlower:{x,z}
+ if(id!=='home'||seed!==0)return {x,z}
+ if(slot===dragonflyFlower.slot&&Math.abs(x-1.57)<.05&&Math.abs(z-30.42)<.05)return dragonflyFlower
+ return offFarm(x,z)
 }
