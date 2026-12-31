@@ -2,14 +2,17 @@ import type * as T from 'three'
 import {driverSeat,inBus} from '../../world/island-bus/seats.ts'
 import type {Place} from '../../world/island-bus/lane.ts'
 import {courseBy,courseCount} from '../../world/island-bus/lines/course.ts'
-import {hall} from '../../world/island-bus/lines/depot.ts'
-import {lines} from '../../world/island-bus/lines/plan.ts'
+import {hall,yardLevel,yardSign} from '../../world/island-bus/lines/depot.ts'
+import {depotLines,lines} from '../../world/island-bus/lines/plan.ts'
 import {stopName,stopPosts} from '../../world/island-bus/lines/stops.ts'
+import {shelters} from '../../world/island-bus/lines/shelters.ts'
 import {walkingGround} from '../../world/travel/journey.ts'
 import {busDriver,driverHop,type BusDriver} from './driver.ts'
 import {islandBus,type IslandBus} from './model.ts'
 import {busPlatforms} from './platforms.ts'
-import {busStop} from './sign.ts'
+import {busMarks} from './road-marks.ts'
+import {busShelter} from './shelter.ts'
+import {stopSign} from './stop-sign.ts'
 import {busTerminal,clerkAt} from './terminal.ts'
 
 type Spot={x:number,z:number}
@@ -23,7 +26,13 @@ export function busFleet(root:T.Object3D){
  const slots:(Slot|undefined)[]=[],jobs:(()=>void)[]=[],signs:T.Object3D[]=[]
  for(let k=0;k<courseCount;k++)jobs.push(()=>{courseBy(k)})
  jobs.push(()=>{stopPosts()})
- jobs.push(()=>{for(const p of stopPosts())jobs.push(()=>{const sign=busStop(stopName(p.id),30+signs.length,p.lines);sign.position.set(p.x,p.y,p.z);sign.rotation.y=p.yaw+Math.PI/2;signs.push(sign);root.add(sign)})})
+ // Every stop has its sign by the kerb and its shelter, both gone when far away.
+ const put=(o:T.Object3D,x:number,y:number,z:number,yaw:number)=>{o.position.set(x,y,z);o.rotation.y=yaw;signs.push(o);root.add(o)}
+ jobs.push(()=>{stopPosts().forEach((p,i)=>{
+  jobs.push(()=>put(stopSign(stopName(p.id),i,p.lines,p.away),p.x,p.y,p.z,p.yaw))
+  const s=shelters.find(s=>s.id===p.id);if(s)jobs.push(()=>put(busShelter(i,p.lines),s.x,s.y??p.y,s.z,s.yaw))
+ })})
+ jobs.push(()=>{root.add(busMarks());put(stopSign(stopName('terminal'),20,depotLines,-1),yardSign.x,yardLevel(yardSign.x,yardSign.z),yardSign.z,0)})
  jobs.push(()=>{lines.forEach((_,i)=>{slot(i,i).bus.root.visible=false})})
  jobs.push(()=>{depot=busTerminal();depot.position.set(hall.x,walkingGround('home',0,hall.x+2,hall.z)??0,hall.z);root.add(depot)})
  jobs.push(()=>{root.add(busPlatforms())})
