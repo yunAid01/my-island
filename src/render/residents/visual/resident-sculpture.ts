@@ -1,12 +1,13 @@
 import * as T from 'three'
+import {plush} from '../../people/idle-life.ts'
 import {appendResidentHand} from './resident-hand.ts'
 import {combCrown,hairFinish} from './combed-crown.ts'
 import type {Neighbor} from '../../../world/residents/roster/neighbors.ts'
 
 export const skin=0xffe6c7
-export const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.83})
-export const shoeFinish=new T.MeshStandardMaterial({name:'Soft leather',vertexColors:true,roughness:.54})
-export const swimFinish=new T.MeshStandardMaterial({name:'Swim jersey',vertexColors:true,roughness:.65})
+export const paint=plush(new T.MeshStandardMaterial({vertexColors:true,roughness:.83}),'cloth')
+export const shoeFinish=plush(new T.MeshStandardMaterial({name:'Soft leather',vertexColors:true,roughness:.54}),'cloth')
+export const swimFinish=plush(new T.MeshStandardMaterial({name:'Swim jersey',vertexColors:true,roughness:.65}),'cloth')
 
 // One twill swatch for every garment dye. The neutral margin keeps the
 // neck clear of the weave without splitting a resident into more draws.
@@ -34,7 +35,7 @@ function twill(){
  map.needsUpdate=true
  return map
 }
-export const clothFinish=new T.MeshStandardMaterial({name:'Island twill',vertexColors:true,map:twill(),roughness:.92})
+export const clothFinish=plush(new T.MeshStandardMaterial({name:'Island twill',vertexColors:true,map:twill(),roughness:.92}),'cloth')
 type Ring=[y:number,width:number,depth:number,x?:number,z?:number]
 export const tint=(color:number,light:number)=>new T.Color(color).lerp(new T.Color(light<0?0:0xffffff),Math.abs(light)).getHex()
 

@@ -5,6 +5,7 @@ import {mainLook,mainRole} from '../../world/residents/roster/neighbors.ts'
 import {portraitParts} from '../residents/visual/neighbor-model.ts'
 import {islandStorage,seatRole} from '../online/island-storage.ts'
 import {characterSeat,ownPortrait} from '../../world/homes/house-lots.ts'
+import {plushCharacter} from './idle-life.ts'
 import {batch,box} from '../pets/toys.ts'
 import {readLook} from '../../world/wardrobe/hair.ts'
 import {hatOff,wearHair} from './hair-cut.ts'
@@ -84,7 +85,11 @@ function wearAvatar(root:T.Group,next?:Avatar){
  let choices=closet.get(root)
  if(!choices){choices=new Map();closet.set(root,choices)}
  let look=choices.get(next)
- if(!look){look=isDrawn(next)?drawnLook(next):model(next);choices.set(next,look)}
+ if(!look){
+  look=isDrawn(next)?drawnLook(next):model(next);choices.set(next,look)
+  // The same soft rim and shining hair as the two hosts.
+  plushCharacter(look.head);plushCharacter(look.shirt)
+ }
  active.set(root,look)
  head.add(look.head)
  body.add(look.shirt)

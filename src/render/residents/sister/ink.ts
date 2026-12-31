@@ -1,3 +1,4 @@
+import {plush} from '../../people/idle-life.ts'
 import * as T from 'three'
 import {drawingSpace} from './trace.ts'
 
@@ -47,6 +48,6 @@ export function sisterFace(mood:Mood){
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   finish.map=map
  }
- drawn.set(mood,finish)
+ drawn.set(mood,plush(finish,'cloth'))
  return finish
 }

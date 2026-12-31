@@ -41,7 +41,8 @@ export function walkForecast(){
    if(age<250)return false
    // Starts, stops and turnarounds may go out early, but not again and again.
    const hurry=at-early>=1500,soon=()=>{if(age<gap)early=at;return true}
-   if(still(now)!==still(told.go)&&(hurry||age>=gap))return soon()
+   // A stop sooner than a start: until it is told the friend is drawn walking past.
+   if(still(now)!==still(told.go)&&(hurry||age>=gap||still(now)&&at-early>=600))return soon()
    const q=forecast(told.spot,told.go,age/1000),off=Math.hypot(p.x-q.x,p.z-q.z)
    // Turning right round cannot wait: the drawn friend walks the other way.
    if(age<gap)return hurry&&off>=farOff&&age>=350&&soon()
