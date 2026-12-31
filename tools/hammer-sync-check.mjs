@@ -1,5 +1,6 @@
 // Two real pages of the built game on one simulated relay: one player holds the
 // toy hammer on the other, and both pages are captured at every stage.
+// The attacker holds a bought hammer: KIND=0 to 8, 4 when left out.
 // Run `npm run build` first. No outside service is contacted.
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
@@ -10,11 +11,23 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {guestPassword} from '../server/guest-ticket.js'
+import {pack} from '../server/village-rows.js'
+import {validProfile} from '../server/profile-state.js'
+import {openProfile} from '../src/render/online/profile.ts'
+import {hammerKinds} from '../src/world/monsters/hammer-kinds.ts'
 import {settlement} from '../src/world/land/settlement.ts'
 process.env.ISLAND_PASS=randomUUID()
 process.env.ISLAND_SAVE_PREVIEW_KEY=randomUUID().replaceAll('-','').repeat(2)
 process.env.VERCEL_ENV='test'
 const rows=new Map(),field=settlement(null)
+const kind=Number(process.env.KIND??4)
+async function saved(role){
+ const {state}=await openProfile(role%2,null,{getItem:()=>null,setItem(){}},()=>{})
+ if(role===0&&kind)state.home.isles={['hammer.'+hammerKinds[kind].id]:1,'hammer.held':kind}
+ assert.ok(validProfile(state,role%2),'the server accepts a bought hammer')
+ return {revision:1,state}
+}
+for(const slot of [0,1])rows.set(slot,{revision:1,state:pack(slot,{owner:await saved(slot),visitor:await saved(slot+2),letters:[],farm:null},1)})
 globalThis.fetch=async(url,opts)=>{
  const {player,expected_revision,new_state}=JSON.parse(opts.body)
  if(String(url).endsWith('/rpc/island_garden_v1'))return Response.json({revision:1,now:Date.now(),plots:field.plots,changed:false,receipts:[0,0,0]})
@@ -89,7 +102,7 @@ try{
  const shots=async name=>Promise.all(pages.map((p,i)=>p.screenshot({path:`.local-only/hold-${name}-${i?'target':'own'}.png`})))
  await a.waitForTimeout(800);poses.length=0
  const speed=n=>Promise.all(pages.map(p=>p.evaluate(n=>window.gameSpeed(n),n)))
- await speed(.25);const began=Date.now()
+ await speed(.6);const began=Date.now()
  await a.keyboard.down('KeyH')
  for(let i=0;i<7;i++){await shots('whirl-'+i);await a.waitForTimeout(400)}
  await a.waitForFunction(()=>document.querySelector('#toyHammer').textContent.includes('최대'))
@@ -99,13 +112,14 @@ try{
  const seconds=(Date.now()-began)/1000
  await speed(1);await a.waitForTimeout(1500);await shots('after')
  const sent=poses.filter(p=>p.role===0&&p.action==='hammer')
+ assert.ok(sent.length&&sent.every(p=>p.hammerKind===(kind||undefined)),'the kind of hammer travels with every swing')
  assert.ok(sent.some(p=>p.age>1&&p.hammerTarget===2),'the charge was shared')
  assert.ok(sent.some(p=>p.age<=1&&p.hammerPower===100),'the full slam was shared')
  assert.ok(sent.length<seconds*2.2+3,'a held hammer adds no extra traffic: '+sent.length+' in '+seconds)
  for(const [i,p] of pages.entries()){
   const heard=await p.evaluate(()=>window.heard),count=hz=>heard.filter(h=>h===hz).length
-  // Three stages, one squeak with its thump, one spring back.
-  assert.deepEqual([390,480,570,292,170,250].map(count),[1,1,1,1,1,1],(i?'target':'own')+' page sounds: '+heard)
+  // Eight stages, one squeak with its thump, one spring back.
+  assert.deepEqual([...[1,2,3,4,5,6,7,8].map(n=>330+48*n),292,170,250].map(count),Array(11).fill(1),(i?'target':'own')+' page sounds: '+heard)
  }
  assert.equal(place(0).action,'')
  assert.deepEqual(errors,[])

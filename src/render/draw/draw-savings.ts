@@ -14,12 +14,12 @@ export function tileGeometry(geo:T.BufferGeometry,cells:number,reach=0,core=0){
  geo.computeBoundingBox()
  const {min,max}=geo.boundingBox!,half=core||Math.max(max.x-min.x,max.z-min.z)/2,u=core?0:(min.x+max.x)/2,w=core?0:(min.z+max.z)/2
  const index=geo.index!,lists:number[][]=Array.from({length:cells*cells+1},()=>[])
- const slot=(v:number)=>Math.min(cells-1,Math.floor((v+half)/(2*half)*cells))
+ const slot=(v:number)=>Math.min(cells-1,Math.floor((v+half)/(2*half)*cells)),edge=half*1.001
+ const xs=Float64Array.from({length:pos.count},(_,i)=>pos.getX(i)-u),zs=Float64Array.from({length:pos.count},(_,i)=>pos.getZ(i)-w)
  for(let i=0;i<index.count;i+=3){
-  const three=[index.getX(i),index.getX(i+1),index.getX(i+2)] as const
-  const x=three.map(j=>pos.getX(j)-u),z=three.map(j=>pos.getZ(j)-w)
-  const out=[...x,...z].some(v=>Math.abs(v)>half*1.001)
-  lists[out?cells*cells:slot((z[0]!+z[1]!+z[2]!)/3)*cells+slot((x[0]!+x[1]!+x[2]!)/3)]!.push(...three)
+  const j=index.getX(i),k=index.getX(i+1),l=index.getX(i+2),x=xs[j]!,y=xs[k]!,q=xs[l]!,z=zs[j]!,r=zs[k]!,t=zs[l]!
+  const out=Math.max(x,y,q,z,r,t)>edge||Math.min(x,y,q,z,r,t)<-edge
+  lists[out?cells*cells:slot((z+r+t)/3)*cells+slot((x+y+q)/3)]!.push(j,k,l)
  }
  const tiles:Tiles={spheres:[],starts:[],counts:[],steps:[]}
  let at=0
