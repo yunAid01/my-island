@@ -40,5 +40,10 @@ export function lawnSpots(want:Cell,who:Cell,beds:readonly Cell[],last?:Cell):Ce
   if(Math.hypot(x-want.x,z-want.z)<=loose)add(x,z,near.some(b=>Math.abs(b.x-x)<4.2&&Math.abs(b.z-z)<4.2)?ragged:0)
  return list.sort((a,b)=>a.score-b.score).map(({x,z})=>({x,z}))
 }
+/** Close enough to a tap on the ground to be what was meant. */
+export const tapped=(c:Cell,at:Cell)=>Math.abs(c.x-at.x)<=1.6&&Math.abs(c.z-at.z)<=1.6
+/** The square a tap means: a finger points at the place itself, not ahead of it. */
+export const underTap=<C extends Cell>(cells:readonly C[],at:Cell):C|undefined=>
+ cells.filter(c=>tapped(c,at)).sort((a,b)=>Math.hypot(a.x-at.x,a.z-at.z)-Math.hypot(b.x-at.x,b.z-at.z))[0]
 /** Standing on the soil itself, not merely next to it. */
 export const standsOn=(who:Cell,bed:Cell)=>Math.abs(who.x-bed.x)<1.05&&Math.abs(who.z-bed.z)<1.05
