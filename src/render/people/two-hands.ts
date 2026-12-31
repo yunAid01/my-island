@@ -16,8 +16,8 @@ const right=new T.Vector3(),left=new T.Vector3(),x=new T.Vector3(),y=new T.Vecto
 /** Carries a long pole in front of the body, clear of the chest and the bag: the right hand low, the left one further along it. */
 export function carryAcross(arms:readonly [T.Object3D,T.Object3D|undefined],grip:T.Object3D,t:number,swing:number,waving:boolean){
  const [near,far]=arms,breath=.008*Math.sin(3*t)
- right.set(-.31,.575+breath-.02*swing,.41+.05*swing)
- left.set(.24,.69+breath,.45+.03*swing)
+ right.set(-.31,.575+breath-.05*swing,.43+.05*swing)
+ left.set(.24,.69+breath+.03*swing,.46+.03*swing)
  reachFor(near,right)
  if(far&&!waving)reachFor(far,left)
  z.subVectors(left,right).normalize()
