@@ -52,7 +52,7 @@ test('the page calls things fine only when they are',async()=>{
  assert.equal(level({storage:'down'}),'bad');assert.equal(level({realtime:false}),'bad');assert.equal(level({},[{name:'저장',ok:false}]),'bad')
  // The release: silence from GitHub is not a fault, a failed or unfinished release is said out loud.
  assert.equal(level({},[],undefined),'good');assert.equal(level({},[],{...live,vercel:'failure'}),'bad');assert.equal(level({},[],{...live,vercel:'pending'}),'warn')
- assert.equal(level({build:'0000000'}),'warn');assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'bad'}]}),'bad');assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'warn'}]}),'warn')
+ assert.equal(level({build:'0000000'}),'warn');for(const [change,want] of [[{},'unknown'],[{vercel:'pending'},'unknown'],[{vercel:'failure'},'bad']])assert.equal(context.judge({build:'abcdef1',...fine},[],now,{...live,...change,stale:true}).ship.level,want);assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'bad'}]}),'bad');assert.equal(level({},[],{...live,checks:[{name:'자동 검사',level:'warn'}]}),'warn')
 })
 test('a save is changed only where a value of the same kind already is',()=>{
  const state={home:{miles:5,axe:false,list:[1,2]}},one=(path,value)=>applyChanges(state,[{path,value}])

@@ -1,6 +1,12 @@
 // One answer for the whole page: the worst thing wins, every reason is listed.
+// An old answer proves nothing about now, except that a known fault is not yet known to be over.
+const levelNow=(release,level)=>release?.stale&&level!=='bad'?'unknown':level
 function judgeRelease(release,build){
  if(!release?.sha)return {level:'unknown',text:'깃허브에 묻지 못했어요'}
+ const known=lastRelease(release,build)
+ return {...known,level:levelNow(release,known.level)}
+}
+function lastRelease(release,build){
  const failed=release.checks.filter(c=>c.level==='bad')
  if(['failure','error'].includes(release.vercel))return {level:'bad',text:'마지막 배포가 실패했어요. 이전 버전이 계속 운영 중이에요.'}
  if(release.vercel!=='success')return {level:'warn',text:'새 버전을 배포하는 중이에요.'}

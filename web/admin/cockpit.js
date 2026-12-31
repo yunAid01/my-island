@@ -41,8 +41,8 @@ const kstDay=value=>new Date(+new Date(value)+9*3600000).toISOString().slice(0,1
 function showCockpit(data,doors,now){
  const {level,why,ship}=judge(data,doors,now,release),ready=data.storage==='ok',open=ready?data.errors.filter(isOpen).length:0,last=ready&&data.backups[0]
  const lamp=(art,name,tone,note)=>{const icon=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});icon.append(svg('path',{d:lampArt[art]}));return el('li',{className:tone,title:note},icon,el('span',{},name+(note?' '+note:'')))}
- const checks=release?.checks.map(c=>c.level)??[],flag=ok=>ok===true?'good':ok===false?'bad':''
- $('lamps').replaceChildren(lamp('ship','배포',ship.level==='unknown'?'':ship.level,''),lamp('check','검사',checks.includes('bad')?'bad':checks.includes('warn')?'warn':checks.length?'good':'',''),
+ const checks=release?.checks.map(c=>levelNow(release,c.level))??[],flag=ok=>ok===true?'good':ok===false?'bad':''
+ $('lamps').replaceChildren(lamp('ship','배포',ship.level==='unknown'?'':ship.level,''),lamp('check','검사',checks.includes('bad')?'bad':checks.includes('warn')?'warn':checks.includes('good')?'good':'',''),
   lamp('site','사이트',flag(doors.length?doors.every(d=>d.ok):undefined),''),lamp('store','저장소',data.storage==='down'?'bad':data.ms>2500?'warn':'good',''),lamp('live','실시간',flag(data.realtime),''),
   lamp('error','오류',!ready?'':open?'warn':'good',ready?String(open):''),lamp('save','백업',!ready?'':last?'good':'warn',last?ago(last.at,now):''))
  const here=ready?[...new Set(data.people.filter(p=>p.online).map(p=>p.account))]:[],today=ready?new Set(data.people.filter(p=>[p.seen,p.saved].some(t=>t&&kstDay(t)===kstDay(now))).map(p=>p.account)).size:0
