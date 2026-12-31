@@ -12,7 +12,7 @@ import {priceTag} from './retail-display.ts'
 const pearl=0xfff6da,gold=0xffbd40,wood=0x8f4a35,red=0xd9563f,brass=0xe0a745
 const ring=new T.TorusGeometry(1,.23,8,24)
 export const colors={
- home:0x147e82,lava:0x793a38,ice:0x327ab1,sky:0x447ca3,amazon:0x23795f,
+ home:0x3678b6,lava:0x793a38,ice:0x327ab1,sky:0x447ca3,amazon:0x23795f,
  deep:0x75509a,desert:0xae5036,squirrel:0x91432a,moon:0x443770
 }
 const lamp=new T.CylinderGeometry(1,1,1,12)
@@ -31,10 +31,10 @@ function stallRoof(g:T.Group,k:Joiner,id:Region,accent:number){
  switch(id){
   case 'home':
    canopy(accent,pearl,.1)
-   // A striped lighthouse, small enough to sit on the ridge pole.
-   for(let j=0;j<4;j++)k.pole(j%2?red:pearl,0,y+.42+j*.17,-.35,.24-.022*j,.17)
-   k.pole(wood,0,y+1.1,-.35,.21,.05);litGlass(shape(g,lamp,gold,0,y+1.22,-.35,.12,.2,.12),gold,.2,1.5)
-   k.cone(accent,0,y+1.42,-.35,.21,.22);k.box(wood,0,y+.2,-.35,.6,.12,.5)
+   // The harbour's own white and blue lighthouse, small enough to sit on the ridge pole.
+   for(let j=0;j<4;j++)k.pole(j%2?accent:pearl,0,y+.42+j*.17,-.35,.24-.022*j,.17)
+   k.pole(brass,0,y+1.1,-.35,.21,.05);litGlass(shape(g,lamp,gold,0,y+1.22,-.35,.12,.2,.12),gold,.2,1.5)
+   k.cone(accent,0,y+1.42,-.35,.21,.22);k.box(pearl,0,y+.2,-.35,.6,.12,.5)
    break
   case 'lava':
    pitched(.82,[0xb5533a,0xa24632,0xc4654a],'square',0x5f4038)
@@ -87,28 +87,28 @@ function stallRoof(g:T.Group,k:Joiner,id:Region,accent:number){
  }
 }
 export function portStall(port:T.Group,id:Region,seed:number){
- const accent=colors[id],p=counter(id,seed),dock=harbor(id,seed)
+ const accent=colors[id],frame=id==='home'?pearl:wood,p=counter(id,seed),dock=harbor(id,seed)
  const deck=group(port,3.42,0,p.z-dock.start)
  deck.name='port-shop-'+id
  const k=joiner(id.charCodeAt(0)+id.length)
- if(id==='home')deck.add(homeStallDeck(accent))
+ if(id==='home')deck.add(homeStallDeck())
  const g=group(deck)
  g.rotation.y=-1.06
  // Counter with a boarded front, a lipped top and braced posts.
- k.box(0x5a3a2c,0,.54,.3,2.5,1.02,.94)
+ k.box(id==='home'?0x23508a:0x5a3a2c,0,.54,.3,2.5,1.02,.94)
  for(let i=0;i<8;i++)k.box(accent,(i-3.5)*.325,.54,.8,.312,1.02,.07,undefined,.08)
  for(const s of [-1,1])for(let j=0;j<3;j++)k.box(accent,s*1.28,.54,-.02+j*.32,.07,1.02,.305,undefined,.08)
- k.box(wood,0,.09,.83,2.7,.14,.08)
- k.box(pearl,0,1.1,.3,2.84,.11,1.2);k.box(wood,0,1.17,.46,2.43,.08,.66)
+ k.box(frame,0,.09,.83,2.7,.14,.08)
+ k.box(pearl,0,1.1,.3,2.84,.11,1.2);k.box(frame,0,1.17,.46,2.43,.08,.66)
  for(const s of [-1,1]){
   k.box(accent,s*1.19,1.23,.46,.10,.12,.66)
-  k.box(wood,s*1.14,1.2,-.5,.17,2.4,.17);k.box(wood,s*1.22,1.74,.74,.12,1.26,.12)
-  k.box(wood,s*1.18,2.36,.12,.12,.13,1.56);k.box(wood,s*1.17,2.16,-.26,.08,.5,.08,{rx:.75})
+  k.box(frame,s*1.14,1.2,-.5,.17,2.4,.17);k.box(frame,s*1.22,1.74,.74,.12,1.26,.12)
+  k.box(frame,s*1.18,2.36,.12,.12,.13,1.56);k.box(frame,s*1.17,2.16,-.26,.08,.5,.08,{rx:.75})
   // Hung on an iron hook and lit after dark.
   k.box(0x4a3b36,s*1.2,2.27,.98,.03,.03,.3);k.cone(0x4a3b36,s*1.2,2.16,1.08,.12,.12);k.pole(0x4a3b36,s*1.2,1.9,1.08,.08,.035)
   litGlass(shape(g,lamp,gold,s*1.2,2.0,1.08,.08,.18,.08),gold,.12,1.3)
  }
- k.box(wood,0,2.36,.74,2.6,.11,.11);k.box(wood,0,2.36,-.5,2.6,.11,.11)
+ k.box(frame,0,2.36,.74,2.6,.11,.11);k.box(frame,0,2.36,-.5,2.6,.11,.11)
  k.box(gold,0,.61,.85,.9,.62,.035);k.box(accent,0,.61,.87,.82,.54,.035)
  const emblem=group(g,0,.61,.94)
  const stock=group(g,0,1.2,.46)
