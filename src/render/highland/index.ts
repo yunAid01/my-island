@@ -2,12 +2,10 @@ import {rolled} from '../../world/land/chance.ts'
 import {railStairs} from './rail-stairs.ts'
 import {railStair,stairPoint} from '../../world/homestead/rail-stairs.ts'
 import * as T from 'three'
-import {activeCliffGuards,highlandLanes,highlandLevel,highlandOutside,highlandReserved} from '../../world/homestead/highland.ts'
+import {activeCliffGuards,highlandLevel,highlandOutside,highlandReserved} from '../../world/homestead/highland.ts'
 import {hillHamletReserved} from '../../world/residents/club/hill-hamlet.ts'
-import {parkLanes} from '../../world/homestead/hill-park.ts'
 import {onHarbourWalk} from '../../world/homestead/harbour-walks.ts'
 import {harbourWalks} from '../hill-harbour/walks.ts'
-import {hillBays} from '../../world/island-bus/station-bay.ts'
 import {dkrcFlags} from './dkrc-flags.ts'
 import {terrainMesh} from '../land/garden-terrain-sample.ts'
 import {browGuards,northCliffConnectors,guardFoot} from './cliff-connectors.ts'
@@ -22,23 +20,11 @@ import {hillFlight} from './hill-steps.ts'
 import {slopeRoad} from './slope.ts'
 import {batch,group} from '../pets/toys.ts'
 import {finishBake} from './park/materials.ts'
-import {brickLane,laneSlabs} from './park/paving.ts'
 import {onParkTrack} from './park/track.ts'
 
 const iron=0x4c5a66
-// Flagstones laid by hand from the top step past the terminal to the sea bridge.
 type Lane=readonly (readonly [number,number])[]
 export type HillPreview={lanes:readonly Lane[],reserved:(x:number,z:number)=>boolean,railGap?:(x:number,z:number)=>boolean}
-// Inside the hill park the walks are laid by the park itself, up to this gate.
-const eastGate=[-6.5,-111] as const
-function trail(k:Joiner,extra:readonly Lane[]=[]){
- const lanes=[...highlandLanes.slice(1),parkLanes[0],[...parkLanes[1].slice(0,-1),eastGate]]
- lanes.forEach((lane,i)=>laneSlabs(k,highlandLevel+i*.005,lane))
- if(!extra.length)return
- // The lay-bys of the minibus lie beside the way, a hair lower.
- hillBays.forEach((lane,i)=>laneSlabs(k,highlandLevel-.012+i*.002,lane,brickLane))
- harbourWalks(k)
-}
 // One timber rail on stone footings runs round the whole hill, to match the
 // stairs down to the railway and to the pier.
 function rim(k:Joiner,sample:ReturnType<typeof terrainMesh>,railGap?:(x:number,z:number)=>boolean){
@@ -76,7 +62,7 @@ export function greenery(root:T.Group,extraReserved:(x:number,z:number)=>boolean
 export function openHill(home:T.Object3D,preview?:HillPreview,tide={value:0}){
  const root=group(home as T.Group),k=joiner(941),slabs=joiner(947);root.name='open-hill';root.scale.set(1/span,1/rise,1/span)
  const sample=terrainMesh(false)
- railStairs(k);hillFlight(k,root);trail(slabs,preview?.lanes);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);browGuards(k,sample);slopeRoad(k,slabs,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k,root,tide)
+ railStairs(k);hillFlight(k,root);harbourWalks(slabs);rim(k,sample,preview?.railGap);northCliffConnectors(k,sample);browGuards(k,sample);slopeRoad(k,slabs,sample);dkrcFlags(root,k);hillPicnic(k,highlandLevel);shoreDescent(k,root,tide)
  const spots:[number,number,number][]=[]
  for(const [x,z] of [[25.4,-65.8],[35.5,-67.6],[42.8,-71.9],[54.8,-88],[54.8,-101]] as const){k.pole(iron,x,highlandLevel+1.1,z,.045,2.2);k.cone(0x33505e,x,highlandLevel+2.56,z,.2,.18);spots.push([x,highlandLevel+2.34,z])}
  lamps(root,0xffe6ae,spots,.15,.5,2.6)

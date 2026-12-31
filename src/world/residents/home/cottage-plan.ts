@@ -1,5 +1,6 @@
+import {matFloor,onDoormat} from '../../homes/doormat.ts'
 type Point={x:number,z:number}
-export const cottageSize={width:13.6,depth:11.2}
+export const cottageSize={width:13.6,depth:11.2},cottageMat={x:1.28,z:1.12}
 const themes:Record<string,[string,string,number]>={
  kang:['드라이브 사진관','여행 지도 보기',-1],
  'park-pup':['햇살 드는 서재','책상 살펴보기',1],
@@ -23,7 +24,7 @@ export function cottagePlan(id:string){
  const display={kind:'display',x:0,z:-4.97,w:2.21,d:1.08} as const
  const obstacles=[host,display,...items]
  function clear(x:number,z:number){
-  return Math.abs(x)<=cottageSize.width/2-.56&&Math.abs(z)<=cottageSize.depth/2-.56&&
+  return Math.abs(x)<=cottageSize.width/2-.56&&(Math.abs(z)<=cottageSize.depth/2-.56||matFloor(cottageSize.depth/2,x,z,cottageMat))&&
    obstacles.every(o=>Math.abs(x-o.x)>=o.w/2+.44||Math.abs(z-o.z)>=o.d/2+.44)
  }
  // A visit is a temporary pose. Neither the furniture nor free-roam positions move.
@@ -36,6 +37,7 @@ export function cottagePlan(id:string){
  const stage=(kind:keyof typeof poses)=>poses[kind]
  return {theme,items,host,display,bed:items[1],obstacles,clear,entry:4.25,stage}
 }
+export const atCottageDoor=(p:Point)=>onDoormat(cottageSize.depth/2,p.x,p.z,cottageMat)
 type Plan=ReturnType<typeof cottagePlan>
 export function nearby(plan:Plan,p:Point){
  let best=1.47,choice

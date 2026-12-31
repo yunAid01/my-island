@@ -20,7 +20,7 @@ test('tool hints point at the actual action button even when a weapon has been u
   assert.equal(photo.className,'toolSprite')
   photos.add(photo.style.backgroundPosition)
   assert.match(guide.desc,/F/)
-  if(i>=6){
+  if(id==='sword'||id==='spear'){
    assert.match(guide.label,/\+1/)
    assert.match(guide.desc,/공격/)
   }

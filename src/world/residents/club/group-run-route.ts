@@ -46,7 +46,7 @@ export function* loopPlan():Slow<Path|undefined>{
  return charted()||(yield* cleared(loop,groupRunGround))?known=loop:undefined
 }
 export function* groupRunApproach(from:Point,to:Point,occupied:readonly Point[]):Slow<Path|undefined>{
- const pass=(x:number,z:number)=>groupRunGround(x,z)&&occupied.every(p=>Math.hypot(x-p.x,z-p.z)>1.8)
+ const pass=(x:number,z:number)=>groupRunGround(x,z)&&occupied.every(p=>Math.hypot(x-p.x,z-p.z)>2.65)
  const steps=yield* surveyed(from,to,pass,'run')
  if(!steps.length||gap(steps.at(-1)!,to)>.01)return
  const path=shape([from,...steps])

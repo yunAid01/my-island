@@ -76,10 +76,10 @@ test('future activation preflight reports exact owned items and crops without mo
  assert.deepEqual(hillHamletConflicts({decor:[[1,-119,54.6,0]],freePlots:[]}),{ok:true,decor:[],freePlots:[]})
 })
 test('ground the moved yard took later never locks a save out; its things go back to the bag',()=>{
- const s={decor:[['fishtub',45,-146,0],['fishtub',22,-129,0]],freePlots:[{region:'home',seed:0,x:36,z:-147,crop:1}],seeds:[0,0,0]}
+ const s={decor:[['fishtub',45,-146,0],['fishtub',22,-129,0],['fishtub',-30,-126,0]],freePlots:[{region:'home',seed:0,x:36,z:-147,crop:1}],seeds:[0,0,0]}
  assert.ok(hillHamletConflicts(s).ok)
  // The vacated front of the yard is open land again and must not be refused either.
  assert.ok(hillHamletConflicts({decor:[['fishtub',45,-123,0]],freePlots:[]}).ok)
  selectHillHamlet(4)
- try{assert.equal(clearTownGround(s),3);assert.deepEqual([s.decor,s.freePlots,s.seeds],[[['fishtub'],['fishtub']],[],[0,1,0]])}finally{selectHillHamlet(0)}
+ try{assert.equal(clearTownGround(s),4,'the new park clears its lawn too');assert.deepEqual([s.decor,s.freePlots,s.seeds],[[['fishtub'],['fishtub'],['fishtub']],[],[0,1,0]])}finally{selectHillHamlet(0)}
 })

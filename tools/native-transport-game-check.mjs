@@ -5,9 +5,9 @@ import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {garageSpot} from '../src/world/vehicles/village-garage.ts'
-import {clubDock} from '../src/world/boats/watercraft-site.ts'
+import {watercraftSite} from '../src/world/boats/watercraft-site.ts'
 const src=await readFile('src/main.ts','utf8')
-const hook="window.transportReview={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},garage(){rides.show()}};renderer.setAnimationLoop(frame)"
+const hook="window.transportReview={place(x,z){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('invalid fixture');a.position.set(x,y,z);target.copy(a.position);reset()},garage(){rides.show()},boats(){boats.show()}};renderer.setAnimationLoop(frame)"
 const bundle=await build({stdin:{contents:src.replace('renderer.setAnimationLoop(frame)',hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 // Build self-contained admission fixture only, not production bundle or API.
 let html=await readFile('web/index.html','utf8')
@@ -39,14 +39,14 @@ try{
  await page.locator('#nativeArtShowcase select').selectOption('sport-car')
  await page.locator('#nativeArtShowcase').screenshot({path:'.local-only/native-garage-art.png'})
  await page.locator('#nativeArtShowcase [data-use]').click();await page.waitForSelector('#garage',{state:'hidden'})
- await page.evaluate(p=>window.transportReview.place((p.left+p.right)/2,p.z),clubDock)
- await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('보트 타기'),undefined,{timeout:60000})
- await page.click('#use');await page.waitForSelector('#watercraftShop[open]')
+ await page.evaluate(p=>window.transportReview.place(p.x,p.z),watercraftSite)
+ await page.waitForFunction(()=>document.querySelector('#use')?.textContent.includes('보트 클럽 들어가기'),undefined,{timeout:60000})
+ await page.evaluate(()=>window.transportReview.boats());await page.waitForSelector('#watercraftShop[open]')
  await page.locator('#watercraftShop [data-art]').click();await page.waitForSelector('#nativeArtShowcase canvas',{timeout:30000})
  assert.equal(await page.locator('#nativeArtShowcase select option').count(),10)
  await page.locator('#nativeArtShowcase select').selectOption('cruise')
  await page.locator('#nativeArtShowcase').screenshot({path:'.local-only/native-boat-art.png'})
  assert.deepEqual(errors,[])
- console.log('PASS native local mock game boot, garage design gallery and actual berth boat menu')
+ console.log('PASS native local mock game boot, garage design gallery and boat menu')
  await page.close()
 }finally{await browser?.close();server.close()}

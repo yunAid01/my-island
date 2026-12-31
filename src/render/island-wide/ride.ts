@@ -12,7 +12,7 @@ import {seatPassenger,seatPets,setDown,type Pet} from './passengers.ts'
 
 type Action={label:string,run:()=>void}
 type Actor=Parameters<typeof seatPassenger>[0]
-type Trip={players:readonly Actor[],active:number,role:number,live:boolean,peer:Pose|null,free:boolean,seconds:number,t:number}
+type Trip={players:readonly Actor[],active:number,role:number,live:boolean,peer:Pose|null,free:boolean,seconds:number,t:number,x?:number,z?:number}
 // Getting on and off. Everybody has a seat of their own by role, so four
 // friends always sit face to face in the first coach. Two players at one
 // keyboard travel together.

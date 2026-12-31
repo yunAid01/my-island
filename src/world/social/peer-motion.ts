@@ -2,7 +2,7 @@ import {wrapHeading} from '../land/stride.ts'
 import {forecast,type Going} from './walk-forecast.ts'
 
 type Position={x:number,y?:number,z:number}
-type Sample=Position&{yaw:number,zone?:string,seed?:number,room?:string,park?:boolean,city?:boolean,vehicle?:string,rail?:boolean,session?:string,go?:Going}
+type Sample=Position&{yaw:number,zone?:string,seed?:number,room?:string,park?:boolean,city?:boolean,vehicle?:string,rail?:boolean,boat?:{on?:true},session?:string,go?:Going}
 const lerp=(a:number,b:number,u:number)=>a+(b-a)*u
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 const samePlace=(a:Sample,b:Sample)=>a.zone===b.zone&&(a.zone==='home'||a.seed===b.seed)&&a.room===b.room&&a.park===b.park&&a.city===b.city&&a.session===b.session
@@ -16,7 +16,7 @@ export function peerMotion(fallback=.5,minimumSnap=6){
  return (p:Sample,t:number,reset=false,goal:Position=p)=>{
   const dt=Math.max(0,t-frame),interval=t-stamp,arrival=p!==last,gy=goal.y??0
   const changed=goal.x!==tx||gy!==ty||goal.z!==tz||Math.abs(wrapHeading(p.yaw-ta))>1e-5
-  const limit=Math.max(minimumSnap,(p.vehicle||p.rail?15:p.city?12:6)*(interval>=.07&&interval<=1.5?interval:fallback)+1)
+  const limit=Math.max(minimumSnap,(p.vehicle||p.rail||p.boat?.on?15:p.city?12:6)*(interval>=.07&&interval<=1.5?interval:fallback)+1)
   // A told walk is judged from where it had led by now, not from where it began.
   const led=goal===p&&last?.go?forecast({x:tx,y:ty,z:tz},last.go,interval):{x:tx,z:tz}
   const snap=reset||!last||t<frame||dt>1.5||!samePlace(last,p)||
