@@ -12,7 +12,6 @@ import {nurseryBlocked} from '../homes/boksul-yard.ts'
 import {garageBlocked} from '../vehicles/village-garage.ts'
 import {barbecueBlocked} from '../plaza/barbecue.ts'
 import {mailboxBlocked} from '../mail/mailbox.ts'
-import {mileageShopBlocked} from '../shops/mileage-shop.ts'
 import {bottaBlocked} from '../botta-village.ts'
 import {stationBlocked} from '../city/city.ts'
 import {settle} from '../talk/community.ts'
@@ -24,7 +23,7 @@ export function accountHomePass(x:number,z:number){
  return !homes.some(h=>Math.abs(h.x-x)<2.04&&Math.abs(h.z-1.45-z)<1.86)&&
  !(townBlocked(x,z)||streetBlocked(x,z)||stageBlocked(x,z)||fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||
  tailorBlocked(x,z)||nurseryBlocked(x,z)||garageBlocked(x,z)||barbecueBlocked(x,z)||mailboxBlocked(x,z,true)||
- mileageShopBlocked(x,z)||bottaBlocked(x,z)||stationBlocked(x,z))
+ bottaBlocked(x,z)||stationBlocked(x,z))
 }
 export type StaticFoot={region:Region,seed:0,x:number,y:number,z:number,yaw:number}
 export function staticAccountWalk<P extends StaticFoot>(p:P,dx:number,dz:number,elapsed:number,pass:(region:Region,x:number,z:number)=>boolean):P{

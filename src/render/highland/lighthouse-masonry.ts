@@ -5,15 +5,20 @@ import {lathe} from '../grand-station/kit.ts'
 // Slightly staggered dressed red masonry, not a repeated brick decal.
 // The backing is recessed, faces end before the original 4m envelope, and
 // bevels catch the sun consistently from the spiral and the low shoreline.
-export function lighthouseShaft(k:Joiner){
- const radius=(y:number)=>4-.08*y/10
- lathe(k,0xb3483d,0,-.1,0,[[3.95,0],[3.93,3],[3.87,10]],56)
- const levels=16,around=24,positions:number[]=[],indices:number[]=[],colors:number[]=[]
+type Shaft={foot:number,top:number,tall:number,levels:number,around:number,tone:(level:number)=>number,joint:(level:number)=>number}
+const upper:Shaft={foot:4,top:3.92,tall:10,levels:16,around:24,tone:()=>0xd34437,joint:()=>0xb3483d}
+export function lighthouseShaft(k:Joiner,{foot,top:head,tall,levels,around,tone,joint}:Shaft=upper){
+ const radius=(y:number)=>foot-(foot-head)*y/tall,course=(tall-.18)/levels
+ for(let j=0;j<levels;j++)if(!j||joint(j)!==joint(j-1)){
+  let end=j;while(end<levels&&joint(end)===joint(j))end++
+  const from=j*course-.1,to=end===levels?tall-.1:end*course-.1;lathe(k,joint(j),0,from,0,[[radius(from)-.05,0],[radius(to)-.05,to-from]],56)
+ }
+ const positions:number[]=[],indices:number[]=[],colors:number[]=[]
  for(let j=0;j<levels;j++){
-  const bottom=j*9.82/levels-.1,top=(j+1)*9.82/levels-.1
+  const bottom=j*course-.1,top=(j+1)*course-.1
   for(let i=0;i<around;i++){
    const a=(i+(j%2)*.5)*Math.PI*2/around,b=a+Math.PI*2/around
-   const color=new T.Color(0xd34437).multiplyScalar(.92+.12*(.5+.5*Math.sin(i*12.71+j*8.42)))
+   const color=new T.Color(tone(j)).multiplyScalar(.92+.12*(.5+.5*Math.sin(i*12.71+j*8.42)))
    const first=positions.length/3
    for(const [y,inset] of [[bottom+.015,.032],[bottom+.07,.003],[top-.07,.003],[top-.015,.032]] as const){
     for(let c=0;c<3;c++){

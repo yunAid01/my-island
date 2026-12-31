@@ -12,11 +12,11 @@ import {kingDragon} from '../monsters/king-dragon.ts'
 import {group,shape} from '../pets/toys.ts'
 import {cut,sides} from './transport.ts'
 
+import {glassDoors,nameBoard,showroomHall,stageOut,stageTop,turntable} from '../garage/showroom.ts'
 import {displayedGarageArt} from '../garage/art-choice.ts'
 import {previewVehicle,type PreviewVehicleId} from '../../world/garage-preview/catalog.ts'
 import {buildPreviewVehicle} from '../garage/preview-vehicle.ts'
-const ink=0x243748,iron=0x48606b,teal=0x177477,mint=0x60c2ae,cream=0xffefc4
-const berry=0xc73240,brass=0xffb739
+const ink=0x243748,cream=0xffefc4,brass=0xffb739
 const flat=new T.BoxGeometry(),edge=new RoundedBoxGeometry(1,1,1,1,.09)
 const gem=new T.IcosahedronGeometry(1,1)
 const hoop=new T.TorusGeometry(1,.17,8,32)
@@ -24,11 +24,7 @@ const pi=Math.PI
 function block(g:T.Group,c:number,x:number,y:number,z:number,w:number,h:number,d:number){
  return shape(g,Math.min(w,h,d)<.09?flat:edge,c,x,y,z,w,h,d)
 }
-function wire(g:T.Group,c:number,r:number,path:number[][]){
- const line=new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p)))
- shape(g,new T.TubeGeometry(line,24,r,7),c,0,0,0)
-}
-// Bake stationary painted parts by finish, keeping the shutters and vehicle rig independent.
+// Bake stationary painted parts by finish, keeping the doors and vehicle rig independent.
 function painted(g:T.Group,name:string,lit=false){
  g.updateMatrixWorld()
  const mat=lit?new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}):
@@ -44,7 +40,7 @@ function badge(g:T.Group){
  block(sign,brass,0,0,0,3.82,1.055,.243)
  block(sign,ink,0,0,.102,3.693,.927,.154)
  // Wheel, axle and two swept wings.
- const hub=group(sign,-.92,0,.216)
+ const hub=group(sign,-1.36,0,.216);hub.scale.set(.66,.8,1)
  shape(hub,hoop,cream,0,0,0,.314,.314,.4)
  for(let k=0;k<6;k++)block(hub,brass,0,0,.006,.038,.514,.034).rotation.z=k*pi/6
  shape(hub,gem,brass,0,0,.049,.102,.102,.067)
@@ -53,94 +49,24 @@ function badge(g:T.Group){
   if(s<0)wing.rotation.y=pi
   for(let i=0;i<3;i++)cut(wing,cream,[[.408,.21],[.83-i*.089,.267],[.747-i*.086,.157],[.418,.135]],.056,.009,0,-i*.142)
  }
- // Raised lettering for 차고.
- const word=group(sign,.926,.007,.22)
- const stroke=(x:number,y:number,w:number,h:number,r=0)=>{block(word,cream,x,y,word.children.length*.002,w,h,.081).rotation.z=r}
- stroke(-.616,.32,.241,.078)
- stroke(-.616,.176,.49,.081)
- stroke(-.72,-.051,.101,.458,-.58)
- stroke(-.512,-.051,.101,.458,.58)
- stroke(-.251,0,.096,.773)
- stroke(-.162,.031,.201,.093)
- stroke(.371,.262,.613,.09)
- stroke(.628,.05,.101,.486)
- stroke(.331,-.107,.097,.384)
- stroke(.368,-.291,.756,.091)
 }
 
-function pump(g:T.Group,light:T.Group){
- const x=-2.99,z=2.27
- block(g,ink,x,.194,z,.779,.297,.589)
- block(g,berry,x,.855,z,.584,1.147,.435)
- block(g,cream,x,1.361,z,.714,.575,.481)
- block(g,berry,x,1.68,z,.753,.168,.534)
- block(g,ink,x,1.376,z+.238,.527,.307,.05)
- block(light,0xffecaf,x,1.388,z+.27,.445,.219,.022)
- block(g,berry,x,1.38,z+.289,.041,.189,.028).rotation.z=-.67
- for(const s of sides)block(g,cream,x+s*.239,.72,z+.223,.029,.607,.032)
- wire(g,ink,.039,[[x-.23,1.49,z],[x-.51,1.381,z],[x-.651,.42,z],[x-.493,.342,z],[x-.414,1.021,z]])
- block(g,iron,x-.402,1.082,z,.119,.33,.141).rotation.z=-.36
-}
-function bay(g:T.Group,light:T.Group){
- block(g,iron,0,.039,0,7.391,.231,4.269)
- block(g,ink,0,1.473,-1.896,5.119,2.767,.241)
- for(let i=-3;i<=3;i++)for(let j=0;j<2;j++)
-  block(g,0x496767,i*.648,1.653+j*.58,-1.746,.599,.539,.058)
- for(const s of sides){
-  block(g,teal,s*1.551,.604,-1.374,1.374,.913,.792)
-  block(g,cream,s*1.551,1.026,-1.361,1.423,.116,.841)
-  for(let i=0;i<3;i++)block(g,mint,s*1.551,.353+i*.234,-.956,1.26,.193,.066)
-  for(let i=0;i<3;i++){block(g,brass,s*1.551,.353+i*.234,-.91,.24,.036,.073);block(g,ink,s*1.551,.385+i*.234,-.911,.15,.025,.032)}
-  block(g,iron,s*1.57,1.19,-1.36,.63,.25,.36)
-  block(g,brass,s*1.57,1.35,-1.36,.26,.07,.10)
-  for(let j=-1;j<=1;j++)block(g,cream,s*1.57+j*.18,1.12,-1.1,.12,.025,.098)
-  block(light,0xffdf93,s*2.249,1.468,1.823,.069,2.299,.071)
-  for(let i=0;i<6;i++)block(g,brass,s*(.399+i*.291),.163,2.031,.173,.022,.187).rotation.y=.37
- }
- block(g,ink,0,2.767,1.869,5.221,.282,.339)
- for(let k=-6;k<=6;k++)block(g,brass,k*.379,2.758,2.051,.193,.212,.033).rotation.z=.37
-}
-
-// Hinged sections follow a vertical rail, a quarter circle, then the ceiling.
-function shutter(root:T.Group){
- const proto=new T.Group()
- block(proto,teal,0,0,0,4.55,.249,.091)
- block(proto,mint,0,.018,.052,4.443,.15,.052)
- for(const s of sides)block(proto,brass,s*2.062,.012,.093,.126,.084,.043)
- const slat=painted(proto,'section')
- const door=new T.InstancedMesh(slat.geometry,slat.material,10)
- door.name='garage-shutter'
- door.castShadow=door.receiveShadow=true
- root.add(door)
- const step=new T.Object3D(),r=.414,arc=pi*r*.5
- return (open:number)=>{
-  for(let i=0;i<10;i++){
-   const path=.271+i*.249+2.883*open
-   const angle=T.MathUtils.clamp((path-2.17)/r,0,pi/2)
-   step.position.set(0,Math.min(path,2.17)+r*Math.sin(angle),1.664-r*(1-Math.cos(angle))-Math.max(0,path-2.17-arc))
-   step.rotation.x=-angle
-   step.updateMatrix()
-   door.setMatrixAt(i,step.matrix)
-  }
-  door.instanceMatrix.needsUpdate=true
-  door.boundingSphere=null
-  door.boundingBox=null
- }
-}
 type Fleet={garage?:Vehicle[]}
 export function villageGarage(home:T.Scene){
  const {x,z}=garageCenter
  const root=group(home,x/span,0,z/span)
  root.scale.set(1/span,1/rise,1/span)
  root.name='village-garage'
- const shell=new T.Group(),light=new T.Group(),sign=new T.Group()
- bay(shell,light);pump(shell,light);badge(sign)
+ const light=new T.Group(),sign=new T.Group(),name=nameBoard('탈것 판매장',2.6,.72)
+ badge(sign);name.position.set(.5,3.44,2.242)
+ for(const x of [-1.5,0,1.5])block(light,0xffecaf,x,2.6,.2,.7,.05,.2)
  const face=carFront(light,'garage-car')
- root.add(painted(shell,'garage-workshop'),face,painted(light,'garage-lights',true),painted(sign,'차고'))
- const roll=shutter(root)
- roll(0)
- const display=group(root,0,.172,0)
- display.visible=false
+ root.add(showroomHall(),face,painted(light,'garage-lights',true),painted(sign,'garage-sign'),name)
+ const slide=glassDoors(root)
+ slide(0)
+ const stage=group(root,0,.165,0),display=group(stage,0,stageTop-.165,0)
+ stage.add(turntable())
+ stage.visible=false
  display.name='garage-display'
  const models=new Map<Vehicle,ReturnType<typeof landVehicle>|ReturnType<typeof kingDragon>>()
  let visible:string|undefined
@@ -182,11 +108,13 @@ export function villageGarage(home:T.Scene){
   const next=T.MathUtils.clamp(travel+(near?dt:-dt)/1.26,0,1)
   if(next!==travel){
    travel=next
-   roll(T.MathUtils.smoothstep(travel,0,.676))
-   display.position.z=1.191*T.MathUtils.smoothstep(travel,.677,1)
+   slide(T.MathUtils.smoothstep(travel,0,.676))
+   stage.position.z=stageOut*T.MathUtils.smoothstep(travel,.677,1)
   }
-  display.visible=travel>0
-  if(!display.visible)return
+  // The glass lets passers-by see it; from further off nobody can make it out.
+  stage.visible=Math.hypot(player.x-x,player.z-z)<34
+  if(!stage.visible)return
+  stage.rotation.y=(stage.rotation.y+dt*.3)%(pi*2)
   const owned=fleet.garage
   const parked=owned?.at(-1)===riding?owned?.at(-2):owned?.at(-1)
   const selected=displayedGarageArt()

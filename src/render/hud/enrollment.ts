@@ -6,13 +6,14 @@ import {islandStorage,seatRole} from '../online/island-storage.ts'
 type Seat=0|1
 const key=(seat:Seat)=>'kkuik.daycare.v1.'+seat
 const empty:readonly PetId[]=Object.freeze([])
+const here=(seat:Seat,ids:readonly PetId[]):readonly PetId[]=>Object.freeze(ids.filter(id=>caresFor(seat,id)))
 export function enrollment(online:boolean,local:Seat){
  const remote=local?0:1
  const writable=(seat:Seat)=>!online||seat===local
  function load(seat:Seat):readonly PetId[]{
   if(writable(seat))try{
    const value:unknown=JSON.parse(islandStorage.getItem(key(seat))??'null')
-   if(validEnrollment(value,seat))return Object.freeze(value)
+   if(validEnrollment(value,seat))return here(seat,value)
   }catch{ /* Storage is optional. */ }
   return empty
  }
@@ -27,11 +28,12 @@ export function enrollment(online:boolean,local:Seat){
  }
  function observe(peer?:Pose|null){
   if(!online||peer&&peer.role!==seatRole(remote))return
-  const next=peer?.daycare
-  if(!next?.length){teams[remote]=empty;return}
-  if(!validEnrollment(next,remote))return
+  const sent=peer?.daycare
+  if(!sent?.length){teams[remote]=empty;return}
+  if(!validEnrollment(sent,remote))return
+  const next=here(remote,sent)
   const current=teams[remote]
-  if(current.length!==next.length||next.some((id,i)=>id!==current[i]))teams[remote]=Object.freeze([...next])
+  if(current.length!==next.length||next.some((id,i)=>id!==current[i]))teams[remote]=next
  }
  function packet(seat:Seat):{daycare?:PetId[]}{
   return writable(seat)&&teams[seat].length?{daycare:[...teams[seat]]}:{}

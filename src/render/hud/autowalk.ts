@@ -12,7 +12,7 @@ import {retreatSites,retreatBlocked} from '../../world/travel/retreat-sites.ts'
 import type {Region} from '../../world/land/terrain.ts'
 
 export type Walk=(x:number,z:number,arrive:()=>void)=>void
-export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=>void,notice:(message:string)=>void,
+export function autoWalk(actors:Group[],active:()=>number,reset:()=>void,notice:(message:string)=>void,
  region:()=>Region,seed:()=>number,blocked:(x:number,z:number)=>boolean,online=false,guestRow:boolean|number=false,sharedBlocked?:(x:number,z:number)=>boolean){
  const hud=document.getElementById('game')!,stop=document.getElementById('stopWalk')!
  let paths:ReturnType<typeof route>[]=[],done:(()=>void)|undefined
@@ -34,8 +34,7 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
    !(forge&&forgeBlocked(forge,x,z))&&!(sites&&retreatBlocked(sites,x,z))&&!(landmark&&skylineBlocked(landmark,x,z))&&
    !homes.some(h=>Math.abs(h.x-x)<(home?2.04:1.67)&&Math.abs(h.z-1.45-z)<(home?1.86:1.42))&&
    !(home&&blocked(x,z))
-  const pass=(x:number,z:number)=>walkingGround(id,variant,x,z)!==null&&(sharedBlocked?!sharedBlocked(x,z):fallback(x,z))&&
-   !(home&&pets.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<.93))
+  const pass=(x:number,z:number)=>walkingGround(id,variant,x,z)!==null&&(sharedBlocked?!sharedBlocked(x,z):fallback(x,z))
   paths=actors.map(({position},i)=>{
    const goal=goals[i],other=actors[1-i]!.position
    if(!goal)return []

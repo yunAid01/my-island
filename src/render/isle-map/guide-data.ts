@@ -25,9 +25,9 @@ import {retreatSites} from '../../world/travel/retreat-sites.ts'
 import {stops,stopPoint} from '../../world/island-rail/stops.ts'
 import type {StopId} from '../../world/island-rail/route.ts'
 import {frontPort,hillPort} from '../../world/shops/port-names.ts'
+import {cupRound,groundGate} from '../../world/sports/ground-plan.ts'
 import {inks,type Point} from './shared.ts'
 
-import {mileageShopSite,mileageShopDoor} from '../../world/shops/mileage-shop.ts'
 import {officeSite} from '../../world/build/office.ts'
 import {town,townDoor} from '../../world/plaza/new-town.ts'
 const places={
@@ -36,7 +36,6 @@ const places={
  frontPort:{label:frontPort,ink:'#2a6f9a'},
  stage:{label:'공연장',ink:'#b63263'},
  market:{label:'시장',ink:'#2f7a86'},
- mileageShop:{label:'꾸익 상점',ink:'#367c6b'},
  florist:{label:'꽃집',ink:'#b04d6b'},
  works:{label:'꾸익 건설',ink:'#9a6a12'},
  friends:{label:'친구 동네',ink:'#8a5a36'},
@@ -47,6 +46,7 @@ const places={
  waterpark:{label:'바다 워터파크',ink:'#267a8d'},
  boatclub:{label:'파도 보트 클럽',ink:'#245f81'},
  hillPark:{label:'언덕 공원',ink:'#5b7a3a'},
+ sports:{label:'운동장',ink:'#b4562f'},
  hillPier:{label:'북쪽 바다 낚시터',ink:'#376f81'},
  fishingStore:{label:'파도 낚시용품점',ink:'#306f77'},
  cafe:{label:shops[0].name,ink:'#874326'},
@@ -54,7 +54,7 @@ const places={
  tailor:{label:'바늘꽃 옷집',ink:'#a33e6b'},
  botta:{label:'보따 마을',ink:'#a74838'},
  landmark:{label:'명소',ink:'#625195'},
- garage:{label:'차고',ink:'#186681'},
+ garage:{label:'탈것 판매장',ink:'#186681'},
  nursery:{label:'유치원',ink:'#236b54'},
  house:{label:'별장',ink:'#9c5933'},
  plot:{label:'텃밭',ink:'#236b54'},
@@ -82,7 +82,6 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   ...(hillHamletMode()&&memberWorld()!=='dkrc'?hillHamletHomes.map(h=>({key:h.id,...places[h.id],marker:h,goal:h.door})):[]),
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
-  {key:'mileageShop',...places.mileageShop,marker:mileageShopSite,goal:mileageShopDoor},
   {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},
   {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
   ...(['pets','exchange','mine','mineshop','hammers','aquarium','garden','insectarium','studio','sauna'] as const).map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),
@@ -90,7 +89,8 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'garage',...places.garage,marker:garageCenter,goal:garageSpot},
   {key:'botta',...places.botta,marker:bottaCenter,goal:bottaSpot},
   ...stops.map(s=>({key:`rail-${s.id}` as const,label:s.name,ink:'#7a4a35',marker:s,goal:stopPoint(s,1,-1.4)})),
-  {key:'fir',...places.fir,marker:plazaTree,goal:{x:plazaTree.x,z:plazaTree.z+2.1}}
+  {key:'fir',...places.fir,marker:plazaTree,goal:{x:plazaTree.x,z:plazaTree.z+2.1}},
+  {key:'sports',...places.sports,marker:cupRound,goal:{x:groundGate.x+4,z:groundGate.z}}
  ]
  const sites=retreatSites(id,seed),site=skylineSite(id,seed)
  const list:Guide[]=(['house','plot','arena'] as const).map(key=>{

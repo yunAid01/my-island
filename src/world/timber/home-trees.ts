@@ -4,6 +4,7 @@ import {grovePlanting,groveScale} from '../land/tree-footprint.ts'
 import {capeTrees} from '../homestead/cape-trees.ts'
 import {highlandTrees} from '../homestead/highland.ts'
 import {stationTreeMap,westStationLayout} from '../homestead/station-layout.ts'
+import {groundTrees} from '../sports/ground-plan.ts'
 import {greenTrees} from '../homestead/harbor-green.ts'
 import {quayProps} from '../harbor-town/quay.ts'
 import {trees} from '../land/walk.ts'
@@ -35,6 +36,7 @@ function plant():readonly HomeTree[]{
  greenTrees.forEach(([x,z],i)=>rows.push({x,z,kind:'fruit',fruit:onGreen[i]!,size:.95,turn:x*3+z}))
  // The harbour's palms root in their planters.
  quayProps.filter(p=>p.id==='palm').forEach((p,i)=>rows.push({x:p.x,z:p.z,kind:'palm',fruit:-1,size:.66+.07*(i%3),turn:i*2.1+.4,lift:.4}))
+ groundTrees.forEach(([x,z,fruit])=>rows.push({x,z,kind:'fruit',fruit,size:.95+.12*Math.sin(x),turn:x*3+z}))
  return rows.map((row,id)=>({id,...row}))
 }
 // The station's layout moves two hill trees and is chosen before the island is built.

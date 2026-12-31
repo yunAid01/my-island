@@ -1,17 +1,13 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {fields} from '../../world/farming/fields.ts'
-import {farmyards,fieldRail,fieldRails,orchardArch,orchardGates,orchardGround,orchardHedges} from '../../world/farming/growing-grounds.ts'
+import {farmFigures,farmyards,orchardArch,orchardGates,orchardGround,orchardHedges} from '../../world/farming/growing-grounds.ts'
 import {finishBake} from '../highland/park/materials.ts'
 import {joiner,type Joiner} from '../parts/house-kit.ts'
 import {wallSign} from '../shops/shop-room.ts'
 import {group} from '../pets/toys.ts'
 
-const oak=0x9d653b,plank=0xc78a55,cream=0xfff0cf,leaf=[0x7fb560,0x75aa58] as const,{PI,cos,sin}=Math
+const oak=0x9d653b,cream=0xfff0cf,leaf=[0x7fb560,0x75aa58] as const,{PI,cos,sin}=Math
 const fruit=[0xe8483f,0xf59a35,0xf2d04a,0x8a4fa0],board=['#fff1cc','#ae7a46','#704527']
-
-// Every field shows its name on the back rail, clear of the windmill's sails.
-const boards=fields.map((f,i)=>[f.x-(i?.3:2),f.z+fieldRail.back,f.name] as const)
 
 function hedges(green:Joiner){
  const block=new RoundedBoxGeometry(1,1,1,2,.12)
@@ -48,18 +44,9 @@ function gates(k:Joiner){
   k.box(oak,a,.78,b,.2,1.56,.2);k.box(cream,a,1.6,b,.29,.09,.29);k.ball(fruit[0]!,a,1.74,b,.12)
  }
 }
-function rails(k:Joiner){
- for(const [x,z,u,v] of fieldRails){
-  const long=Math.hypot(u-x,v-z),n=Math.round(long/1.15),step=long/n
-  k.within((x+u)/2,0,(z+v)/2,{ry:u===x?PI/2:0},()=>{
-   for(const y of [.3,.64])k.box(plank,0,y,0,long,.13,.08)
-   for(let i=0;i<=n;i++){k.box(oak,i*step-long/2,.44,0,.16,.94,.16);k.box(cream,i*step-long/2,.93,0,.21,.08,.21)}
-  })
- }
-}
-// The straw man of the western field looks over the beds from the back rail.
+// The straw man looks over the beds from the verge.
 function scarecrow(k:Joiner){
- const f=fields[2],x=f.x+2.1,z=f.z+fieldRail.back+.02
+ const [x,z]=farmFigures.scarecrow
  k.pole(oak,x,1.05,z,.06,2.1);k.pole(oak,x,1.5,z,.045,1.5,{rz:PI/2})
  k.box(0x4d86b8,x,1.38,z,.56,.66,.32,undefined,.08);k.box(0x4d86b8,x,1.53,z,1.16,.24,.24,undefined,.06)
  for(const s of [-1,1]){k.cone(0xf0cf74,x+s*.66,1.53,z,.12,.24,{rz:s*PI/2});k.box(0xf5c84c,x+s*.14,1.36,z+.17,.07,.5,.02)}
@@ -85,9 +72,7 @@ function ground(){
   const rim=Math.max(...farmyards.map(({x,z,w,d})=>2.2-Math.hypot(Math.max(0,Math.abs(u-x)-w+2.2),Math.max(0,Math.abs(v-z)-d+2.2))))-.45-.3*sin(u*1.3+v*.4)-.22*sin(v*1.9-u*.5)
   const shade=.9+.07*sin(v*PI)+.05*sin(u*.9+v*1.7);return [.6*shade,.36*shade,.16*shade,.8*T.MathUtils.smoothstep(rim,-.1,.45)]
  }
- const [west,mill,pond]=farmyards
- carpet(at,rgba,west.x-west.w,mill.z-mill.d,mill.x+mill.w,west.z+west.d,.5,earth)
- carpet(at,rgba,pond.x-pond.w,pond.z-pond.d,pond.x+pond.w,pond.z+pond.d,.5,earth)
+ for(const {x,z,w,d} of farmyards)carpet(at,rgba,x-w,z-d,x+w,z+d,.5,earth)
  const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(at,3)).setAttribute('color',new T.Float32BufferAttribute(rgba,4))
  g.computeVertexNormals();g.userData.ownGeometry=true
  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
@@ -95,10 +80,8 @@ function ground(){
 }
 export function growingGrounds(root:T.Group){
  const k=joiner(1009),green=joiner(1013)
- hedges(green);arch(k,green);gates(k);rails(k);scarecrow(k)
- for(const [x,z] of boards){for(const s of [-1,1])k.box(oak,x+s*.6,.95,z,.11,1.1,.11);k.box(oak,x,1.45,z,1.56,.66,.09)}
+ hedges(green);arch(k,green);gates(k);scarecrow(k)
  root.add(k.bake('growing-wood'),finishBake(green,'orchard-hedge','leaf',.95),ground())
  const sign=(text:string,w:number,h:number,x:number,y:number,z:number,ry:number)=>{const g=group(root,x,y,z);g.rotation.y=ry;wallSign(g,text,w,h,0,0,.056,board)}
  for(const s of [-1,1])sign('꾸익 과수원',1.72,.54,orchardArch.x,2.32,orchardArch.z,s*PI/2)
- for(const [x,z,name] of boards)for(const s of [0,PI])sign(name,1.42,.54,x,1.45,z,s)
 }

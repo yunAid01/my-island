@@ -56,7 +56,7 @@ test('every alternate drawn avatar uses the same neutral face scale in the playe
 })
 
 test('companion paws reach below the sleeve but stay above the floor in the standing pose',()=>{
- for(const id of ['boksul','park','plaza','tiger','curl','wawa','dragon','siru']){
+ for(const id of ['boksul','park','tiger','curl','wawa','dragon','siru']){
   const {root}=id==='siru'?siruModel(new Scene()):petModel(new Scene(),id)
   root.updateMatrixWorld(true)
   for(const side of ['left','right']){

@@ -76,7 +76,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
    reset();rides.dismount()
    school.open(active,now,()=>{greet();daycare.call(now())})
   }}:undefined
-  const garageAction=id==='home'&&nearGarage(p.position.x,p.position.z)?{label:'탈것 구매점 들어가기',run:()=>{
+  const garageAction=id==='home'&&nearGarage(p.position.x,p.position.z)?{label:'탈것 판매장 들어가기',run:()=>{
    reset()
    if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())enterShop('garage')
    else walk(garageSpot.x,garageSpot.z,()=>enterShop('garage'))

@@ -30,7 +30,6 @@ export function petTeams(scene:T.Scene,profile:Profile|null,siru:()=>boolean=()=
  }
  const parties=[makeTeam(0),makeTeam(1)] as const
  const [yun,park]=parties
- const pets=[yun.model('plaza')]
  const dragons=[yun.model('dragon'),park.model('dragon')] as const
  // Park keeps the original preference key for existing devices.
  const keys=['kkuik.yongyong.motion.v1.yun','kkuik.yongyong.motion.v1'] as const
@@ -87,5 +86,5 @@ export function petTeams(scene:T.Scene,profile:Profile|null,siru:()=>boolean=()=
   const dragon=dragons[role]
   if('react' in dragon)dragon.react(action)
  }
- return {pets,teams,model:(seat:0|1,id:PetId)=>parties[seat].model(id),friends:(role:0|1):readonly DressId[]=>siru()?[...rosters[role],'siru']:rosters[role],current:(role:0|1,id:DressId):WornLook=>id==='siru'?siruWorn():closets[role].current(id),dragonMode,dragonCare,change,rail,wear,refresh,rack:()=>shop?.rack(),trail:(role:0|1)=>trails[role]!,observe,closets,packet}
+ return {teams,model:(seat:0|1,id:PetId)=>parties[seat].model(id),friends:(role:0|1):readonly DressId[]=>siru()?[...rosters[role],'siru']:rosters[role],current:(role:0|1,id:DressId):WornLook=>id==='siru'?siruWorn():closets[role].current(id),dragonMode,dragonCare,change,rail,wear,refresh,rack:()=>shop?.rack(),trail:(role:0|1)=>trails[role]!,observe,closets,packet}
 }

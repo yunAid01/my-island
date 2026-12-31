@@ -77,7 +77,7 @@ test('automatic route uses same object predicate, passes a free verge and stops 
  let activeBlock=false,arrived=false
  try{
   const blocked=(x,z)=>activeBlock&&z>v*span+.4
-  const walk=autoWalk([actor,other],[],()=>0,noop,noop,()=>'home',()=>0,()=>false,true,false,blocked)
+  const walk=autoWalk([actor,other],()=>0,noop,noop,()=>'home',()=>0,()=>false,true,false,blocked)
   walk.walk(u*span+2,v*span+2,()=>{arrived=true});assert.ok(walk.busy())
   for(let i=0;i<50&&walk.busy();i++){walk.step(.05)}
   assert.ok(arrived);assert.ok(actor.position.z>v*span+1.9)

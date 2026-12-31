@@ -26,7 +26,7 @@ test('the garage and its forecourt have flat ground clear of houses, yards, lett
  assert.ok(nearGarage(garageSpot.x,garageSpot.z))
  assert.ok(!blocked(garageSpot.x,garageSpot.z))
 })
-test('every mount fits at the entrance, drives out, and stops at the shutter',()=>{
+test('every mount fits at the entrance, drives out, and stops at the glass doors',()=>{
  const {x,z}=garageSpot
  for(const kind of Object.keys(vehicles)){
   assert.ok(clearance('home',0,x,z,kind,blocked))

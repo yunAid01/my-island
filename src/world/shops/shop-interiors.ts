@@ -54,7 +54,7 @@ export const interiors={
   stand('apple','사과 고르기',-3.9,-1.5,.52,.5),stand('orange','오렌지 고르기',-3.9,-.3,.52,.5),stand('peach','복숭아 고르기',-3.9,.9,.52,.5),
   stand('worm','지렁이 고르기',3.95,-1.5,.5,.5),stand('bait','특별 미끼 고르기',3.95,-.2,.5,.6),stand('tea','따뜻한 차 마시기',3.95,1.2,.5,.55),
   stand('rod','낚시 장비 고르기',2.75,-2.95,.9,.32),stand('shelf',undefined,-2.75,-3.05,1.02,.32)]},
- garage:{name:'탈것 차고',keeper:'고글',x:8.4,z:5.4,stands:[
+ garage:{name:'탈것 판매장',keeper:'고글',x:8.4,z:5.4,stands:[
   stand('bike',vehicles.bike.name+' 보기',-6.9,-2.3,.6,1.25,vehicles.bike.price),stand('motorbike',vehicles.motorbike.name+' 보기',-4.7,-2.3,.7,1.3,vehicles.motorbike.price),
   stand('car',vehicles.car.name+' 보기',-1.9,-2.3,1.05,1.5,vehicles.car.price),stand('tank',vehicles.tank.name+' 보기',1.4,-2.3,1.1,1.75,vehicles.tank.price),
   stand('dragon',vehicles.dragon.name+' 보기',5.4,-1.9,1.5,2.2,vehicles.dragon.price),

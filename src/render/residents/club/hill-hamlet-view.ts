@@ -21,7 +21,11 @@ export function hillHamletGround(home:T.Object3D){
  const root=group(home);root.name='hill-hamlet-lanes';root.scale.set(1/span,1/rise,1/span)
  const k=joiner(773),y=highlandLevel
  brickWays(k,hamletWays)
- // An empty, decorative 2×2 garden preview; no real growing/harvest or ownership.
+ if(hillHamletMode()===4)garden(k,y)
+ root.add(k.bake('hill-hamlet-stone'))
+}
+// An empty, decorative 2×2 garden while 태영 is a resident. A member digs real beds.
+function garden(k:ReturnType<typeof joiner>,y:number){
  const {x,z,half}=hillFarm
  k.box(0xba976f,x,y+.035,z,half*2,.07,half*2)
  for(const a of [-1,1])for(const b of [-1,1]){
@@ -32,5 +36,4 @@ export function hillHamletGround(home:T.Object3D){
   k.box(0xc5986c,x+s*half,y+.14,z,.13,.24,half*2+.12)
   k.box(0xc5986c,x,y+.14,z+s*half,half*2+.12,.24,.13)
  }
- root.add(k.bake('hill-hamlet-stone'))
 }
