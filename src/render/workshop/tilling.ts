@@ -3,7 +3,7 @@ import {laterRoom} from '../../app/later-room.ts'
 import {canTill,regionPlots,type Point} from '../../world/farming/free-farm.ts'
 import {farmCenters,farmSoil} from '../../world/farming/farm-beds.ts'
 import {onFarm} from '../../world/farming/fields.ts'
-import {aimTill,before,lawnSpots,meadowReach,standsOn,type Cell} from '../../world/farming/till-aim.ts'
+import {aimTill,before,lawnSpots,meadowReach,standsOn,tapped,underTap,type Cell} from '../../world/farming/till-aim.ts'
 import {savedIn,worldIn} from '../../world/homestead/isle-frame.ts'
 import {ground} from '../../world/travel/journey.ts'
 import type {CloseUp,Host,WorkshopState} from './contracts.ts'
@@ -32,8 +32,8 @@ export function tilling({ctx,s,view,scene,obstacle,free,farm}:Input){
   for(const c of lawnSpots(want,who,beds,last)){const q=square(c);if(q)return q}
  }
  function pick(at:Cell){
-  const c=farmhand(at)?aimTill(laid(),{...at,yaw:0},[],undefined,2.4):lawn(at,at)
-  return c&&Math.abs(c.x-at.x)<=1.6&&Math.abs(c.z-at.z)<=1.6?c:undefined
+  const c=farmhand(at)?underTap(laid(),at):lawn(at,at)
+  return c&&tapped(c,at)?c:undefined
  }
  const available=(c:Cell)=>farmhand(c)?laid().some(q=>q.x===c.x&&q.z===c.z):!!square(c)
  /** Asked every frame while the shovel is out; the ground is read again only after a step. */
