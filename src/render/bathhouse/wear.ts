@@ -55,6 +55,17 @@ function peg(head:T.Object3D,body:T.Object3D){
  towel.geometry=sewnUp().towel[1];robe.geometry=sewnUp().robe[1]
  body.add(coat);head.add(towel,robe);return {coat,towel,robe}
 }
+const lent=new WeakMap<T.Object3D,T.Mesh>()
+/** Only the towel, for the island's own people. */
+export function headTowel(head:T.Object3D,on:boolean){
+ let towel=lent.get(head)
+ if(!towel){
+  if(!on)return
+  towel=new T.Mesh(sewnUp().towel[1],yarn);towel.name='bath-towel';towel.castShadow=towel.receiveShadow=true
+  towel.position.y=crown(head);head.add(towel);lent.set(head,towel)
+ }
+ towel.visible=on
+}
 type Lent=Gown&{kind:GownKind}
 export function lendGown(root:T.Object3D,kind:GownKind){
  const worn=root.userData.gown as Lent|undefined

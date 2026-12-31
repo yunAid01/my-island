@@ -1,3 +1,4 @@
+import {visiting,hostIds} from '../roam/cast.ts'
 import {bottaCenter,bottaHomes,marketWalk} from './botta-village.ts'
 export type BottaAct='stall'|'walk'|'chase'|'bonk'|'laugh'|'surprised'|'chat'|'listen'|
  'film'|'pose'|'selfie'|'cheers'|'squat'|'dance'|'taste'|'nap'|'game'|'call'|'stretch'|'lab'
@@ -22,8 +23,11 @@ const ring=[{x:-2.1,z:3.1},{x:-.75,z:2.3},{x:.75,z:2.3},{x:2.1,z:3.1}] as const
 const mod=(n:number,m:number)=>((n%m)+m)%m
 // Which evening it is for a pair: everyone together, the old hammer joke, or
 // three little scenes of their own. The two pairs are never on the same page.
+// A pair that is out on the island leaves the other two to themselves.
+const out=(pair:number,cycle:number)=>!!visiting(hostIds[pair*2]!,cycle*100)
+const allFour=(cycle:number)=>mod(cycle,4)===3&&!out(0,cycle)&&!out(1,cycle)
 function plan(pair:number,cycle:number){
- if(mod(cycle,4)===3)return 'quad'
+ if(allFour(cycle))return 'quad'
  const day=mod(cycle+pair*2,12)
  return day<3?'classic':'duet'
 }
@@ -85,9 +89,9 @@ export function bottaLife(index:number,seconds:number){
 export function bottaMeetings(seconds:number){
  const t=mod(seconds,100),cycle=Math.floor(seconds/100)
  if(t<52||t>=82)return []
- if(mod(cycle,4)===3)return t<57||t>=77?[]:[{members:[0,1,2,3],x:bottaCenter.x,z:bottaHomes[0]!.counter+2.7,cycle,scene:quadAt(cycle)[0] as string}]
+ if(allFour(cycle))return t<57||t>=77?[]:[{members:[0,1,2,3],x:bottaCenter.x,z:bottaHomes[0]!.counter+2.7,cycle,scene:quadAt(cycle)[0] as string}]
  return [0,1].flatMap(pair=>{
-  if(bottaLife(pair*2,seconds).moving)return []
+  if(out(pair,cycle)||bottaLife(pair*2,seconds).moving)return []
   const h=bottaHomes[pair*2]!
   return [{members:[pair*2,pair*2+1],x:h.x+2.25,z:h.counter+3.35,cycle,scene:plan(pair,cycle)==='duet'?duetAt(pair,cycle,t)[0]:''}]
  })
