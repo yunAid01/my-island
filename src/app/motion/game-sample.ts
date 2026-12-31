@@ -26,7 +26,10 @@ export function gameSample(ctx:Parameters<typeof islandGames>[0],local:(Game|und
   for(const p of people){
    for(let slot=p.role*5;slot<p.role*5+5;slot++){
     const root=pet(slot)
-    if(root){const {x,y,z}=root.position;pets.push({slot,x,y,z})}
+    if(!root)continue
+    // At play only the displayed place moves; go by where the pet is seen.
+    const {x,y,z}=root.position,seen=root.matrixAutoUpdate===false?root.matrix.elements:undefined
+    pets.push({slot,x:seen?.[12]??x,y,z:seen?.[14]??z})
    }
   }
  }
