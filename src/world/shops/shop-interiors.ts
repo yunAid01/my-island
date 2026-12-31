@@ -3,6 +3,7 @@ import {gradeSizes,seasonClothes,clothingSeason} from '../wardrobe/season-clothe
 import {furnishings} from '../furniture/furniture.ts'
 import {vehicles} from '../vehicles/garage.ts'
 import {watercraft} from '../boats/watercraft.js'
+import {matFloor,onDoormat} from '../homes/doormat.ts'
 import {price} from '../plaza/high-street.ts'
 import type {TownKey} from '../plaza/new-town.ts'
 import {harbourHall} from '../homestead/harbour-hall.ts'
@@ -115,12 +116,12 @@ export function boutique(now=Date.now()):Interior{
 export const interior=(key:InteriorKey,now?:number):Interior=>key==='tailor'?boutique(now):interiors[key]
 export const entrance=(key:InteriorKey)=>({x:0,z:interiors[key].z-1.05})
 
-export const atDoor=(key:InteriorKey,x:number,z:number)=>Math.hypot(x,z-entrance(key).z)<1.1
+export const atDoor=(key:InteriorKey,x:number,z:number)=>onDoormat(interiors[key].z,x,z)
 
 const body=.42
 export function interiorClear(key:InteriorKey,x:number,z:number){
  const room=interior(key)
- return Math.abs(x)<=room.x-.65&&z<=room.z-.7&&z>=-room.z+.75&&
+ return Math.abs(x)<=room.x-.65&&(z<=room.z-.7||matFloor(room.z,x,z))&&z>=-room.z+.75&&
   !room.stands.some(s=>Math.abs(x-s.x)<s.w+body&&Math.abs(z-s.z)<s.d+body)
 }
 // Slide along whichever axis stays open, so a corner never holds you.

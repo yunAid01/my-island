@@ -1,4 +1,4 @@
-import { spaceLabel } from '../hud/key-label.ts'
+import { offer } from '../hud/key-label.ts'
 import { roomControls } from './room-controls.ts'
 import { sunlight } from '../../world/sky/sunlight.ts'
 import { islandNow,islandWeather } from '../../island-time.ts'
@@ -16,6 +16,7 @@ import { houseKey } from '../../world/homes/indoor-presence.ts'
 import { housePlan,roomNames } from '../../world/homes/house-plan.ts'
 import { roomLayout } from './room-layout.ts'
 import { roomEditor } from './room-editor.ts'
+import { matEnd } from '../../world/homes/doormat.ts'
 import { pages,roomTarget } from '../../world/homes/room-activities.ts'
 import { roomActivities } from './room-activities.ts'
 import { lampPools,roomBackdrop,roomPhase } from './room-light.ts'
@@ -86,9 +87,9 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  function prompts(){
   const kind=act.kind(),near=target(),piece=nearby()
-  const labels={door:'밖으로',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
+  const labels={door:'밖으로 나가기',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
    fire:unlit.has(home)?'불 켜기':'불 끄기',tea:'차 마시기',books:'책 읽기'}
-  const action=play.seated()?'일어나기':kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near==='door'?labels.door:piece?play.label(piece.index,desk,pieceKey(pieces,piece)):near?labels[near]:'밖으로 나가기'
+  const action=play.seated()?'일어나기':kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near==='door'?labels.door:piece?play.label(piece.index,desk,pieceKey(pieces,piece)):near?labels[near]:''
   tray.button.hidden=!!snack||act.busy()||opened||play.seated()
   closet.hidden=!!guest||!openCloset||near!=='dresser'||!!snack||act.busy()||play.seated()||editor.editing()
   if(snack){
@@ -105,8 +106,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    near==='bed'?'푹신한 침대가 비어 있어.':near==='dresser'?'서랍의 소품 또는 내 옷장을 골라 봐.':
    near==='books'?'오늘 읽을 책은 「찻잔 속 별」이야.':near==='tea'?'차가 식기 전에 한 잔 할까?':
    where+(guest?' · 천천히 구경해요.':' · 가구 가까이 걸어가 봐.')
-  button.hidden=!action
-  if(action&&button.textContent!==spaceLabel(action))button.textContent=spaceLabel(action)
+  offer(button,action)
   if(hint.textContent!==text)hint.textContent=text
   const label=play.secondLabel()??(play.seated()||piece?'':opened?'소품 바꾸기':kind==='books'?
    (page===pages.length-1?'처음부터':'다음 쪽'):kind==='bed'?(act.sleeping()?'푹 쉬고 일어나기':''):
@@ -137,7 +137,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    else play.use(piece,actor,desk,pieceKey(pieces,piece))
    prompts();return
   }
-  if(!near){exit();return}
+  if(!near)return
   reset()
   if(near==='dresser'){
    opened=!opened
@@ -263,8 +263,8 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    prompts()
    return 0
   }
-  const {left,near,far}=layout.plan
-  const u=T.MathUtils.clamp(p.x+x*dt*4,left,-left),v=T.MathUtils.clamp(p.z+z*dt*4,far,near)
+  const {left,far,depth}=layout.plan
+  const u=T.MathUtils.clamp(p.x+x*dt*4,left,-left),v=T.MathUtils.clamp(p.z+z*dt*4,far,matEnd(depth/2))
   const a=p.x,b=p.z
   if(clear(u,p.z))p.x=u
   if(clear(p.x,v))p.z=v

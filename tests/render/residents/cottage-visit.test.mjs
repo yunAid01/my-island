@@ -6,7 +6,7 @@ import {neighborModel} from '../../../src/render/residents/visual/neighbor-model
 import {friend} from '../../../src/render/people/friends.ts'
 import {visitScene,cottageVisit} from '../../../src/render/residents/home/cottage-visit.ts'
 
-test('Escape and free-floor Space leave a cottage once; held keys cannot skip a visit',t=>{
+test('Escape leaves a cottage, Space off the doormat does not; held keys cannot skip a visit',t=>{
  const element=()=>({style:{},querySelector:element,append(){},before(){},focus(){},remove(){},dataset:{}})
  const panel={...element(),open:true,addEventListener(){},setAttribute(){},replaceChildren(){},
   classList:{add(){},remove(){}},close(){this.open=false}}
@@ -24,7 +24,7 @@ test('Escape and free-floor Space leave a cottage once; held keys cannot skip a 
   assert.equal(prevented,true)
   assert.equal(visit.inside(),true)
   panel.onkeydown(key)
-  assert.equal(visit.inside(),false)
+  assert.equal(visit.inside(),code==='Space')
  }
 })
 

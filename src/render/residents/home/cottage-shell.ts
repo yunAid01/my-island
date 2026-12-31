@@ -6,7 +6,7 @@ import * as T from 'three'
 import {group,box,oval,shape,batch} from '../../pets/toys.ts'
 import {carve} from '../../parts/carvings.ts'
 import {cottageFloorMaterial} from './cottage-floor.ts'
-import {cottageSize} from '../../../world/residents/home/cottage-plan.ts'
+import {cottageSize,cottageMat} from '../../../world/residents/home/cottage-plan.ts'
 
 const palettes={
  kang:      {wall:0xdce9c9,cloth:0x237263,edge:0x174947,yarn:0x9ad2aa,sky:0x425988},
@@ -163,7 +163,7 @@ function structure(scene:T.Scene,p:Palette,night:boolean){
   carve('spark',shell,gold,side*2,2.497,-3.482,.069,.136,.033)
  }
  const mat=exitRunner(cottageSize.depth/2,p.edge,p.cloth)
- mat.scale.set(1.28,1,1.12)
+ mat.scale.set(cottageMat.x,1,cottageMat.z)
  scene.add(mat)
  batch(shell)
  shell.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshBasicMaterial&&o.material.name==='cottage-lamp-bounce'){o.castShadow=false;o.receiveShadow=false;o.renderOrder=1}})
