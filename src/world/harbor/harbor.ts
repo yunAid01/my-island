@@ -30,8 +30,12 @@ function locate(id:Region,seed:number):Port{
  }
  throw Error('No shore for '+id+' '+seed)
 }
+// Every look at the ground asks for its port, nearly always the same one.
+let asked:Region|undefined,askedSeed=NaN,found:Port
 export function harbor(id:Region,seed:number){
+ if(id===asked&&seed===askedSeed)return found
  const key=id+'/'+seed
  if(!ports.has(key))ports.set(key,locate(id,seed))
- return ports.get(key)!
+ asked=id;askedSeed=seed
+ return found=ports.get(key)!
 }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {finish,type Slow} from '../../world/slow-work.ts'
 import type {IslandId} from '../../world/land/islands.ts'
 import {islandVerge,laneAt} from '../../world/land/island-verge.ts'
 import {islandPaths} from '../../world/land/island-paths.ts'
@@ -28,7 +29,10 @@ function withinBudget<T>(list:T[],limit:number){
  const priority=Math.max(1,Math.floor(limit*.62)),rest=limit-priority
  return [...list.slice(0,priority),...Array.from({length:rest},(_,i)=>list[priority+Math.floor((i+.5)*(list.length-priority)/rest)]!)]
 }
-export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
+export const islandVerge3d=(parent:T.Object3D,id:IslandId,seed:number)=>finish(planting(parent,id,seed))
+export type Verge=ReturnType<typeof islandVerge3d>
+/** The same planting in small steps, for an island that is built between frames. */
+export function* planting(parent:T.Object3D,id:IslandId,seed:number):Slow<{frame:(t:number)=>void,clear:(plots:readonly Plot[])=>void}>{
  const root=group(parent),time={value:0},floor=footing(id,seed)
  root.name='island-verge'
  root.scale.set(1/span,1/rise,1/span)
@@ -61,7 +65,7 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
   sceneryBatch(mesh);root.add(mesh)
   return mesh
  }
- const lane=laneAt(id,seed),{lots}=islandPaths(id,seed),sprigs=islandVerge(id,seed)
+ const lane=laneAt(id,seed),{lots}=islandPaths(id,seed),sprigs=islandVerge(id,seed);yield
  const outer=outerVerge(id,seed,islandTrees(id,seed)).filter(p=>lane(p.x,p.z)<.04&&!lots.some(l=>Math.abs(p.x-l.x)<l.w+.45&&Math.abs(p.z-l.z)<l.d+.6)),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
  for(const kind of [0,1,2,3,4] as const){
   const geo=vergePlant(id,kind),triangles=geo.index!.count/3
@@ -75,11 +79,12 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
    home.push(obj.matrix.clone());mesh.setMatrixAt(i,obj.matrix)
    mesh.setColorAt(i,tint.setRGB(.93+.12*Math.sin(p.x*.4),.95+.07*Math.cos(p.z*.5),.93+.09*Math.sin(p.z*.3+p.x*.2)))
   })
-  beds.push({mesh,at:list,home})
+  beds.push({mesh,at:list,home});yield
  }
  // Kerb stones follow the painted edge of the same lane mask as the ground.
  const half=trailExtent*.47,port=harbor(id,seed)
  const rim=layPath((x,z)=>(.2-lane(x,z))*1.88,{x0:-half,x1:half,z0:-half,z1:half},.5,()=>false).loops
+ yield
  const edge=kerbs(rim,1.1).filter(k=>{
   const y=floor(k.x,k.z)
   if(!Number.isFinite(y)||id!=='deep'&&y<-.27*rise||Math.abs(k.x-port.x)<1.5&&k.z>port.start-.8)return false
@@ -100,6 +105,7 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
   obj.position.set(s.x,floor(s.x,s.z)-.05,s.z);stand(s.x,s.z,s.turn,1);obj.scale.set(s.size,.13,s.size*.8);obj.updateMatrix()
   kerb.setMatrixAt(i,obj.matrix);kerb.setColorAt(i,tint.setHex(stones[id][k%3]!).multiplyScalar(.97+.07*Math.sin(k*2.3)))
  })
+ yield
  coastRockBatch(root,id,seed)
  const none=new T.Matrix4().makeScale(0,0,0)
  let tilled=''

@@ -4,7 +4,7 @@ import {cover} from '../people/walker-window.ts'
 import {clueFor} from '../../world/quests/island-tale.ts'
 import {fieldMonster,fieldFooting} from '../../world/monsters/field-monsters.ts'
 import {fieldSpawns} from '../../world/monsters/field-spawns.ts'
-import {dwelling,landing} from '../homes/dwellings.ts'
+import {villageHouse} from './village-house.ts'
 import {townsfolk} from '../residents/townsfolk/townsfolk.ts'
 import {islandFolk} from '../people/island-folk.ts'
 import type {Act} from '../people/folk-acts.ts'
@@ -19,10 +19,10 @@ import {wildHealth} from '../wildlife/wild-health.ts'
 import {cottageLot} from '../homes/cottage-lot.ts'
 import {rareAnimal} from '../forge/rare.ts'
 import * as T from 'three'
-import {group,box,batch} from '../pets/toys.ts'
+import {finish,type Slow} from '../../world/slow-work.ts'
+import {group,batch} from '../pets/toys.ts'
 import {span,rise,walkingGround} from '../../world/travel/journey.ts'
-import {foundation} from '../../world/talk/community.ts'
-import {addresses,homeFooting} from '../../world/residents/roster/isle-homes.ts'
+import {addresses} from '../../world/residents/roster/isle-homes.ts'
 import {pond} from '../../world/waterpark/waters.ts'
 import {type Region} from '../../world/land/terrain.ts'
 export type Chat={members:readonly [number,number],names:readonly string[],cycle:number}
@@ -32,7 +32,9 @@ export const company:{voice?:()=>Voice|undefined,hunt?:ReturnType<typeof import(
 import {doing} from '../travel/travel-doing.ts'
 import {benches,rafts} from '../expedition/late-scenery.ts'
 import {supportingCommunity} from '../people/supporting-community.ts'
-export function community(parent:T.Object3D,id:Region,seed:number){
+export const community=(parent:T.Object3D,id:Region,seed:number)=>finish(settling(parent,id,seed))
+/** The same village in small steps, for an island that is built between frames. */
+export function* settling(parent:T.Object3D,id:Region,seed:number):Slow<(t:number,player?:T.Vector3)=>string>{
  const residents=addresses(id,seed)
  const encounters=fieldSpawns(id,seed)
  const water=pond(id)
@@ -40,26 +42,15 @@ export function community(parent:T.Object3D,id:Region,seed:number){
  const houses=group(parent),spills=new T.Group()
  spills.name='window-spills'
  const floorAt=(x:number,z:number)=>walkingGround(id,seed,x,z)
- const actors=[...residents,...encounters].map((p,i)=>{
+ yield
+ const arrive=(p:(typeof residents)[number]|(typeof encounters)[number],i:number)=>{
   const model=new T.Group()
   const rare='rare' in p&&p.rare
   let perform:ReturnType<typeof islandFolk>,rod:ReturnType<typeof angler>|undefined
   if(i<residents.length){
    const x=p.x,z=p.z-1.45
    if(id==='home')cottageLot(houses,spills,seed,i,x,z)
-   else{
-    const {high,low}=homeFooting(id,seed,x,z)??foundation(id,seed,x,z)!
-    const house=group(houses,x/span,(high+.05)/rise,z/span)
-    house.scale.set(1/span,1/rise,1/span)
-    dwelling(house,id,i)
-    const stone=id==='ice'||id==='sky'?0xbed7ea:id==='deep'||id==='moon'?0x8f8fc0:id==='desert'?0xe0b486:0xa98468
-    const depth=high-low+.27
-    landing(house,id,depth,i)
-    for(let j=0;j<4;j++){
-     const h=(high+.05-floorAt(x,z+2.8)!)*(j+1)/5
-     box(house,stone,0,-(depth+h)/2,1.41+.34*j,1.27+.11*j,depth-h,.35)
-    }
-   }
+   else villageHouse(houses,id,seed,i,x,z)
    if(id==='home')return null
    perform=islandFolk(model,id,i)??townsfolk(model,id,i)
    rod=angler(model,id==='ice')
@@ -73,10 +64,13 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   if(!move&&!perform)batch(model)
   model.scale.set(1/span,1/rise,1/span).multiplyScalar(rank?.size??1)
   return {model,p,rare,move,perform,health,rank,rod}
- })
+ }
+ const actors:ReturnType<typeof arrive>[]=[]
+ for(const [i,p] of [...residents,...encounters].entries()){actors.push(arrive(p,i));yield}
  batch(houses);if(id!=='home')benches(parent,id,seed)
  if(id==='home')cover(houses)
  houses.add(spills)
+ yield
  const air=daily&&new T.Group()
  if(air){air.scale.set(1/span,1/rise,1/span);parent.add(air)}
  const whisper=air&&murmurs(air),supporters=air&&id!=='home'?supportingCommunity(air,id,seed):undefined,river=id==='amazon'?rafts(parent,seed):undefined
