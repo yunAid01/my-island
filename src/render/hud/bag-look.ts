@@ -4,17 +4,20 @@ export const bagMenus=['isleMap','chart','neighborPanel','questPages','graphicsP
  'fishBook','crewPanel','barberSalon','giftMenu','homeAquarium','marketMenu','marketInspect','exchangeMenu','mineMenu','petMenu','mailUnlock','local-emotion-pilot','together','mailDirections','nurseryMenu','barbecueMenu','tailorMenu','snackTray','pantry','carpoolPanel','travelMenus','parkCard','watercraftShop',
  'whaleCollection','bottaVisit','onlineCardRoom','strategyRoom','fairTable','postOffice','highStreet','studio'] as const
 const shell='html body dialog:is('+bagMenus.map(id=>'#'+id).join()+'):not(.at-table)'
+// The big aquarium and the fish study are see-through windows on the 3D scene:
+// they keep the shared font and focus cues, never the paper.
+const paper=shell.replace('.at-table','.at-table,.oceanView,.fishStudy')
 const cream='#fffaea',stone='#f3ead0',ink='#5f4636',leaf='#1f7d69',sun='#ffd66b'
 export const bagLook=talkLook+`
 ${shell}{font-family:var(--island-font);letter-spacing:-.035em;overscroll-behavior:contain;scrollbar-color:#d5b982 transparent;scrollbar-width:thin}
 ${shell} :is(button,input,select){font-family:inherit;letter-spacing:-.035em}
 ${shell} :is(button[aria-label$="닫기"],button[data-close],.islandPageTitle button,#isleClose,#closeBag){min-height:44px;min-width:44px;background:#f1e6c9;color:#624831;box-shadow:none}
 ${shell} nav button:is([aria-pressed=true],[aria-current=true],.active){color:#165b50;background:var(--brush);box-shadow:none}
-${shell}{background:${cream};color:${ink};border:0;border-radius:44px;box-shadow:0 5px 0 #d8c096,0 24px 60px #12302e66}
-${shell}::backdrop{background:#2a1d1638;backdrop-filter:none;-webkit-backdrop-filter:none}
-${shell}[open]{animation:bagOpen .26s cubic-bezier(.25,1.45,.5,1)}
+${paper}{background:${cream};color:${ink};border:0;border-radius:44px;box-shadow:0 5px 0 #d8c096,0 24px 60px #12302e66}
+${paper}::backdrop{background:#2a1d1638;backdrop-filter:none;-webkit-backdrop-filter:none}
+${paper}[open]{animation:bagOpen .26s cubic-bezier(.25,1.45,.5,1)}
 @keyframes bagOpen{from{scale:.93;translate:0 14px;opacity:0}}
-${shell} :is(h2,h3){color:${ink};letter-spacing:-.04em}
+${paper} :is(h2,h3){color:${ink};letter-spacing:-.04em}
 ${shell}:where(:not(#fishBook,#graphicsPanel,#playMenu,#travelMenus,#whaleCollection)) :is(button,select){border:0;box-shadow:0 2px 0 #5f463640;border-radius:13px;min-height:44px;min-width:44px}
 /* That least height would let a full shelf squash its cards to 44px instead of scrolling. */
 ${shell} :is(.shelf,.rail){grid-auto-rows:max-content}
@@ -92,6 +95,6 @@ ${shell} select{background:#fffdf4;color:${ink};box-shadow:inset 0 0 0 3px #f3e6
 #baitShop#baitShop .title button{background:${stone};color:${ink}}
 ${shell} button:focus-visible{outline:3px solid #e96c46;outline-offset:2px}
 ${shell} button:disabled{opacity:.62}
-@media(max-width:560px){${shell}{border-radius:36px}#isleMap#isleMap{padding:14px}#isleMap#isleMap canvas{border-radius:28px}#neighborPanel#neighborPanel,#garage#garage,#islandTale#islandTale,#avatarPicker#avatarPicker{padding:16px 14px}#baitShop#baitShop{padding:12px 12px 16px}}
+@media(max-width:560px){${paper}{border-radius:36px}#isleMap#isleMap{padding:14px}#isleMap#isleMap canvas{border-radius:28px}#neighborPanel#neighborPanel,#garage#garage,#islandTale#islandTale,#avatarPicker#avatarPicker{padding:16px 14px}#baitShop#baitShop{padding:12px 12px 16px}}
 @media(prefers-reduced-motion:reduce){${shell}[open]{animation:none}}
 `
