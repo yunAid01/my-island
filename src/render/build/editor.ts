@@ -1,6 +1,6 @@
 import type * as T from 'three'
 import {hillLot,plotView} from '../../world/build/plots.ts'
-import {kindOf,slotCode} from '../../world/build/kinds.ts'
+import {heavy,kindOf,petHouseCode,slotCode} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
 import type {World} from '../../world/build/rules.ts'
 import {buildSession,type Home,type Session} from '../../world/build/session.ts'
@@ -32,7 +32,7 @@ export function buildEditor(ctx:EditorOptions){
   const held=brush??chosen,kind=held&&kindOf(held.code)
   label=held&&kind?.slot===brazierSlot&&chosen?ctx.fire.label(owner):''
   panel.update({title:ctx.name(owner)+(world().role===hillLot?'의 마당':'의 섬'),placed:session.pieces().length,tab,...brush?{brush:brush.code}:{},stock:stock(ctx.purse(),ctx.yard(owner),session.pieces()),store:inStore(ctx.purse(),session.pieces()),
-   message:message||hint(brush,chosen),warn,...session.can(),magnet,...held&&kind?{hand:{name:kind.name,turn:held.turn,tint:held.tint,placed:!!chosen,paint:!kind.prop&&kind.work===undefined,...label?{fire:label}:{}}}:{}})
+   message:message||hint(brush,chosen),warn,...session.can(),magnet,...held&&kind?{hand:{name:kind.name,...kind.pet?{single:true}:{},turn:held.turn,tint:held.tint,placed:!!chosen,paint:!kind.prop&&!heavy(kind),...label?{fire:label}:{}}}:{}})
  }
  const clear=()=>{ghost.clear();dragging=undefined;carried=undefined;last=undefined}
  const draw=()=>{if(!session)return;if(chosen&&!session.pieces().includes(chosen))chosen=undefined;ctx.show(owner,session.site())}
@@ -106,11 +106,12 @@ export function buildEditor(ctx:EditorOptions){
   if(action==='close'){hide();return}
   if(action==='view'){view.turn();return}
   if(action==='magnet')magnet=!magnet
-  if(action==='tab')tab=tabs[value]![0]
-  if(action==='turn'||action==='turned'){pivot(value,action==='turned');return}
+  if(action==='tab')tab=tabs[value]![0];if(action==='turn'||action==='turned'){pivot(value,action==='turned');return}
   const held=brush??chosen
   if((action==='left'||action==='right')&&held){pivot(Math.round((held.turn+(action==='left'?15:-15))/15)*15,true);return}
-  if(action==='brush'||action==='done'){
+  const den=action==='brush'&&value===petHouseCode&&session.pieces().find(p=>p.code===value)
+  if(den){brush=undefined;chosen=den;clear();say('');view.go(den.x,den.z)} // It stands beyond the yard.
+  else if(action==='brush'||action==='done'){
    const code=action==='done'||brush?.code===value?undefined:value
    brush=code===undefined?undefined:{code,tint:brush?.tint&&!kindOf(code)!.prop&&code<slotCode?brush.tint:0,x:0,z:0,turn:brush?.turn??0};chosen=undefined;const none=brush?seek(view,world(),session.site(),brush):'';say(none,!!none)
   }
