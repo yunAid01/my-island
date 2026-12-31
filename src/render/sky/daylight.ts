@@ -135,9 +135,12 @@ export function contactShade(parent:T.Group,size:number){
  mesh.position.y=.016
  mesh.renderOrder=-2
  parent.add(mesh)
- return (height=0,enabled=true)=>{
+ // `drop`: how far below somebody in flight the ground or the sea lies.
+ return (height=0,enabled=true,drop=0)=>{
   mesh.visible=enabled
+  const roll=parent.rotation.z
+  mesh.position.set(-drop*Math.sin(roll),.016-drop*Math.cos(roll),0);mesh.rotation.z=-roll
   const w=size/(1+.39*Math.max(0,height))
-  mesh.scale.set(w,1,w*.65)
+  mesh.scale.set(drop?size*1.9:w,1,drop?size*2.3:w*.65)
  }
 }
