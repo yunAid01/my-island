@@ -66,7 +66,7 @@ test('on every island F uses what is in the hand, held or tapped, and Space does
  const key=islandKeyboard(()=>({quality:no,firPortrait:false,boats:{inside:()=>false},chat:{key:()=>false},gearShop:{inside:()=>false},movement:{press(){}},
   room:{inside:()=>false,editing:()=>false},jobs:{reading:()=>false},specialMenu:()=>false,residents:{open:()=>false,cottage:{inside:()=>false}},roster:null,post:no,away:no,localMap:{opened:()=>false},
   calendar:{isOpen:()=>false},guide:no,studio:{yard:no,decor:no,open:()=>false,working:()=>false},rides:no,pair:null,fun:{key:()=>false},walks:{busy:()=>false},
-  tour:{trip:{busy:()=>false,where:()=>where},chart:{opened:()=>false},visible:()=>false},hammer:{key:()=>false},angler:{busy:()=>false,key:()=>false},
+  tour:{trip:{busy:()=>false,where:()=>where},chart:{opened:()=>false},visible:()=>false},hammer:{key:()=>false},games:{key:()=>false},angler:{busy:()=>false,key:()=>false},
   action,shortcut,leap:()=>did.push('leap'),greet:()=>did.push('greet')}))
  key(keystroke('KeyF'));key(keystroke('KeyF',true));key(keystroke('Space'));key(keystroke('Space',true))
  assert.deepEqual(did.splice(0),['swing','swing','door'])

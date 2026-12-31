@@ -18,7 +18,7 @@ import {busFleet,type Look} from './fleet.ts'
 
 type Voyage={players:readonly Passenger[],active:number,role:number,live:boolean,free:boolean,t:number}
 type Home={owner:number,from:T.Vector3}
-const level=new T.Quaternion(),hopTime=.65,hip=.4,sitting=.55
+const hopTime=.65,hip=.4,sitting=.55
 const hellos=['어서 타! 안전벨트는 꼭 매고.','출발할게, 꽉 잡아!','오늘은 바람이 좋아. 창문 열고 가자!','복슬 버스, 부릉부릉 출발!']
 // Talking to 복슬이 at a lay-by gets you driven to the station and back. The buses wait
 // on whichever side you are; friends aboard are placed from their own pose.
@@ -43,7 +43,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
   return true
  }
  function sit(actor:Passenger,role:number,bus:Place,t:number,u=1){
-  const q=inBus(bus,riderSeat(role));actor.ridePose(t,level)
+  const q=inBus(bus,riderSeat(role));actor.restPose(t)
   actor.root.position.set(q.x,q.y-hip*sizes.fit(actor.root,u),q.z);actor.root.rotation.set(0,q.yaw,0)
  }
  function board(i:number,d:number,before:()=>void,called=false){

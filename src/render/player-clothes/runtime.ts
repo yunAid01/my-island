@@ -37,8 +37,8 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
  if(!actor)return undefined
  const show=actor.index>0&&!travelling,designer=show?designerOf(clothes[actor.index]):undefined
  fitDesignerLimbs(root,designer)
- const style=designer?.designer,riding=(style==='peach'||style==='flower'||style==='lemon')&&!!root.getObjectByName('riding-limbs')?.visible
- const seated:Seat=riding?'ride':style==='lemon'&&(actor.leg?.rotation.x??0)<-1?'chair':false
+ const style=designer?.designer,skirt=style==='peach'||style==='flower'||style==='lemon',resting=!!actor.leg?.userData.resting,riding=skirt&&(!!root.getObjectByName('riding-limbs')?.visible||resting&&style!=='lemon')
+ const seated:Seat=riding?'ride':style==='lemon'&&(resting||(actor.leg?.rotation.x??0)<-1)?'chair':false
  if(seated!==actor.seated){
   actor.seated=seated
   if(seated&&designer){

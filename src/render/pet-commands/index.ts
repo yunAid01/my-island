@@ -100,7 +100,8 @@ export function petOrders(ctx:Context){
   const carried=new Set<number>()
   for(const role of roles){
    const game=role===ctx.role()?ctx.dash():live?.get(role)?.game
-   if(game?.kind==='dash'&&game.until>ctx.now())carried.add(game.slot)
+   // "until" only names the claim; a pet is held until its owner tags the carrier.
+   if(game?.kind==='dash')carried.add(game.slot)
   }
   const people=ctx.actors.map(({root:{position:{x,z},rotation}})=>({x,z,yaw:rotation.y})),around=people.filter((_,i)=>ctx.actors[i]!.root.visible)
   const company=(role:number)=>[...people.flatMap((p,i)=>i!==role&&ctx.actors[i]!.root.visible?[{...p,role:i}]:[]),...ctx.resting.filter(p=>p.root.visible).map(p=>p.root.position)]
