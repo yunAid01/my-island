@@ -3,7 +3,7 @@ const {sin,cos}=Math
 import { tau,point,court,homeGardenNetwork } from './garden-network.ts'
 import * as T from 'three'
 import { sceneryBatch } from '../draw/scenery-pass.ts'
-import { nearLongLane } from '../../world/homestead/long-shore.ts'
+import {onHallCourt} from '../../world/harbor-town/cape-halls.ts';import { nearLongLane } from '../../world/homestead/long-shore.ts'
 import { concertSite } from '../../world/harbor/harbor-district.ts'
 import { homeHeight } from '../../world/homes/home.ts'
 import { homeLots,nearGardenLane } from '../../world/talk/community.ts'
@@ -103,14 +103,14 @@ export function gardenWalk(scene:T.Scene){
  // The lane stops at the footlights of the concert stage.
  const onStage=(x:number,z:number)=>Math.abs(x-concertSite.x)<6&&Math.abs(z-concertSite.z)<4.2
  const pierHead=harbor('home',0).start
- const paved=layPath(field,{x0:-103,x1:116.14,z0:-49.3,z1:102.2},.42,(x,z)=>court(x,z)>-.5&&!onStage(x,z)&&(x>4||z<=pierHead+.25))
+ const paved=layPath(field,{x0:-103,x1:116.14,z0:-49.3,z1:133.4},.42,(x,z)=>(z<102||x>70)&&court(x,z)>-.5&&!onStage(x,z)&&(x>4||z<=pierHead+.25))
  for(const [x,z,inside] of paved.at){vertex(point(x,z),level(x,z),sandstone);rim[rim.length-1]=inside}
  for(const n of paved.index)indices.push(n)
  const doorstep=(x:number,z:number)=>homeLots.some(([a,b])=>Math.abs(x-a)<.89&&z<b+4.1&&z>b)||
   [...shops,tailorCenter].some(p=>Math.abs(x-p.x)<1.2&&z<p.z+2.9&&z>p.z)||x<4&&z>pierHead-.2
  for(const k of kerbs(paved.loops,.59)){
   // The friends' lane runs into the road down the east arm.
-  if(k.x>80&&nearLongLane(k.x,k.z)||doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
+  if(k.x>(k.z>102?70:80)&&(nearLongLane(k.x,k.z)||onHallCourt(k.x,k.z))||doorstep(k.x,k.z)||onStage(k.x,k.z-.15))continue
   // A paving triangle can straddle a bank. Bed its kerb in the local soil.
   const bed=Math.min(level(k.x,k.z)-.013,homeHeight(k.x/span,k.z/span)*rise+.065)
   curb(point(k.x,k.z),k.yaw,k.length*.965,.2,.09,bed)
