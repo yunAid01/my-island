@@ -1,19 +1,29 @@
 // What one frame costs in the built game, at phone and PC size: draw calls,
 // triangles, uploads, memory and script time. Run `npm run build` first.
-//   node tools/frame-cost.mjs [plaza|islet|hunt] [phone|pc] [--who] [--shot name]
+//   node tools/frame-cost.mjs [plaza|islet|hunt|<island>] [phone|pc] [--who] [--shot name]
 // The cloud has no graphics card, so script time is taken with drawing switched
 // off. It compares two builds on one machine; it is not the frame rate of a phone.
 import {mkdir,writeFile} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
 import {openProfile} from '../src/render/online/profile.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
+import {islands} from '../src/world/land/islands.ts'
+import {landing,walkingGround} from '../src/world/travel/journey.ts'
 import {castle} from './frame-cost/castle.mjs'
 import {watchFrames} from './frame-cost/watch.mjs'
 const args=process.argv.slice(2),pick=(all)=>all.filter(n=>args.includes(n)),shot=args.includes('--shot')?args[args.indexOf('--shot')+1]:''
-const places=pick(['plaza','islet','hunt']),screens=pick(['phone','pc'])
+const far=Object.keys(islands)
+const places=pick(['plaza','islet','hunt',...far]),screens=pick(['phone','pc'])
 const sizes={phone:{viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true},pc:{viewport:{width:1280,height:720}}}
+// On an island: at the pier looking inland, or with SPOT=middle in the open country.
+function farSpot(id){
+ const pier=landing(id,0)[0],facing=(x,z)=>Math.atan2(-x,-z)
+ if(process.env.SPOT!=='middle')return {x:pier.x,z:pier.z,yaw:facing(pier.x,pier.z)}
+ for(let r=14;r<40;r+=2)for(let a=0;a<6.2;a+=.4){const x=Math.cos(a)*r,z=Math.sin(a)*r;if([[0,0],[2,0],[-2,0],[0,2],[0,-2]].every(([u,v])=>walkingGround(id,0,x+u,z+v)!==null))return {x,z,yaw:facing(x,z)}}
+ return pier
+}
 const me=2,h=homeSites[me]
-const spots={plaza:{zone:'home',x:0,z:4},islet:{zone:'home',x:h.x+1.2,z:h.z+20.5},hunt:{zone:'lava',x:0,z:0}}
+const spots={plaza:{zone:'home',x:0,z:4},islet:{zone:'home',x:h.x+1.2,z:h.z+20.5},hunt:{zone:'lava',x:0,z:0},...Object.fromEntries(far.map(zone=>[zone,{zone,...farSpot(zone)}]))}
 await mkdir('.local-only/frame-cost',{recursive:true})
 const {open,rows,topics,errors,close}=await import('./seats-harness.mjs')
 const weight=([k,n])=>{const [w,h]=k.split('x');return w*h*n}
@@ -60,12 +70,12 @@ async function measure(place,size){
    await writeFile(`.local-only/frame-cost/${place}-${size}.cpuprofile`,JSON.stringify((await cdp.send('Profiler.stop')).profile))
   }
   if(shot){await p.evaluate(()=>window.frameCost.mute(false));await wait(Number(process.env.SHOT_WAIT)||9000);await p.screenshot({path:`.local-only/frame-cost/${shot}-${place}-${size}.png`})}
-  console.log(place,size,JSON.stringify(cost))
+  console.log(place,size,process.env.SPOT??'',JSON.stringify(cost))
   if(args.includes('--pictures')){const m={};for(const one of await p.evaluate(()=>window.frameCost.pictures().map(x=>x.join('x'))))m[one]=(m[one]??0)+1;console.table(Object.entries(m).sort((a,b)=>weight(b)-weight(a)).slice(0,25))}
   if(who)await writeFile(`.local-only/frame-cost/${shot||'who'}-${place}-${size}.json`,JSON.stringify(who))
  }finally{clearInterval(walking);await context.close()}
 }
 try{
- for(const place of places.length?places:Object.keys(spots))for(const size of screens.length?screens:Object.keys(sizes))await measure(place,size)
+ for(const place of places.length?places:['plaza','islet','hunt'])for(const size of screens.length?screens:Object.keys(sizes))await measure(place,size)
  if(errors.length)console.log('page errors',errors)
 }finally{await close()}
