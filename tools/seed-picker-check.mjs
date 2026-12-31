@@ -31,7 +31,7 @@ const state=async seat=>{
  state.home.plots=state.home.plots.map(()=>({crop:-1,watered:-1,dug:true}))
  state.home.meadow={beds:bedSites.map((_,i)=>i<12?{crop:-1,watered:-1,dug:true}:null),rails:[]}
  if(seat===role)state.home.freePlots=[{region:'home',seed:0,...bed.saved,crop:-1,watered:-1,dug:true}]
- state.tool='shovel';state.spot={zone:'home',seed:0,x:at.x,z:at.z+1.4,yaw:Math.PI}
+ state.tool='can';state.spot={zone:'home',seed:0,x:at.x,z:at.z+1.4,yaw:Math.PI}
  assert.ok(validProfile(state,seat%2),'the server accepts the save')
  return {revision:1,state}
 }

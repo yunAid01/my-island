@@ -37,7 +37,7 @@ const wait=ms=>new Promise(ok=>setTimeout(ok,ms))
 const state=async seat=>{
  const {state}=await openProfile(seat%2,null,{getItem:()=>null,setItem(){}},()=>{})
  Object.assign(state.home,{can:true,axe:true,miles:900,seeds:[20,20,20,20]});state.tool='shovel'
- state.spot={zone:'home',seed:0,x:best.x+3,z:best.z+(large?deep*3+1.5:1.5),yaw:large?Math.PI:0}
+ state.spot={zone:'home',seed:0,x:best.x+3,z:best.z+(large?deep*3+1.5:1.5),yaw:Math.PI}
  if(seat===role&&large){
   const now=Date.now()
   state.home.freePlots=best.cells.slice(0,process.env.BEDS??48).map((q,i)=>{const crop=Math.floor(i/wide)%4,p=savedIn('home',q);return {region:'home',seed:0,...p,crop,watered:i%wide<5?now-9e6:i%wide<7?now-[30000,50000,80000,100000][crop]:-1,dug:true}})
@@ -72,13 +72,26 @@ try{
   const press=async(id,text)=>{await p.locator(id).filter({hasText:text}).click({timeout:20000});console.log('pressed',text)}
   const plots=()=>saved().freePlots??[]
   const until=async(ok,what)=>{for(let i=0;i<60;i++){if(ok())return;await wait(500)}throw Error('not saved: '+what+' '+JSON.stringify(plots()))}
+  const back={ArrowUp:'ArrowDown',ArrowDown:'ArrowUp',ArrowLeft:'ArrowRight',ArrowRight:'ArrowLeft'}
+  const ontoBed=async()=>{
+   const asks=p.locator('#use').filter({hasText:'씨앗 심기'})
+   for(const way of Object.keys(back)){
+    await p.keyboard.down(way);const on=await asks.waitFor({timeout:700}).then(()=>true,()=>false);await p.keyboard.up(way)
+    if(on)return
+    await p.keyboard.down(back[way]);await wait(700);await p.keyboard.up(back[way])
+   }
+   throw Error('no step leads onto the bed')
+  }
   await shot('lawn')
-  await press('#quick','새 밭 일구기');await until(()=>plots().length===1,'dig');await wait(1500);await shot('dug')
+  await press('#quick','밭 일구기');await until(()=>plots().length===1,'dig');await wait(4500);await shot('dug')
+  // With the shovel out the next square comes first; a step onto the soil asks for seeds.
+  await ontoBed()
   await press('#use','씨앗 심기');await wait(1000);await shot('choose')
   await p.locator('#seedTalk [data-seed="0"]').click();await until(()=>plots()[0].crop===0,'plant');await wait(1500)
   await press('#use','내 밭 물 주기');await until(()=>plots()[0].watered>0,'water');await wait(1500);await shot('watered')
   await wait(46000)
-  await shot('ripe');await press('#use','당근 수확');await until(()=>plots()[0].crop===-1&&saved().stock[0]===1,'harvest');await wait(1500)
+  await shot('ripe');await press('#use','당근 수확');await until(()=>plots()[0].crop===-1&&saved().stock[0]===1,'harvest');await wait(4500)
+  await ontoBed()
   await press('#use','씨앗 심기');await p.locator('#seedTalk[open]').waitFor();await p.keyboard.press('Space');await until(()=>plots()[0].crop===0,'sow again')
   await shot('again')
  }

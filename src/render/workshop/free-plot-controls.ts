@@ -1,5 +1,5 @@
-import {savedIn,worldIn} from '../../world/homestead/isle-frame.ts'
-import {canTill,findFree,freeSpot,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
+import {worldIn} from '../../world/homestead/isle-frame.ts'
+import {canTill,findFree,regionPlots,tendFree,fieldDirections,freeExpansionPlan,expandFree,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
 import {produceName,stage} from '../../world/land/settlement.ts'
 import type {Task} from '../../world/farming/meadow.ts'
 import {farmContact} from '../../world/farming/farm-motion.ts'
@@ -26,12 +26,6 @@ export function freePlotControls(input:ControlsInput){
   const p=ctx.player().position
   return regionPlots(s,ctx.region(),ctx.variant()).filter(q=>{const at=here(q);return Math.hypot(at.x-p.x,at.z-p.z)<2.65})
    .sort((a,b)=>distance(here(a).x,here(a).z)-distance(here(b).x,here(b).z))[0]
- }
- function digCandidate(){
-  const p=ctx.player(),yaw=p.rotation.y
-  const spot=savedIn(ctx.region(),freeSpot(p.position.x+1.5*Math.sin(yaw),p.position.z+1.5*Math.cos(yaw)))
-  if(!spot||distance(here(spot).x,here(spot).z)>3.5||!canTill(s,ctx.region(),ctx.variant(),spot,freeObstacle))return
-  return spot
  }
  // What the bed underfoot is waiting for is one press away. Widening and giving
  // the lawn back stay on the page, also reached by shovel.
@@ -73,9 +67,9 @@ export function freePlotControls(input:ControlsInput){
     ctx.notice('밭의 상태를 확인하고 다시 해 주세요.');return
    }
    save()
-   begin(previous,type==='restore'?'dig':type,type==='harvest'?oldCrop:undefined,type==='restore'?'잔디 복원 완료!':type==='dig'?'밭 한 뙈기 새로 일궜어요! 가까이 가면 씨 뿌리고 물 줄 수 있어요.':undefined)
+   begin(previous,type==='restore'?'dig':type,type==='harvest'?oldCrop:undefined,type==='restore'?'잔디 복원 완료!':type==='dig'?'밭을 일궜어요! 이어서 옆 칸도 갈 수 있고, 밭 위에 올라서면 씨앗을 심어요.':undefined)
   })
  }
 
- return {freeObstacle,closeFree,chore,digCandidate,openFree,careFreeExpansion,careFree}
+ return {freeObstacle,closeFree,chore,at:here,openFree,careFreeExpansion,careFree}
 }

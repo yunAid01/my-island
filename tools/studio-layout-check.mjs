@@ -29,7 +29,7 @@ const state=async seat=>{
  Object.assign(state.home,{can:true,axe:true,miles:12345,wood:210,seeds:[23,12,12,12]})
  state.home.meadow={beds:bedSites.map((_,i)=>i<12?{crop:-1,watered:-1,dug:true}:null),rails:[]}
  if(seat===role)state.home.freePlots=[{region:'home',seed:0,...bed.saved,crop:-1,watered:-1,dug:true}]
- state.tool='shovel';state.spot={zone:'home',seed:0,...at,yaw:Math.PI}
+ state.tool='can';state.spot={zone:'home',seed:0,...at,yaw:Math.PI}
  assert.ok(validProfile(state,seat%2),'the server accepts the save')
  return {revision:1,state}
 }
