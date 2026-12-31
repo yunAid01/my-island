@@ -6,10 +6,14 @@ import {mkdir} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
 import {openProfile} from '../src/render/online/profile.ts'
 import {besideBus,schoolRoad} from '../src/world/pet-home/school-road.ts'
-import {onFloor,petSpots} from '../src/world/pet-home/spot.ts'
+import {capeTreeBlocked} from '../src/world/homestead/cape-trees.ts'
+import {homeSolid} from '../src/world/homestead/sites.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {onFloor,petSpot} from '../src/world/pet-home/spot.ts'
 import {cycle,shift} from '../src/world/pet-home/school-run.ts'
+const placeOf=role=>petSpot(role,(x,z)=>walkingGround('home',0,x,z),(x,z)=>homeSolid(x,z)||capeTreeBlocked(x,z))
 const part=process.argv[2]??'home',me=Number(process.argv[3]??2),wait=ms=>new Promise(ok=>setTimeout(ok,ms))
-const road=schoolRoad(me),bus=besideBus(road,-1,-3.2,0),stop={x:bus.x,z:bus.z+4.6},spot=petSpots(me)[Number(process.env.PLACE??(me===3?1:0))]
+const road=schoolRoad(me),bus=besideBus(road,-1,-3.2,0),stop={x:bus.x,z:bus.z+4.6},spot=placeOf(me)
 const view={home:{at:onFloor(spot,1.2,4.2),shots:[-2,1,3,5,7,9,11,13]},bus:{at:stop,shots:[12,14,15,17,18,19,20,22,25]},school:{at:{x:-14.5,z:64.6},shots:[70,78,84,89,92,95,100,108,118]},back:{at:stop,shots:[166,170,174,180,186]}}[part]
 await mkdir('.local-only',{recursive:true})
 const {open,rows,errors,close}=await import('./seats-harness.mjs')

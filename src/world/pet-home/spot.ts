@@ -6,10 +6,10 @@ import {hookAt,petHouse} from './data.ts'
 
 export type Spot={x:number,z:number,angle:number}
 type Taken=(x:number,z:number)=>boolean
-// Beside the home and its yard fence, on the side away from the road first: metres
-// outwards from the middle of the home and towards the front. The next one is used when something stands there.
-const places=[[13,-2],[16.6,-2],[21.4,1],[21.4,6],[10,-2],[21.4,-4],[21.6,11],[17,-2.8],[18,16],[-9,-5],[15,4],[18,2],[13,16]] as const
-const hillPlaces=[[7.6,1.4],[7.6,-3],[-7.6,-3],[9.6,-6.6],[3,-9],[-4,-9.4],[11.6,-1],[0,-13],[8,-13]] as const
+// Wall to wall with the home, on the side away from the bridge, where the garage is; then on the
+// other; further off only when something stands there. Metres outwards from the middle of the home and towards the front.
+const places=[[8.2,-2.4],[8.5,-2.4],[-7.7,-1.6],[-8.2,-2],[-8,-3.4],[13,-2],[16.6,-2],[21.4,1],[21.4,6],[10,-2],[21.4,-4],[21.6,11],[17,-2.8],[18,16],[-9,-5],[15,4],[18,2],[13,16]] as const
+const hillPlaces=[[-7.7,.6],[-7.9,-1],[7.6,1.4],[7.6,-3],[-7.6,-3],[9.6,-6.6],[3,-9],[-4,-9.4],[11.6,-1],[0,-13],[8,-13]] as const
 export function onFloor(s:Spot,u:number,v:number){const c=Math.cos(s.angle),n=Math.sin(s.angle);return {x:s.x+u*c+v*n,z:s.z-u*n+v*c}}
 export function toHouse(s:Spot,x:number,z:number){const c=Math.cos(s.angle),n=Math.sin(s.angle),a=x-s.x,b=z-s.z;return {u:a*c-b*n,v:a*n+b*c}}
 const right=hookAt(0).x+.3,left=petHouse.half+1.5,front=petHouse.deep+2.2,back=petHouse.deep+.5

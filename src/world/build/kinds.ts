@@ -2,6 +2,7 @@ import {recipes} from '../homes/yard.ts'
 import {decorShop,isBarrel,type DecorKind} from '../plaza/village-decor.ts'
 import {isFlower,flowerRadius} from '../nature/flower-decor.ts'
 import {workCode,works,type WorkSeat} from './works.ts'
+import {hookAt,petHouse} from '../pet-home/data.ts'
 
 // A block of a piece in its own frame, metres. Rounds use r instead of w and d.
 export type Block={x?:number,z?:number,w:number,d:number,r?:number,from?:number,to:number}
@@ -15,7 +16,9 @@ export type Kind={name:string,group:Group,solids:readonly Block[],
  slope:number,prop?:DecorKind,slot?:number,
  // Built by 꾸익 건설: room it takes besides its solids, what can be walked on,
  // where to sit. A wet one reaches out over the sea from its base on the beach.
- work?:number,bulk?:readonly Block[],floors?:readonly Block[],seats?:readonly WorkSeat[],wet?:boolean,tall?:boolean}
+ work?:number,bulk?:readonly Block[],floors?:readonly Block[],seats?:readonly WorkSeat[],wet?:boolean,tall?:boolean,
+ // The one pet house every home has. It is drawn and lived in elsewhere.
+ pet?:true}
 const box=(w:number,d:number,to:number,from=0,x=0):Block=>({x,w,d,from,to})
 const disc=(r:number,to:number,from=0):Block=>({w:r*2,d:r*2,r,from,to})
 const fence=(name:string,d=.16,h=.9):Kind=>({name,group:'fence',run:1.6,solids:[box(1.6,d,h)],base:box(1.6,d,0),slope:.55})
@@ -48,7 +51,12 @@ function ornament(name:string,prop:DecorKind,slot?:number):Kind{
  const soft=isFlower(prop)&&!flowerRadius(prop)
  return {name,group:'prop',solids:soft?[]:[b],base:{...b,to:0},slope:.12,prop,...slot===undefined?{}:{slot}}
 }
-export const slotCode=64,propCode=128
+export const slotCode=64,propCode=128,petHouseCode=448
+// Always there and never bought: put away, it waits beside the home by itself.
+const {half,deep}=petHouse,cottage:Kind={name:'펫 집',group:'prop',pet:true,slope:.16,base:{x:-.1,z:.8,w:5.9,d:4.4,to:0},
+ solids:[box(half*2+.2,deep*2+.2,2.6),box(.24,2.4,1.1,0,hookAt(0).x),{...disc(.12,1.2),x:-half-1.02,z:deep+.45}],bulk:[{...box(2.8,1.7,1.9),z:deep+.95}]}
+/** Stands on bare ground only, with its whole footing clear. */
+export const heavy=(k:Kind)=>k.work!==undefined||!!k.pet
 const decorKinds=decorShop.filter(d=>!isBarrel(d.kind))
 export function kindOf(code:number):Kind|undefined{return table.get(code)}
 const table=new Map<number,Kind>([
@@ -56,7 +64,8 @@ const table=new Map<number,Kind>([
  // One entry for each of the twenty yard pieces, which are never duplicated.
  ...recipes.map((r,i)=>[slotCode+i,ornament(r.name,r.kind,i)] as const),
  ...decorKinds.map((d,i)=>[propCode+i,ornament(d.name,d.kind)] as const),
- ...works.map((w,i):[number,Kind]=>[workCode+i,{...w.shape,name:w.name,group:'works',work:i}])
+ ...works.map((w,i):[number,Kind]=>[workCode+i,{...w.shape,name:w.name,group:'works',work:i}]),
+ [petHouseCode,cottage]
 ])
 export const pieceCodes=pieces.map((_,i)=>i)
 export const propCodeOf=(kind:DecorKind)=>{const i=decorKinds.findIndex(d=>d.kind===kind);return i<0?-1:propCode+i}

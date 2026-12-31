@@ -1,4 +1,4 @@
-import {kindOf,type Kind} from './kinds.ts'
+import {heavy,kindOf,type Kind} from './kinds.ts'
 import {crosses,ends,inside,reachOf,spread} from './shape.ts'
 import {landing,seaBed} from './shoreline.ts'
 import type {Piece} from './pieces.ts'
@@ -38,7 +38,7 @@ export function buildSite(ground:Ground,pieces:readonly Piece[]=[],bed=seaBed){
   if(kind.wet)return landing(p,kind,ground,bed)
   const points=spread(p,kind.base,.5,.1)
   let over=false
-  if(!kind.flat&&kind.work===undefined){
+  if(!kind.flat&&!heavy(kind)){
    const under=near(p.x,p.z).filter(s=>s.kind.top&&inside(s,s.kind.top,p.x,p.z))
    for(const y of [...new Set(under.map(topAt))].sort((a,b)=>b-a)){
     over=true
@@ -72,7 +72,7 @@ export function buildSite(ground:Ground,pieces:readonly Piece[]=[],bed=seaBed){
  }
  function cuts(p:Piece,y:number){
   const kind=kindOf(p.code)!
-  for(const s of around(p,kind.work===undefined?3:reachOf([kind.base,...kind.bulk??[]])+.6)){
+  for(const s of around(p,!heavy(kind)?3:reachOf([kind.base,...kind.bulk??[]])+.6)){
    if(kind.flat||s.kind.flat){
     if(kind.flat&&s.kind.flat&&crosses(p,kind.base,s,s.kind.base,.05))return true
     continue
