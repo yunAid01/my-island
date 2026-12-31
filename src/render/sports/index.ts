@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {highlandLevel} from '../../world/homestead/highland.ts'
 import {courtAt,courtBlocked,courts,local,onMap,sports,type Sport} from '../../world/sports/courts.ts'
+import {cupRound} from '../../world/sports/ground-plan.ts'
 import {ballSize} from '../../world/sports/flight.ts'
 import {rise,span} from '../../world/harbor/harbor.ts'
 import {rival,scoreNow,server,carryOver,flightOf,judge,told,waiting,type Side} from '../../world/sports/rules.ts'
@@ -8,6 +9,7 @@ import {worldNames} from '../online/island-storage.ts'
 import {group} from '../pets/toys.ts'
 import {buildCourt,courtNoise,type BuiltCourt} from './build.ts'
 import {landing} from './gear.ts'
+import {sportsGround} from './ground.ts'
 import {courtHud} from './hud.ts'
 import {courtView} from './view.ts'
 import {goalKeepers} from './keeper.ts'
@@ -32,7 +34,7 @@ export function sportsCourts(ctx:Context){
   where:role=>{const a=actor(role);return a&&(role===me()||a.root.visible)?{x:a.root.position.x,z:a.root.position.z,yaw:a.root.rotation.y}:undefined}})
  const press=pressing(game.down,game.up,()=>!!game.mine()),hud=courtHud(),view=courtView(),ring=landing()
  const built:BuiltCourt[]=[]
- let keepers:ReturnType<typeof goalKeepers>|undefined
+ let land:T.Object3D|undefined,keepers:ReturnType<typeof goalKeepers>|undefined
  const waitingToBuild=[...sports],dressed=new Set<Actor>()
  let free=false,last=0,crew:readonly unknown[]=[],actors:readonly Actor[]=[],here={x:0,z:0},pin:{x:number,z:number}|undefined
  const spinAxis=new T.Vector3(),was=new T.Vector3(),turn=new T.Quaternion()
@@ -50,6 +52,7 @@ export function sportsCourts(ctx:Context){
  }
  return {
   build(){
+   if(!land){land=sportsGround(root);return true}
    const sport=waitingToBuild.shift();if(!sport)return false
    built.push(buildCourt(root,sport));if(sport==='tennis')root.add(ring);return true
   },playing:()=>!!game.mine(),
@@ -92,6 +95,7 @@ export function sportsCourts(ctx:Context){
   },
   frame(lens:T.Camera){const m=game.mine();view.frame(lens,m&&{court:m.court,side:m.side,me:here,ball:game.ballAt(m.court,last)},last)},
   tick(p:{x:number,z:number}){
+   if(land)land.visible=Math.hypot(p.x-cupRound.x+28,p.z-cupRound.z)<150
    for(const b of built){const c=courts[b.sport],near=Math.hypot(p.x-c.x,p.z-c.z)<110;for(const o of b.parts)o.visible=near;
     // The board over the gate would hang before the lens.
     if(game.mine()?.court===b.sport)for(const o of b.parts.slice(2))o.visible=false

@@ -4,6 +4,7 @@ import {parkFire,parkFireSeats} from './park-plan.ts'
 import {longBenches} from './long-shore.ts'
 import {terminalSeats} from '../island-bus/terminal.ts'
 import {seaBenchSeats} from './sea-bench.ts'
+import {groundSeats} from '../sports/ground-plan.ts'
 import {bathBenchSeats,bathSeats} from '../bathhouse/site.ts'
 import {parkSeats,type ParkSeat} from './park-seats.ts'
 
@@ -19,7 +20,7 @@ export const fireRestSeats:readonly ParkSeat[]=roundFire(fireSite,fireSeats,0)
 export const parkFireRestSeats:readonly ParkSeat[]=roundFire(parkFire,parkFireSeats,highlandLevel)
 // The look-out benches at the far ends stand on the level lawn; seat top .5 m.
 export const longRestSeats:readonly ParkSeat[]=longBenches.flatMap(([x,z,yaw])=>[-.42,.42].map(side=>({x:x+side*Math.cos(yaw),z:z-side*Math.sin(yaw),yaw,y:.1})))
-export const restSeats:readonly ParkSeat[]=[...parkSeats,...parkFireRestSeats,...fireRestSeats,...longRestSeats,...seaBenchSeats,...terminalSeats,...bathSeats,...bathBenchSeats]
+export const restSeats:readonly ParkSeat[]=[...parkSeats,...parkFireRestSeats,...fireRestSeats,...longRestSeats,...seaBenchSeats,...terminalSeats,...bathSeats,...bathBenchSeats,...groundSeats(highlandLevel)]
 export const restSeatAt=(x:number,z:number)=>restSeats.find(s=>Math.abs(x-s.x)<.3&&Math.abs(z-s.z)<(s.swing===undefined?.3:1.15))
 // From how far one may sit down: over the rim of a bath it takes a longer step.
 export const seatReach=(s:ParkSeat)=>s.bath?2.1:s.sea?1.9:1.45

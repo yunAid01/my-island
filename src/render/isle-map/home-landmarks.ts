@@ -12,6 +12,7 @@ import {fields} from '../../world/farming/fields.ts'
 import {meadows} from '../../world/farming/meadow.ts'
 import {dot,projection} from './shared.ts'
 import type {Area} from './guides.ts'
+import {drawSportsMap} from './sports-map.ts'
 import {drawHillHamletMap} from './hill-hamlet-map.ts'
 
 export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnType<typeof projection>,span:number,town:boolean,occupied:Area[],label:(value:string,u:number,v:number)=>void,path:(points:readonly (readonly [number,number])[],ink:string,size:number)=>void){
@@ -57,6 +58,7 @@ export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
   c.fillStyle='#287758';c.fillRect(x(-32)-4,z(0)-5,9,10)
   dot(c,x(-32),z(0),2.5,'#ff7966')
   for(const line of [...districtLanes,slopeLane,...longLanes,...bathLanes])path(line,'#efd49d',town?5:3)
+  drawSportsMap(c,{x,z,scale},town,path)
   drawHillHamletMap(c,{x,z,scale},occupied,label,path)
   for(const field of fields){
    const a=x(field.x),b=z(field.z)

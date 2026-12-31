@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {courts,sports,courtBlocked,courtHalf,courtReserved,courtAt,local,onMap,courtRoad,tennis,hoops,futsal} from '../src/world/sports/courts.ts'
+import {cupRound,groundBenches,groundLamps,groundSeats,groundTrees,groundWays} from '../src/world/sports/ground-plan.ts'
+import {highlandBlocked,highlandLevel,highlandOutside} from '../src/world/homestead/highland.ts'
+import {hillOutside} from '../src/world/homestead/hill-lawn.ts'
+import {restSeatAt} from '../src/world/homestead/rest-seats.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {seaBlocked} from '../src/world/boats/open-sea.ts'
+import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 import {fly,carry,ballSize} from '../src/world/sports/flight.ts'
 import {judge,add,winner,told,newer,nil,readCourtMail,courtMail,scoreNow,waiting,launch,server,carryOver} from '../src/world/sports/rules.ts'
 import {stroke,serve,shoot,sweet,kick,aimed} from '../src/world/sports/shots.ts'
@@ -16,7 +23,7 @@ test('every court is entered from the road and nowhere else',()=>{
   const p=onMap(c,2,-1);assert.ok(Math.hypot(local(c,p).u-2,local(c,p).v+1)<1e-9)
   assert.ok(courtReserved(c.x+c.gateX,courtRoad.z+(c.z>courtRoad.z?1.4:-1.4)),id+' apron')
  }
- assert.ok(!courtReserved(16,-112)&&!courtReserved(53,-112),'the roads beside stay out')
+ assert.ok(!courtReserved(53,-112)&&!courtReserved(140,-112),'the roads beside stay out')
 })
 test('the ball obeys the net, the lines and the ring',()=>{
  const from={u:-6.7,v:0,h:1}
@@ -40,7 +47,7 @@ test('no ball leaves its court or sinks into the ground',()=>{
  }}
 })
 test('a keeper stops the middle and can be beaten in the corners',()=>{
- const from={u:3,v:0},goal=v=>judge('futsal',play({launch:kick(from,aimed(from,Math.atan2(futsal.long-3,v),-1),.8)}))
+ const from={u:futsal.long-5.25,v:0},goal=v=>judge('futsal',play({launch:kick(from,aimed(from,Math.atan2(5.25,v),-1),.8)}))
  assert.equal(goal(0),undefined);assert.equal(goal(1.35)?.why,'goal');assert.equal(goal(-1.35)?.side,-1)
 })
 test('points, games and matches add up as in tennis',()=>{
@@ -81,3 +88,16 @@ for(const sport of sports)test('a whole match of '+sport+' is played to its end'
  }
  assert.ok(won,'finished');assert.ok(now>30e3,'not at once: '+now);assert.ok(strokes>10)
 })
+test('the sports ground is one level headland, walkable to its look-out, with a dry foot and open sea beyond',()=>{
+ for(const id of sports){const c=courts[id],h=courtHalf(c);for(const a of [-1,1])for(const b of [-1,1])assert.ok(highlandOutside(c.x+a*h.x,c.z+b*h.z)<-3.5,id+' stands clear of the edge')}
+ for(const [x,z,,] of [...groundLamps,...groundBenches,...groundTrees])assert.ok(highlandOutside(x,z)<-1.8&&!onWay(x,z),x+','+z)
+ assertHomeRoute({x:53,z:-104.5},{x:153,z:-109.6},'from the road to the look-out')
+ for(const {line} of groundWays)for(const [x,z] of line){if(Math.hypot(x-cupRound.x,z-cupRound.z)<1.9)continue;assert.equal(walkingGround('home',0,x,z),highlandLevel,x+','+z);assert.ok(!highlandBlocked(x,z),x+','+z)}
+ for(const s of groundSeats(highlandLevel))assert.equal(restSeatAt(s.x,s.z)?.yaw,s.yaw)
+ // The strand joins the north beach, the sea east of it carries a boat and the land does not.
+ assertHomeRoute({x:80,z:-64},{x:150,z:-86},'round the foot')
+ assert.ok(seaBlocked(110,-105)&&!seaBlocked(140,-70)&&!seaBlocked(176,-110)&&seaBlocked(74,-132)&&!seaBlocked(84,-151.5))
+ // The hill's own shore is as it was.
+ for(let i=0;i<400;i++){const x=-62+i*.27,z=-150+i%23*3;if(x<38)assert.equal(highlandOutside(x,z),hillOutside(x,z))}
+})
+const onWay=(x,z)=>groundWays.some(w=>w.line.some(([a,b])=>Math.hypot(x-a,z-b)<w.half+.3))
