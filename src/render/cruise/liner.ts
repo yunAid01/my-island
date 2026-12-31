@@ -1,9 +1,9 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {ship} from '../../world/cruise/route.ts'
+import {boardingSpot,ship} from '../../world/cruise/route.ts'
 import {buildHull,hullLines,sheet,yard,type Band,type V} from '../boats/boat-form.ts'
 import {litGlass} from '../parts/window-glow.ts'
-import {cabins,deckFloor,decks,raised,rails,wire} from './decks.ts'
+import {cabins,deckFloor,deckGate,decks,gateLeaf,raised,rails,sun,wire} from './decks.ts'
 import {paint} from './paint.ts'
 import {funnels,trimmings} from './fittings.ts'
 
@@ -16,7 +16,7 @@ const lines=hullLines(hullShape)
  *  its place along the ship, the hull's half width, its rim and the deck. */
 export const boardingGate=(()=>{const z=-1,u=z/ship.length+.5;return {z,wide:.72,rim:lines.rim(u),half:lines.wide(u,lines.rim(u)),deck:3.86}})()
 export type Glass=ReturnType<typeof yard>
-let made:{body:T.BufferGeometry,wood:T.Material|T.Material[],lights:{geometry:T.BufferGeometry,color:number,day:number,night:number}[]}|undefined
+let made:{leaf:T.BufferGeometry,body:T.BufferGeometry,wood:T.Material|T.Material[],lights:{geometry:T.BufferGeometry,color:number,day:number,night:number}[]}|undefined
 function build(){
  const y=yard(),upper=yard(),panes=yard(),ports=yard(),bulbs=yard(),bay=new T.Group()
  const line=(o:number)=>(u:number)=>o+hullShape.sheer*u**2.2*.85
@@ -53,11 +53,12 @@ function build(){
   }
  }
  const body=y.launch(bay,.58),house=upper.launch(bay,.58),lift=(g:T.BufferGeometry)=>g.translate(0,raised,0)
+ const leaf=yard();gateLeaf(leaf)
  const glow=(g:Glass,color:number,day:number,night:number)=>({geometry:g.launch(bay).geometry,color,day,night})
  const glass=glow(panes,0xe8dfb4,0,.9),round=glow(ports,0xe8dfb4,0,.9),lamps=glow(bulbs,0xffe2a0,.35,1.8)
  for(const g of [house.geometry,glass.geometry,lamps.geometry])lift(g)
  glass.geometry=mergeGeometries([glass.geometry,round.geometry])
- return {body:mergeGeometries([body.geometry,house.geometry]),wood:body.material,lights:[glass,lamps]}
+ return {leaf:leaf.launch(bay,.58).geometry,body:mergeGeometries([body.geometry,house.geometry]),wood:body.material,lights:[glass,lamps]}
 }
 /** Every ship shares one set of shapes and paints. */
 export function liner(name='island-liner'){
@@ -65,5 +66,8 @@ export function liner(name='island-liner'){
  const root=new T.Group();root.name=name
  const body=new T.Mesh(made.body,made.wood);body.castShadow=body.receiveShadow=true;root.add(body)
  for(const l of made.lights){const m=new T.Mesh(l.geometry);litGlass(m,l.color,l.day,l.night);root.add(m)}
+ for(const s of [-1,1]){const g=new T.Mesh(made.leaf,made.wood);g.name=s>0?'gate-port':'gate-starboard';g.position.set(s*deckGate.x,raised+sun,boardingSpot-deckGate.wide/2);root.add(g)}
  return root
 }
+/** Swings the gate of one side inward while a gangway lies there. */
+export function swingGate(ship:T.Object3D,side:1|-1,open:number){const g=ship.getObjectByName(side>0?'gate-port':'gate-starboard');if(g)g.rotation.y=-side*open*1.5}

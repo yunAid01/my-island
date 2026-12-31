@@ -27,9 +27,9 @@ export function travelParty(who:Traveller){
  const dress=()=>{applyAvatar(actor.root,who.avatar());dressPlayer(actor.root,who.wearing(),who.hat())}
  const basics=travelBasics(actor,pets,who)
  return {root,basics,tool:who.tool?.()??'' as Tool,
-  sit(seat:T.Object3D,t:number,wave:boolean){
+  sit(seat:T.Object3D,t:number,wave:boolean,moved=0){
    if(actor.root.parent!==seat){seat.add(actor.root);actor.root.position.set(0,.17,-.08);actor.root.scale.setScalar(seatSize);actor.root.rotation.set(0,.45,0);actor.play('',t,0,0)}
-   pets.aboard(seat,who.pets(),t,true);dress();actor.animate(t,0,wave,0)
+   pets.aboard(seat,who.pets(),t,true,moved);dress();actor.animate(t,moved>.0005?1:0,wave,moved)
   },
   walk({t,dt,x,y,z,yaw,moved,wave,act,clear,floor,doing:now}:Step){
    if(actor.root.parent!==root){root.add(actor.root);actor.root.scale.setScalar(islandSize)}

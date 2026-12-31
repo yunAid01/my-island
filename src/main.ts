@@ -542,7 +542,7 @@ function drawFrame(){
   else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits,hammer.directions(),hammer.pressures())
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,rail:newTown.ready()?.aboard()||undefined,boat:id==='home'&&!sailing?newTown.ready()?.boat():undefined,tubes:id==='home'&&!sailing&&tubes.afloat(active)||undefined,dizzy:newTown.ready()?.ride.daze.on()||undefined,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:typeof task.crop==='number'?task.crop:undefined,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),gear:sailing||!fishing&&!isTackle(tools[active])?undefined:angler.gear(),tool:sailing?'':fishing?fishing.net?fishing.insect===undefined?'net':'bugnet':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
+  live.update({role,rail:newTown.ready()?.aboard()||undefined,deck:newTown.ready()?.deck(),boat:id==='home'&&!sailing?newTown.ready()?.boat():undefined,tubes:id==='home'&&!sailing&&tubes.afloat(active)||undefined,dizzy:newTown.ready()?.ride.daze.on()||undefined,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:typeof task.crop==='number'?task.crop:undefined,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),gear:sailing||!fishing&&!isTackle(tools[active])?undefined:angler.gear(),tool:sailing?'':fishing?fishing.net?fishing.insect===undefined?'net':'bugnet':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fight:sailing?undefined:jobs.fight(),fishing,
    carpool:convoy.packet(),game:games.packet(),...hammer.packet(!!(task.action||fishing||strike)),hammerTarget:task.action||fishing||strike?undefined:playing.hammerTarget,
    action:task.action||(fishing?'fish':strike??playing.action),age:task.action?Math.min(task.dt,workDuration(task.action)):attack>=0?attack:playing.age})
@@ -555,7 +555,7 @@ function drawFrame(){
     const motion=partnerMotion(peer,t,!was||farmAction(peerAction))
     partner.position.set(motion.x,motion.y,motion.z)
     partner.rotation.y=peerAction?peer.yaw:motion.yaw
-    walked[1-active]=motion.step
+    walked[1-active]=(peer.deck?.[3]??-1)>=0?partner.userData.stride??0:motion.step
    }
   }
   const status=!peer?(live.ready()?'오프라인':'연결 중…'):peer.zone==='room'?'집 안':peer.zone==='travel'?peer.city?'미래도시':peer.park?'놀이공원':'항해 중':

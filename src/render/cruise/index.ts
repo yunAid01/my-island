@@ -5,6 +5,7 @@ import {westStationLayout} from '../../world/homestead/station-layout.ts'
 import {shipAt} from '../../world/cruise/timetable.ts'
 import {yard} from '../boats/boat-form.ts'
 import {fleet} from './fleet.ts'
+import {swingGate} from './liner.ts'
 import {waitingQuay} from './quay.ts'
 import {paint} from './paint.ts'
 import {cruiseRide} from './ride.ts'
@@ -29,6 +30,8 @@ export function cruise(home:T.Object3D,notice:(text:string)=>void){
    const ready=(port:string)=>calls.some(s=>s.port===port&&s.left>2.2)
    down+=((ready('hill')?1:0)-down)*Math.min(1,dt*2.4);if(!dt&&!down)down=ready('hill')?1:0
    for(const g of gates??[])g.lower(g.side>0?down:1)
+   // Her own gate stands open as long as a gangway lies there.
+   calls.forEach((s,i)=>swingGate(ships!.ships[i]!,1,s.port==='hill'?down:0));swingGate(ships.ships[2]!,-1,1)
    ladder!.visible=ready('front')
   }
  }
