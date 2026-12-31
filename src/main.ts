@@ -84,7 +84,7 @@ import { travelPetVisitors,additionalCompanions } from './app/motion/additional-
 import { onlineVisitors } from './render/people/online-visitors.ts'
 import { postOffice } from './render/shops/post-office.ts'
 import { postStore } from './render/mail/post-store.ts'
-import { retreatPanel } from './render/travel/retreat-panel.ts'
+import { retreats } from './render/travel/retreat-late.ts'
 import { retreatStore } from './render/travel/retreat-store.ts'
 import { isleMap } from './render/isle-map.ts'
 import { harborGuide } from './render/talk/harbor-guide.ts'
@@ -283,7 +283,7 @@ if(profile){
  tools[active]=availableTool(profile.state.tool,studio.state())
  const spot=clearForge(clearLandmark(startSpot(profile.state.spot,active,guest,role)))
  const near=nearestSafe(spot,safeAt)
- if(near)tour.resume({...spot,...near})
+ if(near){if(spot.zone!=='home')await tour.ready;tour.resume({...spot,...near})}
 }else{
  try{for(const i of [0,1])tools[i]=availableTool(islandStorage.getItem('kkuik.tool.'+i),studio.state())}catch{}
 }
@@ -357,7 +357,7 @@ gearShop=walkInShops(scene,reset,{
 const mailbox=mailWalk({post,active:mailRole,full:!!live,walk,position:()=>players[active].root.position,notice,
  reset:()=>{reset();rides.dismount()},canGo:()=>tour.trip.where()==='home'&&!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.working()})
 el('openPost').onclick=mailbox.show
-const away=retreatPanel(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,hold,wearing:()=>tailor.wearing(active),avatar:()=>hairs.look(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
+const away=retreats(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,hold,wearing:()=>tailor.wearing(active),avatar:()=>hairs.look(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
 const calendar=lifeCalendar({home:studio.state,now:islandNow,canWish:()=>tour.trip.where()==='home'&&!room.inside()&&!tour.trip.busy()&&!city.open()&&!fair.open(),locked:()=>!!profile?.locked(),save:studio.save,notice})
 const localMap=isleMap({hidden:r=>games.hiding(r),calendar:calendar.open,players,walk,viewFir:()=>setFir(true),active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})

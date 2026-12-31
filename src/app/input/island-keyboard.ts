@@ -8,7 +8,7 @@ import type {errands} from '../../render/talk/errands.ts'
 import type {neighbors} from '../../render/residents/neighbors.ts'
 import type {crew} from '../../render/people/crew.ts'
 import type {postOffice} from '../../render/shops/post-office.ts'
-import type {retreatPanel} from '../../render/travel/retreat-panel.ts'
+import type {Retreats} from '../../render/travel/retreat-late.ts'
 import type {isleMap} from '../../render/isle-map.ts'
 import type {lifeCalendar} from '../../render/quests/life-calendar.ts'
 import type {harborGuide} from '../../render/talk/harbor-guide.ts'
@@ -38,7 +38,7 @@ type KeyboardContext={
  jobs:Pick<ReturnType<typeof errands>,'reading'>,specialMenu:()=>boolean,
  residents:Pick<ReturnType<typeof neighbors>,'open'|'cottage'>,
  roster:Pick<ReturnType<typeof crew>,'open'>|null,
- post:ReturnType<typeof postOffice>,away:Pick<ReturnType<typeof retreatPanel>,'open'>,
+ post:ReturnType<typeof postOffice>,away:Pick<Retreats,'open'>,
  localMap:Pick<ReturnType<typeof isleMap>,'opened'|'show'>,
  calendar:Pick<ReturnType<typeof lifeCalendar>,'isOpen'>,guide:Pick<ReturnType<typeof harborGuide>,'open'|'find'>,
  studio:Pick<ReturnType<typeof workshop>,'yard'|'decor'|'open'|'working'|'show'>,

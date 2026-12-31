@@ -223,7 +223,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
  panel.oncancel=e=>{e.preventDefault();back()}
  panel.onclose=()=>{if(!panel.open&&(battle||menu.active()||smithy.active()||route.active()))back()}
  leave.onclick=back
- window.addEventListener('keydown',e=>{
+ function key(e:KeyboardEvent){
   if(!panel.open)return
   e.stopImmediatePropagation()
   if(route.active()){route.key(e);return}
@@ -245,7 +245,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
    e.preventDefault()
    if(!e.repeat)dodge?battle.dodge():battle.attack()
   }
- },true)
+ }
  function nearby(x:number,z:number,available:boolean){
   const key=available&&sites?nearRetreat(sites,x,z):undefined
   gift.hidden=true
@@ -267,7 +267,7 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
    run:()=>farm(step==='empty'?'plant':step==='seed'?'water':'harvest')}
  }
  return {
-  nearby,
+  nearby,key,
   blocked:(x:number,z:number)=>(!!sites&&retreatBlocked(sites,x,z))||(!!landmark&&skylineBlocked(landmark,x,z))||(!!smith&&forgeBlocked(smith,x,z)),
   open:()=>panel.open,
   update(region:Region,variant:number,t:number,farmAge:number){
