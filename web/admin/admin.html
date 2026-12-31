@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg"><title>죽전의 숲 관리실</title>
 <style nonce="{{nonce}}">/*admin.css*/</style></head><body>
-<header><h1>죽전의 숲 관리실</h1><nav id="tabs" aria-label="관리실 화면" hidden><button type="button" data-tab="dash">계기판</button><button type="button" data-tab="data">데이터베이스</button><button type="button" data-tab="logs">로그</button><button type="button" data-tab="backup">백업</button></nav><p id="fresh" role="status"></p><button id="leave" type="button" class="quiet" hidden>나가기</button></header>
+<header><h1>죽전의 숲 관리실</h1><nav id="tabs" aria-label="관리실 화면" hidden><button type="button" data-tab="dash">계기판</button><button type="button" data-tab="server">배포·서버</button><button type="button" data-tab="faults">접속·오류</button><button type="button" data-tab="data">데이터베이스</button><button type="button" data-tab="logs">로그</button><button type="button" data-tab="backup">백업</button></nav><p id="fresh" role="status"></p><button id="leave" type="button" class="quiet" hidden>나가기</button></header>
 <form id="gate" hidden><h2>주인만 들어올 수 있어요</h2><p>게임에서 쓰는 내 이름과 개인 암호를 넣어 주세요. 게임 접속은 끊기지 않아요.</p>
 <label for="login">내 이름 또는 아이디</label><input id="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
 <label for="secret">내 개인 암호</label><input id="secret" type="password" autocomplete="current-password" maxlength="128" required>
@@ -35,13 +35,11 @@
 <div class="info"><b id="ver"></b><h2 id="verdictTitle"></h2><p id="verName"></p><p id="verMeta"></p><div id="gear" aria-hidden="true"><span>P</span><s>R</s><span>N</span><span>D</span></div></div></div>
 <svg class="dial" id="dialSpeed" viewBox="0 8 400 352" role="img"></svg></section>
 <section id="verdict" aria-live="polite" hidden><ul id="verdictWhy"></ul></section>
-<div class="columns"><div>
-<section><h2>운영 배포</h2><ul id="release" class="rows"></ul><h3>최근 배포</h3><ul id="releases" class="rows"></ul></section>
-<section><h2>서버 상태</h2><ul id="health" class="rows"></ul></section>
-</div><div>
-<section><h2>오류</h2><div id="errors"></div></section>
-<section><h2>지금 누가 있나요</h2><div id="people"></div></section>
-</div></div></div>
+<div id="cards"></div></div>
+<div id="server" class="panel columns" hidden><section><h2>운영 배포</h2><ul id="release" class="rows"></ul><h3>최근 배포</h3><ul id="releases" class="rows"></ul></section>
+<section><h2>서버 상태</h2><ul id="health" class="rows"></ul></section></div>
+<div id="faults" class="panel columns" hidden><section><h2>오류</h2><div id="errors"></div></section>
+<section><h2>지금 누가 있나요</h2><div id="people"></div></section></div>
 <div id="data" class="panel" hidden><p class="notice" id="dataNotice" hidden></p>
 <div id="shelves" role="group" aria-label="표 고르기"></div>
 <section id="tableBox"><div class="bar"><h2 id="tableName"></h2><input id="find" type="search" aria-label="이 표에서 찾기" placeholder="이름, 월드, 글자로 찾기" maxlength="60"></div>
