@@ -38,8 +38,7 @@ import { yardStudio } from '../homes/yard-studio.ts'
 import { villageDecor } from '../plaza/village-decor.ts'
 import { yardCell } from '../../world/homes/yard.ts'
 import { atCounter,stores,trade } from '../../world/shops/port-shops.ts'
-import { isleBaitPress } from '../fishing/market/isle-bait-row.ts'; import { market } from '../shops/market.ts'
-import { mileageShopDoor,nearMileageShop,mileageShopBlocked } from '../../world/shops/mileage-shop.ts'
+import { isleBaitPress } from '../fishing/market/isle-bait-row.ts'
 import { crops,perform,prices,produceName,rice,refreshSettlement,stage,type Action } from '../../world/land/settlement.ts'
 import { settlementView } from '../homes/settlement-view.ts'
 import { farmAction } from '../farming/garden-sync.ts'
@@ -68,9 +67,9 @@ export function workshop(ctx:Host){
  const visibleForage=()=>resources?.forage(s.forage)??s.forage
  const resourceState=()=>resources?{...s,cut:resources.cuts('home',0,s.cut.length),forage:visibleForage()}:s
  let page=-1,seed=0,lastSecond=-1
- market(ctx.home)
  const atPort=()=>atCounter(ctx.region(),ctx.variant(),ctx.player().position)
- const atShop=()=>ctx.onHome()&&nearMileageShop(ctx.player().position.x,ctx.player().position.z)
+ // The mile shop is a page of the tool menu, open anywhere on 꾸익섬.
+ const atShop=()=>ctx.onHome()
  const draw=settlementView(ctx.home)
  const progress=constructionMeter()
  const drawMeadow=meadowView(ctx.home)
@@ -145,7 +144,7 @@ export function workshop(ctx:Host){
   const {type,i}=a;if(farmAction(type)&&i>=meadowFrom)return care(type as Task,i,a.crop)
   if(i<bedsPerField&&ctx.profile?.commonFarm?.fixed.status()?.draining&&(type==='dig'||type==='plant')){ctx.notice('기존 밭은 정산 전용이에요.');return}
   if(type==='bait'||type==='sell'||type==='axe'||type==='can'){
-   if(!atShop()){ctx.notice('가게 앞에서만 거래할 수 있어.');return}
+   if(!atShop()){ctx.notice('꾸익 섬에서 거래할 수 있어.');return}
    if(perform(s,a,islandNow()))save()
    show(3);return
   }
@@ -255,7 +254,7 @@ export function workshop(ctx:Host){
    tab1:!s.axe?prices.axe+'마일에 구입':!awayTree(Infinity)?'나무가 자라는 중':'나무 베기',
    tab2:!home?'꾸익 섬에서':'집 넓히고 꾸미기',
    tab0:!home?'꾸익 섬에서':ripe?ripe+'칸 수확 가능':stages.length?stages.length+'칸 자라는 중':'씨앗 심기',
-   tab3:atPort()?'항구 상점':atShop()?'사고팔기':'걸어서 가기',
+   tab3:!home?'꾸익 섬에서':'사고팔기',
    satchel:'가진 물건 보기'
   }
  }
@@ -268,7 +267,7 @@ export function workshop(ctx:Host){
    return
   }
   if(tab===3&&!atShop()){
-   panel.close();move(mileageShopDoor.x,mileageShopDoor.z,0,()=>show(3,focusTrees));return
+   ctx.notice('마일 상점은 꾸익 섬에서 열 수 있어.');return
   }
   ctx.reset();page=tab;lastSecond=Math.floor(islandNow()/1000)
   const menu=page<0
@@ -457,7 +456,6 @@ export function workshop(ctx:Host){
   const free=ctx.freeVisible()?closeFree():undefined
   if(free&&(free.crop>=0||till.sowable(at(free))))return chore(free)
   if(!ctx.onHome())return awayTree(3.55)
-  if(atShop())return {label:'꾸익 상점',run:()=>show(3)}
   const grove=nearGrove()
   if(grove)return grove
   for(const [i,home] of houses.entries()){
@@ -478,7 +476,7 @@ export function workshop(ctx:Host){
   if(Math.abs(ctx.player().position.x-x)<8.2&&Math.abs(ctx.player().position.z-z)<4.1)return {label:'내 섬 꾸미기',run:yard.show}
   return awayTree(3.55)
  }
- const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||mileageShopBlocked(x,z)||railBlocks(s.meadow,x,z)
+ const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||railBlocks(s.meadow,x,z)
  // The sheet names a bed; walking there, checks and rewards stay with the workshop.
  const desk={ready:()=>ctx.onHome()&&ctx.freeVisible(),state:()=>s,now:farmTime,bed:(type:Task,i:number,crop=seed)=>{if(type!=='restore'){seed=crop;act({type,i,crop})}},
   grass:(type:Task,i:number,crop=seed)=>{seed=crop;care(type,meadowFrom+i,crop)},free:(type:Task,p:Point,crop=seed)=>{seed=crop;careFree(type,p)}}

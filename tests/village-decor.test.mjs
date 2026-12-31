@@ -26,7 +26,7 @@ test('buy duplicate village pieces, move, rotate, stow, reload without affecting
  assert.equal(blocksDecor(s.decor,-12,44),false)
 })
 test('village placement spans all quadrants and excludes water, crops, houses and venues',()=>{
- for(const [x,z] of [[28,1],[15,21],[-32,6],[-16,13],[-28,18],[-16,20],[15,69],[-19,58],[25,58],[-11,70],[-6,30],[8,13],[-9.5,-49],[11,55],[-8,-3],[0,0],[10,7],[26,37],[140,140]])assert.equal(freeGround(x,z),false)
+ for(const [x,z] of [[28,1],[15,21],[-32,6],[-16,13],[-28,18],[-16,20],[15,69],[-19,58],[-38,29],[14,30],[-11,70],[-6,30],[8,13],[-9.5,-49],[11,55],[-8,-3],[0,0],[10,7],[26,37],[140,140]])assert.equal(freeGround(x,z),false)
  for(const sx of [-1,1])for(const sz of [-1,1]){
   let allowed=0
   for(let i=5;i<=55;i+=5)for(let j=5;j<=55;j+=5)if(freeGround(sx*i,sz*j))allowed++
