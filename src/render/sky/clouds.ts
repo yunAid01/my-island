@@ -1,10 +1,13 @@
 import * as T from 'three'
+import {finish,type Slow} from '../../world/slow-work.ts'
 import {skyFor} from './daylight.ts'
 import {tileGeometry} from '../draw/draw-savings.ts'
 import {sceneryBatch} from '../draw/scenery-pass.ts'
 
 // The low cloud sea moves more slowly than nearby cumulus banks.
-export function clouds(parent:T.Object3D,seed:number){
+export const clouds=(parent:T.Object3D,seed:number)=>finish(gathering(parent,seed))
+/** The same clouds in small steps, for an island that is built between frames. */
+export function* gathering(parent:T.Object3D,seed:number):Slow<(t:number)=>void>{
  const {tint}=skyFor(parent)
  const sheet=new T.PlaneGeometry(230,230,230,230)
  sheet.rotateX(-Math.PI/2)
@@ -14,9 +17,12 @@ export function clouds(parent:T.Object3D,seed:number){
   const u=x*.27+Math.cos(z*.33)+seed,v=z*.38+Math.sin(x*.43)
   p.setY(i,1.35*Math.sin(u)+.95*Math.cos(v)+.45*Math.sin(u*2.7+v)+.22*Math.cos(2*z-x))
  }
+ yield
  sheet.computeVertexNormals()
+ yield
  // The sheet runs far past every edge of the screen, and so do the banks below.
- tileGeometry(sheet,12)
+ tileGeometry(sheet,12,.01)
+ yield
  const mat=new T.ShaderMaterial({
   uniforms:{skyTint:{value:tint}},
   vertexShader:`
@@ -39,6 +45,7 @@ export function clouds(parent:T.Object3D,seed:number){
  const sea=new T.Mesh(sheet,mat)
  sea.position.y=-10
  parent.add(sea)
+ yield
 
  const puff=new T.SphereGeometry(1,16,12)
  const v=puff.attributes.position!

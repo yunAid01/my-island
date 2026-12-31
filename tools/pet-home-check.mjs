@@ -5,11 +5,15 @@ import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
 import {openProfile} from '../src/render/online/profile.ts'
-import {onFloor,petSpots} from '../src/world/pet-home/spot.ts'
+import {capeTreeBlocked} from '../src/world/homestead/cape-trees.ts'
+import {homeSolid} from '../src/world/homestead/sites.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {onFloor,petSpot} from '../src/world/pet-home/spot.ts'
+const placeOf=role=>petSpot(role,(x,z)=>walkingGround('home',0,x,z),(x,z)=>homeSolid(x,z)||capeTreeBlocked(x,z))
 const me=Number(process.argv[2]??2),phone=process.argv.includes('phone'),shots=(process.env.SHOTS??'5,12,17,26,34').split(',').map(Number)
 await mkdir('.local-only',{recursive:true})
 const {open,rows,errors,close}=await import('./seats-harness.mjs')
-const wait=ms=>new Promise(ok=>setTimeout(ok,ms)),spot=petSpots(me)[Number(process.env.PLACE??(me===3?1:0))],at=onFloor(spot,Number(process.env.U??0),Number(process.env.V??2.9))
+const wait=ms=>new Promise(ok=>setTimeout(ok,ms)),spot=placeOf(me),at=onFloor(spot,Number(process.env.U??0),Number(process.env.V??2.9))
 const seat=async role=>{
  const {state}=await openProfile(role%2,null,{getItem:()=>null,setItem(){}},()=>{})
  state.spot={zone:'home',seed:0,yaw:Math.PI,x:at.x,z:at.z}

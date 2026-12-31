@@ -1,7 +1,7 @@
 import {nearWay,onPlot} from './plots.ts'
 import {doorPaths,homeRoads,roadDeck} from '../homestead/roads.ts'
 import {hillLot} from '../homestead/sites.ts'
-import {kindOf} from './kinds.ts'
+import {heavy,kindOf} from './kinds.ts'
 import {buildLimit} from './save.js'
 import {ends,inside,place,spread} from './shape.ts'
 import {buildSite,type Ground,type Site} from './site.ts'
@@ -9,14 +9,16 @@ import {grid,type Piece} from './pieces.ts'
 import {moor} from './shoreline.ts'
 
 type Point={x:number,z:number}
-export type World={role:number,ground:Ground,blocked:(x:number,z:number)=>boolean,people:readonly Point[],beds?:(x:number,z:number)=>boolean}
+export type World={role:number,ground:Ground,blocked:(x:number,z:number)=>boolean,people:readonly Point[],beds?:(x:number,z:number)=>boolean,
+ // Where the pet house stands as long as its owner has not chosen.
+ petSpot?:()=>{x:number,z:number,angle:number}|undefined}
 export const clearWay=1.1
 export const ownIsland=onPlot
 // The road to the bridge, the door and the beach always stays open. An arch may
 // stand across it as long as its posts leave the way clear.
 function onRoad(role:number,p:Piece,y:number,floor:number){
  const kind=kindOf(p.code)!
- return (kind.flat?[kind.base]:kind.wet?[kind.base,...kind.bulk!]:kind.work!==undefined?[kind.base]:kind.solids.length?kind.solids:[kind.base]).some(b=>y+(b.from??0)<floor+2.2&&spread(p,b,.6,0).some(([x,z])=>nearWay(role,x,z,kind.flat?.9:clearWay)||!kind.flat&&!kind.wet&&roadDeck(x,z)!==undefined))
+ return (kind.flat?[kind.base]:kind.wet?[kind.base,...kind.bulk!]:heavy(kind)?[kind.base]:kind.solids.length?kind.solids:[kind.base]).some(b=>y+(b.from??0)<floor+2.2&&spread(p,b,.6,0).some(([x,z])=>nearWay(role,x,z,kind.flat?.9:clearWay)||!kind.flat&&!kind.wet&&roadDeck(x,z)!==undefined))
 }
 // Nothing is built over a planted bed, nor low above one.
 const onBeds=(w:World,p:Piece)=>{const k=kindOf(p.code)!;return !!w.beds&&[k.base,...k.solids,...k.bulk??[]].some(b=>(b.from??0)<2&&spread(p,b,.45,0).some(([x,z])=>w.beds!(x,z)))}
@@ -32,7 +34,7 @@ export function tryPiece(site:Site,w:World,p:Piece):Fit{
  if(at.error)return at
  if(onRoad(w.role,p,at.y,w.ground(p.x,p.z)??0))return fail('다리와 집, 바닷가로 가는 길은 비워 둬.')
  if(!at.on&&onBeds(w,p))return fail('밭이 있는 자리야. 조금 떨어뜨려 줘.')
- if((kind.work!==undefined?[kind.base]:kind.solids.length?kind.solids:[kind.base]).some(b=>spread(p,b,.45,0).some(([x,z])=>w.blocked(x,z))))return fail('나무나 건물에 닿아. 조금 떨어뜨려 줘.')
+ if((heavy(kind)?[kind.base]:kind.solids.length?kind.solids:[kind.base]).some(b=>spread(p,b,.45,0).some(([x,z])=>w.blocked(x,z))))return fail('나무나 건물에 닿아. 조금 떨어뜨려 줘.')
  if(kind.solids.some(b=>(at.y+(b.from??0)<1.9)&&w.people.some(o=>inside(p,b,o.x,o.z,.5))))return fail('누군가 서 있는 자리야.')
  return at
 }
