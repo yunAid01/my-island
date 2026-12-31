@@ -250,7 +250,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(cast?.phase(t)==='miss'){finish(false);el('hookHint').textContent='늦었어! 물고기가 달아났어'}
   const actor=player(),p=actor.position
   building.visible=true
-  if(building.visible)bugs(ctx.inventory(),ctx.worldTime(),islandNow(),climate())
+  bugs(ctx.inventory(),ctx.worldTime(),islandNow(),climate(),p)
   const target=busy()?spot:waterAhead(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y,t,p.y,lavaEnabled())
   nearWater=!!target
   let label=target?.kind==='lava'?(equippedRod(ctx.inventory()).id==='lava'?'용암 낚싯대 던지기':'내열 낚싯대 필요'):shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
@@ -259,7 +259,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    const start=cast?(phase==='bite'?cast.bite:cast.start+(phase==='wait'?.7:0)):end-(result==='caught'?catchSeconds:missSeconds)
    const {distance,yaw,kind}=spot!
    const wx=p.x+distance*Math.sin(yaw),wz=p.z+distance*Math.cos(yaw)
-   const level=kind==='lava'&&spot&&'level' in spot?spot.level:kind==='insect'?1.12:kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,ctx.worldTime())
+   const level=kind==='lava'&&spot&&'level' in spot?spot.level:kind==='insect'?p.y+1.12:kind==='pool'?(depthAt(ctx.region(),wx,wz)?.y??poolLevel(ctx.region())):kind==='deep'?Math.max(p.y+.32,(ground('deep',ctx.seed(),wx,wz)??p.y)+.4):tideLine+heave(wx,wz,ctx.worldTime())
    catchAge=phase==='caught'?t-start:-1;missAge=phase==='miss'?t-start:-1
    // Step behind the angler while the float is out, so the view has settled by the bite.
    if(cast&&phase!=='cast')watchCast({x:p.x,y:p.y,z:p.z,yaw,water:level,distance,scene})

@@ -1,10 +1,10 @@
-import {buyHammer,hammerKinds,heldHammer,holdHammer,ownsHammer} from '../../world/monsters/hammer-kinds.ts'
+import {buyHammer,hammerKinds,heldHammer,holdHammer,ownsHammer,refundHammers} from '../../world/monsters/hammer-kinds.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 import {hammerDemo,hammerPhotos} from './demo.ts'
 import {css} from './style.ts'
 
 const num=(n:number)=>n.toLocaleString('ko-KR')
-const hello=['어서 와! 때려도 안 아픈 망치만 팔아. 내가 직접 맞아 봤거든.','오래 누를수록 커져. 진짜로!','섬마다 휘두르는 법이 달라. 하나씩 눌러 봐.']
+const hello=['어서 와! 때려도 안 아픈 망치만 팔아. 내가 직접 맞아 봤거든.','오래 누를수록 커져. 진짜로!','망치마다 휘두르는 법이 달라. 하나씩 눌러 봐.','새로 만든 특별 망치 봤어? 아래쪽에 있어. 내 자랑이야.']
 type Context={state:()=>Settlement,save:()=>unknown,locked:()=>boolean}
 export function hammerMenu(ctx:Context){
  const panel=document.createElement('dialog');panel.id='hammerMenu';panel.setAttribute('aria-labelledby','hammerMenuTitle')
@@ -48,7 +48,8 @@ export function hammerMenu(ctx:Context){
   if(panel.open)return
   if(!demo){demo=hammerDemo(innerWidth<=620);get('.stage').prepend(demo.canvas)}
   if(!photo){photo=hammerPhotos();cards.forEach((card,i)=>card.querySelector('i')!.append(photo!(i)))}
-  panel.showModal();look=-1;choose(kind??heldHammer(ctx.state()),hello[visits++%hello.length])
+  const back=ctx.locked()?0:refundHammers(ctx.state());if(back)ctx.save()
+  panel.showModal();look=-1;choose(kind??heldHammer(ctx.state()),back?'망치값을 내렸어! 전에 더 낸 '+num(back)+'마일은 돌려줄게.':hello[visits++%hello.length])
   const at=cards[look]!;at.scrollIntoView({block:'nearest'});(at.querySelector<HTMLButtonElement>('button:not(:disabled)')??get<HTMLButtonElement>('[data-close]')).focus({preventScroll:true})
   requestAnimationFrame(play)
  }}

@@ -25,7 +25,7 @@ async function visit(browser,width,height){
  page.setDefaultTimeout(30000)
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram|GL_INVALID|compile|linkProgram/i.test(m.text()))errors.push(m.text())})
  await page.route('**/*',r=>/^blob:/.test(r.request().url())||r.request().url().startsWith(base+'/')?r.continue():r.abort())
- await page.goto(base);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:9000,mine:{ores:[0,0,0,0,0,4],picks:[0],pick:0,lamp:false,veins:[],swings:0}})))
+ await page.goto(base);await page.evaluate(()=>localStorage.setItem('kkuik.homestead.v1',JSON.stringify({miles:9000,isles:{'hammer.sky':1},mine:{ores:[0,0,0,0,0,4],picks:[0],pick:0,lamp:false,veins:[],swings:0}})))
  await page.fill('#pass','qa-only');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible',{timeout:120000});await page.waitForFunction(()=>!!window.review)
  const home=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.review.home())))
@@ -40,14 +40,16 @@ async function visit(browser,width,height){
  const leave=async()=>{await page.click('#shopExit');assert.equal(await page.locator('#game.shop-open').count(),0)}
 
  // 뿅뿅 망치 가게: buy one, swap back to the free one, take it up again.
- await enter('hammers');await front('hammers','hammer8');await page.waitForSelector('#hammerMenu[open]')
+ // Whoever bought at the opening price is paid the difference on opening the counter.
+ await enter('hammers');const paid=(await home()).miles;await front('hammers','hammer8');await page.waitForSelector('#hammerMenu[open]')
  for(const [i,wait] of [900,2200,1500].entries()){await page.waitForTimeout(wait);await shot('hammer-menu-'+i)}
  const hammer=kind=>page.locator('#hammerMenu [data-kind="'+kind+'"] button')
- const before=(await home()).miles;await hammer(5).click()
- {const s=await home();assert.deepEqual([before-s.miles,s.isles['hammer.deep'],s.isles['hammer.held']],[1500,1,5])}
+ const before=(await home()).miles;assert.equal(before-paid,1200);await hammer(5).click()
+ {const s=await home();assert.deepEqual([before-s.miles,s.isles['hammer.deep'],s.isles['hammer.held']],[300,2,5])}
  assert.equal(await hammer(5).innerText(),'들고 있어');await hammer(0).click();assert.equal((await home()).isles['hammer.held'],undefined)
  await hammer(5).click();assert.equal((await home()).isles['hammer.held'],5)
- await page.click('#hammerMenu [data-close]');await page.evaluate(()=>window.review.stand(2.6,1.4));await page.waitForTimeout(400);await shot('hammer-room');await leave()
+ await hammer(12).click();assert.equal(before-(await home()).miles,800);await page.waitForTimeout(2600);await shot('hammer-special')
+ await page.click('#hammerMenu [data-close]');await page.evaluate(()=>window.review.stand(0,2.9));await page.waitForTimeout(400);await shot('hammer-room');await leave()
  if(process.env.ONLY==='hammers'){assert.deepEqual(errors,[]);return page.close()}
 
  await enter('exchange');await front('exchange','keeper');await page.waitForSelector('#exchangeMenu[open]')
