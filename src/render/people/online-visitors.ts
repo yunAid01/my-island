@@ -1,5 +1,5 @@
 import {restAtSea} from '../highland/rest.ts'
-import {applyAvatar} from './player-avatar.ts'
+import {applyAvatar,expectFriends} from './player-avatar.ts'
 import {lookOf} from '../../world/wardrobe/hair.ts'
 import {workDuration} from '../../world/farming/farm-motion.ts'
 import {carriedOn} from '../../world/combat/beat.ts'
@@ -86,6 +86,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
   }
   return {slot,draw,hide}
  })
+ expectFriends(ordered.map(a=>a.root))
  return {
   ordered,
   hide(){for(const a of actors)a.hide()},

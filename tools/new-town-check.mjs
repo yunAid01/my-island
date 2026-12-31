@@ -39,6 +39,8 @@ async function visit(browser,width,height){
  const front=async(key,id)=>{const s=interior(key).stands.find(s=>s.id===id);await page.evaluate(([x,z])=>window.review.stand(x,z),[s.x,s.z+s.d+.55]);await use(s.label);await page.click('#use')}
  const leave=async()=>{await page.click('#shopExit');assert.equal(await page.locator('#game.shop-open').count(),0)}
 
+ let s
+ if(process.env.ONLY!=='pets'){
  // 뿅뿅 망치 가게: buy one, swap back to the free one, take it up again.
  // Whoever bought at the opening price is paid the difference on opening the counter.
  await enter('hammers');const paid=(await home()).miles;await front('hammers','hammer8');await page.waitForSelector('#hammerMenu[open]')
@@ -55,7 +57,7 @@ async function visit(browser,width,height){
  await enter('exchange');await front('exchange','keeper');await page.waitForSelector('#exchangeMenu[open]')
  for(let i=0;i<4;i++)await page.click('#exchangeMenu [data-step="1"]')
  await page.click('#exchangeMenu [data-buy]')
- let s=await home();assert.equal(s.shares.held[0],5);assert.ok(s.miles<9000)
+ s=await home();assert.equal(s.shares.held[0],5);assert.ok(s.miles<9000)
  await page.click('#exchangeMenu [data-span="1"]');await page.hover('#exchangeMenu canvas');await shot('exchange-menu')
  await page.click('#exchangeMenu [data-sell]');s=await home();assert.equal(s.shares.held[0],0);assert.ok(s.miles<9000,'a quick round trip costs the fee')
  await page.click('#exchangeMenu [data-close]');await leave()
@@ -83,9 +85,14 @@ async function visit(browser,width,height){
  assert.match(await page.textContent('#tailorMenu .price'),/루비 14 \/ 10/);await page.click('#tailorWear');await page.click('#tailorWear')
  assert.equal(await page.evaluate(()=>window.review.tailor.wearing(window.review.seat())),118);assert.equal((await home()).mine.ores[5],4);await page.waitForTimeout(400);await shot('ruby-menu')
  await page.click('#tailorMenu [data-close]');await page.waitForTimeout(500);await shot('ruby-walk')
+ }
  // The pet shop: a set for miles, a ruby trail, both seen on the real pets.
  await enter('pets');await front('pets','keeper');await page.waitForSelector('#petMenu[open]')
  await page.click('#petMenu [data-tab="0"]');await page.waitForFunction(()=>!document.querySelector('#petMenu .shelf i'));await page.click('#petMenu [data-n="0"]')
+ // The shelf slides under a mouse drag, and the drag picks nothing.
+ {const shelf=await page.locator('#petMenu .shelf').boundingBox(),x=shelf.x+shelf.width/2,y=shelf.y+shelf.height-25,look=()=>page.evaluate(()=>{const s=document.querySelector('#petMenu .shelf');return [s.scrollHeight-s.clientHeight,s.scrollTop,s.querySelector('[aria-pressed=true]')?.dataset.n]})
+ const [room]=await look();assert.ok(room>10,'a long shelf');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-100,{steps:6});await page.waitForTimeout(150);await page.mouse.up()
+ const [,top,n]=await look();assert.ok(top>=Math.min(room,80)-1);assert.equal(n,'0')}
  const purse=(await home()).miles;await page.click('#petMenu [data-deal]');s=await home();assert.deepEqual(s.petRack.owned,[0]);assert.ok(s.miles<purse)
  assert.equal(await page.evaluate(()=>window.review.pet('boksul')),'shop-0');await page.waitForTimeout(300);await shot('pet-menu')
  await page.click('#petMenu [data-deal]');assert.equal((await home()).petRack.wearing.boksul,undefined);await page.click('#petMenu [data-deal]')

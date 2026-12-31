@@ -1,3 +1,4 @@
+import {plush} from '../../people/idle-life.ts'
 import * as T from 'three'
 import type {Expressions} from '../../people/folk-rig.ts'
 
@@ -93,7 +94,7 @@ function draw(p:CanvasRenderingContext2D,f:Face,blink:boolean,talk:boolean){
 // graphics card when the island is left behind.
 export function newFace(f:Face,skin='#ffe6c7'):Expressions&{release:()=>void}{
  const make=(blink:boolean,talk:boolean)=>{
-  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.91})
+  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.91});plush(mat,'cloth')
   if(typeof document==='undefined')return mat
   const canvas=document.createElement('canvas');canvas.width=canvas.height=384
   const pen=canvas.getContext('2d')!
