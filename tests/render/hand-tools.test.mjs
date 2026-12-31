@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {toolGuide} from '../../src/render/forge/equip-menu.ts'
 import {toolPhoto} from '../../src/render/icons/tool-photo.ts'
-import {order} from '../../src/world/wardrobe/bag.ts'
+import {order,toolKey} from '../../src/world/wardrobe/bag.ts'
 import {settlement} from '../../src/world/land/settlement.ts'
 
 test('tool hints point at the actual action button even when a weapon has been upgraded',t=>{
@@ -14,7 +14,7 @@ test('tool hints point at the actual action button even when a weapon has been u
  t.after(()=>{globalThis.document=real})
  for(const [i,id] of order.entries()){
   const guide=toolGuide(id,stock)
-  assert.equal(guide.key,String(i+1))
+  assert.equal(guide.key,toolKey(i))
   assert.equal(guide.disabled,false)
   const photo=toolPhoto(id)
   assert.equal(photo.className,'toolSprite')
