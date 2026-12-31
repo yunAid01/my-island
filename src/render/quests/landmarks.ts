@@ -12,7 +12,7 @@ import {quayReserved} from '../../world/harbor-town/quay.ts'
 import * as T from 'three'
 import {height,type Region} from '../../world/land/terrain.ts'
 import {retreatSites,retreatReserved} from '../../world/travel/retreat-sites.ts'
-import {batch,group,oval,shape} from '../pets/toys.ts'
+import {batch,group,shape} from '../pets/toys.ts'
 import {iceShard,leafClumps,reefCoral,toadstool,type Clump} from './wild-props.ts'
 import {ancientTrunk,basalt,boulderGeometry,lunarHalt,pyramid,trunkStair} from '../land/island-monuments.ts'
 

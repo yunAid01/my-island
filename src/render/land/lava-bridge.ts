@@ -45,7 +45,7 @@ export function lavaBridges(parent:T.Object3D,seed:number){
   const slabs=points.filter((_,i)=>i%2===0)
   slabs.forEach((p,i)=>{
    if(laid.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<.45))return
-   const a=slabs[Math.max(0,i-1)]!,b=slabs[Math.min(slabs.length-1,i+1)]!
+   const a=slabs[Math.max(0,i-2)]!,b=slabs[Math.min(slabs.length-1,i+2)]!
    const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d
    const pitch=Math.atan2(y(p.x+ux*.5,p.z+uz*.5)-y(p.x-ux*.5,p.z-uz*.5),1)
    const roll=Math.atan2(y(p.x+uz*1.4,p.z-ux*1.4)-y(p.x-uz*1.4,p.z+ux*1.4),2.8)
@@ -54,7 +54,8 @@ export function lavaBridges(parent:T.Object3D,seed:number){
   laid.push(...slabs)
  }
  if(!k.count())return
- k.finish(root,'lava-bridge',{cap:0x6a5862,day:.5});parent.add(root)
+ // The roads batch their props once more; the shape still leaves with the island.
+ k.finish(root,'lava-bridge',{cap:0x6a5862,day:.5}).userData.ownGeometry=true;parent.add(root)
 }
 function course(k:Mason,i:number,end:boolean){
  k.block(kerb[0]!,0,-.42,0,3.3,.38,.68)

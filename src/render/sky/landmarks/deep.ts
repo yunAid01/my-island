@@ -8,7 +8,7 @@ import {motes} from './motes.ts'
 // mantle and lights the pink inside of the shell; corals have grown around it.
 const rock=[0x5f86a0,0x6d97ac,0x527690,0x7ba5b2],coral=[0xff7d74,0xff9c82,0xf2648c],sand=[0xe9dcc0,0xdccdb0,0xf3e9d2]
 export const deepFloor:Floor={wall:rock,kerb:sand,slab:[0xcfe0d2,0xbfd6cd,0xdde8d8],trim:0xffa9b8,lamp:0x9ff4e4,leaf:[0x3fae86,0x58c79a,0x2f9180]}
-const hinge={y:top+2.15,z:-1.7}
+const hinge={y:top+2.55,z:-1.7}
 
 // One shell half: folds run out from the hinge and curl at the rim. The outer
 // skin is banded with growth lines, the inner one shines.
@@ -42,7 +42,7 @@ function clam(k:Mason){
   k.as({gloss:.6,glow:.16},()=>{
    for(const [r,y,w,c] of [[2.95,-.34,.34,0x6a4fc0],[2.3,-.58,.42,0x8a6ae0],[1.6,-.72,.5,0xb18af0]] as const){
     const line:P3[]=[];for(let i=0;i<=16;i++){const a=(i/16*2-1)*1.12;line.push([sin(a)*r,y+.13*cos(i*PI/1.33)+.3*(1-cos(a*.75)),cos(a)*r])}
-    k.sweep(c,line,u=>w*(.35+.65*sin(PI*u)**.5),40,6,.62)
+    k.sweep(c,line,u=>w*(.35+.65*sin(PI*u)**.5),32,5,.62)
    }
    for(let i=0;i<11;i++){const a=(i/10*2-1)*1.0;k.as({glow:.9},()=>k.orb(0x7ff4e0,sin(a)*2.98,.0+.3*(1-cos(a*.75)),cos(a)*2.98,.075,6))}
   })
@@ -58,13 +58,13 @@ function branch(k:Mason,c:number,at:P3,dir:P3,long:number,r:number,left:number){
 }
 export function deep(k:Mason,group:T.Object3D){
  // A hill of round reef stones, each one sunk into the next.
- for(let i=0;i<30;i++){
-  const u=Math.sqrt((i+.4)/30),a=i*2.4,x=3.7*u*sin(a),z=-1.15+2.05*u*cos(a),h=2.0*(1-u*u*.62)
-  k.as({cap:.55},()=>k.orb(k.pick(rock),x,top+h*.42,z,[.95+.2*k.roll(),h*.62+.15,.85],8,{ry:a}))
+ for(let i=0;i<22;i++){
+  const u=Math.sqrt((i+.4)/22),a=i*2.4,x=3.7*u*sin(a),z=-1.15+2.05*u*cos(a),h=2.35*(1-u*u*.62)
+  k.as({cap:.55},()=>k.orb(k.pick(rock),x,top+h*.42,z,[1.08+.2*k.roll(),h*.62+.15,.95],8,{ry:a}))
  }
  clam(k)
- k.as({glow:.4},()=>{branch(k,coral[0]!,[-3.65,top+.2,-2.1],[-.05,1,0],2.3,.36,3)
- branch(k,coral[2]!,[3.7,top+.2,-2.0],[.05,1,0],2.5,.36,3)
+ k.as({glow:.4},()=>{branch(k,coral[0]!,[-3.65,top+.2,-2.1],[-.05,1,0],2.7,.38,3)
+ branch(k,coral[2]!,[3.7,top+.2,-2.0],[.05,1,0],2.95,.38,3)
  branch(k,coral[1]!,[-4.1,top,.6],[-.05,1,.1],.75,.13,2);branch(k,0xffc06a,[3.95,top,.9],[.05,1,.1],.8,.13,2)})
  // Tube sponges, an anemone and a starfish on the sand.
  for(const [x,z,h,r] of [[2.95,1.95,1,.23],[3.4,2.2,.72,.2],[3.1,2.45,.5,.17]] as const)k.lathe(p=>p.y>h*.93?0x9c5fc8:0xc58bea,x,top,z,[[r*.7,0],[r,h*.5],[r*1.15,h],[r*.8,h],[r*.62,h*.6],[0,h*.55]],10)

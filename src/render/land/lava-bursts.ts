@@ -75,7 +75,7 @@ export function lavaBursts(parent:T.Object3D,seed:number,lots:readonly Footing[]
     vHeat=1.-.45*u-.6*lie;
    }else if(kind<1.5){
     float pop=clamp((age-life)/.2,0.,1.),grow=u*u*(3.-2.*u);
-    wide*=grow*vec3(1.+.8*pop,(.86+.07*sin(age*17.)*u)*(1.-pop),1.+.8*pop)*step(pop,.99);
+    wide*=grow*vec3(1.+0.35*pop,(.86+.07*sin(age*17.)*u)*(1.-pop),1.+.35*pop)*step(pop,.99);
     vHeat=.45+.5*u;
    }else{
     at+=go.xyz*age;at.x+=.09*age*age;
@@ -84,7 +84,7 @@ export function lavaBursts(parent:T.Object3D,seed:number,lots:readonly Footing[]
    }
    vUnder=normal.y;
    // Ash and clots are lumpy, never round balls.
-   float lump=1.+(kind>.5&&kind<1.5?0.:.24)*sin(position.x*5.+from.x*9.+age*.8)*cos(position.y*4.+go.x*31.)*(1.+.6*sin(position.z*6.+from.z*7.));
+   float lump=1.+(kind<.5?.2:kind<1.5?0.:.13)*sin(position.x*3.1+from.x*9.+age*.8)*cos(position.z*3.3+go.x*31.);
    vec3 transformed=position*wide*lump+at;
   `)
   shader.fragmentShader='varying float vHeat,vUnder;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -94,7 +94,7 @@ export function lavaBursts(parent:T.Object3D,seed:number,lots:readonly Footing[]
    vec3 blaze=mix(vec3(.5,.035,.01),mix(vec3(1.,.2,.015),vec3(1.,.62,.13),smoothstep(.6,1.,hot)),smoothstep(.15,.6,hot));
    // A thin dark skin stretches over the top of every blister and clot.
    float skin=smoothstep(.35,.95,vUnder)*(1.-hot*.4);
-   diffuseColor.rgb=ash?mix(vec3(.13,.1,.13),vec3(.3,.25,.28),smoothstep(-.9,.6,vUnder)):mix(blaze*.4,vec3(.1,.03,.035),skin);
+   diffuseColor.rgb=ash?mix(vec3(.17,.13,.16),vec3(.42,.36,.38),smoothstep(-.9,.6,vUnder)):mix(blaze*.4,vec3(.1,.03,.035),skin);
   `).replace('#include <emissivemap_fragment>',`
    #include <emissivemap_fragment>
    totalEmissiveRadiance+=ash?vec3(.75,.2,.05)*(1.+vHeat)*smoothstep(.4,-.8,vUnder):blaze*hot*(.62+.3*(1.-vUnder))*(1.-.85*skin);
