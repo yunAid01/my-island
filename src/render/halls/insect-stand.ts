@@ -32,7 +32,7 @@ export function vivaria(scene:T.Scene,floor:number){
   let b=alive.get(id)
   if(!b){const m=bugModel(id),root=new T.Group();root.add(m.root);root.name='own-bug-'+id;const box=new T.Box3().setFromObject(root)
    // Every wing stays inside the glass.
-   const s=Math.min(1.15,.25/Math.max(box.max.x,-box.min.x,box.max.z,-box.min.z));m.root.scale.setScalar(s);box.min.y*=s;scene.add(root);alive.set(id,b={root,flap:m.flap,low:-box.min.y})}
+   const s=Math.min(1.25,.31/Math.max(box.max.x,-box.min.x,box.max.z,-box.min.z));m.root.scale.setScalar(s);box.min.y*=s;scene.add(root);alive.set(id,b={root,flap:m.flap,low:-box.min.y})}
   return b
  }
  return {
@@ -44,7 +44,7 @@ export function vivaria(scene:T.Scene,floor:number){
   tick(t:number){
    for(const b of list){
     const id=b.kind-bugsFrom,kind=bugKind(id),m=bug(id),walks=/beetle|ladybug|grasshopper|cicada/.test(kind),a=t*(walks?.35:kind==='dragonfly'?.9:.55)+id*2.4
-    const r=walks?.09:.1,hop=kind==='grasshopper'?.12*Math.max(0,Math.sin(t*2.1+id))**6:0
+    const r=.055,hop=kind==='grasshopper'?.12*Math.max(0,Math.sin(t*2.1+id))**6:0
     m.root.position.set(b.x+r*Math.sin(a),floor+(walks?soil+.02+m.low+hop:soil+.42+.07*Math.sin(a*2+id)),b.z+.03+r*Math.cos(a));m.root.rotation.y=a+Math.PI/2;m.flap(t*(walks?.4:.9))
    }
   }

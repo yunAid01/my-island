@@ -37,7 +37,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  function prompts(){
   if(!actor||!key)return
   const room=interior(key),p=actor.position
-  leaving=atDoor(key,p.x,p.z)
+  leaving=atDoor(key,p.x,p.z)&&!scenes.get(key)?.holding?.()
   near=leaving?undefined:nearestStand(key,p.x,p.z,islandNow())
   useButton.hidden=!!snack
   const floor=!leaving&&near?.id!=='keeper'?scenes.get(key)?.floorPrompt?.({x:p.x,z:p.z,yaw:actor.rotation.y}):undefined

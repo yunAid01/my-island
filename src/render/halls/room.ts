@@ -35,7 +35,7 @@ export function hallScene(hall:Hall){
  const beds=plantings(scene),glass=sky?undefined:vivaria(scene,lawnTop),day=new T.Color(0xcdeee4),dusk=new T.Color(0x3d5688)
  return {scene,show(list:readonly Bed[],now:number,hidden:number){beds.show(list,now,hidden);glass?.show(list,hidden)},
   complete(hands:ReturnType<typeof gardenHands>,list:()=>readonly Bed[],each:()=>void,title:()=>string,roomKey:NonNullable<ShopScene['roomKey']>):ShopScene{
-   return {scene,title,roomKey,floorPrompt:hands.prompt,floorAction:hands.action,floorBlocked:(x,z)=>blocks(list(),x,z),clearFloor:hands.clear,
+   return {scene,title,roomKey,holding:hands.holding,floorPrompt:hands.prompt,floorAction:hands.action,floorBlocked:(x,z)=>blocks(list(),x,z),clearFloor:hands.clear,
     light(now){light(now);sky?.color.copy(day).lerp(dusk,.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(scene.userData.night as number|undefined)??0))))},
     tick(t){each();beds.tick(t);glass?.tick(t);for(const {bug,i} of wings){const a=t*(.3+.08*i)+i*2.6;bug.root.position.set((i*2-1)*4+2.6*Math.cos(a),1.8+.3*Math.sin(a*2.3),-1+3.6*Math.sin(a*.9));bug.root.rotation.set(.15,Math.atan2(-2.6*Math.sin(a),3.3*Math.cos(a*.9)),0);bug.flap(t)}}
    }

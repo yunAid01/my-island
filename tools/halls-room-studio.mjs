@@ -11,7 +11,7 @@ import {hallScene} from './src/render/halls/room.ts'
 import {decodeBeds} from './src/world/halls/layout.ts'
 const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});gl.setSize(1280,720);gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.outputColorSpace=T.SRGBColorSpace;document.body.style.margin=0;document.body.append(gl.domElement)
 const room=hallScene('${hall}'),beds=decodeBeds(${JSON.stringify(s.halls[hall])}),now=Date.now()
-const done=room.complete({prompt(){},action(){},clear(){}},()=>beds,()=>room.show(beds,now,-1),()=>'',()=>'');done.light(now);done.tick(3.1)
+const done=room.complete({prompt(){},action(){},clear(){},holding(){}},()=>beds,()=>room.show(beds,now,-1),()=>'',()=>'');done.light(now);done.tick(3.1)
 const lens=new T.PerspectiveCamera(38,16/9,.1,80)
 window.look=(x,y,z,ax,ay,az)=>{lens.position.set(x,y,z);lens.lookAt(ax,ay,az);gl.info.reset();gl.render(room.scene,lens);return {draws:gl.info.render.calls,triangles:gl.info.render.triangles,things:beds.length}}
 `,loader:'ts',resolveDir:process.cwd()},bundle:true,format:'iife',write:false,logLevel:'error'})
