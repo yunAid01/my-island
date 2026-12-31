@@ -72,7 +72,7 @@ export function mining(scene:MineScene,ctx:Context){
    bag.hidden=false;count()
    if(Math.floor(now/1000)!==checked){checked=Math.floor(now/1000);for(let i=0;i<veinCount;i++)scene.ready(i,veinReady(s,i,now))}
    wear(own.lamp?actor:undefined)
-   scene.lampAt(own.lamp?at.copy(actor.root.position):undefined,actor.root.rotation.y)
+   scene.lampAt(at.copy(actor.root.position),actor.root.rotation.y,own.lamp)
    if(vein<0)return
    if(moving){vein=-1;actor.work('',0);return}
    let grip=grips.get(own.pick);if(!grip)grips.set(own.pick,grip=inHand(own.pick))

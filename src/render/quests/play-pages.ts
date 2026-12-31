@@ -32,6 +32,11 @@ export function playPages(menu:HTMLDialogElement){
  return show
 }
 
+export function cameraTile(menu:HTMLDialogElement,run:()=>void){
+ const b=document.createElement('button');b.id='setCamera';b.innerHTML=menuPhoto('graphicsQuality')+'카메라';b.onclick=run
+ menu.querySelector('.toys')!.append(b)
+}
+
 const style=`
 #playMenu#playMenu{width:min(432px,94vw);max-height:90dvh;padding:16px 23px 26px;overscroll-behavior:contain}
 #playMenu nav{display:flex;gap:7px;margin-bottom:12px;padding-bottom:5px;border-bottom:2px dotted #ebdec0}

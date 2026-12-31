@@ -1,11 +1,12 @@
 import type {HousePlan} from './house-plan.ts'
+import {onDoormat} from './doormat.ts'
 
 export type RoomActivity='bed'|'books'|'tea'
 export type RoomTarget=RoomActivity|'door'|'dresser'|'fire'
 
 // Pick the closest edge, not the centre of a large piece like the bed.
 export function roomTarget(plan:HousePlan,x:number,z:number):RoomTarget|undefined{
- if(Math.abs(x)<=1.28&&z>=plan.entry-.24)return 'door'
+ if(onDoormat(plan.depth/2,x,z))return 'door'
  let closest:RoomTarget|undefined,reach=1.24
  for(const key of ['bed','dresser','books','tea','fire'] as const){
   if(plan.room&&(key==='bed'||key==='dresser'))continue
