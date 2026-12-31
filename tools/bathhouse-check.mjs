@@ -4,7 +4,7 @@ import {chromium} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
-import {bathSeats} from '../src/world/bathhouse/site.ts'
+import {bathBenchSeats,bathSeats} from '../src/world/bathhouse/site.ts'
 import {warmSpots} from '../src/world/bathhouse/room.ts'
 import {townDoor} from '../src/world/plaza/new-town.ts'
 // Takes the water, dries off, then goes through the warm rooms of 꾸익 온천.
@@ -44,6 +44,9 @@ try{
  await page.waitForFunction(()=>window.review.gown()==='towel');await page.waitForTimeout(1500);await shot('water')
  await page.keyboard.press('Space');await page.waitForFunction(()=>!window.review.gown())
  const [x,z]=await page.evaluate(()=>window.review.spot());assert.ok(bathSeats.some(s=>Math.hypot(x-s.out.x,z-s.out.z)<.3),'back on dry land')
+ // Shins in the foot bath by the road, in one's own clothes.
+ const warm=bathBenchSeats.at(-2);await page.evaluate(([x,z])=>window.review.place(x,z),[warm.out.x,warm.out.z]);await label('앉아서 쉬기');await page.keyboard.press('Space');await label('일어나기')
+ await page.waitForTimeout(1500);assert.ok(!await page.evaluate(()=>window.review.gown()));await shot('feet');await page.keyboard.press('Space');await page.waitForTimeout(200)
  const door=townDoor('sauna');await page.evaluate(([x,z])=>window.review.place(x,z),[door.x,door.z+.4]);await label('찜질방 들어가기');await page.waitForTimeout(700);await shot('door')
  await page.keyboard.press('Space');await page.waitForFunction(()=>document.getElementById('game').dataset.shop==='sauna')
  await page.waitForFunction(()=>window.review.gown()==='robe');await shot('room')
