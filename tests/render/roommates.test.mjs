@@ -11,7 +11,7 @@ function room(key='house:0'){
  const plan=key.startsWith('cottage:')?cottagePlan('kang'):housePlan(0)
  actor.position.set(0,0,plan.entry);actor.rotation.y=Math.PI
  scene.add(actor);camera.position.set(.5,6.75,10.6);camera.lookAt(0,.9,1.75)
- return {scene,actor,camera,key,clear:plan.clear,focus:false}
+ return {scene,actor,camera,key,clear:plan.clear}
 }
 const peer=(view,role=1)=>({...indoorPose(view),role,wearing:2})
 
@@ -51,28 +51,41 @@ test('only peers in this room are attached, even across scene changes and reconn
  assert.deepEqual(b.scene.children,[b.actor])
 })
 
-test('a phone frames both edges of the other player’s hair at the front door',()=>{
- for(const role of [0,1]){
-  const team=roommates(),view=room()
+test('friends coming in, standing far away or leaving never move the lens',()=>{
+ for(const key of ['house:0','annex','cottage:kang','shop:aquarium']){
+  const team=roommates(),view=room(key)
   roomCamera(view.camera).follow(housePlan(0),view.actor.position,undefined,0,true)
-  team.draw(view,[peer(view,role)],0,.05)
-  for(const side of [-.85,.85]){
-   const tip=team.root(role).position.clone().add(new Vector3(side,1.6,0))
-   assert.ok(Math.abs(tip.project(view.camera).x)<.97)
+  view.camera.updateMatrixWorld()
+  const lens=()=>[view.camera.zoom,view.camera.fov,...view.camera.position,...view.camera.quaternion,...view.camera.projectionMatrix.elements]
+  const alone=lens(),near=peer(view),far={...peer(view,2),x:9,z:6},behind={...peer(view,3),z:view.camera.position.z+.5}
+  for(const poses of [[near],[near,far],[near,far,behind],[behind],[]])for(let i=0;i<4;i++){
+   team.draw(view,poses,i*.05,.05)
+   assert.deepEqual(lens(),alone)
   }
+  team.clear()
  }
 })
 
-test('different extensions keep the visitor on the floor and framed on a phone',()=>{
+test('only a friend between the lens and the player leaves the picture',()=>{
+ const team=roommates(),view=room()
+ view.clear=()=>true
+ view.actor.position.set(0,0,0);view.camera.position.set(0,2.38,4.7)
+ const see=(x,z)=>{team.clear();team.draw(view,[{...peer(view),x,z}],0,.05);return team.root(1).visible}
+ assert.equal(see(0,4),false)
+ assert.equal(see(.4,2.6),false)
+ for(const [x,z] of [[0,-5],[1.6,0],[0,1.5],[2.4,3],[0,8]])assert.equal(see(x,z),true,x+','+z)
+ // Walking on past the lens brings the friend back.
+ const p={...peer(view),x:0,z:4}
+ team.clear();team.draw(view,[p],0,.05);assert.equal(team.root(1).visible,false)
+ p.z=9;for(let i=1;i<=40;i++)team.draw(view,[p],i*.05,.05)
+ assert.equal(team.root(1).visible,true)
+})
+
+test('different extensions keep the visitor on the floor',()=>{
  const team=roommates(),view=room(),p={...peer(view),x:9,z:6}
  team.draw(view,[p],0,.05)
  const other=team.root(1)
  assert.ok(view.clear(other.position.x,other.position.z))
- assert.ok(Math.abs(other.position.clone().project(view.camera).x)<1)
- assert.ok(view.camera.zoom<1)
- view.focus=true
- team.draw(view,[p],1,.05)
- assert.equal(view.camera.zoom,1)
  team.clear()
 })
 

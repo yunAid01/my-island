@@ -24,7 +24,7 @@ import type {Company} from '../room/room-company.ts'
 export type IndoorView={
  company?:Company,
  key:RoomKey,scene:T.Scene,camera:T.PerspectiveCamera,actor:T.Group,host?:T.Group,
- clear:(x:number,z:number)=>boolean,focus:boolean,snack?:Snack
+ clear:(x:number,z:number)=>boolean,snack?:Snack
 }
 
 export function indoorPose({actor,key,snack}:IndoorView){
@@ -50,37 +50,40 @@ function floorPoint(view:IndoorView,p:Pose,taken:T.Vector3[]){
  return view.actor.position.clone()
 }
 
-function setZoom(camera:T.PerspectiveCamera,value:number){
- if(camera.zoom===value)return
- camera.zoom=value
- camera.updateProjectionMatrix()
+// A friend right in front of the lens would fill the screen. Only one standing on
+// the line from the lens to the player steps out of the picture; once hidden it
+// takes a little more room to come back, so nobody flickers at the edge.
+const eyes=new T.Vector3(),sight=new T.Line3(),nearest=new T.Vector3()
+function coversLens(lens:T.Vector3,player:T.Vector3,friend:T.Vector3,hidden:boolean){
+ const slack=hidden?.2:0
+ eyes.copy(friend).y+=1.5
+ if(eyes.distanceTo(lens)>2.9+slack)return false
+ sight.start.copy(lens);sight.end.copy(player).y+=1.3
+ return sight.closestPointToPoint(eyes,true,nearest).distanceTo(eyes)<1.05+slack
 }
 
 // Outdoor actors keep their own equipment and scene parents throughout a visit.
+// Friends never touch the lens: each player's camera follows only that player,
+// whoever comes in, leaves or stands at the far end of the room.
 export function roommates(){
  const received=new WeakMap<Pose,number>()
  const actors=new Map<number,ReturnType<typeof friend>>()
  const motion=Array.from({length:5},()=>peerMotion(.5,5))
  const seated=seatedFriends()
- const point=new T.Vector3()
- let scene:T.Scene|undefined,camera:T.PerspectiveCamera|undefined
+ let scene:T.Scene|undefined
  const followerScenes=new WeakMap<T.Scene,ReturnType<typeof travelPetFollowers>>()
  function clear(){
   for(const {root} of actors.values())root.removeFromParent()
   if(scene)followerScenes.get(scene)?.detach()
-  if(camera)setZoom(camera,1)
-  scene=camera=undefined
+  scene=undefined
  }
  function draw(view:IndoorView,poses:readonly Pose[],t:number,dt:number,localRole?:number){
-  if(scene!==view.scene){clear();scene=view.scene;camera=view.camera}
+  if(scene!==view.scene){clear();scene=view.scene}
   const peers=poses.filter(p=>sameRoom(p,view.key))
   for(const [role,{root}] of actors)if(!peers.some(p=>p.role===role))root.removeFromParent()
   const taken=[view.actor.position],company=view.company,seats=company?.seats()??[]
   company?.held.clear()
   if(view.host)taken.push(view.host.position)
-  const lens=view.camera
-  lens.updateMatrixWorld()
-  let zoom=1
   for(const p of peers){
    let actor=actors.get(p.role)
    if(!actor){
@@ -99,6 +102,7 @@ export function roommates(){
    const frame=motion[p.role]!(p,t,!root.parent,goal)
    if(!root.parent)view.scene.add(root)
    root.position.set(frame.x,frame.y,frame.z)
+   root.visible=!coversLens(view.camera.position,view.actor.position,root.position,!root.visible)
    root.rotation.y=frame.yaw
    const moved=seat?0:frame.step,rest=seated.settle(p.role,root,seat,dt)
    const shade=root.getObjectByName('contact-shade');if(shade)shade.visible=!rest
@@ -114,14 +118,6 @@ export function roommates(){
     if(!received.has(p))received.set(p,t)
     actor.snack(advanceSnack(p.snack,t-received.get(p)!))
    }
-   if(!view.focus)for(const height of [0,1.65,2.4]){
-    point.copy(root.position);point.y+=height
-    point.applyMatrix4(lens.matrixWorldInverse)
-    // Include the head silhouette, especially at the edge of a portrait screen.
-    point.x=Math.abs(point.x)+.93
-    point.applyMatrix4(lens.projectionMatrix)
-    zoom=Math.min(zoom,lens.zoom*.92/Math.abs(point.x),lens.zoom*.84/Math.abs(point.y))
-   }
   }
   const world=selectedWorld(),designated=localRole!==undefined&&siruOwner(world,localRole)
   const activeHyerin=designated||poses.some(p=>siruOwner(world,p.role))
@@ -132,7 +128,6 @@ export function roommates(){
   const owners=peers.filter(p=>siruOwner(world,p.role)).map(p=>({root:actors.get(p.role)!.root,pets:[{role:p.role,id:'siru' as const,look:siruLook(p.siru)}]}))
   if(designated)owners.push({root:view.actor,pets:[{role:localRole!,id:'siru',look:siruWorn()}]})
   followers.walk(owners,dt,t,view.clear)
-  setZoom(lens,view.focus||!peers.length?1:Math.max(.1,Math.min(zoom,lens.zoom+dt*.65)))
   return peers.map(p=>p.role).join(',')
  }
  function root(role:number){

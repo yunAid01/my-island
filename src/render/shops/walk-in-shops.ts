@@ -133,7 +133,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  }
  function view():IndoorView{
   const room=key!
-  return {key:scenes.get(room)?.roomKey?.()??shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z)&&!scenes.get(room)?.floorBlocked?.(x,z),focus:talking(),...(snack?{snack}:{})}
+  return {key:scenes.get(room)?.roomKey?.()??shopRoom(room),scene:scenes.get(room)!.scene,camera,actor:actor!,clear:(x,z)=>interiorClear(room,x,z)&&!scenes.get(room)?.floorBlocked?.(x,z),...(snack?{snack}:{})}
  }
  return {enter,pass,exit,use,dig:()=>{if(atVein())use()},say,update,draw,view,inside:()=>!!actor,shop:()=>key,snack:()=>snack,
   eat(kind:SnackKind){if(actor){snack={kind,age:0};prompts()}return !!actor}}
