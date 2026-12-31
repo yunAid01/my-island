@@ -29,6 +29,8 @@ export function lineBus(line:number,seen:(p:Place)=>boolean,folk:()=>readonly Sp
   /** Doors shut behind whoever called it. */
   leave(){bus.goal=call!.d;call=undefined;ridden=true;bus.trip={d:bus.trip!.d,v:0,wait:1.4}},
   release(){ridden=false},
+  /** Stays where it is while somebody is still in the door. */
+  hold(){if(bus.trip)bus.trip={d:bus.trip.d,v:0,wait:Math.max(bus.trip.wait,.35)}},
   come(ride:Ride){wanted=ride;call=undefined;fetch()},
   tick(dt:number,walker:Spot|undefined,others:readonly Place[],riding:boolean):'gate'|'there'|undefined{
    if(wanted)fetch()
