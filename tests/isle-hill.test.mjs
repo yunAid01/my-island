@@ -4,6 +4,9 @@ import {ground} from '../src/world/travel/journey.ts'
 import {hillLot,yardMiddle} from '../src/world/homestead/sites.ts'
 import {highlandLevel} from '../src/world/homestead/hill-steps.ts'
 import {decode} from '../src/world/build/pieces.ts'
+import {buildSite} from '../src/world/build/site.ts'
+import {tryPiece} from '../src/world/build/rules.ts'
+import {petHouseCode} from '../src/world/build/kinds.ts'
 import {onPlot} from '../src/world/build/plots.ts'
 import {buildSession} from '../src/world/build/session.ts'
 import {firstSave} from '../server/four-worlds/save.js'
@@ -46,4 +49,11 @@ test('a member on the hill digs real beds in the whole yard, and coming back kee
   assert.ok(before.every(onIslet));assert.ok(othersGround(0,5,45,-159)&&!othersGround(hillLot,5,45,-159))
   selectHillHamlet(4);assert.ok(!room(33,-144),'where 태영 is a resident the yard stays his')
  }finally{selectHillHamlet(0);setWestStationLayout(false)}
+})
+test('up on the hill one builds as high as anywhere, and the pet house can be taken in hand',()=>{
+ const floor=(x,z)=>ground('home',0,x,z),w={role:hillLot,ground:floor,blocked:()=>false,people:[]},site=buildSite(floor)
+ assert.equal(tryPiece(site,w,{code:petHouseCode,tint:0,x:32.3,z:-136,turn:0}).error,'')
+ let floors=0;for(;floors<9;floors++){const p=piece(30,-115);if(tryPiece(site,w,p).error)break;site.put(p)}
+ const low=buildSite(()=>0);let same=0;for(;same<9;same++){const p=piece(0,0);if(low.fit(p).error)break;low.put(p)}
+ assert.ok(floors>3);assert.equal(floors,same)
 })
