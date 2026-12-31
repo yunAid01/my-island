@@ -8,7 +8,7 @@ import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {settlement} from '../src/world/land/settlement.ts'
 import {flightOf,waiting} from '../src/world/sports/rules.ts'
-import {courts,onMap,local} from '../src/world/sports/courts.ts'
+import {courts,futsal,onMap,local} from '../src/world/sports/courts.ts'
 // Two people in the real game meet on a court, friend against friend, and see
 // one ball and one score: node tools/court-sync-check.mjs tennis|hoops|futsal
 // Saves live in memory and the relay between the pages is local.
@@ -103,7 +103,7 @@ try{
   // To the ball, or to the friend who picked it up, and take it.
   for(let n=0;n<12&&!(await a.page.textContent('#use')).includes('꾹');n++){await walk(a,0,ballSpot(),false,last&&!last.launch&&last.by===1?1.2:.5,1500);await a.page.keyboard.press('KeyF');await a.page.waitForTimeout(350)}
   if(!i)await Promise.all(two.map(p=>p.shot('ball')))
-  await walk(a,0,sport==='hoops'?{u:5.2,v:-.9}:{u:5.9,v:-1.2},false,.3);await a.page.keyboard.press('KeyD')
+  await walk(a,0,sport==='hoops'?{u:5.2,v:-.9}:{u:futsal.long-2.35,v:-1.2},false,.3);await a.page.keyboard.press('KeyD')
   await a.page.keyboard.down('KeyF');await a.page.waitForTimeout(540);await a.page.keyboard.up('KeyF');await a.page.waitForTimeout(500)
   await Promise.all(two.map(p=>p.shot('shot'+i)));await a.page.waitForTimeout(3200)
  }
