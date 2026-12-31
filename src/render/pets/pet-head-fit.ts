@@ -3,7 +3,7 @@ import {petForms} from './pet-forms.ts'
 import type {Kind} from '../people/portrait.ts'
 import type {DressId} from '../../world/pets/pet-looks.ts'
 
-const pets:Partial<Record<DressId,Kind>>={boksul:'pajamas',park:'pajamas',plaza:'pajamas',tiger:'tiger',curl:'curl',wawa:'wawa'}
+const pets:Partial<Record<DressId,Kind>>={boksul:'pajamas',park:'pajamas',tiger:'tiger',curl:'curl',wawa:'wawa'}
 const cache=new Map<Kind,Vector3>()
 const size=(kind:Kind)=>{
  const mesh=petForms[kind]

@@ -18,7 +18,7 @@ export function petFreedom(teams:ReturnType<typeof petTeams>,online:boolean,loca
  function refresh(){
   for(const seat of [0,1] as const)for(const id of rosters[seat]){
    const root=teams.model(seat,id).root
-   if(id==='plaza'||free[seat]===undefined&&!out.has(root))continue
+   if(free[seat]===undefined&&!out.has(root))continue
    if(free[seat]===undefined)out.delete(root);else out.add(root)
    root.visible=free[seat]===undefined
   }
