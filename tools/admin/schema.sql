@@ -42,7 +42,7 @@ revoke all on all tables in schema island_admin from public,anon,authenticated;
 create or replace function island_admin.log(env text,what text,who text,place text,more text) returns void language plpgsql set search_path='' as $$
 begin
  insert into island_admin.events(scope,kind,account,world,detail) values(env,what,who,place,left(coalesce(more,''),200));
- delete from island_admin.events e where e.scope=env and e.id<=(select x.id from island_admin.events x where x.scope=env order by x.id desc offset 1000 limit 1);
+ delete from island_admin.events e where e.scope=env and e.id<=(select x.id from island_admin.events x where x.scope=env order by x.id desc offset 5000 limit 1);
 end $$;
 
 -- 네 월드의 모든 문서를 한 순간의 모습으로 복사한다. 오래된 것은 종류별로 정리한다.
@@ -87,6 +87,8 @@ begin
    values(env,note->>'key',note->>'source',left(note->>'message',300),left(coalesce(note->>'place',''),400),left(coalesce(note->>'build',''),20),who,place,left(coalesce(note->>'device',''),20))
    on conflict(scope,key) do update set times=least(e.times+1,1000000),last_at=now(),place=excluded.place,build=excluded.build,
     account=excluded.account,world=excluded.world,device=excluded.device;
+  -- 로그에는 한 번 한 번이 따로 남는다.
+  perform island_admin.log(env,'error',who,place,left(note->>'message',200));
   delete from island_admin.errors e where e.scope=env and e.key in
    (select x.key from island_admin.errors x where x.scope=env order by x.last_at desc offset 200);
  elsif note->>'kind' in ('enter','denied','admin-login','admin-denied') then

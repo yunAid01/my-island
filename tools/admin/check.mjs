@@ -4,8 +4,9 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {localDatabase,pretendGame} from '../four-worlds/local-db.mjs'
 import {passwords} from '../four-worlds/scenario.mjs'
+import {manageStory} from './manage-story.mjs'
 globalThis.WebSocket=class{constructor(){setTimeout(()=>this.onopen?.())}close(){}}
-const sql=await readFile(new URL('./schema.sql',import.meta.url),'utf8'),page=await readFile(new URL('../../private/admin.html',import.meta.url),'utf8')
+const [base,more]=await Promise.all(['schema','manage'].map(n=>readFile(new URL('./'+n+'.sql',import.meta.url),'utf8'))),sql=base+more,page=await readFile(new URL('../../private/admin.html',import.meta.url),'utf8')
 const {db}=await localDatabase()
 await pretendGame('game');await (await import('node:fs/promises')).writeFile('private/admin.html',page)
 const api=Object.fromEntries(await Promise.all(['game','world','profile','garden','cards','islands'].map(async n=>[n,(await import('../../api/'+n+'.js')).default])))
@@ -28,12 +29,16 @@ let cookie=opened.headers['Set-Cookie'];assert.match(cookie,/HttpOnly; Secure; S
 const own=(op,more={})=>call('admin',{op,...more},{cookie})
 assert.equal((await own('overview')).json().storage,'setup')
 assert.equal((await own('backup')).code,501)
-await db.exec('reset role');await db.exec(sql);const shown=await db.exec(sql);assert.equal(Number(shown.at(-1).rows[0].tables),6);await db.exec('set role anon')
+// The first version alone: the page works, and only the new screens ask for the rest.
+await db.exec('reset role');await db.exec(base);await db.exec('set role anon')
+assert.equal((await own('overview')).json().storage,'ok')
+for(const [op,more] of [['tables'],['rows',{table:'docs'}],['log'],['doc',{id:'e/dkrc/jiwon'}],['kick',{account:'jiwon'}]])assert.equal((await own(op,more)).code,501,op)
+await db.exec('reset role');await db.exec(sql);const shown=await db.exec(sql);assert.equal(Number(shown.at(-1).rows[0].tables),7);await db.exec('set role anon')
 const later=Date.now()+61000,clock=Date.now;Date.now=()=>later
 
 // Only the owner, only with a cookie this server signed.
 for(const [login,password] of [['yejin',passwords.yejin],['jiwon',passwords.yejin],['jiwon','x'],[7,passwords.jiwon],['jiwon',null]])assert.equal((await signIn(login,password)).code,401)
-for(const op of ['overview','backup','resolve','download','restore'])for(const odd of [undefined,cookie.slice(0,-1)+'_',cookie.replace(/=\d/,'=9'),'__Host-island-admin='+mine]){
+for(const op of ['overview','backup','resolve','download','restore','tables','rows','doc','log','edit','reset','undo','kick','unlock'])for(const odd of [undefined,cookie.slice(0,-1)+'_',cookie.replace(/=\d/,'=9'),'__Host-island-admin='+mine]){
  const r=await call('admin',{op},{cookie:odd,token:mine});assert.equal(r.code,401,op);assert.equal(r.body,undefined)
 }
 assert.equal((await own('constructor')).code,400);assert.equal((await call('admin',{op:'overview'},{cookie,headers:{'content-type':'text/plain'}})).code,415)
@@ -88,16 +93,18 @@ all=(await own('overview')).json();assert.equal(all.backups.filter(b=>b.kind==='
 for(let i=0;i<8;i++)await own('restore',{...target,backup:all.backups[0].id,phrase:'힐링 월드 진주'})
 const copies=(await own('overview')).json().backups.filter(b=>b.kind==='before');assert.equal(copies.length,10)
 const oldest=await own('restore',{...target,backup:copies.at(-1).id,phrase:'힐링 월드 진주'});assert.equal(oldest.code,200);assert.equal(oldest.json().docs,1)
+await manageStory({own,enter,load,save,call,db,assert,passwords})
 // The public key opens none of it.
-for(const q of ['select * from island_admin.backup_docs','select * from island_admin.errors',"select island_admin.copy_all('production','manual')","select public.island_admin_overview_v1('x')","select public.island_admin_act_v1('x','backup','{}')"])await assert.rejects(db.query(q),q)
+for(const q of ['select * from island_admin.backup_docs','select * from island_admin.errors',"select island_admin.copy_all('production','manual')","select public.island_admin_overview_v1('x')","select public.island_admin_act_v1('x','backup','{}')","select * from island_admin.changes","select island_admin.shelf('docs')","select public.island_admin_rows_v1('x','docs','',0)","select public.island_admin_change_v1('x','kick','{}')"])await assert.rejects(db.query(q),q)
 const shell=await call('admin',undefined,{method:'GET'});assert.equal(shell.code,200);assert.match(shell.headers['Content-Security-Policy'],/default-src 'none'/);assert.ok(!shell.body.includes('{{nonce}}'))
 Date.now=clock
-console.log('PASS: owner only, presence, reports, backup and restore on the real SQL')
+console.log('PASS: owner only, presence, reports, backup, restore, database view, log and changes on the real SQL')
 if(process.env.SERVE){
  const {createServer}=await import('node:http')
  createServer((req,res)=>{
   let raw='';req.on('data',c=>{raw+=c}).on('end',async()=>{
    const url=new URL(req.url,'http://localhost'),admin=/^(\/api)?\/admin$/.test(url.pathname),name=admin?'world':url.pathname.slice(5)
+   if(url.pathname==='/')return res.end()
    if(!api[name]){res.statusCode=404;return res.end()}
    res.status=n=>{res.statusCode=n;return res};req.query=admin?{admin:'1'}:Object.fromEntries(url.searchParams);req.body=raw
    await api[name](req,res)
