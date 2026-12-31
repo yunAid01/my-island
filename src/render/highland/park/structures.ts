@@ -1,5 +1,5 @@
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {parkArch,parkGazebo,parkHedges,parkLamps,parkSwing} from '../../../world/homestead/hill-park.ts'
+import {gateHalf,parkGazebo,parkHedges,parkLamps,swingFrame as frame} from '../../../world/homestead/park-plan.ts'
 import {gazeboBench,gazeboSides,swingBar} from '../../../world/homestead/park-seats.ts'
 import {slope,type Joiner} from '../../parts/house-kit.ts'
 
@@ -7,33 +7,30 @@ export const oak=0xb67c4c,dark=0x8a5c3c,cream=0xfff3d8,stone=[0xe6dcc8,0xd2c6b2,
 const leaf=[0x82b863,0x78ae5b] as const,rose=[0xff9fb0,0xffd37a,0xfff3e2],tiles=[0x5f9f93,0x69a99b,0x5a968b]
 const {PI,cos,sin}=Math
 
-// Welcome arch over the east lane; the board faces whoever comes from the stairs.
-export function arch(k:Joiner,stoneWork:Joiner,green:Joiner,y:number){
- const {x,z,half}=parkArch
- for(const s of [-1,1]){
-  const v=z+s*half
-  stoneWork.box(stone[1],x,y+.2,v,.48,.5,.48,undefined,.02);stoneWork.box(stone[0],x,y+.49,v,.56,.1,.56,undefined,.02)
-  k.box(oak,x,y+1.62,v,.26,2.2,.26);k.box(cream,x,y+.62,v,.34,.12,.34);k.box(cream,x,y+2.74,v,.36,.1,.36)
- }
- // The bent beam lands on both posts, and the board hangs under it on straps.
- for(const u of [-.09,.09])k.tube(oak,.075,Array.from({length:9},(_,i):[number,number,number]=>{const a=PI*i/8;return [x+u,y+2.72+half*.62*sin(a),z-half*cos(a)]}),7)
- for(let i=0;i<=20;i++){
-  const a=PI*(i+.6)/21.2,h=y+2.85+half*.62*sin(a),v=z-half*cos(a)
-  green.ball(leaf[i%2]!,x,h,v,.21,.17,.18)
-  if(i%2===0)for(const e of [-1,1])k.ball(rose[i/2%3]!,x+e*.19,h+.05,v,.07)
- }
- k.box(oak,x,y+2.72,z,.13,.13,half*2)
- for(const v of [-.8,.8])k.box(dark,x,y+2.6,z+v,.04,.16,.09)
- k.box(dark,x,y+2.27,z,.1,.58,2.3,undefined,.03)
+// Welcome arch over each gate of the park, with the name on both faces.
+export function arch(k:Joiner,stoneWork:Joiner,green:Joiner,y:number,gate:{x:number,z:number,yaw:number}){
+ const half=gateHalf,at=(q:Joiner,build:()=>void)=>q.within(gate.x,y,gate.z,{ry:gate.yaw},build)
+ at(stoneWork,()=>{for(const s of [-1,1]){stoneWork.box(stone[1],s*half,.2,0,.52,.5,.52,undefined,.02);stoneWork.box(stone[0],s*half,.49,0,.6,.1,.6,undefined,.02)}})
+ const bend=(a:number,high:number)=>[-half*cos(a),high+half*.62*sin(a)] as const
+ at(green,()=>{for(let i=0;i<=24;i++){const [u,h]=bend(PI*(i+.6)/25.2,3.05);green.ball(leaf[i%2]!,u,h,0,.19,.17,.21)}})
+ at(k,()=>{
+  for(const s of [-1,1]){k.box(oak,s*half,1.72,0,.28,2.4,.28);k.box(cream,s*half,.62,0,.36,.12,.36);k.box(cream,s*half,2.94,0,.38,.1,.38)}
+  // The bent beams land on both posts, and the board hangs under them on straps.
+  for(const e of [-.09,.09])k.tube(oak,.075,Array.from({length:9},(_,i):[number,number,number]=>{const [u,h]=bend(PI*i/8,2.92);return [u,h,e]}),7)
+  for(let i=0;i<=24;i+=2){const [u,h]=bend(PI*(i+.6)/25.2,3.1);for(const e of [-1,1])k.ball(rose[i/2%3]!,u,h,e*.19,.07)}
+  k.box(oak,0,2.92,0,half*2,.13,.13)
+  for(const u of [-.95,.95])k.box(dark,u,2.8,0,.09,.16,.04)
+  k.box(dark,0,2.45,0,2.8,.66,.1,undefined,.03)
+ })
 }
 export function gazebo(k:Joiner,stoneWork:Joiner,y:number){
  const {x,z,r}=parkGazebo
- k.within(x,y,z,{ry:PI/2},()=>{
+ k.within(x,y,z,{},()=>{
   // Six wedges of boards, flush with the lawn so nobody trips.
   for(let j=0;j<6;j++)k.within(0,0,0,{ry:j*PI/3},()=>{for(let i=0;i<7;i++){const d=.17+i*.29;k.box(i%2?0xd9aa76:0xcf9d68,0,-.015,d,d*1.155+.12,.07,.27,undefined,.06)}})
   for(let j=0;j<6;j++){
    const a=j*PI/3,u=r*cos(a),v=r*sin(a)
-   stoneWork.pole(stone[0],x+v,y+.12,z-u,.21,.28);k.pole(cream,u,1.32,v,.095,2.3);k.pole(oak,u,2.38,v,.15,.12)
+   stoneWork.pole(stone[0],x+u,y+.12,z+v,.21,.28);k.pole(cream,u,1.32,v,.095,2.3);k.pole(oak,u,2.38,v,.15,.12)
   }
   for(let j=0;j<6;j++){
    const a=(j+.5)*PI/3,ap=r*.866
@@ -46,7 +43,7 @@ export function gazebo(k:Joiner,stoneWork:Joiner,y:number){
    })
   }
   // A bench against each railing, looking in.
-  for(const a of gazeboSides.map(a=>a+PI/2))k.within(gazeboBench*cos(a),0,gazeboBench*sin(a),{ry:PI/2-a},()=>{
+  for(const a of gazeboSides)k.within(gazeboBench*cos(a),0,gazeboBench*sin(a),{ry:PI/2-a},()=>{
    k.box(oak,0,.33,.02,1.5,.09,.46,undefined,.04);k.box(0x8fc9b8,0,.385,.02,1.4,.05,.4,undefined,.04)
    for(const s of [-1,1])k.box(dark,s*.6,.14,.02,.1,.3,.36)
   })
@@ -57,8 +54,8 @@ export function gazebo(k:Joiner,stoneWork:Joiner,y:number){
   k.pole(0x4c5a66,0,3.2,0,.018,1.5);k.cone(0x33505e,0,2.5,0,.2,.16);k.pole(0x4c5a66,0,2.14,0,.12,.04)
  })
 }
-export function swingFrame(k:Joiner,stoneWork:Joiner,y:number){
- const {x,z,leg,foot}=parkSwing,top=y+swingBar+.09
+export function swingPosts(k:Joiner,stoneWork:Joiner,y:number,{x,z}:{x:number,z:number}){
+ const {leg,foot,gap}=frame,top=y+swingBar+.09
  k.pole(oak,x,top,z,.085,leg*2+.3,{rz:PI/2})
  for(const s of [-1,1]){
   for(const f of [-1,1]){
@@ -67,7 +64,7 @@ export function swingFrame(k:Joiner,stoneWork:Joiner,y:number){
   }
   k.box(oak,x+s*(leg-.045),y+1.05,z,.07,.08,foot*1.15);k.ball(0xeab54c,x+s*(leg+.17),top,z,.12)
  }
- for(const s of [-1,1])for(const e of [-.76,.76])k.pole(0x4c5a66,x+s*parkSwing.gap+e,top,z,.1,.07,{rz:PI/2})
+ for(const s of [-1,1])for(const e of [-.76,.76])k.pole(0x4c5a66,x+s*gap+e,top,z,.1,.07,{rz:PI/2})
 }
 export function lampPosts(k:Joiner,stoneWork:Joiner,y:number){
  return parkLamps.map(([x,z]):[number,number,number]=>{
@@ -77,13 +74,15 @@ export function lampPosts(k:Joiner,stoneWork:Joiner,y:number){
   return [x,y+2.33,z]
  })
 }
-// Box hedges with straight tops, clipped in even lengths.
+// Box hedges with straight tops, clipped in even lengths, a taller block at each end.
 export function hedges(green:Joiner,y:number){
- const block=new RoundedBoxGeometry(1,1,1,2,.12)
+ const block=new RoundedBoxGeometry(1,1,1,1,.12)
  for(const [x,z,w,d] of parkHedges){
-  const n=Math.round(w*2/1.45),size=w*2/n
-  for(let i=0;i<n;i++)green.put(block.clone().scale(size+.03,.74,d*2),leaf[i%2]!,x-w+(i+.5)*size,y+.34,z,undefined,.03)
-  for(const s of [-1,1])green.put(block.clone().scale(.72,.98,.72),leaf[1],x+s*(w-.1),y+.46,z,undefined,.02)
+  const long=w>d,half=long?w:d,wide=long?d:w,n=Math.round(half*2/2.1),size=half*2/n
+  green.within(x,y,z,{ry:long?0:PI/2},()=>{
+   for(let i=0;i<n;i++)green.put(block.clone().scale(size+.03,.74,wide*2),leaf[i%2]!,(i+.5)*size-half,.34,0,undefined,.03)
+   for(const s of [-1,1])green.put(block.clone().scale(.72,.98,.72),leaf[1],s*(half-.1),.46,0,undefined,.02)
+  })
  }
  block.dispose()
 }

@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {walkingGround} from '../src/world/travel/journey.ts'
-import {parkBlocked,parkGoal,parkReserved} from '../src/world/homestead/hill-park.ts'
+import {parkReserved} from '../src/world/homestead/hill-park.ts'
+import {parkBlocked,parkFireSeats,parkGates,parkGazebo,parkGoal} from '../src/world/homestead/park-plan.ts'
+import {parkFireRestSeats,restSeatAt} from '../src/world/homestead/rest-seats.ts'
 import {parkSeatAt,parkSeats,seatFloor,swingAngle,swingFeet} from '../src/world/homestead/park-seats.ts'
 import {hillHamletFootprint} from '../src/world/residents/club/hill-footprint.js'
 import {runningLoop} from '../src/world/residents/club/group-run-route.ts'
@@ -9,14 +11,14 @@ import {westStationReserved} from '../src/world/homestead/west-station-geometry.
 import {stationDoor} from '../src/world/city/city.ts'
 import {assertHomeRoute,pass} from './support/home-walk-fixture.mjs'
 
-test('the hill park keeps to its old lawn, clear of the hill homes, the station and the running loop',()=>{
+test('the hill park keeps to its lawn inside the running track, clear of the hill homes, the station and the running loop',()=>{
  let solid=0
- for(let x=-40;x<=-4;x+=.2)for(let z=-126;z<=-98;z+=.2)if(parkBlocked(x,z)){
+ for(let x=-50;x<=14;x+=.2)for(let z=-146;z<=-98;z+=.2)if(parkBlocked(x,z)){
   solid++
-  assert.ok(parkReserved(x,z,.6),[x,z].join())
+  assert.ok(parkReserved(x,z,.2),[x,z].join())
   assert.ok(!hillHamletFootprint(x,z,1.5)&&!westStationReserved(x,z))
  }
- assert.ok(solid>500)
+ assert.ok(solid>1500)
  assert.ok(runningLoop())
 })
 test('every seat is found by its spot alone and has free ground to stand up on',()=>{
@@ -33,8 +35,18 @@ test('a swinging rider stays recognisable, above the lawn and on the ropes',()=>
   assert.ok(feet.y>=seatFloor&&feet.y<seatFloor+.3);assert.equal(parkSeatAt(s.x,s.z+feet.z),s)
  }
 })
-test('the station leads on foot to the arch, the gazebo floor and the swings',()=>{
+test('the station and the sea stairs lead on foot through both gates to the pavilion, the swings and the fire',()=>{
  assertHomeRoute(stationDoor,parkGoal,'hill park arch')
- assertHomeRoute(parkGoal,{x:-31,z:-117},'gazebo')
- assertHomeRoute({x:-31,z:-117},{x:-15.75,z:-116.05},'swings')
+ assertHomeRoute({x:16,z:-137},parkGates[1],'east gate')
+ assertHomeRoute(parkGoal,parkGazebo,'pavilion')
+ assertHomeRoute(parkGazebo,{x:-30.65,z:-120.05},'swings')
+ assertHomeRoute({x:-30.65,z:-120.05},{x:-33.5,z:-132.2},'fire')
+})
+test('twelve places round the park fire face it and leave room to stand up',()=>{
+ assert.equal(parkFireRestSeats.length,parkFireSeats.length*2)
+ for(const s of parkFireRestSeats){
+  const x=s.x+Math.sin(s.yaw)*.95,z=s.z+Math.cos(s.yaw)*.95
+  assert.ok(Math.hypot(x-s.fire.x,z-s.fire.z)<Math.hypot(s.x-s.fire.x,s.z-s.fire.z)-.85)
+  assert.ok(pass(x,z));assert.equal(restSeatAt(s.x,s.z),s);assert.ok(s.y>seatFloor)
+ }
 })

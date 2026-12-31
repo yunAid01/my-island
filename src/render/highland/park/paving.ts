@@ -1,19 +1,9 @@
 import * as T from 'three'
-import {parkBeds,parkCourt,parkFountain,parkSwing,parkTrees} from '../../../world/homestead/hill-park.ts'
+import {parkBeds,parkCentre,parkCourt,parkEast,parkFire,parkFountain,parkLawn,parkSwings,parkTrees,parkWest} from '../../../world/homestead/park-plan.ts'
 import type {Joiner} from '../../parts/house-kit.ts'
 
-const slab=[0xf0e7d6,0xe3d8c4],edge=0xcdbfa9,soil=0x7d5a40,joint=0xb9ab95,pitch=.76
-// Square slabs in straight rows between two kerbs, two quiet tones in turn.
-function walk(k:Joiner,y:number,x:number,z:number,length:number,ry:number){
- k.within(x,y,z,{ry},()=>{
-  // A closed bed of mortar, so neither grass nor the running lane shows between slabs.
-  k.box(joint,0,-.012,length/2,pitch*3+.3,.09,length,undefined,0)
-  const n=Math.round(length/pitch),step=length/n
-  for(let i=0;i<n;i++)for(const s of [-1,0,1])k.box(slab[(i+s+4)%2]!,s*pitch,0,(i+.5)*step,pitch-.035,.1,step-.035,undefined,.025)
-  for(const s of [-1,1])for(let i=0;i<n/2;i++)k.box(edge,s*(pitch*1.5+.09),.012,(i+.5)*length/(n/2),.15,.12,length/(n/2)-.02,undefined,.03)
- })
-}
-// The open hill's lanes: the same straight rows without kerbs. Towards a bend
+const slab=[0xf0e7d6,0xe3d8c4],edge=0xcdbfa9,soil=0x7d5a40,joint=0xb9ab95,cream=0xf0dfba,pitch=.76
+// The open hill's lanes: straight rows without kerbs. Towards a bend
 // the rows lean over to the mitre, so one lane runs through without overlap.
 type Point=readonly [number,number]
 export type Paving={colors:readonly number[],joint:number,row:number,across:number,half?:number,kerb?:number}
@@ -64,31 +54,49 @@ function frame(k:Joiner,y:number,x:number,z:number,w:number,d:number,high:number
   }
  }
 }
-export function paving(k:Joiner,y:number){
- const {x,z,r}=parkFountain
- walk(k,y,-6.5,-111,24.12,-Math.PI/2)
- walk(k,y,-24,-109.68,7.48,0)
- walk(k,y,-24,z+parkCourt+.08,-112.32-(z+parkCourt+.08),0)
- // The fountain stands in a square court of larger slabs.
- k.box(joint,x,y-.012,z,parkCourt*2+.1,.09,parkCourt*2+.1,undefined,0)
- const n=6,size=parkCourt*2/n
+// A square court of large pale slabs in a brick border, open in the middle.
+function court(k:Joiner,y:number,x:number,z:number,half:number,hole:number){
+ k.box(joint,x,y-.012,z,half*2+.1,.09,half*2+.1,undefined,0)
+ const n=Math.round(half*2/1.08),size=half*2/n,rim=size*n/2+.17
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
-  const u=(i+.5)*size-parkCourt,v=(j+.5)*size-parkCourt
-  if(Math.hypot(Math.abs(u)+size/2,Math.abs(v)+size/2)>r-.05)k.box(slab[(i+j)%2]!,x+u,y,z+v,size-.035,.1,size-.035,undefined,.025)
+  const u=(i+.5)*size-half,v=(j+.5)*size-half
+  if(Math.hypot(Math.abs(u)+size/2,Math.abs(v)+size/2)>hole)k.box(slab[(i+j)%2]!,x+u,y,z+v,size-.035,.1,size-.035,undefined,.025)
  }
- frame(k,y,x,z,parkCourt+.08,parkCourt+.08,.06,.15)
+ const m=Math.round(rim*2/.38),step=rim*2/m
+ for(let s=0;s<4;s++)k.within(x,y,z,{ry:s*Math.PI/2},()=>{for(let i=0;i<m-1;i++)k.box(brickLane.colors[(i*3+s)%4]!,(i+.5)*step-rim-.17+step/2,.004,rim,step-.03,.1,.34,undefined,.03)})
+}
+// Two broad brick walks on the axes and a narrow one into each quarter.
+function walks(k:Joiner,y:number){
+ const {x,z}=parkCentre,rim=parkCourt+.37
+ const broad:Paving={...brickLane,half:1.31,kerb:cream},narrow:Paving={...brickLane,half:.95,kerb:cream}
+ const all:[readonly (readonly [number,number])[],Paving][]=[
+  [[[x,parkLawn.front+.75],[x,z+rim]],broad],[[[x,z-rim],[x,-135.45]],broad],[[[parkLawn.right+.75,z],[x+rim,z]],broad],[[[x-rim,z],[-38.2,z]],broad],
+  [[[parkWest,z-1.5],[parkWest,parkFire.z+parkFire.court+.37]],narrow],[[[parkWest,z+1.5],[parkWest,-120]],narrow],
+  [[[parkEast,z-1.5],[parkEast,-139]],narrow],[[[parkEast,z+1.5],[parkEast,-117.2]],narrow]]
+ all.forEach(([line,look],i)=>laneSlabs(k,y+i*.0015,line,look))
+}
+// White bars where a walk crosses the running track, flush with its surface.
+function crossings(k:Joiner,y:number){
+ const {right,front}=parkLawn,{x,z}=parkCentre
+ for(const u of [-1,-.5,0,.5,1]){k.box(0xfffaf0,x+u,y-.005,front+1.9,.28,.06,2.1,undefined,.01);k.box(0xfffaf0,right+1.9,y-.005,z+u,2.1,.06,.28,undefined,.01)}
+}
+export function paving(k:Joiner,y:number){
+ walks(k,y);crossings(k,y)
+ court(k,y,parkCentre.x,parkCentre.z,parkCourt,parkFountain.r-.05)
+ court(k,y,parkFire.x,parkFire.z,parkFire.court,0)
  for(const [a,b] of parkTrees)frame(k,y,a,b,.85,.85,.1)
  for(const [a,b,w,d] of parkBeds)frame(k,y,a,b,w-.08,d-.08,.2)
  // Play sand under the swings, level with the lawn inside its kerb.
- frame(k,y,parkSwing.x,parkSwing.z,2.75,1.75,.06)
+ for(const {x,z} of parkSwings)frame(k,y,x,z,2.75,1.75,.06)
  const flat=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
- for(const [c,a,b,w,d,h] of [[0xe9d3a4,parkSwing.x,parkSwing.z,2.7,1.7,.022],...parkTrees.map(([a,b])=>[soil,a,b,.8,.8,.04] as const),...parkBeds.map(([a,b,w,d])=>[soil,a,b,w-.12,d-.12,.13] as const)] as const)
-  k.put(flat.clone().scale(w*2,1,d*2),c,a,y+h,b,undefined,0)
+ const sheets:[number,number,number,number,number,number][]=[...parkSwings.map(({x,z}):[number,number,number,number,number,number]=>[0xe9d3a4,x,z,2.7,1.7,.022]),
+  ...parkTrees.map(([a,b]):[number,number,number,number,number,number]=>[soil,a,b,.8,.8,.04]),...parkBeds.map(([a,b,w,d]):[number,number,number,number,number,number]=>[soil,a,b,w-.12,d-.12,.13])]
+ for(const [c,a,b,w,d,h] of sheets)k.put(flat.clone().scale(w*2,1,d*2),c,a,y+h,b,undefined,0)
  flat.dispose()
 }
 // Mowing stripes: a light tint over whatever the lawn looks like today.
 export function mownLawn(y:number){
- const at:number[]=[],rgba:number[]=[],left=-35.2,right=-7.6,back=-121.9,front=-103.8,n=16
+ const {left,right,back,front}=parkLawn,at:number[]=[],rgba:number[]=[],n=28
  for(let i=0;i<n;i++){
   const a=left+(right-left)*i/n,b=left+(right-left)*(i+1)/n,c=i%2?[1,1,.72,.11]:[.1,.3,.05,.09]
   for(const [x,z] of [[a,back],[a,front],[b,front],[a,back],[b,front],[b,back]] as const){at.push(x,y+.008,z);rgba.push(...c)}

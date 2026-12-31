@@ -1,17 +1,17 @@
 import {highlandLevel} from './highland.ts'
-import {parkBenches,parkGazebo,parkSwing} from './hill-park.ts'
+import {parkBenches,parkGazebo,parkSwings,swingFrame} from './park-plan.ts'
 
 // Every place to sit in the hill park. A friend is recognised by the spot
 // alone, so nothing new has to travel between players.
-export type ParkSeat={x:number,z:number,yaw:number,swing?:0|1,y?:number,fire?:true,sea?:true}
+export type ParkSeat={x:number,z:number,yaw:number,swing?:number,y?:number,fire?:{x:number,z:number},sea?:true}
 const turned=(x:number,z:number,yaw:number,side:number,forward:number):ParkSeat=>({
  x:x+side*Math.cos(yaw)+forward*Math.sin(yaw),z:z-side*Math.sin(yaw)+forward*Math.cos(yaw),yaw})
-export const gazeboSides=[60,120,240,300].map(d=>d*Math.PI/180)
+export const gazeboSides=[30,150,210,330].map(d=>d*Math.PI/180)
 export const gazeboBench=1.55
 export const parkSeats:readonly ParkSeat[]=[
  ...parkBenches.flatMap(([x,z,yaw])=>[-.5,.5].map(side=>turned(x,z,yaw,side,.08))),
  ...gazeboSides.map(a=>({x:parkGazebo.x+gazeboBench*Math.cos(a),z:parkGazebo.z+gazeboBench*Math.sin(a),yaw:Math.atan2(-Math.cos(a),-Math.sin(a))})),
- ...([0,1] as const).map(swing=>({x:parkSwing.x+(swing?1:-1)*parkSwing.gap,z:parkSwing.z,yaw:0,swing}))
+ ...parkSwings.flatMap(({x,z},i)=>[0,1].map(j=>({x:x+(j?1:-1)*swingFrame.gap,z,yaw:0,swing:i*2+j})))
 ]
 export const parkSeatAt=(x:number,z:number)=>parkSeats.find(s=>Math.abs(x-s.x)<.3&&Math.abs(z-s.z)<(s.swing===undefined?.3:1.15))
 export const seatFloor=highlandLevel

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {seatFloor,swingAngle,swingFeet,type ParkSeat} from '../../../world/homestead/park-seats.ts'
 import {restSeatAt,restSeats} from '../../../world/homestead/rest-seats.ts'
-import {fireSite} from '../../../world/homestead/campfire.ts'
+import {parkSwings} from '../../../world/homestead/park-plan.ts'
 import {settle} from '../../../world/homestead/sea-bench.ts'
 import type {Actor} from '../rest.ts'
 import {seaBenchView} from '../sea-bench-view.ts'
@@ -11,11 +11,11 @@ type Spot={x:number,z:number}
 type Trip={players:readonly Actor[],active:number,free:boolean,seconds:number,t:number}
 // Where the park swing's ropes hang, left and right of the rider.
 const ropes=.76
-// Sitting down in the hill park and round the plaza's campfire. Swings answer to whoever is on them.
+// Sitting down in the hill park and round the two campfires. Swings answer to whoever is on them.
 export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>readonly T.Object3D[]){
  let seat:ParkSeat|undefined,leaving:ParkSeat|undefined,last=0,began=0,mix=0
  const eye=new T.Vector3(),aim=new T.Vector3(),turn=new T.Quaternion()
- const reach=[.02,.02],bench=seaBenchView(home)
+ const reach=parkSwings.flatMap(()=>[.02,.02]),bench=seaBenchView(home)
  let seats:(ParkSeat|undefined)[]=[]
  const stand=()=>{leaving=seat;seat=undefined}
  const place=(actor:Actor,s:ParkSeat,seconds:number,t:number)=>{
@@ -35,13 +35,13 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
    const dt=Math.min(.1,Math.max(0,t-last));last=t
    const me=players[active]!
    if(seat&&!free)seat=undefined
-   if(leaving){const s=leaving;leaving=undefined;if(free){me.root.position.set(s.x+Math.sin(s.yaw)*.95,s.y===undefined?seatFloor:0,s.z+Math.cos(s.yaw)*.95);me.root.rotation.set(0,s.yaw,0)}}
+   if(leaving){const s=leaving;leaving=undefined;if(free){me.root.position.set(s.x+Math.sin(s.yaw)*.95,s.y===undefined||s.y>seatFloor?seatFloor:0,s.z+Math.cos(s.yaw)*.95);me.root.rotation.set(0,s.yaw,0)}}
    seats=players.map((a,i)=>{
     if(i===active)return seat
     const p=a.root.position,found=restSeatAt(p.x,p.z)
     return a.root.visible&&found&&Math.abs(p.y-(found.y??seatFloor))<.8?found:undefined
    })
-   for(const i of [0,1]){const goal=seats.some(s=>s?.swing===i)?.42:.02;reach[i]=reach[i]!+(goal-reach[i]!)*Math.min(1,dt*.7)}
+   for(const i of reach.keys()){const goal=seats.some(s=>s?.swing===i)?.42:.02;reach[i]=reach[i]!+(goal-reach[i]!)*Math.min(1,dt*.7)}
    seats.forEach((s,i)=>{if(s)place(players[i]!,s,seconds,t)})
    swings().forEach((g,i)=>{g.rotation.x=swingAngle(seconds,i,reach[i]!)})
    mix=seat?.fire?T.MathUtils.smoothstep(t-began,0,1.3):seat?.sea?settle(t-began):0
@@ -53,8 +53,8 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
   frame(lens:T.Camera){
    if(seat?.sea){bench.frame(lens,seat,mix);return}
    if(!seat?.fire||!(lens instanceof T.PerspectiveCamera))return
-   const a=Math.sin(seat.yaw),b=Math.cos(seat.yaw),tall=lens.aspect<1,far=tall?6.4:4.8,side=tall?1.9:3.7
-   eye.set(seat.x-a*far-b*side,tall?4.8:3.7,seat.z-b*far+a*side);aim.set(fireSite.x,.95,fireSite.z);turn.copy(lens.quaternion)
+   const a=Math.sin(seat.yaw),b=Math.cos(seat.yaw),tall=lens.aspect<1,far=tall?6.4:4.8,side=tall?1.9:3.7,ground=(seat.y??0)>seatFloor?seatFloor:0
+   eye.set(seat.x-a*far-b*side,ground+(tall?4.8:3.7),seat.z-b*far+a*side);aim.set(seat.fire.x,ground+.95,seat.fire.z);turn.copy(lens.quaternion)
    lens.position.lerp(eye,mix);lens.lookAt(aim);lens.quaternion.copy(turn.slerp(lens.quaternion,mix))
   }
  }

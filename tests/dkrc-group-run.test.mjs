@@ -13,7 +13,7 @@ for(const west of [true,false])test((west?'west station: ':'old station: ')+'fou
  selectHillHamlet(4);setWestStationLayout(west)
  try{
   const timing=groupRunTiming(staying),loop=runningLoop();assert.ok(timing&&loop)
-  assert.ok(timing.total>70&&timing.total<110);assert.equal(timing.period,staying+240)
+  assert.ok(timing.total>140&&timing.total<170);assert.equal(timing.period,staying+240)
   const phases=new Set();let previous,min=Infinity,max=0
   for(let t=0;t<timing.period*2;t+=.1){
    const all=runners.map(id=>clubAt(id,t))

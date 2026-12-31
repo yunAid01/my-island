@@ -8,7 +8,8 @@ import {readSpot} from '../src/world/talk/resume.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 import {stationDoor} from '../src/world/city/city.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
-import {coastDescent,descentY,descentTreads,hillPier,hillFishingGoal,hillShelter,hillPierSolid,fifthHillLot,parkLanes,parkBlocked,parkTables,parkBenches} from '../src/world/homestead/hill-park.ts'
+import {coastDescent,descentY,descentTreads,hillPier,hillFishingGoal,hillShelter,hillPierSolid,fifthHillLot,parkLanes} from '../src/world/homestead/hill-park.ts'
+import {parkBlocked,parkBenches,parkTables} from '../src/world/homestead/park-plan.ts'
 test('public picnic access leaves the four existing homes intact and the fifth parcel unactivated',()=>{
  assert.deepEqual(homeSites,[{x:-214,z:117.6},{x:231,z:102.6},{x:-215,z:-92},{x:240,z:-68}])
  assert.equal(fifthHillLot.x,-24);assert.equal(walkingGround('home',0,fifthHillLot.x,fifthHillLot.z),6.9)
