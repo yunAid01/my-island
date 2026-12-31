@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {walkingGround} from '../../world/travel/journey.ts'
-import {ashore,waitingAt,onFrontPier,passengerOf,portNames,shipClock,waitingPet,waitingSeat} from '../../world/cruise/ports.ts'
+import {ashore,harbourOf,waitingAt,onFrontPier,passengerOf,portNames,shipClock,waitingPet,waitingSeat} from '../../world/cruise/ports.ts'
 import {aboard,callAt,petSeat,riderSeat,shipAt,type Place,type Port} from '../../world/cruise/timetable.ts'
 import type {Deck} from '../../world/cruise/deck-pose.ts'
 import {peerMotion} from '../../world/social/peer-motion.ts'
@@ -32,12 +32,12 @@ export function cruiseRide(notice:(text:string)=>void){
   crowd.rest(who,typeof at==='number'?at:'pier')
  }
  // Friends: their own pose tells whether they wait, sail, or ride something else.
- const seats=new Map<number,number|Port|'pier'>(),motions=new Map<number,{deck:Deck,pose:{x:number,z:number,yaw:number,rail:true},move:ReturnType<typeof peerMotion>}>(),before={...minibus}
+ const seats=new Map<number,number|Port>(),motions=new Map<number,{deck:Deck,pose:{x:number,z:number,yaw:number,rail:true},move:ReturnType<typeof peerMotion>}>(),before={...minibus}
  minibus.seat=(actor,who,t)=>{
   const p=actor.root.position,deck=actor.root.userData.deck as Deck|undefined
   if(deck){
    // On a pier the pose itself says it all; on board only the place on deck does.
-   if(deck[3]<0){motions.delete(who);seats.set(who,'pier');crowd.walk(who,'pier',p);return true}
+   if(deck[3]<0){motions.delete(who);seats.set(who,harbourOf(p));crowd.walk(who,'pier',p);return true}
    const [x,z,yaw,i]=deck,known=motions.get(who),m=known??{deck,pose:{x,z,yaw,rail:true},move:peerMotion()}
    if(known&&known.deck!==deck){known.deck=deck;known.pose={x,z,yaw,rail:true}}else if(!known)motions.set(who,m)
    const q=m.move(m.pose,t),w=aboard(i,now(),{x:q.x,y:ship.deck,z:q.z,yaw:q.yaw})
@@ -49,8 +49,8 @@ export function cruiseRide(notice:(text:string)=>void){
   if(at===undefined){seats.delete(who);crowd.gone(who);return before.seat?.(actor,who,t)??false}
   seats.set(who,at);sit(actor,who,at,t);return true
  }
- const bench=(who:number,index:number,at:number|Port|'pier'):Place=>typeof at==='number'?petSeat(who,index):waitingPet(at==='pier'?'hill':at,who,index)
- const petPlace=(who:number,index:number,at:number|Port|'pier')=>crowd.pet(who,index,bench(who,index,at))??(typeof at==='number'?aboard(at,now(),bench(who,index,at)):bench(who,index,at))
+ const bench=(who:number,index:number,at:number|Port):Place=>typeof at==='number'?petSeat(who,index):waitingPet(at,who,index)
+ const petPlace=(who:number,index:number,at:number|Port)=>crowd.pet(who,index,bench(who,index,at))??(typeof at==='number'?aboard(at,now(),bench(who,index,at)):bench(who,index,at))
  minibus.pet=(who,index)=>{const at=on!==undefined&&who===(live?role:me)?on:seats.get(who);return at===undefined?before.pet?.(who,index):petPlace(who,index,at)}
  function off(){on=undefined;feet.stop();for(const who of live?[role]:[0,1])crowd.gone(who)}
  function land(port:Port){left=port;off();notice(portNames[port]+'에 내렸어!')}
