@@ -38,7 +38,7 @@ export function lineBus(line:number,seen:(p:Place)=>boolean,folk:()=>readonly Sp
     let people=Infinity,ahead=Infinity
     for(const p of folk())if(Math.abs(p.x-at.x)<20&&Math.abs(p.z-at.z)<20)people=Math.min(people,clearTo(c,d,p,.35))
     for(const o of bus.meets)ahead=Math.min(ahead,busAhead(c,d,o))
-    const gate=gateAhead(c,bus.trip,railClock()),clear=Math.min(gate,bridgeAhead(c,d),folkWait(people,dt),busWait(ahead,dt),walker?clearTo(c,d,walker):Infinity)
+    const gate=gateAhead(c,bus.trip,railClock()),clear=Math.min(gate,bridgeAhead(c,d),folkWait(people,dt),busWait(ahead,dt),walker&&!waits(walker)?clearTo(c,d,walker):Infinity)
     const to=riding?bus.goal:call&&call.course===c?call.from:Infinity
     bus.trip=drive(c,bus.trip,dt,clear,to-d<-.5?Infinity:to-d)
     bus.push+=((dt?(bus.trip.v-v)/dt/5:0)-bus.push)*Math.min(1,dt*6)
@@ -52,6 +52,8 @@ export function lineBus(line:number,seen:(p:Place)=>boolean,folk:()=>readonly Sp
    return event
   }
  }
+ // Whoever called it may stand in the lay-by: they step aside as it rolls in.
+ const waits=(p:Spot)=>{if(!call)return false;const s=busOn(call.course,call.from);return Math.hypot(p.x-s.x,p.z-s.z)<6}
  const park=()=>{bus.trip=bus.course=undefined}
  // At the far end it is already facing home; at the terminal it is in its bay.
  function turnRound(){

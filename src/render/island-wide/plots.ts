@@ -3,7 +3,7 @@ import {homeSites} from '../../world/homestead/sites.ts'
 import {nearHomeRoad} from '../../world/homestead/roads.ts'
 import {fenceAt,yardFences} from '../../world/homestead/yard-fence.ts'
 import {depotReserved} from '../../world/island-bus/lines/depot.ts'
-import {hamletLots,terrace} from '../../world/homestead/hamlet.ts'
+import {terrace,terraces} from '../../world/homestead/hamlet.ts'
 import {homeHeight} from '../../world/homes/home.ts'
 import {rise,span} from '../../world/harbor/harbor.ts'
 import {railJoiner,turned} from '../island-rail/parts.ts'
@@ -43,7 +43,8 @@ export function homePlot(role:number){
 // Dry stone walls hold the neighbours' lots above the beach.
 export function hamletWalls(){
  const root=new T.Group(),k=railJoiner(351),stones=[0xe6dcc8,0xd2c6b2,0xb9ad9c,0xcbbfae];root.name='hamlet-walls'
- for(const [i,[x,z]] of hamletLots.entries()){
+ for(const [i,[x,z]] of terraces.entries()){
+  if(!i)continue
   const {half,back,front,y}=terrace,rim:[number,number][]=[[-half,-back+2],[-half,front],[half,front],[half,-back+2]]
   for(let e=1;e<rim.length;e++){
    const [a,b]=rim[e-1]!,[c,d]=rim[e]!,l=Math.hypot(c-a,d-b),n=Math.round(l/.72),ry=Math.atan2(c-a,d-b)

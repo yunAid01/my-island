@@ -77,7 +77,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
    const post=stopPosts().find(p=>Math.hypot(x-p.x,z-p.z)<talkReach-.5)
    if(!post)return undefined
    if(buses.some(b=>b.coming()===post.id))return {label:'버스가 오고 있어요',run:()=>say('금방 갈게, 조금만 기다려 줘!')}
-   return {label:'복슬 버스 부르기',run:()=>choice.offer(stopName(post.id)+'에서 어디로 갈까요?',tripsFrom(post.id),trip=>{if(trip.from===0&&buses[trip.course.line]!.home())start(trip,before);else call(trip,stopName(post.id),before)},before)}
+   return {label:'복슬 버스 부르기',run:()=>choice.offer(stopName(post.id)+'에서 어디로 갈까요?',tripsFrom(post.id),trip=>{if(post.id===lines[trip.course.line]!.base&&buses[trip.course.line]!.home())start(trip,before);else call(trip,stopName(post.id),before)},before)}
   },
   carry({players,active,role,live,free,t}:Voyage){
    const dt=Math.min(.25,Math.max(0,t-last)),me=players[active]!,p=me.root.position;now=last=t;sizes.settle()
@@ -101,7 +101,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
     players.forEach((actor,i)=>{
      if(!mine(i)||!party[n])return
      const {owner,from}=party[n]!,r=actor.root
-     if(leaving){const o=doorOf(bus,buses[at]!.home()?-1:exitSide(bus)),k=n*1.1,s=Math.sin(o.yaw),c=Math.cos(o.yaw);from.set(o.x-s*k,o.y,o.z-c*k)}
+     if(leaving){const o=buses[at]!.home()?bayDoor(at):doorOf(bus,exitSide(bus)),k=n*1.1,s=Math.sin(o.yaw),c=Math.cos(o.yaw);from.set(o.x-s*k,o.y,o.z-c*k)}
      sit(actor,owner,bus,t,into)
      if(into<1){r.position.lerpVectors(from,r.position,into);r.position.y+=Math.sin(Math.PI*into)*.8}
      if(leaving&&into<.5)r.rotation.y=bus.yaw+Math.PI

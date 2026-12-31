@@ -5,6 +5,7 @@ import {slopeWay} from '../homestead/hill-slope.ts'
 import {hillBusLane,slopeFootLanes,slopeTopLane} from '../homestead/hill-bus-lane.ts'
 import {lanternSquare,stationSquares} from '../island-bus/station-squares.ts'
 import {wideLanes} from '../island-bus/lines/verges.ts'
+import {lawnWalk} from '../homestead/hamlet.ts'
 import {bayLanes,hillBays} from '../island-bus/station-bay.ts'
 import {platformScale} from '../island-rail/size.ts'
 import {stops,stopPoint} from '../island-rail/stops.ts'
@@ -65,6 +66,7 @@ export const districtLanes=[
  [[-19,62.5],[-22,64.2],[-23.4,66.6]],
  // Round the neighbours' terraces above the beach, and to the harbour station.
  [[-27,72.4],[-25.8,77.5],[-25.8,86]], [[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86],[-21,88]], [[1.2,86.2],[5,85.7],steps(4,1)],
+ lawnWalk,
  // Doorsteps of the shops that line the high road, and Botta's market front.
  [[3.4,15.2],[9.4,15.2]], [[petSite.x,34.35],[petSite.x,petSite.z+2.85]], [[1,61.2],[20,61.2]],
  [[-90,-30.6],steps(2,1)],...stationSquares,...lanternSquare,

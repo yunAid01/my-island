@@ -65,4 +65,4 @@ try{
   assert.ok(far(await at(),door)<5,'set down at '+stopName(line.base))
  }
  assert.deepEqual(errors,[]);console.log('ok',width,line.num,plan.end,part??'all')
-}finally{await browser.close();server.close()}
+}catch(e){console.log(await browser.contexts()[0]?.pages()[0]?.evaluate(()=>[document.querySelector('#use')?.textContent,window.review.at()].join(' ')));await browser.contexts()[0]?.pages()[0]?.screenshot({path:'.local-only/bus/failed.png'});throw e}finally{await browser.close();server.close()}
