@@ -49,7 +49,7 @@ test('alternate site remains inactive; current boarding, route and reservations 
 })
 test('new footprint detects placed decor and home crops without touching either save',()=>{
  const s=settlement(null)
- s.decor=[['fishtub',-50,-103,0],['fishtub'],['cropbarrel',-36,-82,0]]
+ s.decor=[['fishtub',-50,-103,0],['fishtub'],['cropbarrel',-34,-80,0]]
  s.freePlots=[{region:'home',seed:0,x:-48,z:-102,crop:1,watered:1234,dug:true},{region:'lava',seed:0,x:-48,z:-102,crop:2,watered:1948,dug:true}]
  const before=structuredClone(s)
  assert.deepEqual(westStationConflicts(s),{decor:[{i:0,x:-50,z:-103}],plots:[{x:-48,z:-102}]})
