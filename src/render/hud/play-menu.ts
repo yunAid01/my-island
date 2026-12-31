@@ -1,4 +1,4 @@
-import {playPages} from '../quests/play-pages.ts'
+import {cameraTile,playPages} from '../quests/play-pages.ts'
 import {menuPhoto,type MenuPhoto} from '../icons/menu-photo.ts'
 import {isPlay,playNames,slide,type Play} from '../../world/fair/play.ts'
 import {seatRole} from '../online/island-storage.ts'
@@ -10,7 +10,7 @@ import type {friend} from '../people/friends.ts'; import {localReactionMenu} fro
 const pictures:Record<Exclude<Play,'hammer'>,MenuPhoto>={picnic:'basket',chair:'chair',swing:'swing',sled:'sled',bounce:'bounce',bubbles:'bubbles',dance:'dance',twirl:'twirl',disco:'disco'}
 export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=>number,now:()=>number,
  available:()=>boolean,reset:()=>void,notice:(s:string)=>void,connected=false,
- atHome=()=>false,visitStage?:(arrive:()=>void)=>void,visitBarbecue?:()=>void,visitPark?:()=>void,visitShop?:(id:0|1)=>void){
+ atHome=()=>false,visitStage?:(arrive:()=>void)=>void,visitBarbecue?:()=>void,visitPark?:()=>void,visitShop?:(id:0|1)=>void,camera?:()=>void){
  const menu=document.createElement('dialog')
  menu.id='playMenu'
  const button=document.createElement('button')
@@ -45,7 +45,7 @@ export function playMenu(players:readonly ReturnType<typeof friend>[],active:()=
   else{reset();for(const b of shops)b.hidden=!visitShop||!atHome();park.hidden=!visitPark||!atHome();stage.hidden=!visitStage||!atHome();picnic.hidden=!visitBarbecue||!atHome();emotion?.sync();show('toys');menu.showModal()}
  }
  button.onclick=toggle
- const show=playPages(menu)
+ const show=playPages(menu);if(camera)cameraTile(menu,()=>{menu.close();if(available())camera()})
  const emotion=localReactionMenu(menu,players,active,notice)
  for(const [g,title] of Object.entries(playNames)){
   if(!isPlay(g)||g==='hammer')continue
