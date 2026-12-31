@@ -4,6 +4,8 @@ import {menuPhoto} from '../icons/menu-photo.ts'
 import {toolPhoto} from '../icons/tool-photo.ts'
 import type {IslandId} from '../../world/land/islands.ts'
 import {chosenRare,rarePlans,type RareRack} from '../../world/forge/rare-weapons.ts'
+import {bagOf,picks} from '../../world/forge/mine.ts'
+import type {MineBag} from '../../world/plaza/new-town-save.js'
 import {prices} from '../../world/land/settlement.ts'
 import {order} from '../../world/wardrobe/bag.ts'
 import {availableTool,isWeapon,type Tool,type Weapon} from '../../world/forge/equipment.ts'
@@ -17,6 +19,7 @@ const options:readonly (readonly [Tool,string])[]=[
  ['can','물뿌리개'],
  ['sword','별빛 검'],
  ['spear','파도 창'],
+ ['pick',picks[0].name],
  ['','맨손']
 ]
 const helpText:Record<Tool,string>={
@@ -28,16 +31,17 @@ const helpText:Record<Tool,string>={
  can:'꾸익 섬에서 씨앗을 심은 뒤 F로 물을 한 번 줘요.',
  sword:'어디서든 F로 휘둘러요. 몬스터는 코앞까지 다가가 베요.',
  spear:'어디서든 F로 찔러요. 몬스터와 한 걸음 떨어져서도 닿아요.',
+ pick:'처음부터 가방에 있는 곡괭이예요. 광산에서 반짝이는 바위 앞에 서서 F로 캐요.',
  '':'들고 있는 도구를 가방에 넣어요.'
 }
-type Stock={axe:boolean,can:boolean,forged?:Weapon[],relics?:RareRack}
+type Stock={axe:boolean,can:boolean,mine?:MineBag,forged?:Weapon[],relics?:RareRack}
 export type EquipRare=(weapon:Weapon,id:IslandId|null)=>void
 export function toolGuide(id:Tool,stock:Stock){
  const [,basic]=options.find(([tool])=>tool===id)!
  const enhanced=isWeapon(id)&&stock.forged?.includes(id)
  const disabled=availableTool(id,stock)!==id
  const price=id==='can'||id==='axe'?prices[id]:0
- const relic=chosenRare(stock,id),name=relic?rarePlans[relic].name:basic
+ const relic=chosenRare(stock,id),name=relic?rarePlans[relic].name:id==='pick'?picks[bagOf({miles:0,mine:stock.mine}).pick]!.name:basic
  const label=name+(enhanced?' +1':'')
  const desc=helpText[id]+(relic?' 희귀 무기 · 공격력 +1 · 던전에서 '+rarePlans[relic].perk+' '+(enhanced?'· 야외 강화 +1':''):disabled?' 마일 상점 '+price+'마일 · 건축 → 제작대에서도 만들 수 있어요.':
   enhanced?' 야외 공격력 +1, 던전은 기본이에요.':'')
