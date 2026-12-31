@@ -4,6 +4,7 @@ import {setWestStationLayout} from '../src/world/city/city.ts'
 import {atMooring,berthOf,boardingPlace,jetties,jettyFloor,mooringWay} from '../src/world/boats/moorings.ts'
 import {aground,ashore,gap,giveWay,sail,within} from '../src/world/boats/sailing.ts'
 import {seaBlocked,seaLimit} from '../src/world/boats/open-sea.ts'
+import {farOut,farWater,homeward} from '../src/world/boats/far-water.ts'
 import {hulls} from '../src/world/boats/hulls.ts'
 import {validBoating} from '../src/world/boats/boating.ts'
 import {personalBoats,personalCraftOrder} from '../src/world/boats/personal-fleet.ts'
@@ -32,7 +33,7 @@ test('every member has a mooring at home, reached dry-shod, where each boat floa
 test('the jetties are walked on without a step into the sea',()=>{
  for(const j of jetties){
   let last
-  for(let v=-1.5;v<j.length-.3;v+=.1){const x=j.x+Math.sin(j.yaw)*v,z=j.z+Math.cos(j.yaw)*v,y=floor(x,z);assert.notEqual(y,null);if(last!==undefined)assert.ok(Math.abs(y-last)<.2,'step at '+v);last=y}
+  for(let v=-1.5;v<j.length-.7;v+=.1){const x=j.x+Math.sin(j.yaw)*v,z=j.z+Math.cos(j.yaw)*v,y=floor(x,z);assert.notEqual(y,null);if(last!==undefined)assert.ok(Math.abs(y-last)<.2,'step at '+v);last=y}
   assert.equal(jettyFloor(j.x+Math.sin(j.yaw)*(j.length+1),j.z+Math.cos(j.yaw)*(j.length+1)),undefined)
  }
  for(const b of berths)for(let x=b.x-4;x<=b.x+4;x+=.5)for(let z=b.z-2.5;z<=b.z+2.5;z+=.5)if(occupied(x,z))assert.equal(floor(x,z),null,b.id+' keeps its water')
@@ -50,7 +51,7 @@ test('from any mooring one sails out to open sea and never onto land, whatever t
   }
  }
  assert.ok(seaBlocked(seaLimit.x+1,0)&&seaBlocked(0,0))
- const odd=sail({...berthOf(0,'raft'),speed:Infinity},'raft',NaN,Infinity,Infinity);assert.ok(Object.values(odd).every(Number.isFinite))
+ const odd=sail({...berthOf(0,'raft'),speed:Infinity},'raft',NaN,Infinity,Infinity);assert.ok([odd.x,odd.z,odd.yaw,odd.speed].every(Number.isFinite))
 })
 test('a boat stops at another hull, and makes way for a cruise ship',()=>{
  const at=berthOf(0,'raft'),other={...at,x:at.x+Math.sin(at.yaw)*9,z:at.z+Math.cos(at.yaw)*9,...hulls.yacht}
@@ -77,5 +78,31 @@ test('the boat shop shows the way home without a long wait',()=>{
   let from=watercraftSite,looks=0
   for(const to of mooringWay(role)){assert.ok(bufferedRoute(from,to,(x,z)=>{looks++;return ok(x,z)}).length,'to mooring '+role);from=to}
   assert.ok(atMooring(role,from.x,from.z));assert.ok(looks<400000,role+' looked '+looks)
+ }
+})
+test('too far out a boat slows, turns round by itself and comes back to the islands',()=>{
+ for(const role of roles)assert.ok(farOut(berthOf(role,'cruise').x,berthOf(role,'cruise').z).out<-8,'mooring '+role)
+ for(const id of ['raft','banana','motorboat','yacht','cruise'])for(let i=0;i<24;i++){
+  // From just outside every stretch of coast, keys held straight out to sea.
+  const a=i*Math.PI/12,out=[Math.sin(a),Math.cos(a)];let r=150;while(farOut(out[0]*r,out[1]*r).out<2)r++
+  let s={x:out[0]*r,z:out[1]*r,yaw:a,speed:personalBoats[id].speed},most=0,turned=false,home=false,jump=0
+  if(aground(s,id))continue
+  for(let k=0;k<1800;k++){
+   const n=sail(s,id,...out,1/30),f=farOut(n.x,n.z)
+   jump=Math.max(jump,Math.abs(Math.atan2(Math.sin(n.yaw-s.yaw),Math.cos(n.yaw-s.yaw))));s=n;most=Math.max(most,f.out)
+   turned||=!!s.back;home||=turned&&!s.back
+  }
+  assert.ok(turned&&home,id+' comes about at '+i);assert.ok(most<farWater.end-1,id+' '+i+' went out '+most.toFixed(1));assert.ok(jump<=personalBoats[id].turn/30+1e-6,'no sudden swing')
+ }
+ // On the way back the stick still counts, unless it asks for more sea.
+ const far={x:300,z:0,yaw:0,speed:3,back:true};let r=300;while(farOut(r,0).out<6)r++;far.x=r
+ assert.deepEqual(homeward(far,-.5,.5),{x:-.5,z:.5,back:true});assert.ok(homeward(far,1,0).x<-.5)
+ // Inside the outline nothing changes.
+ const s={...berthOf(0,'raft'),speed:1};assert.deepEqual(homeward(s,.3,-.8),{x:.3,z:-.8,back:false})
+})
+test('one stands on the jetty with both feet, not on its last board',()=>{
+ for(const j of jetties)for(const u of [-.6,0,.6]){
+  const at=v=>[j.x+Math.cos(j.yaw)*u+Math.sin(j.yaw)*v,j.z-Math.sin(j.yaw)*u+Math.cos(j.yaw)*v]
+  assert.notEqual(jettyFloor(...at(j.length-.8)),undefined);assert.equal(jettyFloor(...at(j.length-.6)),undefined)
  }
 })
