@@ -59,6 +59,7 @@ async function choose(id){
  }
  return rows
 }
+const digits=n=>String.fromCharCode(63+(n>>6),63+(n&63))
 const only=process.argv.find(a=>a.startsWith('--one='))?.slice(6)
 if(only)console.log(JSON.stringify(await choose(only)))
 else if(process.argv[1].endsWith('roaming-spots.mjs')){
@@ -68,11 +69,19 @@ else if(process.argv[1].endsWith('roaming-spots.mjs')){
  for(const id of islands){
   const rows=found[id],all=rows.flat()
   console.log(id,all.length,'places, fewest',Math.min(...rows.map(r=>r.length)),'standing still',all.filter(p=>!p.patrol).length,'widest',Math.round(Math.max(...all.map(p=>Math.hypot(p.x,p.z)))))
-  text.push(` ${id}:[${rows.map(r=>'['+r.map(p=>[Math.round(p.x*10),Math.round(p.z*10),Math.round(p.patrol*100)].join()).join()+']').join()}]`)
+  text.push(` ${id}:${JSON.stringify(rows.map(r=>r.map(p=>digits(Math.round(p.x*10)+2048)+digits(Math.round(p.z*10)+2048)+String.fromCharCode(63+Math.round(p.patrol*10))).join('')).join(' '))}`)
   for(let slot=0;slot<slotCount;slot++){const {hp,worth,reach}=wildMonster(id,slot);list.push({region:id,slot,hp,worth,reach:+reach.toFixed(4)})}
  }
  if(!process.argv.includes('--dry')){
-  writeFileSync('src/world/monsters/roaming-spots.js','// Made by tools/monsters/roaming-spots.mjs. For every slot: x and z in tenths of a metre, stroll in hundredths.\nexport const spotRows={\n'+text.join(',\n')+'\n}\n')
+  writeFileSync('src/world/monsters/roaming-spots.js',`// Made by tools/monsters/roaming-spots.mjs. Five letters a place, two each for x and z in tenths
+// of a metre and one for the stroll; a space parts the slots. It is part of the first download.
+const packed={
+${text.join(',\n')}
+}
+const at=(s,i)=>s.charCodeAt(i)-63,wide=(s,i)=>at(s,i)*64+at(s,i+1)-2048
+/** For every slot: x and z in tenths of a metre, stroll in hundredths. */
+export const spotRows=Object.fromEntries(Object.entries(packed).map(([id,all])=>[id,all.split(' ').map(s=>Array.from({length:s.length/5},(_,i)=>[wide(s,i*5),wide(s,i*5+2),at(s,i*5+4)*10]).flat())]))
+`)
   writeFileSync('server/four-worlds/monsters.json','[\n'+list.map(m=>' '+JSON.stringify(m)).join(',\n')+'\n]\n')
  }
 }
