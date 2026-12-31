@@ -12,6 +12,7 @@ import {isPlay} from '../../world/fair/play.ts'
 import {isWeapon} from '../../world/forge/equipment.ts'
 import {impact} from '../combat/impact.ts'
 import {friend} from './friends.ts'
+import type {FriendLine} from '../fishing/angling/friend-lines.ts'
 import {inSlidePose,inSwimPose,waterparkPools} from '../../world/waterpark/waterpark.ts'
 import {mount} from '../wildlife/mount.ts'
 import {guestStyle} from './guest-style.ts'
@@ -37,14 +38,16 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
   const ride=mount(actor)
   const wardrobe=new Map<Region,T.Group>()
   root.visible=false
-  let last:Pose|undefined,stamp=0
+  let last:Pose|undefined,stamp=0,line:FriendLine|undefined
   const motion=peerMotion(1),swingOf=peerSwing()
   function hide(){
    root.visible=false
    last=undefined
+   line?.(root)
    ride(undefined,0,0)
   }
-  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hit:number,away?:number,act?:HammerAct){
+  function draw(p:Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hit:number,away?:number,act?:HammerAct,fishing?:FriendLine){
+   line=fishing
    if(!p||!samePlace(p,zone,seed)){hide();return}
    if(!root.visible||last?.zone!==zone){
     if(zone!=='home'&&!wardrobe.has(zone))wardrobe.set(zone,outfit(root,zone,i))
@@ -66,6 +69,8 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
    const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<workDuration(move)?move:''
    actor.work(task,age,zone==='home'?p.crop:zone)
    actor.cast(p.fishing,since)
+   const joy=line?.(root,p.fishing,since,p.gear)
+   if(joy)actor.cheer(t,joy.lift,joy.pose)
    if(isWeapon(move))actor.strike(move,carriedOn(p.age,since))
    const swing=move==='hammer'?swingOf(p,t):age
    actor.play(isPlay(move)&&swing!==undefined?move:'',world,swing??0,hit,undefined,away,act)
@@ -89,8 +94,8 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
  return {
   ordered,
   hide(){for(const a of actors)a.hide()},
-  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hits:readonly number[]=[],away:readonly (number|undefined)[]=[],acts:readonly HammerAct[]=[]){
-   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world,hits[a.slot]??0,away[a.slot],acts[a.slot])
+  draw(get:(n:number)=>Pose|null,zone:Region,seed:number,t:number,dt:number,world:number,hits:readonly number[]=[],away:readonly (number|undefined)[]=[],acts:readonly HammerAct[]=[],fishing?:FriendLine){
+   for(const a of actors)a.draw(get(a.slot),zone,seed,t,dt,world,hits[a.slot]??0,away[a.slot],acts[a.slot],fishing)
   }
  }
 }
