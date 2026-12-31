@@ -25,7 +25,7 @@ export const playLook=`
 #game.fishing #playOrders :is(.title,.plays>:not(#fish)){display:none!important}
 #game.fishing #playOrders #fish.stamp{display:block;width:auto;height:auto;background:var(--cream);box-shadow:var(--shade);border-radius:13px;padding:10px 20px;font-size:14px}
 @media ${small}{
- #game.trayOpen #orderRow{display:none}
+ #game.trayOpen:not(.fishing) #orderRow{display:none}
  /* Panels hang above the whole row, so one never pushes the other's title. */
  #game:not(.fishing) #orderRow :is(.plays,.orders){position:absolute;right:0;bottom:calc(100% + 8px)}
  #orderRow{gap:5px}
@@ -33,7 +33,7 @@ export const playLook=`
  #game #playOrders .plays button{height:60px;--art:32px;font-size:12px}
 }
 /* An open drawer needs this height on a laptop. */
-@media(max-height:860px){#game.trayOpen #playOrders .plays{display:none}}
+@media(max-height:860px){#game.trayOpen:not(.fishing) #playOrders .plays{display:none}}
 /* The toys join the row while the orders are open: pictures only, clear of the hand tool. */
 @media(max-width:675px){#orderRow:has(#petOrders[data-open=true]:not([hidden])) :is(#playOrders .title,.bite) span{display:none}#game #orderRow:has(#petOrders[data-open=true]:not([hidden])) :is(#playOrders .title,.bite,.toys [data-order]){padding:9px 8px}}
 @media(max-width:380px){#game #orderRow :is(.title,.toys button){padding-inline:8px}}
@@ -55,7 +55,10 @@ export function playBar(){
  try{const kept=islandStorage.getItem(playKey);if(kept)open=kept==='1'}catch{ /* The default is fine. */ }
  const fold=(next:boolean)=>{open=next;bar.dataset.open=String(open);title.setAttribute('aria-expanded',String(open))}
  title.onclick=()=>{
-  fold(!open)
+  // Unfolded but out of sight means the drawer covers them: fold that instead.
+  const covered=()=>open&&getComputedStyle(list).display==='none'
+  if(!covered())fold(!open)
+  if(covered())document.getElementById('hudMore')?.click()
   try{islandStorage.setItem(playKey,open?'1':'0')}catch{ /* Applies to this visit. */ }
  }
  // Leave the keyboard to walking: Space must not press the last button again.
