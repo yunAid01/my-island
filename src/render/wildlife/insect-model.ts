@@ -1,6 +1,7 @@
 import { paint,ink,pieces,sculpt } from './insect-sculpture.ts'
 import * as T from 'three'
-import { bugAt,bugAway,bugAnchor,bugAvailable,bugKind,bugSpec,insects } from '../../world/nature/insects.ts'
+import { haunts } from '../../world/nature/insect-haunts.ts'
+import { hauntAt,hauntOut,bugAt,bugAway,bugAnchor,bugAvailable,bugKind,bugSpec,insects } from '../../world/nature/insects.ts'
 import type { BugContext } from '../../world/nature/insect-species.ts'
 import type { Settlement } from '../../world/land/settlement.ts'
 
@@ -92,21 +93,26 @@ export function bugModel(i:number){
  }
  return {root,flap}
 }
+// Haunts further than this from the player are neither placed nor drawn.
+const sight=48
 export function bugGarden(scene:T.Object3D){
  // Models are materialized only when that island/time actually needs them.
  // Existing cache still shares body and wing geometry with net and museum.
- const models=new Map<number,ReturnType<typeof bugModel>>()
- return (s:Settlement,t:number,now:number,ctx?:BugContext)=>{
-  for(let i=0;i<insects.length;i++){
-   const visible=!bugAway(s,i,now)&&(ctx?bugAvailable(i,ctx)&&!!bugAnchor(i,ctx):!bugSpec(i))
-   let bug=models.get(i)
-   if(!visible){if(bug)bug.root.visible=false;continue}
-   if(!bug){bug=bugModel(i);bug.root.name='meadow-bug-'+i;scene.add(bug.root);models.set(i,bug)}
-   bug.root.visible=true
-   const p=bugAt(i,t,ctx)
-   bug.root.position.set(p.x,p.y,p.z)
-   bug.root.rotation.set(.19*Math.sin(t+i),p.yaw,0)
-   bug.flap(t)
-  }
+ const models=new Map<string,ReturnType<typeof bugModel>>()
+ function show(key:string,i:number,t:number,at:()=>ReturnType<typeof bugAt>,visible:boolean){
+  let bug=models.get(key)
+  if(!visible){if(bug)bug.root.visible=false;return}
+  if(!bug){bug=bugModel(i);bug.root.name=key;scene.add(bug.root);models.set(key,bug)}
+  bug.root.visible=true
+  const p=at()
+  bug.root.position.set(p.x,p.y,p.z)
+  bug.root.rotation.set(.19*Math.sin(t+i),p.yaw,0)
+  bug.flap(t)
+ }
+ return (s:Settlement,t:number,now:number,ctx?:BugContext,viewer?:{x:number,z:number})=>{
+  for(let i=0;i<insects.length;i++)
+   show('meadow-bug-'+i,i,t,()=>bugAt(i,t,ctx),!bugAway(s,i,now)&&(ctx?bugAvailable(i,ctx)&&!!bugAnchor(i,ctx):!bugSpec(i)))
+  haunts.forEach(([i,x,z],k)=>show('haunt-bug-'+k,i,t,()=>hauntAt(k,t,ctx!),
+   !!ctx&&!!viewer&&Math.abs(x-viewer.x)<sight&&Math.abs(z-viewer.z)<sight&&hauntOut(k,now,ctx)))
  }
 }
