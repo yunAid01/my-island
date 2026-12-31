@@ -10,7 +10,7 @@ import {ids} from '../src/world/land/terrain.ts'
 // and all five coastal stations. Only the historical fixture has 15 places.
 const destinations=[
  'market','florist','works','friends','cafe','mileageShop','furniture','tailor','pets','exchange','mineshop','nursery','myHome',
- 'waterpark','hillPark','stage','barbecue','mine','aquarium','garden','insectarium','botta','fir',
+ 'waterpark','hillPark','stage','barbecue','mine','aquarium','garden','insectarium','studio','botta','fir',
  'station','frontPort','fishingStore','boatclub','hillPier','garage','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather'
 ]
 const checkDestinations=async map=>assert.deepEqual(

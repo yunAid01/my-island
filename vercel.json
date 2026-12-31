@@ -11,6 +11,10 @@
     {
       "source": "/api/admin",
       "destination": "/api/world?admin=1"
+    },
+    {
+      "source": "/api/photos",
+      "destination": "/api/world?photos=1"
     }
   ],
   "functions": {
