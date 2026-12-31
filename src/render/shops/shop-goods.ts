@@ -215,7 +215,7 @@ function garage():ShopScene{
  root.add(k.bake('garage-fittings'))
  const king=kingDragon(),size=.86;king.root.scale.setScalar(size);king.root.position.set(5.4,0,-1.9);king.root.rotation.y=-.3;root.add(king.root)
  for(const s of interior('garage').stands)if(s.id==='bike'||s.id==='motorbike'||s.id==='car'||s.id==='tank'){const m=landVehicle(s.id).root;m.position.set(s.x,0,s.z);root.add(m)}
- cards(root,'garage');wallSign(root,'탈것 차고',2,.4,-.4,2.69,-z+.24)
+ cards(root,'garage');wallSign(root,'탈것 판매장',2,.4,-.4,2.69,-z+.24)
  const keeper=person(root,'garage',-6.6,1.15)
  return {scene,light,tick(t,visitor){roomStaff(keeper,'garage',t,visitor);king.move(t,0,0)}}
 }

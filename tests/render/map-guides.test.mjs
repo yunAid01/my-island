@@ -44,7 +44,7 @@ test('home routes mark all new buildings and railway and stop at reachable doors
  assert.deepEqual(rail.goal,stationDoor)
  assert.ok(nearStation(rail.goal.x,rail.goal.z))
  assert.equal(guides.find(g=>g.key==='botta').label,'보따 마을')
- assert.equal(guides.find(g=>g.key==='garage').label,'차고')
+ assert.equal(guides.find(g=>g.key==='garage').label,'탈것 판매장')
  const tailor=guides.find(g=>g.key==='tailor'),yard=guides.find(g=>g.key==='nursery')
  assert.equal(tailor.label,'바늘꽃 옷집')
  assert.deepEqual(tailor.marker,tailorCenter)

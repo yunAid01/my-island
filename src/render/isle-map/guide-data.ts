@@ -54,7 +54,7 @@ const places={
  tailor:{label:'바늘꽃 옷집',ink:'#a33e6b'},
  botta:{label:'보따 마을',ink:'#a74838'},
  landmark:{label:'명소',ink:'#625195'},
- garage:{label:'차고',ink:'#186681'},
+ garage:{label:'탈것 판매장',ink:'#186681'},
  nursery:{label:'유치원',ink:'#236b54'},
  house:{label:'별장',ink:'#9c5933'},
  plot:{label:'텃밭',ink:'#236b54'},

@@ -1,8 +1,8 @@
 // The old planter reserve at (-7.6,12.8) has always been excluded from
 // village decor, free farming and seeded habitat. Keep both old reservations
 // unchanged: relocating the stall must never reclaim a player's legal plot.
-export const mileageShopSite={x:18,z:30.78,halfWidth:1.52,halfDepth:1.22} as const
-export const mileageShopDoor={x:mileageShopSite.x,z:32.98} as const
+export const mileageShopSite={x:14.15,z:30.35,halfWidth:1.52,halfDepth:1.22} as const
+export const mileageShopDoor={x:mileageShopSite.x,z:32.55} as const
 // Nothing is placed or dug against its walls.
 export const mileageShopApron=(x:number,z:number,margin=0)=>Math.abs(x-mileageShopSite.x)<mileageShopSite.halfWidth+.3+margin&&Math.abs(z-mileageShopSite.z)<mileageShopSite.halfDepth+.3+margin
 export function mileageShopBlocked(x:number,z:number){

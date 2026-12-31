@@ -14,7 +14,10 @@ import {greenLanes} from '../homestead/harbor-green.ts'
 // World metres. All civic sites keep their existing interaction/save identities.
 export const concertSite={x:26,z:37} as const
 export const nurserySite={x:-19,z:56.5} as const
-export const garageSite={x:25,z:58} as const
+// The vehicle shop, on the shopping street between 꾸익 건설 and the furniture shop.
+export const garageSite={x:-37.55,z:29.35} as const
+// Its first lot by the harbour stays level, for what players keep there.
+const firstGarage={x:25,z:58} as const
 // The grand terminal stands on the hill, over the railway tunnel, and the
 // exchange right behind the plaza, east of the lane to the falls.
 export const stationSite=hillTerminal
@@ -22,8 +25,8 @@ export const exchangeSite={x:16,z:-30.6} as const
 // Its first lot by the west road stays level, for what players keep there.
 const firstExchange={x:-68.4,z:31.4} as const
 export const petSite={x:-18.55,z:30.2} as const
-// On the corner of the southern spine and the nursery's lane, facing the market.
-export const hammerShopSite={x:-6,z:58.2} as const
+// The east end of the shopping street, beside 꾸익 상점.
+export const hammerShopSite={x:18.7,z:29.95} as const
 export const mineSite={x:13.6,z:-60.35,w:4.5,d:3.6} as const
 export const mineShopSite={x:28.2,z:-46.4} as const
 // End of each station's steps on the side facing the nearest crossing.
@@ -39,7 +42,7 @@ export const bottaSite={x:10.9,z:55} as const
 export const districtPlots=[
  {p:concertSite,w:6,d0:-4,d1:4.2},
  {p:nurserySite,w:9.6,d0:-8.4,d1:5.8},
- {p:garageSite,w:4.5,d0:-3.2,d1:6.3},
+ {p:firstGarage,w:4.5,d0:-3.2,d1:6.3},
  {p:firstExchange,w:10,d0:-4.6,d1:7.8},
  {p:marketSquare,w:10.2,d0:-4.8,d1:5},
  {p:tackleSite,w:5,d0:-4.7,d1:5.5},
@@ -74,7 +77,7 @@ export const districtLanes=[
  ...highlandLanes,...parkLanes,hillBusLane,slopeTopLane,...slopeFootLanes,...hillBays,
  // Past the campfire, round behind the plaza, and on to the garden lanes.
  [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]],
- [[hammerShopSite.x,62.5],[hammerShopSite.x,hammerShopSite.z+2.85]],
+ [[hammerShopSite.x,34.35],[hammerShopSite.x,hammerShopSite.z+2.85]],
  // To the order window of 꾸익 건설.
  officeLane
 ] as const

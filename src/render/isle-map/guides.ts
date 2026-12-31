@@ -36,9 +36,9 @@ export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false)
  return labels
 }
 const guideGroups=[
- {name:'생활 · 상점',ink:'#426d50',keys:['myHome','friends','cafe','mileageShop','market','florist','works','furniture','tailor','pets','exchange','mineshop','hammers','nursery','house','plot']},
+ {name:'생활 · 상점',ink:'#426d50',keys:['myHome','friends','cafe','mileageShop','market','florist','works','furniture','tailor','pets','exchange','mineshop','garage','hammers','nursery','house','plot']},
  {name:'놀이 · 명소',ink:'#996449',keys:['aquarium','garden','insectarium','studio','sauna','waterpark','hillPark','stage','barbecue','botta','fir','landmark','arena','forge','mine']},
- {name:'이동 · 해변',ink:'#326d85',keys:['station','frontPort','fishingStore','boatclub','hillPier','garage','angler','port','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather']},
+ {name:'이동 · 해변',ink:'#326d85',keys:['station','frontPort','fishingStore','boatclub','hillPier','angler','port','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather']},
  {name:'주민 · 방문',ink:'#786691',keys:[]}
 ]
 export function groupGuides(guides:Guide[]){
