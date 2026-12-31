@@ -12,7 +12,7 @@ const htmlButton=(act:string,label:string,cls='')=>'<button type="button" data-a
 // Only the buttons and words. What they do is decided by whoever opened it.
 export function buildPanel(run:(action:string,value?:number)=>void){
  const panel=document.createElement('dialog')
- panel.id='isleBuild';panel.setAttribute('aria-labelledby','buildTitle')
+ panel.id='isleBuild';panel.dataset.keys='방향키 옮기기|R 돌리기|Delete 치우기|Ctrl+Z 되돌리기|Esc 닫기';panel.setAttribute('aria-labelledby','buildTitle')
  panel.innerHTML='<style>'+css+'</style><div class="bStage"></div><div class="bTop"><div class="bTitle"><span id="buildTitle"></span><small></small></div>'+htmlButton('reset','초기화')+'<div class="bTools">'+
   htmlButton('undo','되돌리기')+htmlButton('redo','다시')+htmlButton('magnet','자석')+htmlButton('view','시점 ↻')+htmlButton('close','완료','main')+'</div></div><output aria-live="polite"></output>'+
   '<div class="bHand" hidden><strong></strong>'+htmlButton('left','↺')+'<input type="range" min="0" max="359" step="1" aria-label="방향">'+htmlButton('right','↻')+

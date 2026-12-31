@@ -9,11 +9,11 @@ import {clubGroupRun,normalClubClock,prepareGroupRun} from './group-run.ts'
 export type ClubScene='home'|'pond'|'sea'|'alley'|'street'
 export type ClubStop=Point&{yaw:number,scene:ClubScene,place:string,act:'stretch'|'observe'|'nap'|'run'}
 export const clubStops:Record<ClubId,readonly ClubStop[]>={
- beomjin:[{x:60.4,z:83.4,yaw:.3,scene:'home',place:'DKRC 본부 앞',act:'stretch'},{x:15.6,z:92.6,yaw:.1,scene:'sea',place:'리스항구 바닷가',act:'observe'},
-  {x:3.4,z:62.4,yaw:1.57,scene:'alley',place:'보따 마을 앞길',act:'run'},{x:16.6,z:7,yaw:1.9,scene:'pond',place:'광장 옆 연못가',act:'stretch'},{x:11.7,z:63.8,yaw:1.05,scene:'alley',place:'DKRC 친구들 산책 쉼터',act:'observe'}],
- taeyoung:[{x:49.6,z:83.4,yaw:0,scene:'home',place:'집 앞 잔디밭',act:'nap'},{x:-8.6,z:38.2,yaw:2.9,scene:'street',place:'큰길가 가게 앞',act:'observe'},
-  {x:13.6,z:63,yaw:3.14,scene:'alley',place:'보따 마을 먹방 골목',act:'observe'},{x:7,z:90.8,yaw:-.2,scene:'sea',place:'리스항구 바닷가',act:'nap'},{x:14.7,z:63.8,yaw:-1.05,scene:'alley',place:'DKRC 친구들 산책 쉼터',act:'observe'}],
- seoyeon:[{x:39,z:83.4,yaw:.2,scene:'home',place:'하트 창문 집 앞',act:'stretch'},{x:18.6,z:9.6,yaw:-1.9,scene:'pond',place:'광장 옆 연못가',act:'observe'},
+ beomjin:[{x:17.4,z:58.8,yaw:.3,scene:'home',place:'DKRC 본부 앞',act:'stretch'},{x:15.6,z:92.6,yaw:.1,scene:'sea',place:'리스항구 바닷가',act:'observe'},
+  {x:44.6,z:86.5,yaw:3.14,scene:'alley',place:'보따 마을 앞길',act:'run'},{x:16.6,z:7,yaw:1.9,scene:'pond',place:'광장 옆 연못가',act:'stretch'},{x:11.7,z:63.8,yaw:1.05,scene:'alley',place:'DKRC 친구들 산책 쉼터',act:'observe'}],
+ taeyoung:[{x:11.3,z:58.8,yaw:0,scene:'home',place:'집 앞 잔디밭',act:'nap'},{x:-8.6,z:38.2,yaw:2.9,scene:'street',place:'큰길가 가게 앞',act:'observe'},
+  {x:60.2,z:86.5,yaw:3.14,scene:'alley',place:'보따 마을 먹방 골목',act:'observe'},{x:7,z:90.8,yaw:-.2,scene:'sea',place:'리스항구 바닷가',act:'nap'},{x:14.7,z:63.8,yaw:-1.05,scene:'alley',place:'DKRC 친구들 산책 쉼터',act:'observe'}],
+ seoyeon:[{x:5.2,z:58.8,yaw:.2,scene:'home',place:'하트 창문 집 앞',act:'stretch'},{x:18.6,z:9.6,yaw:-1.9,scene:'pond',place:'광장 옆 연못가',act:'observe'},
   {x:-1.8,z:38.4,yaw:2.9,scene:'street',place:'큰길가 가게 앞',act:'observe'},{x:20.4,z:91.1,yaw:.1,scene:'sea',place:'리스항구 바닷가',act:'stretch'},{x:13.2,z:66.4,yaw:Math.PI,scene:'alley',place:'DKRC 친구들 산책 쉼터',act:'observe'}]
 }
 export const clubPace:Record<ClubId,number>={beomjin:2.9,taeyoung:1.35,seoyeon:2.4},clubStay=170

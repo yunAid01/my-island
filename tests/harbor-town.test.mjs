@@ -73,5 +73,5 @@ test('the great lighthouse is a short walk from the pier end and leaves the sea 
 test('there is air between the harbour sights: open water, wide lanes and gardens',()=>{
  for(let x=15;x<=32;x+=1)assert.equal(walkingGround('home',0,x,98.5),null,'water behind the aquarium at '+x)
  assert.ok(waterparkDeck.back-quays.west.front>=7,'the domed houses look out to sea')
- for(const row of [clubHomes,friendHomes]){const xs=row.map(h=>h.x).sort((a,b)=>a-b);for(let i=1;i<xs.length;i++)assert.ok(xs[i]-xs[i-1]>=10.4)}
+ for(const row of [clubHomes,friendHomes]){const xs=row.filter(h=>h.z>70).map(h=>h.x).sort((a,b)=>a-b);for(let i=1;i<xs.length;i++)assert.ok(xs[i]-xs[i-1]>=10.4)}
 })

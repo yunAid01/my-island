@@ -23,7 +23,13 @@ function talkBox(){
   turn.textContent=index+1+' / '+scene!.lines.length
   back.disabled=!index
   on.textContent=index+1<scene!.lines.length?'다음':scene!.last??'끝'
+  if(dialog.contains(document.activeElement))lead()
   started=performance.now();length=speakLine(text,words)
+ }
+ // The arrows walk along the answers; the likeliest one is held from the start.
+ function lead(){
+  const at=document.activeElement
+  if(at===dialog||at instanceof HTMLButtonElement&&(at.disabled||at.hidden))(on.hidden?row.querySelector<HTMLButtonElement>('.more')??away:on).focus()
  }
  // The browser reports a closed dialog a little late, by which time the next
  // talk may already be open, so letting go happens here and only once.
@@ -40,9 +46,7 @@ function talkBox(){
  dialog.addEventListener('close',()=>{if(!dialog.open)release()})
  dialog.addEventListener('keydown',e=>{
   e.stopPropagation()
-  if(e.code==='ArrowLeft'){e.preventDefault();previous()}
-  else if(e.code==='ArrowRight'){e.preventDefault();next()}
-  else if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&e.target===dialog){e.preventDefault();next()}
+  if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&e.target===dialog){e.preventDefault();next()}
  })
  return {
   close,busy:()=>dialog.open,open:(me:object)=>dialog.open&&owner===me,
