@@ -1,4 +1,5 @@
 import {fittingRoom} from '../pet-mirror/fitting-room.ts'
+import {dragScroll} from '../hud/drag-scroll.ts'
 import type {petTeams} from './pet-teams.ts'
 import {petLooks,petNames,shopLook,type DressId,type PetId,type PetLook} from '../../world/pets/pet-looks.ts'
 import {shopSet} from './pet-model.ts'
@@ -94,6 +95,7 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
   }
   options.append(motion)
   mirror.open(stage)
+  dragScroll(host,'.petStage,select')
   stage.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>mirror.rotate(i?Math.PI/4:-Math.PI/4))
   function update(){
    const look=team.current(role,id),set=shopLook(look)
