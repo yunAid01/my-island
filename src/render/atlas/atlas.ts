@@ -149,11 +149,15 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   trip.resume(saved,active())
  }
  function join(i:number,variant:number){
-  if(visible()||trip.busy()||trip.where()!=='home'||i<=0)return
-  if(variant!==0)return
-  seed=0
-  select(i)
-  depart(true)
+  if(variant===0)go(i,true)
+ }
+ // Straight from the walk. The view stays on 꾸익섬 until the ticket is bought.
+ function go(i:number,alone:boolean){
+  if(visible()||trip.busy()||trip.where()!=='home'||i<=0||lost)return
+  fares.offer('home',ids[i]!,()=>{
+   if(!alone&&invite){invite(i,0);return}
+   seed=0;select(i);board(alone)
+  })
  }
  function pairDock(i:number,variant:number,ready:()=>void){
   if(chart.opened())el('fold').click()
@@ -175,7 +179,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   const withPartner=passengers.some(p=>p.role===(me^1))
   trip.fly(ids[index]!,seed,withPartner?-1:active(),passengers)
  }
- return {forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>raised?.verge.clear(plots),ready,resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>raised?.visit(t,p)??'',updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');raised?.update(t)},render(t:number){
+ return {go,forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>raised?.verge.clear(plots),ready,resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>raised?.visit(t,p)??'',updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');raised?.update(t)},render(t:number){
   raised?.update(t);raised?.visit(t)
   const a=innerWidth/innerHeight,extent=35+4*Math.abs(Math.sin(2*yaw))
   const h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(30,extent/a):expeditionOverviewExtent(a))*scale*spanFor(ids[index]!)

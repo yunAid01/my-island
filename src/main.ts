@@ -86,6 +86,7 @@ import { postStore } from './render/mail/post-store.ts'
 import { retreats } from './render/travel/retreat-late.ts'
 import { retreatStore } from './render/travel/retreat-store.ts'
 import { isleMap } from './render/isle-map.ts'
+import {homeButton} from './render/atlas/home-button.ts'
 import { harborGuide } from './render/talk/harbor-guide.ts'
 import { movePetTeams } from './render/pets/pet-trails.ts';import { toWorld } from './world/homestead/isle-frame.ts';import { petFreedom } from './render/pet-home/freedom.ts'
 import { tubePets } from './render/waterpark/tube-pets.ts'
@@ -359,9 +360,9 @@ const mailbox=mailWalk({post,active:mailRole,full:!!live,walk,position:()=>playe
 el('openPost').onclick=mailbox.show
 const away=retreats(retreatStore(profile,()=>active,studio),()=>active,()=>tools[active]!,{scene,hold,wearing:()=>tailor.wearing(active),avatar:()=>hairs.look(active),tend:studio.tendVilla,player:()=>players[active].root,reset:()=>{reset();convoy.stop();rides.dismount()},notice})
 const calendar=lifeCalendar({home:studio.state,now:islandNow,canWish:()=>tour.trip.where()==='home'&&!room.inside()&&!tour.trip.busy()&&!city.open()&&!fair.open(),locked:()=>!!profile?.locked(),save:studio.save,notice})
-const localMap=isleMap({hidden:r=>games.hiding(r),calendar:calendar.open,players,walk,viewFir:()=>setFir(true),active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
+const localMap=isleMap({depart:tour.go,hidden:r=>games.hiding(r),calendar:calendar.open,players,walk,viewFir:()=>setFir(true),active:()=>active,region:tour.trip.where,seed:tour.trip.seed,peer:live?.partner,role:live?role:undefined,others:live?.others,reset})
 const guide=harborGuide(scene,{walk,busy:walks.busy,path:walks.path,reset,notice,travel:()=>el('openAtlas').click()})
-el('openIsleMap').onclick=()=>localMap.show()
+el('openIsleMap').onclick=()=>localMap.show();homeButton({press:()=>el('openAtlas').click(),stop:()=>{if(walks.busy())walks.cancel()},notice,held:()=>angler.busy()?'낚싯대를 거둔 다음 눌러 줘.':studio.working()?'하던 일을 마친 다음 눌러 줘.':''})
 el('portGuide').onclick=()=>guide.find()
 el('quests').onclick=async()=>{
  reset();await studio.quest.show()

@@ -16,7 +16,7 @@
 | 온라인·오프라인 카드 | `src/world/cards/`, `src/render/cards/` | rules/deck/rooms, art/table/rooms; 공용 미니게임 fair-table 유지 |
 | 장기·체스 | `src/world/strategy/`, `src/render/strategy/` | 규칙·상대·두 기기 약속 / 판·말·움직임·로비; [설명](design/strategy-boards.md) |
 | 주민·보따·집 | `src/world/residents/`, `src/render/residents/` | roster/life/dialogue/home/botta, visual/life/dialogue/home/botta |
-| 지도 | `src/render/isle-map/` | background/guides/live-map/menu + 공유 타입·스타일 |
+| 지도 | `src/render/isle-map/` | background/guides/live-map/menu/trips(여행 섬 고르기) + 공유 타입·스타일; 본섬 복귀 버튼은 `src/render/atlas/home-button.ts`, 검사는 `tools/way-home-check.mjs` |
 | 언덕 위 길 (모두 붉은 벽돌) | `src/world/homestead/{hill-bus-lane,hill-park,highland}.ts`의 길 좌표, `harbour-walks.ts`(harbourWays: 만나는 길은 가장자리에서 끊어 겹치지 않게) | `src/render/hill-harbour/walks.ts`, `src/render/highland/park/paving.ts`(brickLane) | tests/cruise.test.mjs, tools/long-shore-preview.mjs hillAir |
 | 언덕 공원 | `src/world/homestead/park-plan.ts`(배치·충돌), `park-seats.ts`, `hill-park.ts`(바다 계단·부두), `src/render/highland/park/`, 광장 모닥불 `src/render/island-wide/campfire*.ts`, `src/world/homestead/rest-seats.ts` | 충돌·배치(첫 번들), 앉는 자리·그네 / 조형·분수·달리기 길·앉기(new-town과 함께 나중에 로드). 러닝트랙(`src/world/residents/club/group-run-route.ts`) 안쪽 잔디 밖으로 나가지 않고, 공원 나무는 `highlandTrees`에 넣지 않는다(달리기 깃발이 접힘) |
 | 꾸버랜드 | `src/render/theme-park/` | scene/boarding/ferry/party/visitors; 기존 controller는 단계적 분리 |

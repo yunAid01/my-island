@@ -24,7 +24,7 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
  }
  function cancel(){if(done){clear();notice('여기서 멈췄어.')}}
  stop.onclick=cancel
- function begin(goals:({x:number,z:number}|null)[],arrive:()=>void){
+ function begin(goals:({x:number,z:number}|null)[],arrive:()=>void,stuck?:()=>void){
   if(done)return
   const id=region(),variant=seed(),homes=sharedBlocked?[]:addresses(id,variant),home=id==='home'
   const sites=home||sharedBlocked?null:retreatSites(id,variant),landmark=home||sharedBlocked?null:skylineSite(id,variant)
@@ -54,14 +54,15 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
    return []
   })
   if(goals.some((g,i)=>g&&!paths[i]!.length)){
-   clear();notice('길이 막혔어. 조금 옮겨서 다시 시도해 줘.');return
+   clear();if(stuck)stuck();else notice('길이 막혔어. 조금 옮겨서 다시 시도해 줘.');return
   }
   reset();done=arrive
   hud.classList.add('walking')
  }
  const walk:Walk=(x,z,arrive)=>begin(actors.map((_,i)=>i===active()?{x,z}:null),arrive)
  function dock(arrive:()=>void,alone:boolean){
-  begin([...landing(region(),seed(),guestRow)].reverse().map((p,i)=>alone&&i!==active()?null:p),arrive)
+  // Nobody is stranded on a travel island: without a path the ride home leaves at once.
+  begin([...landing(region(),seed(),guestRow)].reverse().map((p,i)=>alone&&i!==active()?null:p),arrive,region()==='home'?undefined:arrive)
  }
  function stage(arrive:()=>void){
   if(region()!=='home')return
