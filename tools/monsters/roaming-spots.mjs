@@ -1,7 +1,9 @@
 // Finds the places where wild monsters may stand on each travel island, and the server's
 // list of what they are. Run again after moving trees, houses or coasts of an island.
 // node tools/monsters/roaming-spots.mjs [--dry]
+import {execFile} from 'node:child_process'
 import {writeFileSync} from 'node:fs'
+import {promisify} from 'node:util'
 import {ids} from '../../src/world/land/terrain.ts'
 import {harbor} from '../../src/world/harbor/harbor.ts'
 import {settle} from '../../src/world/talk/community.ts'
@@ -36,8 +38,9 @@ export function survey(id){
  return {cells:queue.map(([i,j])=>[i*cell,j*cell]),room}
 }
 const shuffled=(list,salt)=>{let s=salt;const next=()=>(s=Math.imul(s,48271)>>>0)/2**32,out=[...list];for(let i=out.length-1;i>0;i--){const j=Math.floor(next()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
-function choose(id){
- const {cells,room}=survey(id),pool=shuffled(cells,ids.indexOf(id)*7919+17),slots=Array.from({length:slotCount},(_,slot)=>({slot,...wildMonster(id,slot)})),rows=slots.map(()=>[]),taken=[]
+async function choose(id){
+ const {overhead}=await import('./overhead.mjs')
+ const {cells,room}=survey(id),under=overhead(id),pool=shuffled(cells,ids.indexOf(id)*7919+17),slots=Array.from({length:slotCount},(_,slot)=>({slot,...wildMonster(id,slot)})),rows=slots.map(()=>[]),taken=[]
  // Large ones choose first; then everybody takes one place in turn, as far from their own others as the island allows.
  const order=[...slots].sort((a,b)=>b.radius-a.radius)
  const near=pool.filter(([x,z])=>Math.hypot(x,z)<middle),wide=pool.filter(([x,z])=>Math.hypot(x,z)>=middle)
@@ -46,7 +49,7 @@ function choose(id){
   for(const [own,others] of [[34,5.4],[22,4.8],[12,4.2],[8,3.6]]){
    for(const [x,z] of round%4===3&&wide.length?wide:near){
     if(taken.some(p=>Math.hypot(p.x-x,p.z-z)<others+(p.r+m.radius)*.75)||mine.some(p=>Math.hypot(p.x-x,p.z-z)<own))continue
-    const patrol=room(x,z,m.radius);if(patrol<0)continue
+    const patrol=room(x,z,m.radius);if(patrol<0||under(x,z,m.radius+.5))continue
     found={x,z,r:m.radius,patrol};break
    }
    if(found)break
@@ -56,11 +59,15 @@ function choose(id){
  }
  return rows
 }
-if(process.argv[1].endsWith('roaming-spots.mjs')){
- const text=[],list=[]
- for(const id of ids.slice(1)){
-  const began=Date.now(),rows=choose(id),all=rows.flat()
-  console.log(id,all.length,'places, fewest',Math.min(...rows.map(r=>r.length)),'standing still',all.filter(p=>!p.patrol).length,'widest',Math.round(Math.max(...all.map(p=>Math.hypot(p.x,p.z)))),Date.now()-began+' ms')
+const only=process.argv.find(a=>a.startsWith('--one='))?.slice(6)
+if(only)console.log(JSON.stringify(await choose(only)))
+else if(process.argv[1].endsWith('roaming-spots.mjs')){
+ const text=[],list=[],islands=ids.slice(1),found={},next=[...islands]
+ // Four islands at a time: each needs its whole scenery built and looked at from above.
+ await Promise.all(Array.from({length:4},async()=>{for(let id;id=next.shift();)found[id]=JSON.parse((await promisify(execFile)(process.execPath,[...process.execArgv,process.argv[1],'--one='+id],{maxBuffer:1e7})).stdout)}))
+ for(const id of islands){
+  const rows=found[id],all=rows.flat()
+  console.log(id,all.length,'places, fewest',Math.min(...rows.map(r=>r.length)),'standing still',all.filter(p=>!p.patrol).length,'widest',Math.round(Math.max(...all.map(p=>Math.hypot(p.x,p.z)))))
   text.push(` ${id}:[${rows.map(r=>'['+r.map(p=>[Math.round(p.x*10),Math.round(p.z*10),Math.round(p.patrol*100)].join()).join()+']').join()}]`)
   for(let slot=0;slot<slotCount;slot++){const {hp,worth,reach}=wildMonster(id,slot);list.push({region:id,slot,hp,worth,reach:+reach.toFixed(4)})}
  }
