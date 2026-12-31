@@ -51,8 +51,9 @@ export const tripChat=(chat:Pick<ReturnType<typeof islandChat>,'log'|'say'|'seen
   // Escape leaves the field first, not the trip.
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();input.blur()}
  }
- dialog.addEventListener('keydown',e=>{
-  if(!chatShortcut(e)||e.target===input||e.code.endsWith('Enter')&&e.target instanceof HTMLButtonElement)return
+ // On the whole page: once the field is left, no part of the window has the focus.
+ window.addEventListener('keydown',e=>{
+  if(!dialog.open||!chatShortcut(e)||e.target===input||e.code.endsWith('Enter')&&e.target instanceof HTMLButtonElement)return
   e.preventDefault();input.focus({preventScroll:true})
  })
  // A phone's keyboard covers the middle of the page, so the window moves above it.
@@ -67,10 +68,13 @@ export const tripChat=(chat:Pick<ReturnType<typeof islandChat>,'log'|'say'|'seen
   const draft=input.value
   input.value='';hint.textContent='';fit()
   if(!draft.trim())return
-  // The group sets off in the middle of a line: finish it in the island chat.
-  chat.open()
-  const field=document.querySelector<HTMLInputElement>('#chatPanel[open] input')
-  if(field&&!field.value)field.value=draft
-  else if(!field)input.value=draft
+  // The group sets off in the middle of a line: finish it in the island chat,
+  // which can open once the walk to the pier has put the map away.
+  setTimeout(()=>{
+   chat.open()
+   const field=document.querySelector<HTMLInputElement>('#chatPanel[open] input')
+   if(field&&!field.value)field.value=draft
+   else if(!field)input.value=draft
+  })
  }}
 }
