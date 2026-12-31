@@ -55,3 +55,6 @@ test('a driver is back within a few seconds when somebody comes, and at the whee
   run(4,false,far);assert.ok(!him.pose.drive&&!him.busy(t))
  }
 })
+test('a driver who has gone home is not to be found where he was last seen',()=>{
+ const him=busCrew()[1],bay=bayPlace(1);him.tick(bay,false,undefined,5,5);assert.ok(him.here(5.5));assert.ok(!him.here(7))
+})

@@ -26,6 +26,8 @@ export function busCrew(){
   const home=():Step[]=>[...trail.slice().reverse().map(q=>({...q,home:true as const})),post()]
   return {
    pose:p,
+   /** Whether he is about at all, not merely where he was last seen. */
+   here:(t:number)=>t-last<1,
    /** Still on his way to the wheel, or down from it. */
    busy:(t:number)=>!!way&&t-last<1,
    atPost:()=>!seated&&!way&&!path.length&&now.act==='stand'&&now.at===postOf(line).at,

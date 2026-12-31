@@ -75,7 +75,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
     if(b.open()&&b.trip){const p=b.place();if(Math.hypot(x-p.x,z-p.z)<5)return {label:lines[i]!.num+'번 타기 · '+stopName(b.goalName()),run:()=>{if(!b.open())return;before();b.leave();board(i)}}}
    }
    // The nearest driver, wherever on his break he is.
-   const reach=(i:number)=>{const him=crew[i]!.pose,door=bayDoor(i),post=bayDriver(i);return Math.min(Math.hypot(x-him.x,z-him.z)-talkReach+.6,Math.hypot(x-post.x,z-post.z)-talkReach+.7,Math.hypot(x-door.x,z-door.z)-1.3)}
+   const reach=(i:number)=>{const him=crew[i]!.pose,door=bayDoor(i),post=bayDriver(i);return Math.min(crew[i]!.here(now)?Math.hypot(x-him.x,z-him.z)-talkReach+.6:99,Math.hypot(x-post.x,z-post.z)-talkReach+.7,Math.hypot(x-door.x,z-door.z)-1.3)}
    for(const i of lines.map((_,i)=>i).filter(i=>reach(i)<=0).sort((a,b)=>reach(a)-reach(b))){
     const {num,base}=lines[i]!
     if(!buses[i]!.home())return {label:num+'번은 운행 중',run:()=>say('조금만 기다려 줘, 금방 돌아올게!')}
