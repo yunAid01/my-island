@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {wrapHeading} from '../../world/land/stride.ts'
-import type {Deck} from '../../world/talk/pair.ts'
+import type {Deck} from '../../world/cruise/deck-pose.ts'
 import {hiddenOnDeck,aboardAt,clearOn,crossing,dock,inside,route,step,waitEnds,type Foot,type Rung} from '../../world/cruise/stroll.ts'
 import {waitingSeat} from '../../world/cruise/ports.ts'
 import {pier} from '../../world/cruise/pier.ts'
