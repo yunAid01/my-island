@@ -104,6 +104,7 @@ import { isFourWorld } from './world/accounts/four-worlds.js'
 import { onFarm } from './world/farming/fields.ts'
 import { startIslandSession } from './app/session/admission.ts'
 import { islandChat } from './render/talk/chat.ts'
+import { tripChat } from './render/talk/trip-chat.ts'
 import { together } from './render/people/together.ts'
 import { playMenu } from './render/hud/play-menu.ts'
 import { hammerControls } from './render/pets/toy-hammer.ts'
@@ -246,7 +247,7 @@ let action:InteractionAction|undefined
 el('use').onclick=()=>{if(gearShop.inside())gearShop.use();else if(room.inside())room.use();else action?.run()}
 function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),reset,notice}),abroad=farIslands(reset,notice,{role:()=>live?role:active,tool:()=>tools[active]!,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),pets:()=>tripPets()},{home:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),now:islandNow,seat:()=>active,closet:{read:i=>tailor.read(i),apply:(i,n)=>tailor.apply(i,n)},hair:{look:()=>hairs.look(active),cut:next=>hairs.cut(active,next)},pets:{friends:()=>companions.friends(active),wear:(id,n)=>companions.wear(active,id,n)}})
-const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest,fares)
+const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest?role>>1:0,fares)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const garden=profile&&token?sharedGarden(profile,token,isFourWorld(worldId),notice):null;const resources=resourcePreview?sharedResources(profile,token):null
 const studio=workshop({forest:tour.forest,profile,garden,resources,home,woods,wire:live,localTransport:localDraft,
@@ -271,7 +272,7 @@ const rides=garage({leave:()=>gearShop.exit(),state:studio.state,save:studio.sav
  }})
 const convoy=carpool({actors:visitors?.ordered??players,role:()=>live?role:active,get:live?.get,
  vehicle:i=>rides.current(i%2),reset,notice,blocked:scenery})
-const walks=autoWalk(players.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest,scenery)
+const walks=autoWalk(players.map(p=>p.root),()=>active,reset,notice,tour.trip.where,tour.trip.seed,homeBlocked,!!live,guest?role>>1:0,scenery)
 const jobs=errands(scene,studio,notice,()=>active,reset,profile,tour.trip.where,account?.hunt??(huntPreview?sharedHunt(profile,token,notice):undefined))
 onHarvest(jobs.harvest)
 const pathLamp=streetLamp(home)
@@ -403,8 +404,8 @@ const games=islandGames({actors:visitors?.ordered??players,companions,extraFollo
  riding:i=>!!rides.current(i)||i===active&&(convoy.riding()||riding()||tubes.afloat(active))})
 petDashHolding=games.carrying
 const pair=live?together(live.partner,
- ()=>!fair.open()&&!city.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together)'),
- tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0,fares.party):null
+ ()=>!fair.open()&&!city.open()&&tour.trip.where()==='home'&&!tour.trip.busy()&&!room.inside()&&!walks.busy()&&!angler.busy()&&!studio.open()&&!studio.working()&&!fun.open()&&!document.querySelector('dialog[open]:not(#chart,#together,#chatPanel)'),
+ tour.pairDock,walks.busy,walks.cancel,tour.pairSail,reset,role,live.others,0,fares.party,tripChat(chat)):null
 const canFollowPeer=(peer:Pose)=>peer.game?.kind!=='hide'&&!city.open()&&!fair.open()&&!walks.busy()&&!tour.trip.busy()&&!tour.visible()&&!room.inside()&&!angler.busy()&&!studio.working()&&canFollowDestination(peer,tour.trip.where()==='home')
 const roster=live?crew(live,role,hostToken,reset,peer=>{
  if(!canFollowPeer(peer))return
