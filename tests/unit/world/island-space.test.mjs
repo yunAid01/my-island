@@ -16,7 +16,8 @@ test('a longer middle island, and four homes with twice their old room',()=>{
   const i=capeGap(x,z)>-3?1+(x>0?1:0)+(z<0?2:0):0
   area[i]+=4
  }
- assert.ok(Math.abs(area[0]/before[0]-1.9)<.03,area.join(','))
+ // The two bridges and the rock of the lighthouse add another twentieth.
+ assert.ok(Math.abs(area[0]/before[0]-1.945)<.03,area.join(','))
  for(let i=1;i<5;i++)assert.ok(Math.abs(area[i]/before[i]-2.67)<.15,area.join(','))
 })
 
