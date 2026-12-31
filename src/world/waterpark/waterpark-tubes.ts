@@ -1,9 +1,9 @@
 import {waterparkDeck as deck,waterparkReserved} from './waterpark.ts'
 import {lazyRiver,riverLane} from './waterpark-west.ts'
-// Twenty places round the lazy river, five for the pets of each friend. All of
-// them follow the shared clock, so every screen shows a pet in the same ring.
-export const tubeSlots=20,idleTubes=[0,4,8,12,16] as const
-export const tubeSlot=(role:number,index:number)=>((role%4+4)%4)*5+Math.max(0,Math.min(4,index))
+// Places round the lazy river, four for the pets of each of five friends and one
+// for 시루, who lives with a single friend in a world. All of them follow the shared clock, so every screen shows a pet in the same ring.
+export const tubeSlots=21,idleTubes=[0,4,8,12,16] as const
+export const tubeSlot=(role:number,index:number)=>index>3?tubeSlots-1:Math.max(0,Math.min(4,role))*4+Math.max(0,index)
 export function tubeAt(slot:number,seconds:number){
  const u=seconds*.021+slot/tubeSlots,p=riverLane(u),q=riverLane(u+.004)
  return {

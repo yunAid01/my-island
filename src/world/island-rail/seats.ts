@@ -25,10 +25,11 @@ export function riderAt(seat:number,seconds:number){
  return inCar(car,q)
 }
 // Two pets sit on the bench, one at either elbow. The next two stand by the open
-// door in the middle of the coach and look out, a pair for every friend.
+// door in the middle of the coach and look out, a pair for every friend. They
+// ride in their friend's coach, which for the fifth is the tail one.
 export function petAt(role:number,index:number,seconds:number){
- const car=carAt(trainAt(seconds).distance+coachOffsets[1]),q=coachSeats[role%4]!,side=index%2?1:-1
+ const car=carAt(trainAt(seconds).distance+coachOffsets[role>3?2:1]),q=coachSeats[role%4]!,side=index%2?1:-1
  if(index<2)return inCar(car,{...q,x:side*.6})
  const door=role%2?1:-1
- return inCar(car,{x:door*(index%2?.76:.27),y:coachFloor+.02,z:role>1?.25:-.25,yaw:door*Math.PI/2})
+ return inCar(car,{x:door*(index%2?.76:.27),y:coachFloor+.02,z:role%4>1?.25:-.25,yaw:door*Math.PI/2})
 }

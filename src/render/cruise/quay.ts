@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {frontPort,hillPort} from '../../world/shops/port-names.ts'
-import {quay,quayBenchWide,quayBenches,quayBenchZ} from '../../world/cruise/quay.ts'
+import {quay,quayBenchWide,quayBenchX,quayBenchZ} from '../../world/cruise/quay.ts'
 import {everyText} from '../../world/cruise/timetable.ts'
 import {lamps,lathe,warm} from '../grand-station/kit.ts'
 import {blue,brass,railing,stone} from '../harbor-town/masonry.ts'
@@ -26,7 +26,7 @@ export function waitingQuay(root:T.Object3D){
  g.name='cruise-quay';root.add(g)
  k.within(0,y,0,{},()=>{
   pierStage(k,{left,right,back,front},1)
-  bench(k,(quayBenches[0]+quayBenches[1])/2,quayBenchZ-.2,quayBenchWide)
+  bench(k,quayBenchX,quayBenchZ-.2,quayBenchWide)
   railing(k,left+.18,back+.8,left+.18,front-.2);pierPost(k,right-.24,front-.2)
   // Two iron posts on white stone carry the boards and the ship's wheel.
   for(const x of posts){

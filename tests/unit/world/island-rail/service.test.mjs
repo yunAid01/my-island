@@ -54,7 +54,7 @@ test('four friends have four seats, the same on every screen',()=>{
 })
 test('every friend can bring four pets, and nobody sits on anybody',()=>{
  for(const t of [3,58,111]){
-  const people=[0,1,2,3].map(role=>riderAt(role,t)),pets=[0,1,2,3].flatMap(role=>[0,1,2,3].map(i=>({role,i,...petAt(role,i,t)})))
+  const people=[0,1,2,3,4].map(role=>riderAt(role,t)),pets=[0,1,2,3,4].flatMap(role=>[0,1,2,3].map(i=>({role,i,...petAt(role,i,t)})))
   pets.forEach((a,n)=>{
    for(const p of people)assert.ok(Math.hypot(a.x-p.x,a.z-p.z)>.55,'on a lap '+a.role+a.i)
    pets.slice(n+1).forEach(b=>assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>.5,'pets overlap '+a.role+a.i+' '+b.role+b.i))

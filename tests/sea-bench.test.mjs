@@ -12,7 +12,7 @@ const ground=(x,z)=>walkingGround('home',0,x,z)
 test('the big bench seats four at the end of the harbour road, facing open water',()=>{
  const [x,z]=longLanes[1].at(-1)
  assert.ok(Math.hypot(x-seaTerrace.x,z-seaTerrace.z)<1.5)
- assert.equal(seaBenchSeats.length,4)
+ assert.equal(seaBenchSeats.length,5)
  for(const [i,s] of seaBenchSeats.entries()){
   assert.equal(restSeatAt(s.x,s.z),s)
   const a=Math.sin(s.yaw),b=Math.cos(s.yaw)

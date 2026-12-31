@@ -43,8 +43,9 @@ export function callAt(port:Port,seconds:number){
  return ships.map(({i,now})=>({ship:i,wait:now.next===port?now.left+(now.port===undefined?0:legTimes[now.next==='front'?0:1]):Infinity,left:0})).sort((a,b)=>a.wait-b.wait)[0]!
 }
 // The stern terrace on the sun deck: a bench for every friend, looking to port,
-// which is the side the island is on all the way round.
-export const benches=[-13.4,-12,-9.6,-8.2].map(z=>({x:1.25,y:ship.deck+.62,z,yaw:Math.PI/2})) as readonly {x:number,y:number,z:number,yaw:number}[]
+// which is the side the island is on all the way round. The second bench seats
+// three, the fifth friend in its middle.
+export const benches=[-13.4,-12,-9.85,-7.95,-8.9].map(z=>({x:1.25,y:ship.deck+.62,z,yaw:Math.PI/2})) as readonly {x:number,y:number,z:number,yaw:number}[]
 export type Place={x:number,y:number,z:number,yaw:number}
 /** How she nods and rolls; `push` is her speed in tens of metres a second. */
 export const tilt=(i:number,seconds:number,push=0)=>({nod:.007*Math.sin(seconds*.62+i)-.006*push,roll:.014*Math.sin(seconds*.85+i*2)})
@@ -61,9 +62,9 @@ export function onBoard(i:number,seconds:number,p:{x:number,y:number,z:number}){
  return {x:x*c-z*k,y:p.y-ship.sea-swell(i,seconds),z:x*k+z*c}
 }
 export const swell=(i:number,seconds:number)=>.11*Math.sin(seconds*.7+i*2)
-export const riderSeat=(role:number)=>benches[role&3]!
+export const riderSeat=(role:number)=>benches[role]??benches[4]!
 /** Pets sit on the planks in front of their friend's bench. */
-export const petSeat=(role:number,index:number):Place=>{const b=benches[role&3]!;return {x:b.x+(index>1?1.62:1),y:ship.deck+.02,z:b.z+(index===4?0:index%2?.36:-.36),yaw:Math.PI/2}}
+export const petSeat=(role:number,index:number):Place=>{const b=riderSeat(role);return {x:b.x+(index>1?1.62:1),y:ship.deck+.02,z:b.z+(index===4?0:index%2?.36:-.36),yaw:Math.PI/2}}
 /** Which ship someone on the sea is aboard, judged by where they are. */
 export function shipNear(x:number,z:number,seconds:number,reach=26){
  const near=[0,1].map(i=>{const s=shipAt(i,seconds);return {i,d:Math.hypot(s.x-x,s.z-z)}}).sort((a,b)=>a.d-b.d)[0]!

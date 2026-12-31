@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readPose,publicPose} from '../../../src/world/talk/pair.ts'
 import {inRiver} from '../../../src/world/waterpark/waterpark-west.ts'
 import {hop,hopSeconds,nearTubes,tubeAt,tubeSlot,tubeSlots} from '../../../src/world/waterpark/waterpark-tubes.ts'
-test('twenty rings float in the river all lap long and never touch',()=>{
+test('all rings float in the river all lap long and never touch',()=>{
  for(let t=0;t<1/.021;t+=.5){
   const all=Array.from({length:tubeSlots},(_,i)=>tubeAt(i,t))
   all.forEach((p,i)=>{
@@ -12,8 +12,8 @@ test('twenty rings float in the river all lap long and never touch',()=>{
   })
  }
 })
-test('every pet of the four friends has a ring of its own',()=>{
- const slots=[0,1,2,3].flatMap(role=>[0,1,2,3,4].map(n=>tubeSlot(role,n)))
+test('every pet of five friends has a ring of its own, 시루 too',()=>{
+ const slots=[...[0,1,2,3,4].flatMap(role=>[0,1,2,3].map(n=>tubeSlot(role,n))),tubeSlot(3,4)]
  assert.equal(new Set(slots).size,tubeSlots)
 })
 test('a hop starts and lands exactly and arcs over the edge',()=>{

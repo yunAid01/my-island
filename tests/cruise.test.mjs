@@ -39,15 +39,15 @@ test('the ships never jump, never meet and keep to the open sea in reach',()=>{
  assert.deepEqual([shipAt(0,-1).x,shipAt(0,-1).z],[hillBerth.x,hillBerth.z]);assert.ok(frontBerth.z>140)
 })
 test('friends know from the usual pose who waits where and who is aboard',()=>{
- for(const role of [0,1,2,3]){
+ for(const role of [0,1,2,3,4]){
   for(const port of ['hill','front'])assert.equal(waitingAt(waitingSeat(port,role)),port)
   for(const i of [0,1])for(let t=0;t<turnTime*2;t+=9){const p=aboard(i,t,riderSeat(role));assert.equal(waitingAt(p),undefined);assert.equal(passengerOf(p,t),i);assert.equal(shipNear(p.x,p.z,t),i)}
  }
- const seats=['hill','front'].flatMap(port=>[0,1,2,3].map(r=>waitingSeat(port,r)))
+ const seats=['hill','front'].flatMap(port=>[0,1,2,3,4].map(r=>waitingSeat(port,r)))
  seats.forEach((a,i)=>seats.slice(i+1).forEach(b=>assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>.55)))
 })
 test('getting off always ends on solid ground',()=>{
- for(const port of ['hill','front'])for(const role of [0,1,2,3]){const p=ashore(port,role);assert.notEqual(walkingGround('home',0,p.x,p.z),null,port+role)}
+ for(const port of ['hill','front'])for(const role of [0,1,2,3,4]){const p=ashore(port,role);assert.notEqual(walkingGround('home',0,p.x,p.z),null,port+role)}
  assert.ok(onFrontPier(ashore('front',0).x,ashore('front',0).z))
 })
 test('the trip to 꾸버랜드 sails out and comes home to rest at the berth',()=>{

@@ -5,9 +5,9 @@ import type {ParkSeat} from './park-seats.ts'
 // ends in a small round terrace. It follows the terrace's edge and looks out
 // over the open sea. Angles are measured from straight south. World metres.
 export const seaTerrace={x:77.4,z:156.4,r:4.85,y:.05} as const
-export const seaBench={r:5.3,half:.68,top:.5} as const
-// Four friends, each with a pet on the cushion to one side.
-const bay=2*seaBench.half/4,places=[0,1,2,3].map(i=>(i-1.5)*bay)
+export const seaBench={r:5.3,half:.8,top:.5} as const
+// Five friends, each with a pet on the cushion to one side.
+const bay=2*seaBench.half/5,places=[0,1,2,3,4].map(i=>(i-2)*bay)
 const at=(a:number,r:number):readonly [number,number]=>[seaTerrace.x+r*Math.sin(a),seaTerrace.z+r*Math.cos(a)]
 export const seaAt=at
 const set=(a:number,r:number=seaBench.r)=>{const [x,z]=at(a,r);return {x,z,yaw:a}}
