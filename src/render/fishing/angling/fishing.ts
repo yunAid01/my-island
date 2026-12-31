@@ -6,7 +6,7 @@ import { anglingEffects } from '../../../world/gear-dungeon/specialty-craft.ts'
 import { islandNow,islandWeather } from '../../../island-time.ts'
 import { catchSize } from "../../../world/fishing/catalog/fish-guide.ts"
 import { fishPrice } from '../../../world/fishing/market/fish-sale.ts'
-import { castShortcut } from '../../../world/fishing/gear/cast-quick.ts'
+import { netChoice } from './net-choice.ts';import { castShortcut } from '../../../world/fishing/gear/cast-quick.ts'
 import { depthAt } from '../../../world/land/basins.ts'
 import { catchSeconds,celebrate,disappointment,missSeconds } from '../../../world/quests/celebrate.ts'
 import { townDoor } from '../../../world/plaza/new-town.ts'
@@ -125,10 +125,10 @@ export function fishing(scene:T.Scene,ctx:Context){
  function findBug(i:number){
   const context=climate(),spot=bugAnchor(i,context)
   if(!spot||!bugAvailable(i,context)||bugAway(ctx.inventory(),i,context.now)){ctx.notice('이 곤충은 지금 다른 섬이나 시간, 날씨에 나타나요.');return}
-  ctx.holdNet()
+  ctx.holdNet('bugnet')
   ctx.walk(spot.x,spot.z+1.6,()=>{
    player().rotation.y=Math.PI
-   ctx.notice('곤충이 날아다녀! 뜰채로 곤충 잡기를 눌러 봐.')
+   ctx.notice('곤충이 날아다녀! 잠자리채로 잡기를 눌러 봐.')
   })
  }
  const toolEffects=(kind:'insect-net'|'scoop-net')=>nativeToolEffects(nativeEquippedSpecialty(ctx.active(),kind,lavaEnabled()),{region:ctx.region(),weather:ctx.specialty?.()?.weather??'clear',hour:(new Date(islandNow()).getUTCHours()+9)%24})
@@ -147,8 +147,8 @@ export function fishing(scene:T.Scene,ctx:Context){
   const saved=ctx.saveInventory()
   el('hookHint').textContent=(home.insects!.total[bug.i]===1?'첫 발견! ':'')+insects[bug.i]!.name+' · 곤충원에서 기증'+(saved?'':' · 저장 실패')
  }
- function quick(tool:'rod'|'net'){
-  if(tool==='net'&&nearbyBug())return {label:'뜰채로 곤충 잡기',run:sweep}
+ function quick(tool:'rod'|'net'|'bugnet'){
+  if(tool==='bugnet'||tool==='net'&&nearbyBug())return netChoice(tool,!!nearbyBug(),!!shallows(),ctx,sweep)
   const next=()=>{
    const {x,z}=player().position
    return castShortcut(tool,ctx.region(),x,z)
@@ -204,7 +204,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   if(basin?.shallow){
    const target=nearestFry(basin,p,ctx.worldTime())
    spot=target;actor.rotation.y=target.yaw;net=true
-   hud.classList.add('fishing');el('hookHint').hidden=false
+   hud.classList.add('fishing');el('hookHint').hidden=false;ctx.holdNet('net')
    finish(target.distance<toolEffects('scoop-net').scoopReach);return
   }
   if(!spot)return

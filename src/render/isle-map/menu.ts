@@ -5,6 +5,7 @@ import {pocketMap} from './live-map.ts'
 import {mapMarkup} from './menu-style.ts'
 import {mapOverlay,tag} from './menu-overlay.ts'
 import {renderGuideList} from './menu-list.ts'
+import {isleTrips} from './trips.ts'
 
 export function isleMap(ctx:Options){
  const panel=document.createElement('dialog')
@@ -25,6 +26,7 @@ export function isleMap(ctx:Options){
  const crew=panel.querySelector<HTMLElement>('#isleCrew')!
  const drawOverlay=mapOverlay(ctx,c,crew,find,status)
  const close=()=>panel.close()
+ const trips=isleTrips(panel.querySelector<HTMLElement>('#isleTrips')!,close,ctx.depart)
  const calendarButton=panel.querySelector<HTMLButtonElement>('#isleCalendar')!
  calendarButton.hidden=!ctx.calendar
  calendarButton.onclick=()=>{close();ctx.calendar?.()}
@@ -91,6 +93,7 @@ export function isleMap(ctx:Options){
   const id=ctx.region(),seed=ctx.seed(),slot=ctx.active()
   const role=ctx.role??slot
   if(id!=='home')town=false
+  trips.show(id==='home')
   const layer=id+'/'+seed+'/'+town+'/'+role
   const next=layer+'/'+homes
   if(key!==next){
@@ -118,6 +121,7 @@ export function isleMap(ctx:Options){
   if(panel.open)return
   clearInterval(timer)
   ctx.reset()
+  trips.reset()
   focus=false;homes=false;hover=focused=undefined;activeHighlight=undefined
   canvas.dataset.highlight=''
   for(const b of routes.querySelectorAll<HTMLButtonElement>('[data-walk]'))b.dataset.mapHighlight='false'
