@@ -30,7 +30,7 @@ import {mileageShopSite,mileageShopDoor} from '../../world/shops/mileage-shop.ts
 import {officeSite} from '../../world/build/office.ts'
 import {town,townDoor} from '../../world/plaza/new-town.ts'
 const places={
- exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},garden:{label:town.garden.name,ink:'#2f7a62'},insectarium:{label:town.insectarium.name,ink:'#b8452f'},hammers:{label:town.hammers.name,ink:'#c23c46'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
+ exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},garden:{label:town.garden.name,ink:'#2f7a62'},insectarium:{label:town.insectarium.name,ink:'#b8452f'},hammers:{label:'망치 가게',ink:'#c23c46'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?hillPort:hillPort+'(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  frontPort:{label:frontPort,ink:'#2a6f9a'},
  stage:{label:'공연장',ink:'#b63263'},
