@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {setWestStationLayout} from '../src/world/city/city.ts'
 import {garageDoor,garageReserved,garageSolid,garageSpot,parkedHere,pullOut} from '../src/world/homes/home-garage.ts'
-import {onFloor} from '../src/world/pet-home/spot.ts'
+import {hidden,onFloor,petHouseSolid,petSpot} from '../src/world/pet-home/spot.ts'
 import {homeSolid} from '../src/world/homestead/sites.ts'
 import {hillHamletSolid} from '../src/world/residents/club/hill-footprint.js'
 import {jettyReserved} from '../src/world/boats/moorings.ts'
@@ -26,4 +26,10 @@ test('the garage shows what was ridden last, or the best one that fits under the
  assert.equal(parkedHere({miles:0}),'bike')
  const all={miles:0,garage:['motorbike','car','dragon']}
  assert.equal(parkedHere(all),'car');assert.equal(parkedHere(all,'motorbike'),'motorbike');assert.equal(parkedHere(all,'dragon'),'car');assert.equal(parkedHere(all,'tank'),'car')
+})
+test('beside a pet house the garage still stands in the open, not behind the willow',()=>{
+ for(const role of [0,1,2,3,4]){
+  const pet=petSpot(role,floor,taken),s=garageSpot(role,floor,(x,z)=>taken(x,z)||petHouseSolid(pet,x,z))
+  assert.ok(s,'lot '+role);assert.ok(!hidden(s,7,16,t=>t.kind==='willow'),'lot '+role)
+ }
 })

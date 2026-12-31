@@ -20,6 +20,8 @@ async function enter(page){
  await page.goto(base);await page.fill('#pass','isle-local');await page.click('#login button[type=submit]')
  await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible',{timeout:150000})
+ // The pet house is found within seconds of the start and joins the table.
+ await page.waitForTimeout(6000)
  await page.click('#satchel');await page.click('#openYard')
  await page.waitForSelector('#isleBuild[open]',{timeout:60000})
 }

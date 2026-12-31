@@ -30,7 +30,7 @@ export function garageSpot(role:number,ground:(x:number,z:number)=>number|null,t
    return h!==null&&Math.abs(h-y)<.13&&!taken(p.x,p.z)&&!nearWay(role,p.x,p.z,v>front?.5:1.1)&&!nearCapeTree(p.x,p.z,.1)&&!nearYardFence(p.x,p.z,.35)
   }))
   if(!fits)continue
-  if(!hidden(s,4,14,t=>t.kind==='willow'))return s
+  if(!hidden(s,7,16,t=>t.kind==='willow'))return s
   spare??=s
  }
  return spare
