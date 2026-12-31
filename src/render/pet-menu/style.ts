@@ -25,6 +25,7 @@ export const style=`
 #petMenu nav{display:flex;flex-wrap:wrap;gap:5px}
 #petMenu nav button{flex:1 0 auto;min-width:0;min-height:40px;padding:3px;border-radius:12px;background:#f8e6da;color:#7a5447;box-shadow:0 2px 0 #e3c8b6;font-size:14px;white-space:nowrap}
 #petMenu .shelf{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:9px;align-content:start;padding:3px 5px 6px 3px;scrollbar-width:thin;scrollbar-color:#e3b9b9 transparent}
+#petMenu .shelf.dragging,#petMenu .shelf.dragging *{cursor:grabbing;user-select:none;-webkit-user-select:none}
 #petMenu .shelf button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px 8px;border-radius:14px;background:#fffdf8;box-shadow:inset 0 0 0 2px #f4ddcf,0 3px 0 #e6cbbb;font-size:13.5px;letter-spacing:-.05em;line-height:1.2}
 /* Sets already bought step back, so new ones stand out. */
 #petMenu .shelf button[data-own]:not([aria-pressed=true]){background:#ebe7e4}
