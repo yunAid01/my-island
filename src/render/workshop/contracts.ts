@@ -13,8 +13,9 @@ export type Host={
  region:()=>Region,variant:()=>number,
  people:()=>readonly {x:number,z:number}[],home:T.Scene,woods:ReturnType<typeof homeStand>,wire?:Wire|null,active:()=>number,player:()=>T.Group,
  timedUpgrade?:(i:number)=>boolean|undefined,upgradeRemaining?:(i:number)=>number|undefined,onHome:()=>boolean,reset:()=>void,notice:(v:string)=>void,walk:Walk,enter:(id:number,level:number)=>void,
- now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean,tilled:(plots:readonly {x:number,z:number}[])=>void
+ now:()=>number,freeBlocked:(x:number,z:number)=>boolean,freeVisible:()=>boolean,lens?:()=>T.Camera,tilled:(plots:readonly {x:number,z:number}[])=>void
 }
 export type WorkshopState=ReturnType<typeof settlement>
-export type CloseUp={label:string,run:()=>void}
+/** `hold`: a key kept down repeats it. */
+export type CloseUp={label:string,run:()=>void,hold?:boolean}
 export type OrchardMotion={slot:number,message:string}
