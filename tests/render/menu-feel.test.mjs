@@ -5,7 +5,7 @@ import {projectFiles,generatedFiles} from '../../tools/repo-map.mjs'
 import {menuSoundOn} from '../../src/render/hud/ui-feel.ts'
 import {nearest,neighbour} from '../../src/render/hud/arrow-pick.ts'
 import {namedKeys,walkKeys} from '../../src/render/hud/key-legend.ts'
-import {beltAngle} from '../../src/render/forge/hand-tools.ts'
+import {beltAngle,beltReach} from '../../src/render/forge/hand-tools.ts'
 import {trayOrder,pinnedMenu} from '../../src/render/hud/hud-tray.ts'
 import {arc,pocketSpaces,pocketRows} from '../../src/render/pocket/pocket.ts'
 import {propKinds,propPhoto,furniturePhoto} from '../../src/render/icons/prop-photo.ts'
@@ -35,7 +35,7 @@ test('the key strip keeps its order and only dims what does nothing now',()=>{
  assert.deepEqual(namedKeys('방향키 옮기기|R 돌리기'),[{key:'방향키',does:'옮기기'},{key:'R',does:'돌리기'}])
 })
 test('the tool ring starts at the top and keeps its circles apart',()=>{
- const spots=order.map((_,i)=>[1.88*Math.sin(beltAngle(i,order.length)),-1.88*Math.cos(beltAngle(i,order.length))])
+ const spots=order.map((_,i)=>[beltReach*Math.sin(beltAngle(i,order.length)),-beltReach*Math.cos(beltAngle(i,order.length))])
  assert.ok(Math.abs(spots[0][0])<1e-9&&spots[0][1]<0)
  assert.ok(spots[1][0]>0,'clockwise')
  for(const [i,a] of spots.entries())for(const b of spots.slice(i+1))assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>1.25)

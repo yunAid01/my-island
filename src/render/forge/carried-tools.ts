@@ -3,13 +3,15 @@ import {rareModel} from './rare-model.ts'
 import {fits} from '../../world/forge/rare-weapons.ts'
 import {atelierMesh} from '../atelier/atelier.ts'
 import {restingRod} from '../fishing/gear/rod-blank.ts'
-import {baitModel,floatModel,fullRod,lineLooks,rimGeometry} from '../fishing/gear/fishing-gear-look.ts'
+import {baitModel,floatModel,fullRod,lineLooks} from '../fishing/gear/fishing-gear-look.ts'
 import {readGear,starterGear,type Gear} from '../../world/fishing/gear/fishing-gear.ts'
 import * as T from 'three'
 import {group,shape} from '../pets/toys.ts'
 import {handTools} from '../people/labor.ts'
-import {isWeapon,type Tool} from '../../world/forge/equipment.ts'
+import {isTackle,isWeapon,type Tool} from '../../world/forge/equipment.ts'
 import {inHand} from './mine-gear.ts'
+import {netModel} from '../fishing/gear/net-models.ts'
+import {carryAcross} from '../people/two-hands.ts'
 import {fight} from '../combat/load.ts'
 
 const pipe=new T.CylinderGeometry(1,1,1,10)
@@ -28,32 +30,25 @@ function fishingRod(gear:Gear){
  function dispose(){blank.mesh.geometry.dispose();blank.mesh.material.dispose();blank.eyes.material.dispose();blank.eyes.dispose();rod.removeFromParent()}
  return {rod,line,dispose}
 }
-function scoop(grip:T.Group){
- const net=group(grip),rim=group(net,0,0,1.58)
- const hoop=atelierMesh('rim')
- net.add(atelierMesh('handle'))
- rim.add(hoop,atelierMesh('lace'))
- return {net,tint:(i:number)=>{hoop.geometry=rimGeometry(i)}}
-}
-
 function rack(grip:T.Group){
  const {chop:axe,build:hammer,dig:shovel,water:can}=handTools(grip)
- const pole=fishingRod(starterGear),net=scoop(grip)
- grip.add(pole.rod)
+ const pole=fishingRod(starterGear),net=netModel('scoop'),bugnet=netModel('bug')
+ net.net.position.z=-.3
+ grip.add(pole.rod,net.net,bugnet.net)
  const sword=atelierMesh('sword'),spear=atelierMesh('spear')
  grip.add(sword,spear)
- const models={rod:pole.rod,net:net.net,shovel,hammer,axe,can,sword,spear}
+ const models={rod:pole.rod,net:net.net,bugnet:bugnet.net,shovel,hammer,axe,can,sword,spear}
  let worn='',held=pole
  // Changing gear swaps the whole rod; it is rebuilt only then.
  function equip(code=''){
   if(code===worn)return
   worn=code;const gear=readGear(code),shown=held.rod.visible
-  held.dispose();held=fishingRod(gear);held.rod.visible=shown;grip.add(held.rod);models.rod=held.rod;net.tint(gear.net)
+  held.dispose();held=fishingRod(gear);held.rod.visible=shown;grip.add(held.rod);models.rod=held.rod;net.tint(gear.net);bugnet.tint(gear.net)
  }
  return {models,equip,line:()=>held.line}
 }
 
-export function carriedTools(right:T.Group){
+export function carriedTools(right:T.Group,left?:T.Group){
  // This frame follows the same mitten point as the work animation.
  const grip=group(right,0,-.291,0)
  grip.name='held-tool'
@@ -62,10 +57,10 @@ export function carriedTools(right:T.Group){
  const angles=new T.Euler(0,0,0,'YXZ'),orientation=new T.Quaternion()
  function hide(){grip.visible=false}
  const rare=new Map<string,T.Group>()
- function update(tool:Tool,t:number,swing:number,relic?:IslandId,gear?:string,rank=1){
+ function update(tool:Tool,t:number,swing:number,relic?:IslandId,gear?:string,rank=1,waving=false){
   if(!tool){hide();return}
   kit??=rack(grip)
-  if(tool==='rod'||tool==='net')kit.equip(gear)
+  if(isTackle(tool))kit.equip(gear)
   const id=fits(relic,tool)?relic:undefined
   const key=id?id+':'+rank:tool==='pick'?'pick:'+rank:undefined
   // The pickaxe in hand is the one chosen at the shop, the wooden one to begin with.
@@ -85,7 +80,8 @@ export function carriedTools(right:T.Group){
    for(const child of grip.children)child.visible=child===display
   }
   grip.visible=true
-  const can=tool==='can',long=tool==='rod'||tool==='net'
+  if(tool==='net'){carryAcross([right,left],grip,t,swing,waving);return}
+  const can=tool==='can',long=tool==='rod'||tool==='bugnet'
   const breath=.024*Math.sin(3*t)
   right.rotation.x=-1.13-.18*swing+breath
   right.rotation.z=can?-.82:tool==='spear'?-.91:tool==='sword'?-.78:-.58

@@ -98,7 +98,7 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
   function update(){
    const look=team.current(role,id),set=shopLook(look)
    hang()
-   names.base=id==='siru'?'꽃누비 조끼':id==='plaza'||id==='boksul'||id==='park'?'분홍 잠옷':'기본 모습'
+   names.base=id==='siru'?'꽃누비 조끼':id==='boksul'||id==='park'?'분홍 잠옷':'기본 모습'
    heading.textContent=petNames[id]
    options.querySelector('[data-outfit=base] span')!.textContent=names.base
    for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pet===id))
@@ -111,8 +111,7 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
    care.hidden=id!=='dragon'
    feedback.textContent='용용이에게 마음을 전해 보세요.'
    motion.hidden=id!=='dragon'
-   const home=id==='plaza'?'광장':'산책'
-   status.textContent=closet.temporary()?'이번 산책 동안만 입어요.':home+' · '+(set===undefined?names[look as PetLook]:shopSet(set)?.name??'몽실 펫 숍 옷')
+   status.textContent=closet.temporary()?'이번 산책 동안만 입어요.':'산책 · '+(set===undefined?names[look as PetLook]:shopSet(set)?.name??'몽실 펫 숍 옷')
   }
   update()
  }

@@ -24,7 +24,7 @@ import {isBoksulLook,type BoksulLook} from './boksul.ts'
 import {residents} from '../residents/roster/neighbors.ts'
 import {validRoomKey,type RoomKey} from '../homes/indoor-presence.ts'
 import {validLooks,type Looks} from '../wardrobe/wardrobe.ts'
-import {isWeapon,isTool,type Tool} from '../forge/equipment.ts'
+import {isTackle,isWeapon,isTool,type Tool} from '../forge/equipment.ts'
 import {fish} from '../fishing/catalog/fishing.ts'
 import {insects,bugSpec} from '../nature/insects.ts'
 import {validLoose} from '../pet-home/loose.ts'
@@ -48,7 +48,7 @@ export function publicPose(p:Pose):Pose{
  return {role,zone,seed,x,y,z,yaw,wave,action,age,jump,fall,tool,fishing,trip,
   ...(validTank(p.homeTank)?{homeTank:[...p.homeTank]}:{}),...(validGoing(p.go)?{go:p.go}:{}),...(validFight(p.fight)?{fight:publicFight(p.fight)}:{}),
   ...(fits(p.relic,tool)?{relic:p.relic}:{}),
-  ...((tool==='rod'||tool==='net')&&validGear(p.gear)?{gear:p.gear}:{}),
+  ...(isTackle(tool)&&validGear(p.gear)?{gear:p.gear}:{}),
   ...(p.carpool&&validCarpool(p.carpool,p)?{carpool:structuredClone(p.carpool)}:{}),
   ...(zone==='room'&&validRoomKey(p.room)?{room:p.room}:{}),
   ...(zone==='home'&&validBoating(p.boat)?{boat:structuredClone(p.boat)}:{}),...(zone==='home'&&p.rail===true?{rail:true}:{}),...(zone==='home'&&p.tubes===true?{tubes:true}:{}),...(zone==='home'&&p.dizzy===true?{dizzy:true}:{}),
@@ -81,7 +81,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.role>=2&&!(paired&&p.role===(role^1))&&Object.keys(p).some(key=>!roomFields.has(key)))return null
  if(p.homeTank!==undefined&&!validTank(p.homeTank)||p.go!==undefined&&!validGoing(p.go)||p.fight!==undefined&&!validFight(p.fight))return null
  if(p.relic!==undefined&&!fits(p.relic,p.tool))return null
- if(p.gear!==undefined&&(p.tool!=='rod'&&p.tool!=='net'||!validGear(p.gear)))return null
+ if(p.gear!==undefined&&(!isTackle(p.tool)||!validGear(p.gear)))return null
  if(p.carpool!==undefined&&!validCarpool(p.carpool,p))return null
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room))||p.action==='mine'&&!validMineMotion(p.zone,p.room,p.age))return null
  if(p.tubes!==undefined&&(p.zone!=='home'||p.tubes!==true)||p.boat!==undefined&&(p.zone!=='home'||!validBoating(p.boat)||p.boat.on&&(p.vehicle!==undefined||p.rail)))return null

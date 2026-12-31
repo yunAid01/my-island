@@ -9,9 +9,11 @@ test('daycare rejects duplicates, outsiders, sparse arrays and invalid seats',()
   assert.ok(!validEnrollment(rosters[1-role%2],role))
   for(const bad of [['dragon','dragon'],['elephant'],{},null,'dragon',Array(1)])assert.ok(!validEnrollment(bad,role))
  }
+ assert.ok(validEnrollment(['boksul','plaza'],0),'a list from before the plaza pup left still counts')
+ assert.ok(!validEnrollment(['plaza'],1))
  for(const seat of [-1,.5,4])assert.ok(!validEnrollment([],seat))
 })
-test('all eight pets can play together with staggered laps in the yard',()=>{
+test('all seven pets can play together with staggered laps in the yard',()=>{
  for(let t=0;t<14;t+=.1){
   const runners=rosters.flatMap((team,seat)=>team.map(id=>playAt(seat,id,t)))
   for(const [i,p] of runners.entries()){

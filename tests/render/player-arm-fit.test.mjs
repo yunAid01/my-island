@@ -33,7 +33,7 @@ test('both owners and each selectable avatar share a longer relaxed reach withou
 test('tools and work/cast/card poses restore original arm length, ride and snack use original dedicated hands',()=>{
  const actor=friend(new Scene(),false),root=actor.root
  const all=arms(root),check=()=>{root.updateMatrixWorld(true);assert.equal(all.length,2);for(const arm of all)near(handCentre(arm).y,palmSocket)}
- for(const tool of ['rod','net','shovel','hammer','axe','can','sword','spear']){
+ for(const tool of ['rod','net','shovel','hammer','axe','can','sword','spear','bugnet']){
   actor.animate(2,0,false,0,tool);check()
  }
  for(const action of ['dig','plant','water','harvest','chop','build']){

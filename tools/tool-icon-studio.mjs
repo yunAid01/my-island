@@ -45,8 +45,8 @@ function photograph(scene,model,ink,i){
 }
 const {strip,ink}=sheet(order.length)
 // Long thin tools are thickened a little; at 50 px the true rod is a hair.
-const stout={rod:1.9,net:1.35,spear:1.75,shovel:1.3,hammer:1.2,axe:1.2,sword:1.25,can:1,pick:1.25}
-const roll={rod:1.2,net:.5,spear:.3,shovel:1.57,hammer:1.35,axe:1.45,sword:.25,can:0,pick:0}
+const stout={rod:1.9,net:1.35,spear:1.75,shovel:1.3,hammer:1.2,axe:1.2,sword:1.25,can:1,pick:1.25,bugnet:1.5}
+const roll={rod:1.2,net:.5,spear:.3,shovel:1.57,hammer:1.35,axe:1.45,sword:.25,can:0,pick:0,bugnet:.5}
 function heldTool(tool,ink,i,gear){
  const scene=new T.Scene(),arm=new T.Group(),kit=carriedTools(arm)
  kit.update(tool,0,0,undefined,gear)
