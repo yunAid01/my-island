@@ -1,5 +1,6 @@
 import {menuPhoto,type MenuPhoto} from '../icons/menu-photo.ts'
 import {sheet} from '../icons/sheets.ts'
+import {order} from '../../world/wardrobe/bag.ts'
 
 export type ShopPhoto=MenuPhoto|'can'|'tomato'|'pumpkin'
 export const cropPhotos=['carrot','tomato','pumpkin','rice'] as const
@@ -21,6 +22,6 @@ export const shopIconLook=`
 #studio .shopLabel :is(.menuPhoto,[data-photo],.shopCropPhoto,.shopToolPhoto){width:44px;height:44px;display:inline-block;flex:none}
 #studio .isleBait{flex-wrap:wrap}#studio .isleBait .shopLabel{flex:1 1 200px}#studio .isleBaitDo{display:flex;gap:6px;flex-wrap:wrap}
 #studio .shopCropPhoto{background:${sheet('bag')} var(--crop) center/600% 100% no-repeat}
-#studio .shopToolPhoto{background:${sheet('tools')} 71.428571% center/800% 100% no-repeat}
+#studio .shopToolPhoto{background:${sheet('tools')} ${order.indexOf('can')/(order.length-1)*100}% center/${order.length*100}% 100% no-repeat}
 @media(max-width:480px){#studio .shopLabel{gap:5px}#studio .shopLabel :is(.menuPhoto,[data-photo],.shopCropPhoto,.shopToolPhoto){width:36px;height:36px}}
 `

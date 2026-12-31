@@ -1,11 +1,12 @@
 import * as T from 'three'
-import {meadows} from '../../world/farming/meadow.ts'
+import {farmFields,farmPitch} from '../../world/farming/fields.ts'
+import {bedSites} from '../../world/farming/meadow.ts'
 import {batch,box,group,oval,shape} from '../pets/toys.ts'
 import {tuft} from '../land/wild-grass.ts'
 import {softNormals} from '../plants/woodland.ts'
 
-export const expansionSeconds=6
-const site=meadows[1],cream=0xfff0c5,amber=0xffb927,iron=0x34454b,coral=0xe65532
+export const expansionSeconds=6 // behind the shared row, which stays open
+const site={x:farmFields[1].x,z:bedSites[16]!.z},row=farmPitch.row,cream=0xfff0c5,amber=0xffb927,iron=0x34454b,coral=0xe65532
 const aim=new T.Vector3(site.x,.47,site.z),eye=new T.Vector3(),rotation=new T.Quaternion()
 const ease=T.MathUtils.smoothstep
 
@@ -56,8 +57,8 @@ function grader(parent:T.Group){
   // Three passes in alternating directions joined by two semicircular turns.
   const lap=Math.min(2,Math.floor(t/1.8)),side=lap===1?-1:1
   const phase=t-1.8*lap,a=Math.PI*T.MathUtils.clamp((phase-1.32)/.48,0,1)
-  const x=side*(-6.5+13*Math.min(phase/1.32,1)+(lap===2?0:2*Math.sin(a)))
-  const z=-4+lap*4+(lap===2?0:2*(1-Math.cos(a)))
+  const x=side*(-5+10*Math.min(phase/1.32,1)+(lap===2?0:row/2*Math.sin(a)))
+  const z=(lap-1)*row+(lap===2?0:row/2*(1-Math.cos(a)))
   root.position.set(x,0,z)
   root.rotation.y=lap===2?0:lap===1?Math.PI+a:-a
   root.scale.setScalar(ease(t,0,.27)*(1-ease(t,4.89,5.37)))
@@ -69,24 +70,23 @@ function grader(parent:T.Group){
 export function farmSite(parent:T.Group){
  const land=group(parent,site.x,0,site.z)
  const brush=group(land),pins=group(land)
- brush.name='east-brush'
- pins.name='east-pins'
+ brush.name='east-brush';pins.name='east-pins'
  // Freshly mown borders outline all twelve working squares, below eventual crop beds.
- for(const col of [-1.5,-.5,.5,1.5])for(const row of [-1,0,1]){
-  const x=col*3.2,z=row*4
+ for(const col of [-1.5,-.5,.5,1.5])for(const line of [-1,0,1]){
+  const x=col*farmPitch.col,z=line*row
   for(const s of [-1,1]){
-   box(pins,0xa7d958,x+s*1.46,.012,z,.158,.024,3.66)
-   box(pins,0xa7d958,x,.012,z+s*1.77,2.79,.024,.12)
+   box(pins,0xa7d958,x+s*1.15,.012,z,.158,.024,2.5)
+   box(pins,0xa7d958,x,.012,z+s*1.25,2.2,.024,.12)
   }
  }
  for(const s of [-1,1])for(const j of [-2,-1,0,1,2]){
-  const x=j*3.2
-  box(pins,0xae713e,x,.133,s*6,.21,.266,.21)
-  box(pins,cream,x,.27,s*6,.232,.074,.232)
+  const x=j*2.65
+  box(pins,0xae713e,x,.133,s*6-1.35,.21,.266,.21)
+  box(pins,cream,x,.27,s*6-1.35,.232,.074,.232)
  }
  for(const s of [-1,1])for(const j of [-1,1]){
-  box(pins,0xae713e,s*6.4,.133,j*2,.21,.266,.21)
-  box(pins,cream,s*6.4,.27,j*2,.232,.074,.232)
+  box(pins,0xae713e,s*5.3,.133,j*2-1.35,.21,.266,.21)
+  box(pins,cream,s*5.3,.27,j*2-1.35,.232,.074,.232)
  }
  batch(pins)
  // Stones tumble at odd angles. The weeds grow upright from the soil.
@@ -95,11 +95,11 @@ export function farmSite(parent:T.Group){
  weeds.name='east-weeds'
  const matrix=new T.Object3D()
  const tufts=Array.from({length:stones.count+weeds.count},(_,i)=>{
-  const col=Math.floor(i/6)%4,row=Math.floor(i/24),rock=i%6===0
-  const x=(col-1.5)*3.2+.53*Math.sin(i*7.2),z=(row-1)*4+.57*Math.cos(i*5.2)
+  const col=Math.floor(i/6)%4,line=Math.floor(i/24),rock=i%6===0
+  const x=(col-1.5)*farmPitch.col+.53*Math.sin(i*7.2),z=(line-1)*row+.57*Math.cos(i*5.2)
   const index=rock?i/6:i-Math.ceil(i/6)
   if(!rock)weeds.setColorAt(index,new T.Color(i%2?0xffecae:0xbdebc8))
-  return {x,z,rock,index,at:row*1.8+.02+(.5+(row===1?-x:x)/13)*1.16}
+  return {x,z,rock,index,at:line*1.8+.02+(.5+(line===1?-x:x)/10)*1.16}
  })
  brush.add(stones,weeds)
  let prev=-1
@@ -125,7 +125,7 @@ export function farmSite(parent:T.Group){
   works.name='east-works'
   const barricades=group(works)
   for(const side of [-1,1])for(const end of [-1,1]){
-   const x=side*5.42,z=end*5.84
+   const x=side*4.2,z=end*4.32
    for(const i of [-1,1])box(barricades,iron,x+i*.71,.496,z,.096,.987,.167)
    box(barricades,cream,x,.71,z,2.02,.423,.111)
    for(let j=-2;j<=2;j++)box(barricades,coral,x+j*.382,.71,z+.064,.175,.395,.034).rotation.z=-.48

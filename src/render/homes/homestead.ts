@@ -3,7 +3,8 @@ import type {Group,Scene} from 'three'
 import {span,rise} from '../../world/harbor/harbor.ts'
 import {mainHomes} from '../../world/homes/main-homes.ts'
 import {legacyHouseRole} from '../online/island-storage.ts'
-import {fields,plotCenters} from '../../world/farming/fields.ts'
+import {farmPitch,plotCenters} from '../../world/farming/fields.ts'
+import {farmFigures} from '../../world/farming/growing-grounds.ts'
 import {growingGrounds} from '../farming/growing-grounds.ts'
 import {forms} from '../parts/forms.ts'
 import {carve} from '../parts/carvings.ts'
@@ -107,7 +108,7 @@ function additions(home:Scene,i:number){
 }
 
 function gardenWindmill(root:Group,frame:Group){
- const {x,z:center}=fields[0],z=center-2.982
+ const [x,z]=farmFigures.windmill
  for(const s of sides){
   box(frame,oak,x+s*.217,.793,z,.125,1.685,.156).rotation.z=s*.173
  }
@@ -133,7 +134,8 @@ export function homestead(home:Scene){
  const frame=group(root)
  const soil=group(root)
  soil.name='village-field-soil'
- joinedField(soil,plotCenters.map(([x,z],i)=>({x,z,y:0,tag:i})),{pitchX:3,pitchZ:2.8,width:plotSize,depth:plotSize})
+ // Beds in a row are one strip of earth; a lane of ground runs between the rows.
+ joinedField(soil,plotCenters.map(([x,z],i)=>({x,z,y:0,tag:i})),{pitchX:farmPitch.col,pitchZ:farmPitch.row,width:plotSize,depth:plotSize,join:(a,b)=>a.z===b.z})
  const plots=plotCenters.map(([x,z],i)=>bed(root,x,z,i))
  const rotor=gardenWindmill(root,frame)
  growingGrounds(root)

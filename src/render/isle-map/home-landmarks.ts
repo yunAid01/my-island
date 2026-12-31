@@ -8,8 +8,7 @@ import {homeRoads} from '../../world/homestead/roads.ts'
 import {railLoop} from '../../world/island-rail/route.ts'
 import {gardenLane} from '../../world/talk/community.ts'
 import {groves} from '../../world/homes/home.ts'
-import {fields} from '../../world/farming/fields.ts'
-import {meadows} from '../../world/farming/meadow.ts'
+import {farmFields} from '../../world/farming/fields.ts'
 import {dot,projection} from './shared.ts'
 import type {Area} from './guides.ts'
 import {drawSportsMap} from './sports-map.ts'
@@ -49,21 +48,15 @@ export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
    c.fillStyle='#925742';c.fillRect(a-1,b-2,2,7)
    dot(c,a,b-3,5,'#2e9060');dot(c,a-1,b-5,3,'#51af65')
   }
-  for(const m of meadows){
-   c.fillStyle='#996746';c.fillRect(x(m.x)-6,z(m.z)-4,12,8)
-   for(const side of [-1,0,1])dot(c,x(m.x)+side*3,z(m.z),1.25,'#dbf284')
+  for(const m of farmFields){
+   c.fillStyle='#996746';c.fillRect(x(m.x)-m.half*scale,z(m.z)-5.6*scale,m.half*2*scale,11.2*scale)
+   for(const row of [-1,0,1])for(const side of [-1,0,1])dot(c,x(m.x+side*m.half*.6),z(m.z+row*3.6),town?2:1,'#dbf284')
   }
-  label('들판',x(0),z(meadows[0].z)+(town?0:12))
+  label('꾸익 농장',x(town?-22:-44),z(farmFields[0].z)+(town?22:14))
   label('과수원',x(town?-36:-62),z(0)-13)
   c.fillStyle='#287758';c.fillRect(x(-32)-4,z(0)-5,9,10)
   dot(c,x(-32),z(0),2.5,'#ff7966')
   for(const line of [...districtLanes,slopeLane,...longLanes,...bathLanes])path(line,'#efd49d',town?5:3)
   drawSportsMap(c,{x,z,scale},town,path)
   drawHillHamletMap(c,{x,z,scale},occupied,label,path)
-  for(const field of fields){
-   const a=x(field.x),b=z(field.z)
-   c.fillStyle='#fff3d4';c.fillRect(a-5,b-4,10,8)
-   c.fillStyle='#925742';c.fillRect(a-4,b-3,8,6)
-   for(const side of [-1,1])dot(c,a+1.7*side,b-1,1.65,'#bdf369')
-  }
 }

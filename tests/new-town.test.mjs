@@ -8,6 +8,8 @@ import {districtLane,districtLanes} from '../src/world/harbor/harbor-district.ts
 import {storeBlocked} from '../src/world/plaza/high-street.ts'
 import {tailorBlocked} from '../src/world/shops/tailor-shop.ts'
 import {stageBlocked} from '../src/world/plaza/concert.ts'
+import {garageCenter} from '../src/world/vehicles/village-garage.ts'
+import {toSaved} from '../src/world/homestead/isle-frame.ts'
 import {assertHomeRoute} from './support/home-walk-fixture.mjs'
 test('every new building has dry level ground, a paved door and room to pass',()=>{
  for(const k of townKeys){
@@ -27,6 +29,11 @@ test('the whole new lane can be walked, from the fir to the falls',()=>{
 test('ornaments and beds under the new buildings go back to their owner once',()=>{
  const m=town.mine,s={decor:[[1,m.x,m.z,0],[2,0,-20,0],[3,30,-20,0],[4]],freePlots:[{region:'home',x:town.pets.x,z:town.pets.z,crop:1},{region:'home',x:30,z:-20,crop:0},{region:'sky',x:m.x,z:m.z,crop:0}],seeds:[1,1,1]}
  assert.equal(clearTownGround(s),3);assert.deepEqual(s.decor,[[1],[2],[3,30,-20,0],[4]]);assert.equal(s.freePlots.length,2);assert.deepEqual(s.seeds,[1,2,1]);assert.equal(clearTownGround(s),0)
+})
+test('whatever stood on the vehicle shop\'s new lot goes back to its owner, and its old lot is free',()=>{
+ const spot=toSaved(garageCenter.x,garageCenter.z),old=toSaved(25,58),at=p=>[Math.round(p.x),Math.round(p.z),0]
+ const s={decor:[['bench',...at(spot)],['bench',...at(old)]],freePlots:[{region:'home',...spot,crop:0}],seeds:[0,0,0]}
+ assert.equal(clearTownGround(s),2);assert.deepEqual(s.decor,[['bench'],['bench',...at(old)]]);assert.deepEqual([s.freePlots,s.seeds],[[],[1,0,0]])
 })
 
 import {settlement,refreshSettlement} from '../src/world/land/settlement.ts'
