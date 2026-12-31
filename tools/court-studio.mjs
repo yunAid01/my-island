@@ -18,7 +18,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),lens=new T.PerspectiveCamera(${phone?52:40},${size.width}/${size.height},.1,200)
  renderer.setSize(${size.width},${size.height});renderer.shadowMap.enabled=true;document.body.append(renderer.domElement)
  scene.background=new T.Color(0xa9d8ea);scene.fog=new T.Fog(0xa9d8ea,60,150)
- const lawn=new T.Mesh(new T.CircleGeometry(140,60),new T.MeshStandardMaterial({color:0x86b85c}));lawn.rotation.x=-Math.PI/2;lawn.position.set(35,y,-105);lawn.receiveShadow=true;scene.add(lawn)
+ const lawn=new T.Mesh(new T.CircleGeometry(140,60),new T.MeshStandardMaterial({color:0x86b85c}));lawn.rotation.x=-Math.PI/2;lawn.position.set(112,y,-105);lawn.receiveShadow=true;scene.add(lawn)
  const sun=new T.DirectionalLight(0xffecd6,2.3);sun.position.set(c.x+14,y+30,c.z+16);sun.target.position.set(c.x,y,c.z);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16});sun.shadow.normalBias=.03;scene.add(sun,sun.target,new T.HemisphereLight(0xfff4e1,0xb8c09a,2.1))
  const home=new T.Group();home.scale.set(span,rise,span);scene.add(home)
  const me=friend(scene,false);dressPlayer(me.root,undefined)
@@ -65,7 +65,7 @@ try{
     z=side*Math.max(-1,Math.min(1,(wantU-p.u)*2));x=-side*Math.max(-1,Math.min(1,(wantV-p.v)*2))
     if(label==='서브'){if(i%40===0)window.press()}else if(ball.u<-1&&Math.hypot(ball.u-p.u,ball.v-p.v)<1.5&&i%24===0)window.press()
    }else{
-    const has=label.startsWith('꾹'),goal=sport==='hoops'?7.8:8.2,to=has?{u:goal-3.2,v:.8}:ball,u=to.u-p.u,v=to.v-p.v,l=Math.hypot(u,v)
+    const has=label.startsWith('꾹'),goal=sport==='hoops'?7.8:9.9,to=has?{u:goal-3.2,v:.8}:ball,u=to.u-p.u,v=to.v-p.v,l=Math.hypot(u,v)
     if(has&&l<.4&&!window.held){window.held=0.001;window.key('keydown');window.press()}
     if(l>.25&&!window.held){const du=u/l,dv=v/l;if(phone){z=-du;x=dv}else{x=du;z=dv}}
     if(window.held){window.held+=1/60;if(window.held>.58){window.key('keyup');window.held=0}}

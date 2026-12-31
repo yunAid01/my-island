@@ -46,7 +46,7 @@ export async function checkNewActivities(page,width){
   await page.screenshot({path:'screen-village-'+width+'.jpg'})
   await page.click('#isleScale')
   await page.click('#isleMap [data-walk=garage]')
-  await page.waitForSelector('#use:has-text("탈것 구매점 들어가기")',{timeout:90000})
+  await page.waitForSelector('#use:has-text("탈것 판매장 들어가기")',{timeout:90000})
   await page.waitForTimeout(1650)
   await page.screenshot({path:'screen-garage-'+width+'.jpg'})
   await page.click('#use')

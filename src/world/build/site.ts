@@ -5,6 +5,7 @@ import type {Piece} from './pieces.ts'
 
 export type Ground=(x:number,z:number)=>number|null
 export type Standing=Piece&{kind:Kind,y:number,on:boolean}
+// Metres above the lawn it all stands on, also up on the hill.
 export const highest=9,lowest=-.8
 const cellSize=3
 const say={
@@ -88,7 +89,7 @@ export function buildSite(ground:Ground,pieces:readonly Piece[]=[],bed=seaBed){
   const at=level(p)
   if(at.error!==undefined)return {y:ground(p.x,p.z)??0,error:at.error}
   const kind=kindOf(p.code)!,tall=Math.max(.1,...kind.solids.map(b=>b.to))
-  return {y:at.y,on:at.on,error:!kind.tall&&at.y+tall>highest?say.high:cuts(p,at.y)?say.cross:''}
+  return {y:at.y,on:at.on,error:!kind.tall&&at.y+tall>highest+Math.max(0,ground(p.x,p.z)??0)?say.high:cuts(p,at.y)?say.cross:''}
  }
  function put(p:Piece){
   const at=level(p)

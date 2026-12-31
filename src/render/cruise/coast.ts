@@ -11,10 +11,13 @@ import {liner} from './liner.ts'
 // turned so that the ship at `from` lies at the origin and heads along +x.
 export function homeCoast(scene:T.Scene,from:Berth,other:Berth){
  const root=new T.Group(),land=new T.Group(),k=kit();root.name='voyage-coast';root.rotation.y=Math.PI;root.add(land);land.position.set(-from.x,0,-from.z);scene.add(root)
- const rim:T.Vector2[]=[],n=64
+ const rim:T.Vector2[]=[],n=128
  for(let i=0;i<n;i++){
-  const a=i/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let lo=10,hi=96
-  for(let j=0;j<16;j++){const r=(lo+hi)/2;if(highlandOutside(c*r,-109+s*r)<0)lo=r;else hi=r}
+  const a=i/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let lo=10,hi=170
+  // The headland of the courts swings out beside some rays: take the farthest lawn on each.
+  for(let r=168;r>10;r-=2)if(highlandOutside(c*r,-109+s*r)<0){lo=r;break}
+  hi=lo+2
+  for(let j=0;j<6;j++){const r=(lo+hi)/2;if(highlandOutside(c*r,-109+s*r)<0)lo=r;else hi=r}
   rim.push(new T.Vector2(c*lo,-109+s*lo))
  }
  const layers=[[0,highlandLevel,0x7fb452],[.35,highlandLevel-.35,0xb98058],[1.1,4.6,0xcf9a6c],[1.5,2.6,0xb98058],[2.4,.6,0xd2a474],[5.5,-.9,0xe9d7a8],[10,seaLevel-.6,0xe9d7a8]] as const
