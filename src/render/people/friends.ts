@@ -12,11 +12,11 @@ import type {Tool} from '../../world/forge/equipment.ts'
 import {carriedTools} from '../forge/carried-tools.ts'
 import {playground} from '../plaza/playground.ts'
 import {labor} from './labor.ts'
-import {satchel} from '../hud/satchel.ts'
+import {wardrobe} from './home-shirt.ts'
 import {syncOutfit} from '../wardrobe/outfit.ts'
 import {syncPlayerClothes} from '../player-clothes.ts'
 import {face} from './expression.ts'; import {drawLocalReaction} from '../reactions/local-reaction.ts'
-import {tailored} from '../wardrobe/tailoring.ts'; import {softArm,softClothes} from '../parts/soft-body.ts'
+import {tailored} from '../wardrobe/tailoring.ts'; import {softArm} from '../parts/soft-body.ts'
 import {playerHand} from './player-hand.ts'; import {cradle,holdCards,relaxedArmFit,slimSleeves} from './player-arm-fit.ts'
 import {ridingLimbs} from './rider.ts'; import {restPose,type RestStyle} from './rest-pose.ts'
 import {landRider} from '../vehicles/land-rider.ts'
@@ -25,18 +25,6 @@ import * as T from 'three'
 import {group,batch} from '../pets/toys.ts'
 
 const skin=0xffe4bd,ivory=0xfff6d8
-function wardrobe(body:T.Group,park:boolean,cloth:number){
- const shirt=group(body)
- shirt.name='home-outfit'
- tailored(shirt,'shirt',cloth,0,.61,0,.855,.612,.663)
- tailored(shirt,'brim',ivory,0,.865,0,.56,.122,.52)
- tailored(shirt,'brim',park?0x68ae55:0x259cad,0,.349,0,.85,.079,.645)
- softClothes(...shirt.children)
- satchel(shirt,park)
- batch(shirt)
- return shirt
-}
-
 export function friend(scene:T.Scene,park:boolean){
  const root=group(scene),body=group(root),head=group(body,0,1.39,0)
  head.name='portrait-head';body.name='portrait-body'
