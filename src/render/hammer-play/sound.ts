@@ -1,3 +1,4 @@
+import {whirlStages} from '../../world/monsters/toy-hammer.ts'
 import {menuSound} from '../hud/ui-feel.ts'
 import {effectContext} from '../room/room-sound.ts'
 import {popAt} from './crush.ts'
@@ -47,7 +48,7 @@ export function hammerSound(start=open){
    tone.onended=()=>{if(whirr===own)whirr=undefined}
    tone.start(t)
   }
-  const {tone,volume}=whirr,pass=.5+.5*Math.cos(turn),now=Math.floor(level*3+.001)
+  const {tone,volume}=whirr,pass=.5+.5*Math.cos(turn),now=Math.floor(level*whirlStages+.001)
   tone.frequency.setTargetAtTime(120+230*level+45*pass,t,.04)
   volume.gain.cancelScheduledValues(t)
   volume.gain.setTargetAtTime((.012+.016*level)*(.35+.65*pass)*loud,t,.03)
@@ -55,8 +56,8 @@ export function hammerSound(start=open){
   tone.stop(t+.4)
   // Neither a long frame, which ends the whirr early, nor a friend's late packet,
   // which steps back a little, may ring the same stage again. A new charge does.
-  if(level<.1||now<stage-1)stage=0
-  if(now>stage){stage=now;glide(ctx,'sine',[[0,300+90*now],[.07,560+170*now],[.12,520+160*now]],.035*loud)}
+  if(level<.04||now<stage-1)stage=0
+  if(now>stage){stage=now;glide(ctx,'sine',[[0,330+48*now],[.07,600+90*now],[.12,560+84*now]],.035*loud)}
  }
  return {
   whirl,
