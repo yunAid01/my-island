@@ -1,4 +1,4 @@
-import {surveyed} from '../life/surveyed-walks.ts'
+import {charted,surveyed} from '../life/surveyed-walks.ts'
 import {finish,type Slow} from '../../slow-work.ts'
 import {walkingGround} from '../../travel/journey.ts'
 import {gap,wanderPass,type Point,type Path} from '../life/resident-ground.ts'
@@ -27,6 +27,7 @@ function* cleared(path:Path,pass:(x:number,z:number)=>boolean):Slow<boolean>{
 export const runningLoop=()=>finish(loopPlan())
 // The track and the runners share it, and the ground under it never changes.
 let known:Path|undefined
+// While the survey stands, the test of the book has already walked every step.
 export function* loopPlan():Slow<Path|undefined>{
  if(known)return known
  const points:Point[]=[]
@@ -41,12 +42,12 @@ export function* loopPlan():Slow<Path|undefined>{
  }
  points.push({...points[0]!})
  const loop=shape(points)
- return (yield* cleared(loop,groupRunGround))?known=loop:undefined
+ return charted()||(yield* cleared(loop,groupRunGround))?known=loop:undefined
 }
 export function* groupRunApproach(from:Point,to:Point,occupied:readonly Point[]):Slow<Path|undefined>{
  const pass=(x:number,z:number)=>groupRunGround(x,z)&&occupied.every(p=>Math.hypot(x-p.x,z-p.z)>1.8)
  const steps=yield* surveyed(from,to,pass,'run')
  if(!steps.length||gap(steps.at(-1)!,to)>.01)return
  const path=shape([from,...steps])
- return (yield* cleared(path,pass))?path:undefined
+ return charted()||(yield* cleared(path,pass))?path:undefined
 }
