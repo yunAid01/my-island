@@ -3,30 +3,29 @@ import {trailShading} from '../land/trail-shading.ts'
 import * as T from 'three'
 import type {Region} from '../../world/land/terrain.ts'
 import {grainTile} from './material-grain.ts'
-import {lawnNoise,lawnShading} from '../land/meadow-shading.ts'
-const pattern={
+import {groundFinish} from '../land/ground-finish.ts'
+import {moltenShading} from '../land/molten-shading.ts'
+import {lawnNoise,lawnShading,softNoise} from '../land/meadow-shading.ts'
+const pattern:Partial<Record<Region,string>>={
  home:'0.12*grain+.07*sin(3.*p.x+sin(5.*p.y))*sin(4.*p.y)',
- sky:'0.09*grain+.09*sin(p.x*4.+sin(p.y*2.))*cos(6.*p.y)',
- ice:'0.09*grain+.28*pow(1.-abs(sin(p.x+.35*p.y+sin(p.y*.73))),24.)',
- lava:'0.24*grain-.24*pow(1.-abs(sin(p.x*2.+sin(p.y*3.)+grain*.25)),6.)',
- desert:'0.09*grain+.12*sin(p.y*10.+2.*sin(p.x*1.5+p.y)+sin(p.x*3.))',
- deep:'0.11*grain+.08*sin(p.y*7.+sin(p.x+p.y))',
- moon:'0.18*grain+.082*sin(p.x*13.+cos(p.y*7.))*cos(9.*p.y)',
- squirrel:'0.13*grain+.14*sin(p.x*4.+p.y*.76+3.*sin(p.y*.91))',
+ sky:'0.09*grain',
+ squirrel:'0.13*grain',
  amazon:'0.22*grain+.08*sin(6.*p.x+2.*sin(3.*p.y))*cos(p.y*7.)'
 }
 export const paving={
  home:0,sky:0xf7d99c,ice:0x9aabc4,lava:0xd89d71,desert:0xe2b39b,
  deep:0xc6ffdc,moon:0xc5b2f4,squirrel:0xf3d2a2,amazon:0xe4c483
 }
+// Islands with real grass wear the lawn of 꾸익섬 in their own greens.
+const lawns=new Set<Region>(['home','amazon','sky','squirrel'])
 export function surface(id:Region,mask?:T.DataTexture){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='ice'?.38:.92})
  const time={value:0}
  if(mask)mat.addEventListener('dispose',()=>mask.dispose())
- mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v3'
+ mat.customProgramCacheKey=()=>id+(mask?'_paved':'')+'_shore-v6'
  mat.onBeforeCompile=shader=>{
   shader.uniforms.tide=time
-  if(id==='home')shader.uniforms.islandGrain={value:grainTile()}
+  if(lawns.has(id))shader.uniforms.islandGrain={value:grainTile()}
   if(mask){
    shader.uniforms.trails={value:mask}
    shader.uniforms.stone={value:new T.Color(paving[id])}
@@ -39,22 +38,17 @@ export function surface(id:Region,mask?:T.DataTexture){
    landSlope=1.-normal.y;
    landUV=(modelMatrix*vec4(position,1.)).xz;
   `)
-  const noise=id==='home'?lawnNoise:id==='lava'?`
-   vec3 ember;
-   float lavaHash(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
-   float lavaNoise(vec2 x){
-    vec2 i=floor(x),f=fract(x),u=f*f*(3.-2.*f);
-    return mix(mix(lavaHash(i),lavaHash(i+vec2(1,0)),u.x),mix(lavaHash(i+vec2(0,1)),lavaHash(i+vec2(1,1)),u.x),u.y);
-   }
-  `:''
-  shader.fragmentShader='varying vec2 landLocal; varying vec2 landUV; varying float landHeight; varying float landSlope;\nuniform float tide;\n'+noise+shader.fragmentShader.replace('#include <color_fragment>',`
+  const lawn=lawns.has(id),noise=lawn?lawnNoise:softNoise
+  shader.fragmentShader='varying vec2 landLocal; varying vec2 landUV; varying float landHeight; varying float landSlope;\nuniform float tide;\nvec3 ember;\n'+noise+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 p=landUV;
    vec3 q=fract(vec3(floor(p*19.),p.x>0.?1.:0.)*.1031);
    q+=dot(q,q.yzx+33.33);
    float grain=fract((q.x+q.y)*q.z)-.5;
    float fade=1.-smoothstep(.08,.38,length(fwidth(p)));
-   ${id==='home'?lawnShading(pattern[id]):`
+   ${lawn?lawnShading(pattern[id]??''):`
+   // Seen from above, marks on a cliff would be drawn out into long streaks.
+   float level=1.-smoothstep(.2,.48,landSlope)*smoothstep(-.35,.1,landHeight);
    vec2 cell=p*2.6;
    vec2 tile=floor(cell);
    vec2 local=fract(cell)-.5;
@@ -62,7 +56,8 @@ export function surface(id:Region,mask?:T.DataTexture){
    local.x+=.28*sin(41.*seed);
    local.y+=.25*cos(67.*seed);
    float mark=1.-smoothstep(.085,.15,abs(local.x)+abs(local.y*.87+.07*seed));
-   diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y)+${pattern[id]});
+   diffuseColor.rgb*=1.+fade*(.16*mark*(seed-.25)+.036*sin(.72*p.x+sin(p.y))*cos(.95*p.y))*level;
+   ${groundFinish[id]??''}
    `}
    ${['home','amazon','desert','ice','squirrel'].includes(id)?`
     // Darker saturated wet sand follows the original waterline, with
@@ -81,14 +76,19 @@ export function surface(id:Region,mask?:T.DataTexture){
     // Sedimentary strata on cliff faces: wavy beds of alternating hardness,
     // a pale cap where the bed weathers out and a darker seam beneath it.
     float cliff=smoothstep(.2,.48,landSlope)*smoothstep(-.35,.1,landHeight);
-    ${id==='home'?`// Long, nearly level beds: short waves turn into zigzags along the hill.
-    float bed=landHeight*3.3+.55*(lawnNoise(p*.13)-.5)+.3*(lawnNoise(p*.37+5.1)-.5)+.12*sin(.21*p.x-.17*p.y);`:
-     'float bed=landHeight*3.3+.42*sin(.83*p.x+.6*sin(1.3*p.y))+.24*sin(2.1*p.y-p.x);'}
+    // Long, nearly level beds: short waves turn into zigzags along the hill.
+    float bed=landHeight*3.3+.55*(lawnNoise(p*.13)-.5)+.3*(lawnNoise(p*.37+5.1)-.5)+.12*sin(.21*p.x-.17*p.y);
     float layer=fract(bed);
     float band=fract(sin(floor(bed)*91.7)*437.1);
     float strata=(.24*band-.12)-.24*smoothstep(.7,.97,layer)+.14*smoothstep(.0,.06,layer)*(1.-smoothstep(.06,.24,layer));
     float crack=1.-smoothstep(.0,.06,abs(sin(p.x*3.7+sin(bed*1.3)*.8+p.y*2.9)));
     diffuseColor.rgb*=1.+cliff*(strata-.16*crack*step(.5,band));
+    ${id==='amazon'?`// Moss creeps down from the rim and sits on every wet bed of the rock.
+    float wetness=lawnNoise(p*.21+landHeight*.3)*.6+lawnNoise(p*.63-landHeight*.9)*.4;
+    float creep=cliff*smoothstep(.1,.8,wetness+.24*smoothstep(.2,3.,landHeight)-.22*smoothstep(.45,.85,landSlope));
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.25)*vec3(.98,.95,.78),cliff);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.225,.05)*(.7+.75*wetness)*(1.+1.2*strata),creep*.86);
+    `:''}
    `}
    ${id==='moon'?`
     float aurora=.5+.5*sin(.157*p.y-.097*p.x+.59*sin(.14*p.x)+tide*.24);
@@ -114,13 +114,7 @@ export function surface(id:Region,mask?:T.DataTexture){
     float flow=max(vent,channel);
     float heat=smoothstep(-.012,.03,flow);
     float bank=smoothstep(-.13,-.02,flow)*(1.-heat);
-    float plates=lavaNoise(p*.62+vec2(0.,tide*.05))*.65+lavaNoise(p*1.5-tide*.04)*.35;
-    float skin=smoothstep(.5,.62,plates)*smoothstep(.04,.2,flow);
-    vec3 molten=mix(vec3(1.,.13,.012),vec3(1.,.5,.07),smoothstep(.0,.16,flow)*(1.-plates*.55));
-    molten=mix(molten,vec3(.42,.035,.012),skin*.72);
-    diffuseColor.rgb*=1.-.5*bank;
-    diffuseColor.rgb=mix(diffuseColor.rgb,molten*.35,heat);
-    ember=molten*heat*.8+vec3(.55,.08,.01)*bank*.3;
+    ${moltenShading}
    `:''}
    ${mask?trailShading(id):''}
   `)

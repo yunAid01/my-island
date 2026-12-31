@@ -1,5 +1,5 @@
 import { gameSample } from './game-sample.ts'
-import { gameButtons } from './game-buttons.ts'
+import { gameButtons,snatchLabel } from './game-buttons.ts'
 import { hideSeekPanel } from '../../render/social/hide-seek.ts'
 import { concealed } from '../../world/social/hide-seek.ts'
 import type { Pose } from '../../world/talk/pair.ts'
@@ -24,9 +24,9 @@ export function islandGames(ctx:Context){
  const {actors,active,notice}=ctx,local:(Game|undefined)[]=[]
  const panel=hideSeekPanel(!!ctx.get,local,notice)
  const hidden=new Set<number>(),tagged=new Set<string>()
- const {button,scoop,lure}=gameButtons()
+ const {button,scoop,lure,key}=gameButtons()
  const follows=new Map<number,{x:number,y:number,z:number}>()
- scoop.textContent='뜰채로 뜨고 튀기'
+ scoop.textContent=snatchLabel('뜰채로 뺏기')
  const people:Player[]=[],pets:Follower[]=[]
  let now=0,home=false,nextSample=0
  const {pet,sample,observeTags,winner}=gameSample(ctx,local,people,pets,tagged,()=>now)
@@ -34,17 +34,18 @@ export function islandGames(ctx:Context){
   const me=people.find(p=>p.role===active())
   if(!me||!home)return
   const tag=tagCarrier(me,people,now)
-  if(tag&&!tagged.has(dashClaimKey(tag.slot,tag.carrier,tag.claim)))return {label:petNames[petAt(tag.slot)!]+' 되찾기 · 잡기!',game:tag}
-  // Carrier has no voluntary button/countdown; owner must come and tag.
+  if(tag&&!tagged.has(dashClaimKey(tag.slot,tag.carrier,tag.claim)))return {label:snatchLabel(petNames[petAt(tag.slot)!]+' 되찾기!'),game:tag}
+  // Only the owner's tag ends a carry. A tool in hand is put away on the press; the net has its own button.
   if(me.game?.kind==='dash')return
-  const game=caughtPet(me,people,pets,now)
-  if(game)return {label:petNames[petAt(game.slot)!]+' 안고 튀기',game}
+  const game=caughtPet(ctx.stow&&me.tool!=='net'?{...me,tool:undefined}:me,people,pets,now)
+  if(game)return {label:snatchLabel(petNames[petAt(game.slot)!]+' 뺏기'),game}
  }
  button.onclick=()=>{
   if(!home||!ctx.fun.canSwing())return
   sample();observeTags()
   const pick=choice()
   if(!pick)return
+  if(pick.game.kind==='dash'&&people.find(p=>p.role===active())?.tool)ctx.stow?.()
   local[active()]=pick.game;nextSample=0;sample();observeTags()
   notice(pick.game.kind==='dash'?'잡아 봐! '+worldNames[ownerOf(pick.game.slot)]+'가 가까이 와 잡으면 돌아가요.':'잡았어요! 다시 주인 곁으로!')
  }
@@ -145,5 +146,5 @@ export function islandGames(ctx:Context){
   for(const o of restore)o.visible=false
   try{render()}finally{for(const o of restore)o.visible=true}
  }
- return {tick,follow,packet:()=>local[active()],carrying:()=>local[active()]?.kind==='dash',draw,hidden:(role:number)=>hidden.has(role),hiding:(role:number)=>local[role]?.kind==='hide'}
+ return {tick,follow,key,packet:()=>local[active()],carrying:()=>local[active()]?.kind==='dash',draw,hidden:(role:number)=>hidden.has(role),hiding:(role:number)=>local[role]?.kind==='hide'}
 }

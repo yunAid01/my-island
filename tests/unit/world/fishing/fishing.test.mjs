@@ -7,7 +7,7 @@ import {donate} from '../../../../src/world/fishing/catalog/fishing.ts'
 import {waterTarget,pond,nearPond} from '../../../../src/world/waterpark/waters.ts'
 import {ground,span} from '../../../../src/world/travel/journey.ts'
 test('all islands offer eighteen reachable species with distinct day, night and rare draws',()=>{
- assert.equal(new Set(fish.map(f=>f.name)).size,302)
+ assert.equal(new Set(fish.map(f=>f.name)).size,482)
  for(const id of ids){
   const seen=new Set()
   for(const hour of [5,6,18])for(let i=0;i<1000;i++)seen.add(choose(id,hour,i/1000,0,'comet').name)
