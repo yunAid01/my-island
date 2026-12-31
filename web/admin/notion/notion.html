@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"><link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg"><title>죽전의 숲 운영 대시보드</title>
+<style nonce="{{nonce}}">/*notion.css*/</style></head><body>
+<form id="gate" hidden><h1 class="sign">죽전의 숲 운영실</h1><p>게임에서 쓰는 내 이름과 개인 암호로 한 번만 들어오면 한 달 동안 바로 보여요. 여기서는 보기만 해요.</p>
+<label for="login">내 이름 또는 아이디</label><input id="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+<label for="secret">내 개인 암호</label><input id="secret" type="password" autocomplete="current-password" maxlength="128" required>
+<button type="submit" class="go">들어가기</button><p id="gateNote" role="alert"></p></form>
+<main id="board" hidden>
+<header><div id="state"><h1 class="sign" id="verdict"></h1><p id="version"></p></div><ul id="why"></ul>
+<nav aria-label="바로 가기"><a class="go" href="/admin" target="_blank" rel="noopener">관리실</a><a href="/" target="_blank" rel="noopener">게임</a><a href="https://vercel.com/jiwons-projects-a2a608c9/my-island" target="_blank" rel="noopener">Vercel</a><a href="https://github.com/yunAid01/my-island" target="_blank" rel="noopener">GitHub</a></nav></header>
+<ul id="meters"></ul>
+<section id="ship" class="violet"><h2>배포</h2><ol id="steps"></ol><div class="split"><ul id="recent" class="rows"></ul><div id="grassBox"><h3>배포 잔디</h3><div id="grass"></div></div></div></section>
+<section id="server" class="violet"><h2>서버</h2><ul id="doors" class="rows"></ul></section>
+<section id="log" class="pink"><div class="head"><h2>로그</h2><span id="live"><i></i>10초마다</span><div id="kinds" role="group" aria-label="로그 종류"></div></div><ol id="lines"></ol></section>
+<section id="data" class="blue"><div class="head"><h2>데이터베이스</h2><input id="find" type="search" aria-label="이 표에서 찾기" placeholder="이 표에서 찾기" maxlength="60"></div><p id="dataNote" class="soft" hidden></p>
+<div class="base"><ul id="tables"></ul><div class="scroll" tabindex="0" role="region" aria-label="표 내용"><table id="table"></table></div></div></section>
+<section id="faults" class="pink"><h2>오류</h2><ul id="errors" class="rows"></ul></section>
+<section id="saves" class="blue"><h2>최근 저장</h2><ul id="saved" class="rows"></ul></section>
+<section id="copies" class="blue"><h2>백업</h2><ul id="backups" class="rows"></ul></section>
+<footer><span id="fresh" role="status"></span><button id="leave" type="button">로그아웃</button></footer>
+</main>
+<script nonce="{{nonce}}">/*notion.js*/</script></body></html>

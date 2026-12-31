@@ -15,7 +15,7 @@ import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
 import {writeIslandVisits} from './island-visits.mjs'
 import {writeAccountRenderer} from './account-renderer-bundle.mjs'
 import {withTabIcon} from './tab-icon.mjs'
-import {adminPage} from './admin/page.mjs'
+import {adminPage,notionPage} from './admin/page.mjs'
 import {verifyPublicAdmission} from './public-admission.mjs'
 // Verify both slots through the deployed server path without seeding or logging a save.
 if(process.env.VERCEL_ENV==='production'){
@@ -67,6 +67,7 @@ await writeFile('dist/index.html',await withTabIcon(page))
 // Phones fetch the home screen picture on their own, so it adds nothing to the page.
 await copyFile('web/apple-touch-icon.png','dist/apple-touch-icon.png')
 await writeFile('private/admin.html',await adminPage())
+await writeFile('private/admin-notion.html',await notionPage())
 const accountRenderer=await writeAccountRenderer()
 const visits=await writeIslandVisits()
 console.log('Far islands: '+Object.entries(visits.cargo).map(([id,c])=>id+' '+(c.size/1e6).toFixed(1)+' MB in '+c.parts).join(', '))
