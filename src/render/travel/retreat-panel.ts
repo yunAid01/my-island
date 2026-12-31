@@ -18,7 +18,7 @@ import { retreats,retreatStage,retreatPrice,retreatRewards,type Retreat,type Ret
 import { farmContact } from '../../world/farming/farm-motion.ts'
 import type { workshop } from '../workshop/workshop.ts'
 import type { retreatStore } from './retreat-store.ts'
-import { retreatScenery } from './retreat-view.ts'
+import { retreatScenery } from './retreat-ahead.ts'
 import type { hollow } from '../monsters/hollow.ts'
 
 type Island=Exclude<Region,'home'>

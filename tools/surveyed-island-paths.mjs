@@ -12,6 +12,7 @@ export const surveyIslands=()=>Object.fromEntries([...surveyPaths(()=>ids.filter
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
  const legs=surveyIslands()
  await writeFile(file,'// Written by tools/surveyed-island-paths.mjs. Do not edit by hand.\nexport const islandLegs:Readonly<Record<string,readonly (readonly [number,number])[]>>={\n'+
-  Object.entries(legs).map(([k,v])=>' '+JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n}\n')
+  // One line for each island.
+  ids.map(id=>Object.entries(legs).filter(([k])=>k.startsWith(id+' ')).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',')).filter(Boolean).map(line=>' '+line).join(',\n')+'\n}\n')
  console.log(Object.keys(legs).length+' lanes written to '+file)
 }
