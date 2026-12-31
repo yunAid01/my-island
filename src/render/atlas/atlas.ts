@@ -21,7 +21,7 @@ import { skylineSites } from '../../world/sky/skyline.ts'
 
 const descriptions=['본섬 · 우리 집과 등불 축제','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow=false,fares:Fares={offer:(_from,_to,go)=>go(),collect:()=>{}}){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow:boolean|number=false,fares:Fares={offer:(_from,_to,go)=>go(),collect:()=>{}}){
  let dockView=false
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  // The island on show, and the work on the next one while it is being built.

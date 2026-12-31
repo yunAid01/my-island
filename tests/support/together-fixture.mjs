@@ -9,7 +9,7 @@ export function group(count,legacy=false,paid=false){
   const dialog={open:false,showModal(){this.open=true},close(){this.open=false},
    querySelector:q=>q==='b'?title:q==='p'?message:yes,querySelectorAll:()=>[yes,no]}
   globalThis.document={createElement:()=>dialog,body:{append(){}},getElementById:()=>nav}
-  const state={role,dialog,title,message,zone:'home',walking:false,eligible:true,
+  const state={role,dialog,title,message,choice:yes,zone:'home',walking:false,eligible:true,
    online:true,miles:50,locked:false,sailed:0,walks:0,canceled:0,yes:()=>yes.onclick(),no:()=>no.onclick()}
   function others(){
    return clients.filter(c=>c!==state&&c.online).map(c=>({
