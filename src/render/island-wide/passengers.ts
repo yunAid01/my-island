@@ -8,7 +8,7 @@ import type {Boating} from '../../world/boats/boating.ts'
 const hip=.4
 // Sets a friend down on the bench of their own seat in the moving coach.
 export type Passenger=Pick<ReturnType<typeof friend>,'root'|'ridePose'|'restPose'>&Partial<Pick<ReturnType<typeof friend>,'animate'>>
-type Spot={x:number,y:number,z:number,yaw:number}
+type Spot={x:number,y:number,z:number,yaw:number,step?:number}
 // The minibuses of the home bridges arrive later and share the same `rail` word
 // in a pose: over a bridge it means the bus, anywhere else the train.
 export const minibus:{seat?:(actor:Passenger,role:number,t:number)=>boolean,pet?:(role:number,index:number)=>Spot|undefined}={}
@@ -20,7 +20,7 @@ export function seatPassenger(actor:Passenger,role:number,seconds:number,t:numbe
  actor.restPose(t)
  actor.root.position.set(p.x,p.y-hip,p.z);actor.root.rotation.set(0,p.yaw,0)
 }
-const petSpot=(role:number,index:number)=>minibus.pet?.(role,index)??petAt(role,index,railClock()??0)
+const petSpot=(role:number,index:number)=>minibus.pet?.(role,index)??petAt(role,index,railClock()??0) as Spot
 export type Pet={root:T.Group,move:(t:number,distance:number,dt:number)=>void}
 const own=new WeakMap<T.Object3D,number>(),sitting=.62,fits=[0,2,1,3]
 export function fitPet(root:T.Object3D,size:number){
@@ -35,7 +35,7 @@ export function seatPets(pets:readonly (Pet|undefined)[],role:number,t:number,dt
   // Every screen gives the dragon the same place, whatever order the team is in.
   const p=petSpot(role,role%2?fits[i]!:i),r=pet.root
   fitPet(r,sitting);r.position.set(p.x,p.y,p.z);r.rotation.set(0,p.yaw,0)
-  pet.move(t+role*1.2+i*.68,0,dt)
+  pet.move(t+role*1.2+i*.68,p.step??0,dt)
  })
 }
 export const petSeat=(role:number,index:number)=>({...petSpot(role,index),size:sitting})

@@ -6,6 +6,9 @@ export type Point=readonly [x:number,z:number]
 /** Ship size in metres above her own water line: `deck` is where passengers
  *  sit and `sea` where that line lies in the world, a hand under the surface. */
 export const ship={length:34,beam:8.4,deck:9.12,sea:-2.16} as const
+/** The open top deck, from the wheelhouse back to the stern terrace, and how
+ *  far along it the gangway of 언덕항구 lands. */
+export const sunDeck={z0:-15.1,z1:8.3,half:3.4} as const,boardingSpot=-10.9
 /** The sea's own level, as render/sea.ts draws it. */
 export const seaLevel=-1.96
 const {PI,hypot,atan2}=Math,west=-PI/2

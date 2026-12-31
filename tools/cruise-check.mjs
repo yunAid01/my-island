@@ -13,7 +13,7 @@ import {waitingAt} from '../src/world/cruise/ports.ts'
 // `node tools/cruise-check.mjs 1280|390`
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('nobody can stand at '+x+','+z);a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
-stand(x,z){players[active].root.position.set(x,0,z)},at:()=>players[active].root.position.toArray(),ready:()=>!!scene.getObjectByName('island-train')&&!!scene.getObjectByName('island-cruise'),dazed:()=>!!newTown.ready()?.ride.daze.on(),riding:()=>!!newTown.ready()?.ride.riding(),
+stand(x,z){players[active].root.position.set(x,0,z)},at:()=>players[active].root.position.toArray(),ready:()=>!!scene.getObjectByName('island-train')&&!!scene.getObjectByName('island-cruise'),dazed:()=>!!newTown.ready()?.ride.daze.on(),riding:()=>!!newTown.ready()?.ride.riding(),deck:()=>newTown.ready()?.deck(),
 clock:()=>railClock(),skip(n){const c=globalThis.islandClimate,now=c.now;c.now=()=>now()+n*1000},
 info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
 aerial(x,y,z,u,v,w,fov=42){const c=new T.PerspectiveCamera(fov,innerWidth/innerHeight,1,900);c.position.set(x,y,z);c.lookAt(u,v,w);const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(null);renderer.render(scene,c);scene.fog=fog;return renderer.domElement.toDataURL('image/png')}};renderer.setAnimationLoop(frame)`
@@ -64,11 +64,18 @@ try{
  await page.click('#stationChoice .later');await front('lap')
  await page.click('#use');await riding();await label('그만 기다리기');await page.waitForTimeout(900);await shot('waiting')
  assert.equal(waitingAt(pos(await at())),'hill')
+ // Up from the bench and along the pier, then aboard over the gangway by oneself.
+ const deck=()=>page.evaluate(()=>window.review.deck()),hold=async(key,ms)=>{await page.keyboard.down(key);await page.waitForTimeout(ms);await page.keyboard.up(key)}
+ const sat=await at();await hold('ArrowLeft',2500);await page.waitForTimeout(300);const stood=await at();console.log('walked on the pier',sat,stood);assert.ok(Math.hypot(stood[0]-sat[0],stood[2]-sat[2])>1.5);assert.deepEqual(await deck(),[0,0,0,-1]);await shot('pier-walk')
  await skipTo(t=>callAt('hill',t).wait===0,3);await shot('coming')
+ await page.waitForFunction(()=>window.review.at()[2]<-162.6);await shot('gangway')
  await label('언덕항구에 내리기');await shot('aboard')
- await skipTo(t=>callAt('hill',t).wait>0,1);await label('다음은 리스항구');await page.waitForTimeout(4500);await shot('leaving')
+ await page.waitForTimeout(3500);await shot('inside');await skipTo(t=>callAt('hill',t).wait>0,1);await label('다음은 리스항구');await page.waitForTimeout(4500);await shot('leaving')
  await skipTo(t=>[0,1].some(i=>{const s=shipAt(i,t);return s.next==='front'&&s.port===undefined&&s.left<75&&s.left>70}),0);await page.waitForTimeout(700);await shot('sailing')
  console.log('at sea',JSON.stringify(await page.evaluate(()=>window.review.info())))
+ // Round the deck: the place on board stays put while the ship moves on.
+ const p0=await deck();for(const [key,ms] of [['ArrowRight',1500],['ArrowUp',1500],['ArrowLeft',2500]]){await hold(key,ms);await page.waitForTimeout(500);await shot('deck-'+key);console.log(key,await deck())}
+ const p1=await deck(),w1=await at();await page.waitForTimeout(1500);const p2=await deck(),w2=await at();assert.ok(p1&&Math.hypot(p1[0]-p0[0],p1[1]-p0[1])>.3);assert.deepEqual(p2,p1,'nobody slides');assert.ok(Math.hypot(w2[0]-w1[0],w2[2]-w1[2])>3,'the ship sails')
  // From outside: by button and by key, all the way round by dragging, and back.
  const view=()=>page.locator('#cruiseView').textContent(),drag=async(dx,dy)=>{await page.mouse.move(width/2,height*.4);await page.mouse.down();await page.mouse.move(width/2+dx/2,height*.4+dy/2);await page.mouse.move(width/2+dx,height*.4+dy);await page.mouse.up();await page.waitForTimeout(700)}
  assert.match(await view(),/배 밖에서 보기/);await page.click('#cruiseView');await page.waitForTimeout(3500);assert.match(await view(),/우리 섬 바라보기/);await shot('outside')
@@ -79,11 +86,11 @@ try{
  await skipTo(t=>callAt('front',t).wait===0,1);await label('리스항구에 내리기');await page.waitForTimeout(2500);await shot('front');console.log('outside at the front harbour',JSON.stringify(await page.evaluate(()=>window.review.info())))
  await page.click('#use');await page.waitForFunction(()=>!window.review.riding());await page.waitForTimeout(700);await shot('ashore');assert.ok(await page.locator('#cruiseView').isHidden())
  let p=await at();assert.ok(Math.hypot(p[0],p[2]-141)<2,'set down on the pier')
- await skipTo(t=>callAt('front',t).wait>20,0);await label('유람선 기다리기');await page.waitForTimeout(500);await shot('pier');await page.click('#use');await riding();await page.waitForTimeout(1500);await shot('waiting-front')
- assert.equal(waitingAt(pos(await at())),'front')
+ await skipTo(t=>callAt('front',t).wait>20,0);await label('유람선 기다리기');await page.waitForTimeout(500);await shot('pier');await page.click('#use');await riding();await page.waitForTimeout(1500);await shot('waiting-front');assert.equal(waitingAt(pos(await at())),'front')
+ await hold('ArrowUp',300);await hold('ArrowRight',1800);await page.waitForTimeout(500);console.log('on foot at the front',await at());assert.deepEqual(await deck(),[0,0,0,-1]);await shot('front-walk')
  // Changing one's mind sets one back on the pier.
  await label('그만 기다리기');await page.click('#use');await page.waitForFunction(()=>!window.review.riding());await label('유람선 기다리기');await page.click('#use');await riding()
- await skipTo(t=>callAt('front',t).wait===0,3);await shot('front-coming');await label('리스항구에 내리기');await page.waitForTimeout(900)
+ await skipTo(t=>callAt('front',t).wait===0,3);await shot('front-coming');await page.waitForFunction(()=>window.review.at()[1]>.3);await shot('ladder');await label('리스항구에 내리기');await page.waitForTimeout(900)
  await skipTo(t=>callAt('front',t).wait>0,1);await label('다음은 언덕항구');await page.waitForTimeout(5000);await shot('home-leg');await skipTo(t=>[0,1].some(i=>{const s=shipAt(i,t);return s.next==='hill'&&s.port===undefined&&s.left<45&&s.left>40}),0);await page.waitForTimeout(2500);await shot('outside-east');console.log('outside on the east side',JSON.stringify(await page.evaluate(()=>window.review.info())))
  await skipTo(t=>callAt('hill',t).wait===0,1);await label('언덕항구에 내리기');await page.waitForTimeout(2500);await shot('outside-hill');await page.click('#use');await page.waitForFunction(()=>!window.review.riding());await page.waitForTimeout(600)
  p=await at();assert.ok(Math.hypot(p[0]-door.x,p[2]-door.z)<3,'back at the doors');await label('언덕항구 들어가기')
