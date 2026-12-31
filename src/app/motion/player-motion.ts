@@ -32,6 +32,8 @@ import type {onlineVisitors} from '../../render/people/online-visitors.ts'
 import type {newTown} from '../../render/plaza/new-town.ts'
 import {stepAside,trainBlocks} from '../../world/island-rail/footing.ts'
 import {raftCarry} from './raft-carry.ts'
+import {heightOver} from '../../world/vehicles/dragon-flight.ts'
+import type {DragonSky} from './dragon-sky.ts'
 type Context={
  players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],
  walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
@@ -39,7 +41,7 @@ type Context={
  studio:ReturnType<typeof workshop>,fun:ReturnType<typeof playMenu>,hammer:ReturnType<typeof hammerControls>,
  residents:ReturnType<typeof neighbors>,mounts:ReturnType<typeof mount>[],footprints:ReturnType<typeof contactShade>[],
  portraitBodies:T.Object3D[],jumps:number[],tools:Tool[],visitors:ReturnType<typeof onlineVisitors>|null,
- scenery:(x:number,z:number)=>boolean,bridgeFloor?:(region:Region,x:number,z:number)=>number|null,live:boolean,role:number,newTown:{ready:()=>ReturnType<typeof newTown>|undefined}
+ scenery:(x:number,z:number)=>boolean,bridgeFloor?:(region:Region,x:number,z:number)=>number|null,live:boolean,role:number,newTown:{ready:()=>ReturnType<typeof newTown>|undefined},sky:DragonSky
 }
 type Frame={
  p:T.Object3D,active:0|1,id:Region,seed:number,solo:number,dt:number,elapsed:number,t:number,x:number,z:number,rooted:boolean,
@@ -49,28 +51,30 @@ type Frame={
 }
 
 // Motion, collision, pose and water animation share one result for camera and pet systems.
-export function playerMotion({players,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,bridgeFloor,live,role,newTown}:Context){
+export function playerMotion({players,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,bridgeFloor,live,role,newTown,sky}:Context){
  const rafts=raftCarry()
  return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
   const ride=id==='home'?newTown.ready()?.ride:undefined,daze=ride?.daze
   if(daze)({x,z}=daze.steer(x,z,t));if(effect.hold)x=z=0
   rafts(id,seed,sharedSeconds,live?[players[active]]:players,live?(visitors?.ordered??players).filter(a=>a!==players[active]):[])
   const beforeX=p.position.x,beforeZ=p.position.z
+  // Wind and the river only reach whoever is down on the ground.
+  const bear=!live&&rides.variant(active)==='king-bear',flown=bear?undefined:sky.step(active,vehicle,rooted?0:x,rooted?0:z,dt)
   const flow=id==='home'?riverFlow(beforeX,beforeZ):{x:0,z:0}
   const vx=rooted?0:x+effect.x+flow.x*.36,vz=rooted?0:z+effect.z+flow.z*.36
   const barred=id==='home'?(a:number,b:number)=>scenery(a,b)||trainBlocks(a,b):scenery
-  const next=vehicle?drive(id,seed,beforeX,beforeZ,vx,vz,dt,vehicle,barred,!live&&rides.variant(active)==='king-bear'?.68:1):
-   advance(id,seed,beforeX,beforeZ,vx,vz,dt,barred,(x,z)=>bridgeFloor?.(id,x,z)??null)
+  const next=flown??(vehicle?drive(id,seed,beforeX,beforeZ,vx,vz,dt,vehicle,barred,bear?.68:1):
+   advance(id,seed,beforeX,beforeZ,vx,vz,dt,barred,(x,z)=>bridgeFloor?.(id,x,z)??null))
   for(const actor of players){
    const fallen=actor.root===p?effect.fall:nearbyPeer?.fall
-   actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,fallen?1.25:0,12,dt)
+   actor.root.rotation.z=T.MathUtils.damp(actor.root.rotation.z,fallen?1.25:actor.root.userData.bank??0,12,dt)
   }
   const other=players[active===0?1:0].root.position
   const key=id+'/'+seed
   // The walking step already uses the shared scenery predicate on both axes.
-  const blocked=!!vehicle&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
-  if(!walks.busy()&&!blocked&&(live||convoy.driving()||solo>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
-  const aside=ride&&!ride.riding()&&!daze!.toss(p.position,t)?stepAside(p.position.x,p.position.z,(a,b)=>!scenery(a,b)&&walkingGround(id,seed,a,b)!==null):undefined,safe=aside&&walkingGround(id,seed,aside.x,aside.z)
+  const blocked=!!vehicle&&!flown&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
+  if(!walks.busy()&&!blocked&&(live||sky.aloft(active)||convoy.driving()||solo>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
+  const aside=ride&&!sky.aloft(active)&&!ride.riding()&&!daze!.toss(p.position,t)?stepAside(p.position.x,p.position.z,(a,b)=>!scenery(a,b)&&walkingGround(id,seed,a,b)!==null):undefined,safe=aside&&walkingGround(id,seed,aside.x,aside.z)
   if(aside&&typeof safe==='number'){if(aside.speed>1.2){walks.cancel();daze!.hit(p.position,aside,safe,t)}else p.position.set(aside.x,safe,aside.z)}
   const slidePoint=id==='home'?flume.step(t,active):undefined
   if(slidePoint){p.position.set(slidePoint.x,slidePoint.y,slidePoint.z);p.rotation.y=slidePoint.yaw}
@@ -107,7 +111,8 @@ export function playerMotion({players,walks,rides,convoy,flume,angler,studio,fun
   fun.draw(t,nearbyPeer,!!live,sharedSeconds,hits,hammer.directions(),hammer.pressures())
   players[active].snack(residents.snack()??bite)
   if(nearbyPeer)partner.snack(advanceSnack(nearbyPeer.snack,sampleAge))
-  mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0),live?undefined:rides.variant(i)))
+  mounts.forEach((draw,i)=>draw(live&&i!==active?nearbyPeer?.vehicle:rides.current(i),t,walked[i]!+(i===active?moved:0),live?undefined:rides.variant(i),live&&i!==active?nearbyPeer?.vehicle==='dragon'?heightOver(id,seed,players[i]!.root.position):0:sky.over(i)))
+  players.forEach((a,i)=>{const drop=a.root.userData.drop as number|undefined;if(drop)footprints[i]!(0,true,drop)})
   convoy.draw(t)
   if(id==='home'){
    players.forEach((actor,i)=>{const q=actor.root.position;if(i===active&&slidePoint&&!slidePoint.climb)actor.slide(t);else if(inSwimPose(q.x,q.y,q.z))actor.swim(t,i===active?moved>.001:walked[i]!>.001,q.x>waterparkPools[1].left);else if(inSlidePose(q.x,q.y,q.z))actor.slide(t)})
