@@ -2,6 +2,7 @@ import * as T from 'three'
 
 const half=1.15,arm=.66,thick=.17,lift=.07
 // The square the shovel will turn: a soft patch of light with four corners.
+// Red while a bed is about to go back to lawn.
 export function tillMarker(scene:T.Object3D){
  const g=new T.Group();g.name='till-marker';g.visible=false;scene.add(g)
  const corner=new T.MeshBasicMaterial({color:0xfff3c4,transparent:true,depthWrite:false}),patch=new T.MeshBasicMaterial({color:0xffd66b,transparent:true,opacity:.46,depthWrite:false})
@@ -14,10 +15,11 @@ export function tillMarker(scene:T.Object3D){
  })
  corner.side=T.DoubleSide
  for(const m of [fill,...corners]){m.renderOrder=3;m.castShadow=m.receiveShadow=false}
- return (at:{x:number,y:number,z:number}|undefined,t:number)=>{
+ return (at:{x:number,y:number,z:number}|undefined,t:number,going=false)=>{
   g.visible=!!at
   if(!at)return
-  g.position.set(at.x,at.y,at.z)
+  patch.color.setHex(going?0xe8604a:0xffd66b)
+  g.position.set(at.x,at.y+(going?.3:0),at.z) // clear of the bed's raised edge
   const beat=1+.035*Math.sin(t*4.5)
   for(const m of corners){const [x,z]=m.userData.at as [number,number];m.position.set(x*beat,lift+.02,z*beat)}
  }
