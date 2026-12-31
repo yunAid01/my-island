@@ -32,7 +32,8 @@ dialog:is(#tailorMenu,#petMenu,#exchangeMenu,#mineMenu) .purse:not([data-gem])::
  #milesPurse:before{width:28px;height:28px}
  #milesPurse.long small{display:none}
 }
-@media(max-width:720px){#game #roomAdvice,#game[data-shop=mine] #shopHint{margin-top:var(--purse)}}`
+@media(max-width:720px){#game #roomAdvice,#game[data-shop=mine] #shopHint{margin-top:var(--purse)}}
+@media(min-width:551px) and (max-width:720px){#game[data-shop=mine] #shopHint{margin-top:0}}`
 
 export function milesPurse(state:()=>{miles:number}){
  const game=document.getElementById('game')!,style=document.createElement('style')

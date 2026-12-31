@@ -8,7 +8,7 @@ export const css=`
 #roomControls :is(button,select){font:inherit;font-size:13px;padding:9px 10px;background:#ffefb9;border:0;border-radius:13px;color:#674529}
 #game.indoors .fieldActions{display:flex}
 @media(max-width:720px){
- #roomControls{top:max(calc(4vh + 168px),calc(env(safe-area-inset-top) + 168px))}
+ #roomControls{top:max(calc(4vh + 114px),calc(env(safe-area-inset-top) + 114px))}
  #roomAdvice{top:max(calc(4vh + 55px),calc(env(safe-area-inset-top) + 55px));max-width:84vw;padding:8px 14px;font-size:13px}
  #game.indoors #leftHUD{top:max(calc(4vh + 122px),calc(env(safe-area-inset-top) + 122px))}
 }

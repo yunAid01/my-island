@@ -34,6 +34,8 @@ try{
   assert.ok((await page.innerText('#hudTray')).includes('꾸텐도'))
   assert.equal(await page.locator('#hudTray [aria-pressed]:visible:not(#scenicHud)').count(),0)
   if(width===1280){
+   // Only a pinned menu leaves the field actions up beside it.
+   await page.evaluate(()=>document.querySelector('#game').classList.add('trayPinned'))
    await page.setViewportSize({width:940,height:640})
    await page.waitForTimeout(300)
    const clear=await page.evaluate(()=>{
@@ -46,6 +48,7 @@ try{
    })
    assert.ok(clear,'pocket map covers a field action above the open tray')
    await page.setViewportSize({width,height})
+   await page.evaluate(()=>document.querySelector('#game').classList.remove('trayPinned'))
   }
   await page.keyboard.press('Escape')
   if(!await page.isVisible('#play'))await press('#playOrders .title')

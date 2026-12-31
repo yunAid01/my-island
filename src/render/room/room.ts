@@ -1,3 +1,4 @@
+import {viewHeight,viewWidth} from '../draw/view-size.ts'
 import { offer } from '../hud/key-label.ts'
 import { roomControls } from './room-controls.ts'
 import { sunlight } from '../../world/sky/sunlight.ts'
@@ -206,9 +207,8 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  // Frame the live 3D room in the area left free by the editor, including
  // portrait phones where the controls sit below the scene.
  function frame(){
-  if(width===innerWidth&&height===innerHeight&&editing===editor.editing())return
-  width=innerWidth;height=innerHeight;editing=editor.editing()
-  let w=width,h=height
+  if(width===viewWidth()&&height===viewHeight()&&editing===editor.editing())return
+  let w=width=viewWidth(),h=height=viewHeight();editing=editor.editing()
   if(editing){
    stopSnack();act.finish();play.finish()
    const panel=editor.panel.getBoundingClientRect()

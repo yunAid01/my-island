@@ -2,10 +2,10 @@
 // inside the drawer. The buttons are the original elements, moved here.
 import {menuPhoto} from '../icons/menu-photo.ts'
 import {islandStorage} from '../online/island-storage.ts'
+import {small} from './compact-look.ts'
 
 export const playOrder=['play','wave','fish','crew','switch'] as const
 export const playKey='kkuik.play-bar.open'
-export const small='(max-width:675px),(max-height:560px)'
 
 export const playLook=`
 #orderRow{display:flex;align-items:flex-end;justify-content:flex-end;gap:7px;position:relative}
@@ -28,15 +28,11 @@ export const playLook=`
  #game.trayOpen:not(.fishing) #orderRow{display:none}
  /* Panels hang above the whole row, so one never pushes the other's title. */
  #game:not(.fishing) #orderRow :is(.plays,.orders){position:absolute;right:0;bottom:calc(100% + 8px)}
- #orderRow{gap:5px}
  #playOrders .plays{grid-template-columns:repeat(4,64px);gap:5px;padding:6px}
  #game #playOrders .plays button{height:60px;--art:32px;font-size:12px}
 }
 /* An open drawer needs this height on a laptop. */
 @media(max-height:860px){#game.trayOpen:not(.fishing) #playOrders .plays{display:none}}
-/* The toys join the row while the orders are open: pictures only, clear of the hand tool. */
-@media(max-width:675px){#orderRow:has(#petOrders[data-open=true]:not([hidden])) :is(#playOrders .title,.bite) span{display:none}#game #orderRow:has(#petOrders[data-open=true]:not([hidden])) :is(#playOrders .title,.bite,.toys [data-order]){padding:9px 8px}}
-@media(max-width:380px){#game #orderRow :is(.title,.toys button){padding-inline:8px}}
 `
 
 /** The pet orders join this row when they arrive. */
