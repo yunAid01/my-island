@@ -79,7 +79,6 @@ import { islandHud } from './render/hud/island-hud.ts';import { milesPurse } fro
 import { workJournal } from './render/quests/work-journal.ts'
 import { barbecueMenu } from './render/plaza/barbecue-menu.ts'
 import { barbecueSpot,barbecueBlocked,nearBarbecue } from './world/plaza/barbecue.ts'
-import { retreatBlocked,retreatSites } from './world/travel/retreat-sites.ts'
 import { crew } from './render/people/crew.ts'
 import { islandStorage,seatRole,worldNames } from './render/online/island-storage.ts'
 import { travelPetVisitors,additionalCompanions } from './app/motion/additional-companions.ts'
@@ -137,7 +136,7 @@ import { contactShade } from './render/sky/daylight.ts'
 import { community } from './render/talk/community.ts'
 import { weatherClock,weatherAge,rainStrength } from './world/sky/island-weather.ts'
 import { phenomenon } from './world/talk/community.ts'
-import { addresses } from './world/residents/roster/isle-homes.ts'
+import { addresses,standsFree } from './world/residents/roster/isle-homes.ts'
 import { life } from './render/quests/life.ts'
 import { pier } from './render/sea/pier.ts'
 import { harbor } from './world/harbor/harbor.ts'
@@ -282,7 +281,7 @@ const street=highStreet(home,{chapters:jobs.chapters,stock:studio.state,save:stu
  snack:kind=>{if(!gearShop.eat(kind))skewer={bite:{kind,age:0},start:clock.elapsedTime,seat:active,yaw:players[active].root.rotation.y,portable:true}}
 })
 const tools:Tool[]=['','']
-const safeAt:SafeGround=(zone,seed,x,z)=>zone==='home'?!homeBlocked(x,z):!retreatBlocked(retreatSites(zone,seed),x,z)
+const safeAt:SafeGround=(zone,seed,x,z)=>zone==='home'?!homeBlocked(x,z):standsFree(zone,seed,x,z)
 if(profile){
  tools[active]=availableTool(profile.state.tool,studio.state())
  const spot=clearForge(clearLandmark(startSpot(profile.state.spot,active,guest,role)))

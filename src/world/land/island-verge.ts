@@ -17,6 +17,9 @@ export type Sprig={x:number,z:number,turn:number,size:number,kind:0|1|2|3|4}
 export type Lane=(x:number,z:number)=>number
 
 const reach=1.88
+// Footpaths are narrower than the lanes. Stepping stones leave only a trace in the
+// grass, too faint to be paved or edged; the stones themselves are laid on it.
+const trod={road:{wide:reach,most:255},path:{wide:1.36,most:255},stones:{wide:1.15,most:34}} as const
 export const plazaRadius=(key:string)=>key==='landmark'?3.9:key.startsWith('resident')?2.36:2.85
 export const trailSize=1024
 const fields=new Map<string,Uint8Array<ArrayBuffer>>()
@@ -25,21 +28,21 @@ const fields=new Map<string,Uint8Array<ArrayBuffer>>()
 export function trailField(id:IslandId,seed:number){
  const key=id+'/'+seed,known=fields.get(key)
  if(known)return known
- const {lines,stops}=islandPaths(id,seed)
+ const {lines,looks,stops}=islandPaths(id,seed)
  const n=trailSize,scale=n/trailExtent,bytes=new Uint8Array(n*n)
- function dab(x:number,z:number,r:number){
+ function dab(x:number,z:number,r:number,most=255){
   const u=n/2+x*scale-.5,v=n/2+z*scale-.5,w=scale*r
   for(let j=Math.max(0,Math.ceil(v-w));j<=Math.min(n-1,v+w);j++){
    for(let i=Math.max(0,Math.ceil(u-w));i<=Math.min(n-1,u+w);i++){
-    const weight=Math.round(255*(1-Math.sqrt((i-u)**2+(j-v)**2)/w))
+    const weight=Math.min(most,Math.round(255*(1-Math.sqrt((i-u)**2+(j-v)**2)/w)))
     const index=j*n+i
     if(weight>bytes[index]!)bytes[index]=weight
    }
   }
  }
- for(const line of lines)for(let k=1;k<line.length;k++){
-  const a=line[k-1]!,b=line[k]!,count=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*4))
-  for(let j=0;j<=count;j++)dab(a.x+(b.x-a.x)*j/count,a.z+(b.z-a.z)*j/count,reach)
+ for(const [n,line] of lines.entries())for(let k=1;k<line.length;k++){
+  const {wide,most}=trod[looks[n]!],a=line[k-1]!,b=line[k]!,count=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*4))
+  for(let j=0;j<=count;j++)dab(a.x+(b.x-a.x)*j/count,a.z+(b.z-a.z)*j/count,wide,most)
  }
  for(const {goal,key} of stops)dab(goal.x,goal.z,plazaRadius(key))
  if(fields.size>3)fields.delete(fields.keys().next().value!)
@@ -104,7 +107,7 @@ export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
    const a=line[i-1]!,b=line[i]!,length=Math.hypot(b.x-a.x,b.z-a.z)
    if(length<1e-6)continue
    while(walked<length){
-    const t=walked/length,off=side*(2.5+.75*rnd())
+    const t=walked/length,off=side*((roads.looks[index]==='road'?2.5:1.85)+.75*rnd())
     if(rnd()<.84)drift(a.x+(b.x-a.x)*t-(b.z-a.z)/length*off,a.z+(b.z-a.z)*t+(b.x-a.x)/length*off,4+Math.floor(rnd()*4),.95,1)
     side=-side
     walked+=1.9+1.5*rnd()

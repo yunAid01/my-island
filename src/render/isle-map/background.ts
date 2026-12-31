@@ -69,8 +69,12 @@ export function paper(id:Region,seed:number,town=false,mini=false){
  if(id!=='home'){
   c.lineJoin='round'
   const paths=islandPaths(id,seed)
-  for(const [ink,width] of [['#875a4399',5.6],['#fff1bf',3.74]] as const)
-   for(const line of paths.lines)path(line.map(p=>[p.x,p.z]),ink,width)
+  // Footpaths are thinner on the map, stepping stones a row of dots.
+  for(const [ink,wide] of [['#875a4399',1],['#fff1bf',.67]] as const)for(const [i,line] of paths.lines.entries()){
+   const look=paths.looks[i];c.setLineDash(look==='stones'?[.1,4.4]:[])
+   path(line.map(p=>[p.x,p.z]),ink,(look==='road'?5.6:look==='path'?3.9:3.3)*wide)
+  }
+  c.setLineDash([])
   for(const {goal} of paths.stops)dot(c,x(goal.x),z(goal.z),3,'#fff5d4')
  }
  if(id==='sky')for(const [a,b] of peaks){

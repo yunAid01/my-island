@@ -59,7 +59,7 @@ function along({points,length}:Course,d:number):Point{
  const s=Math.max(0,Math.min(1,d/length))*(points.length-1),i=Math.min(points.length-2,Math.floor(s)),a=points[i]!,b=points[i+1]!
  return {x:a.x+(b.x-a.x)*(s-i),z:a.z+(b.z-a.z)*(s-i)}
 }
-export const dwell=22,cruise=3.1,pull=7
+export const dwell=22,cruise=3.6,pull=7
 const sail=(seed:number)=>course(seed).length/cruise+pull
 /** Metres made after so many seconds under way: a soft start and a soft stop. */
 function made(seed:number,t:number){
@@ -93,16 +93,18 @@ export function fromDeck(raft:RaftPlace,q:Point){
 }
 /** Where the ferryman stands with the long oar; nobody walks through him. */
 export const ferryman={x:0,z:2.05}
-let clock:number|undefined
+let clock:number|undefined,isle=0
 const current=new Map<number,readonly RaftPlace[]>()
-export const setRaftClock=(seconds:number|undefined)=>{if(seconds!==clock){clock=seconds;current.clear()}}
+/** Told once a frame on 아마존섬, and nothing anywhere else: without a clock there are no rafts. */
+export const setRaftClock=(seconds:number|undefined,seed=0)=>{isle=seed;if(seconds!==clock){clock=seconds;current.clear()}}
 /** Both rafts now, worked out once a frame. */
 export function rafts(seed:number){
  let here=current.get(seed)
  if(!here){here=clock===undefined?[]:[raftAt(seed,0,clock),raftAt(seed,1,clock)];current.set(seed,here)}
  return here
 }
-export const raftClock=()=>clock
+/** The raft somebody stands on right now, on the island being visited. */
+export const aboardNow=(p:Point)=>clock===undefined?undefined:raftUnder(isle,p.x,p.z,.1)?.raft
 export function raftUnder(seed:number,x:number,z:number,margin=0,seconds=clock){
  if(seconds===undefined||Math.abs(z)>end+4)return undefined
  for(const index of [0,1]){
@@ -129,14 +131,8 @@ export function stageFloor(seed:number,x:number,z:number):number|undefined{
 export function raftFloor(seed:number,x:number,z:number):number|null|undefined{
  const on=raftUnder(seed,x,z,-.04)
  if(!on)return undefined
- return Math.hypot(on.at.x-ferryman.x,on.at.z-ferryman.z)<.62?null:on.raft.y+.02
+ // Nobody walks through the ferryman or the lamps beside him.
+ return Math.hypot(on.at.x-ferryman.x,on.at.z-ferryman.z)<.62||on.at.z>2.15&&Math.abs(on.at.x)>1.3?null:on.raft.y+.02
 }
 /** The stage is level over the water and runs up to the bank as a short ramp. */
 export function stageTop(l:Landing,out:number){return l.y+Math.max(0,out-3.4)*.42}
-/** Whoever stood on a raft a moment ago is still on the same plank now. */
-export function carried(seed:number,p:Point&{yaw?:number},before:number,now:number){
- const on=raftUnder(seed,p.x,p.z,0,before)
- if(!on||Math.abs(now-before)>1)return undefined
- const raft=raftAt(seed,on.index,now)
- return {...fromDeck(raft,on.at),y:raft.y+.02,turn:Math.atan2(Math.sin(raft.yaw-on.raft.yaw),Math.cos(raft.yaw-on.raft.yaw))}
-}

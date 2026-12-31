@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import {lavaFlow} from '../../world/land/lava-flow.ts'
 import {islandPaths} from '../../world/land/island-paths.ts'
-import {ground} from '../../world/travel/journey.ts'
+import {stillGround as ground} from '../../world/travel/journey.ts'
 import {box,group} from '../pets/toys.ts'
 
 type Point={x:number,z:number}

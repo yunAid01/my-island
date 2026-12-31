@@ -1,6 +1,8 @@
 import * as T from 'three'
 import type {IslandId} from '../../world/land/islands.ts'
 import {islandVerge,laneAt} from '../../world/land/island-verge.ts'
+import {islandPaths} from '../../world/land/island-paths.ts'
+import {steppingStones} from '../../world/land/stepping-stones.ts'
 import {islandTrees} from '../../world/land/island-trees.ts'
 import {outerVerge} from '../../world/expedition/planting.ts'
 import {harbor,rise,span} from '../../world/harbor/harbor.ts'
@@ -59,7 +61,8 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
   sceneryBatch(mesh);root.add(mesh)
   return mesh
  }
- const sprigs=islandVerge(id,seed),outer=outerVerge(id,seed,islandTrees(id,seed)),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
+ const lane=laneAt(id,seed),{lots}=islandPaths(id,seed),sprigs=islandVerge(id,seed)
+ const outer=outerVerge(id,seed,islandTrees(id,seed)).filter(p=>lane(p.x,p.z)<.04&&!lots.some(l=>Math.abs(p.x-l.x)<l.w+.45&&Math.abs(p.z-l.z)<l.d+.6)),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
  for(const kind of [0,1,2,3,4] as const){
   const geo=vergePlant(id,kind),triangles=geo.index!.count/3
   // The outer land shares the cap, so a larger island costs no more to draw.
@@ -75,7 +78,7 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
   beds.push({mesh,at:list,home})
  }
  // Kerb stones follow the painted edge of the same lane mask as the ground.
- const lane=laneAt(id,seed),half=trailExtent*.47,port=harbor(id,seed)
+ const half=trailExtent*.47,port=harbor(id,seed)
  const rim=layPath((x,z)=>(.2-lane(x,z))*1.88,{x0:-half,x1:half,z0:-half,z1:half},.5,()=>false).loops
  const edge=kerbs(rim,1.1).filter(k=>{
   const y=floor(k.x,k.z)
@@ -83,12 +86,19 @@ export function islandVerge3d(parent:T.Object3D,id:IslandId,seed:number){
   // Steep banks, bridges and lava crossings keep the painted edge alone.
   return [[.5,0],[-.5,0],[0,.5],[0,-.5]].every(([a,b])=>Math.abs(floor(k.x+a!,k.z+b!)-y)<.46)
  })
- const kerb=instances('verge-kerbs',kerbGeometry(),new T.MeshStandardMaterial({roughness:.9}),edge.length)
+ const flags=steppingStones(id,seed)
+ const kerb=instances('verge-kerbs',kerbGeometry(),new T.MeshStandardMaterial({roughness:.9}),edge.length+flags.length)
  edge.forEach((k,i)=>{
   obj.position.set(k.x,floor(k.x,k.z)-.03,k.z);stand(k.x,k.z,-k.yaw,1)
   obj.scale.set(k.length*.95,.13+.025*Math.sin(i*2.7),.25+.025*Math.sin(i*1.9));obj.updateMatrix()
   kerb.setMatrixAt(i,obj.matrix)
   kerb.setColorAt(i,tint.setHex(stones[id][(i*i+i*7)%3]!).multiplyScalar(.95+.08*Math.sin(i*4.1)))
+ })
+ // Stepping stones share the batch: broad, flat and a hand's breadth proud of the grass.
+ flags.forEach((s,k)=>{
+  const i=edge.length+k
+  obj.position.set(s.x,floor(s.x,s.z)-.05,s.z);stand(s.x,s.z,s.turn,1);obj.scale.set(s.size,.13,s.size*.8);obj.updateMatrix()
+  kerb.setMatrixAt(i,obj.matrix);kerb.setColorAt(i,tint.setHex(stones[id][k%3]!).multiplyScalar(.97+.07*Math.sin(k*2.3)))
  })
  coastRockBatch(root,id,seed)
  const none=new T.Matrix4().makeScale(0,0,0)

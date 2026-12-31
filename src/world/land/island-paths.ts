@@ -5,7 +5,7 @@ import {ratio,rim} from './basins.ts'
 import {isleHomes,reachable} from '../residents/roster/isle-homes.ts'
 import {nearestOn as nearest,openWalk,pathNetwork} from './path-network.ts'
 import {lastFork,meander,sideTrails,splitAt,type TrailLook} from './side-trails.ts'
-import {route} from './footpath.ts'
+import {lane} from './surveyed-paths.ts'
 import {harbor} from '../harbor/harbor.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
@@ -21,6 +21,7 @@ import {pond} from '../waterpark/waters.ts'
 type Point={x:number,z:number}
 type Stop={key:'forge'|'house'|'plot'|'arena'|'landmark'|'port'|'angler'|'raft0'|'raft1'|`resident${number}`,goal:Point,marker:Point,label:string}
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
+export {plan as planAnew}
 const cached=new Map<string,ReturnType<typeof plan>>()
 export function islandPaths(id:IslandId,seed:number){
  const key=id+'/'+seed
@@ -40,8 +41,7 @@ function plan(id:IslandId,seed:number){
   {...forge,w:2.35,d:1.55},{...sites.house,w:2.25,d:1.75},{...sites.plot,w:1.45,d:1.25},
   {...sites.arena,w:3.85,d:1.85},{...site,w:5.65,d:4.15}
  ]
- // Keep a margin along cliff faces. Cache the search samples in a small
- // lattice so probing the same cell in eight directions stays inexpensive.
+ // Keep a margin along cliff faces, and remember every cell that was probed.
  // A path that clips the very corner where a hanging bridge meets
  // a scalloped island rim can skip a narrow strip of air between samples.
  // Keep its centreline inside either the bridge or the terrace by 40 cm.
@@ -138,15 +138,15 @@ function plan(id:IslandId,seed:number){
   }
   const {key,goal}=pending.splice(index,1)[0]!
   const via=crossing&&key==='angler'?crossing:undefined
-  let path=route(from,via??goal,pass,.2,effort)
+  let path=lane(id,seed,'easy',from,via??goal,pass,.2,effort)
   if(via&&path.length){
-   const west=route(via,goal,pass,.2,effort)
+   const west=lane(id,seed,'easy',via,goal,pass,.2,effort)
    path=west.length?path.concat(west):[]
   }
   // A gap too tight for the wide stride still has a plain way through.
-  if(!path.length&&!via)path=route(from,goal,pass)
+  if(!path.length&&!via)path=lane(id,seed,'plain',from,goal,pass)
   // Some cliff-side plots leave only a narrow gap behind the cottage.
-  if(!path.length)path=route(from,goal,(x,z)=>
+  if(!path.length)path=lane(id,seed,'tight',from,goal,(x,z)=>
    !lots.some(h=>Math.abs(x-h.x)<h.w+.14&&Math.abs(z-h.z)<h.d+.14)&&
    !trees.some(t=>(x-t.x)**2+(z-t.z)**2<1.12**2)&&ratio(basin,x,z)>1.022&&ground(id,seed,x,z)!==null)
   if(path.length){
@@ -160,7 +160,7 @@ function plan(id:IslandId,seed:number){
  }
  // Smaller ways come after every lane to a door, which so keep their places.
  const looks:TrailLook[]=lines.map(()=>'road')
- const {trails,views}=sideTrails({lines,ends:stops.map(s=>s.goal),reach:reachable(id,seed),pass,search:(a,b)=>route(a,b,pass,.2,effort)})
+ const {trails,views}=sideTrails({lines,ends:stops.map(s=>s.goal),reach:reachable(id,seed),pass,search:(a,b)=>lane(id,seed,'easy',a,b,pass,.2,effort)})
  looks.push(...trails.map(t=>t.look))
  meander(lines,pass)
  stops.push({key:'port',label:'부두 상점',marker:pier,goal:pier})

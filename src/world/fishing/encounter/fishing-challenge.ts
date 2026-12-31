@@ -52,7 +52,8 @@ export class FishingChallenge{
  readonly maxStamina:number
  readonly start:number
  private stamina:number
- readonly maxHearts=2
+ // Three lives a fight, whatever the fish: a miss or a red feint costs one.
+ readonly maxHearts=3
  private hearts=this.maxHearts
  private status:ChallengeStatus='playing'
  private consumed:{key:number,time:number,center:number}|undefined

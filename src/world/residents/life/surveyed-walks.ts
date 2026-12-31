@@ -15,9 +15,10 @@ let notes:Map<string,Point[]>|undefined
 /** Searches everything anew and keeps what it finds, for the tool and the test. */
 export function surveyAgain(){return notes=new Map<string,Point[]>()}
 export const surveyDone=()=>{notes=undefined}
+/** True while the book speaks for the island as it is played, so what it holds needs no second look. */
+export const charted=()=>!notes&&westStationLayout()&&!!hillHamletMode()
 export function* surveyed(a:Point,b:Point,pass:Pass,kind='walk'):Slow<Point[]>{
- const played=westStationLayout()&&!!hillHamletMode(),key=name(a,b,kind)
- const known=played&&!notes?surveyedLegs[key]:undefined
+ const key=name(a,b,kind),known=charted()?surveyedLegs[key]:undefined
  if(known)return known.map(([x,z])=>({x,z}))
  const way=yield* routing(a,b,pass,.12)
  notes?.set(key,way)

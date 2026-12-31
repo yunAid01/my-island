@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {carried,deckLevel,dwell,fromDeck,onDeck,raftAt,raftFloor,raftHalf,raftLandings,raftRound,setRaftClock,stageFloor} from '../src/world/expedition/raft.ts'
+import {carried,friendAboard,petPlace,raftNews} from '../src/world/expedition/raft-riders.ts'
+import {deckLevel,dwell,fromDeck,onDeck,raftAt,raftFloor,raftHalf,raftLandings,raftRound,setRaftClock,stageFloor} from '../src/world/expedition/raft.ts'
 import {expeditionHeight} from '../src/world/travel/expedition-expansion.ts'
 import {spanFor} from '../src/world/land/scale.ts'
 import {deck} from '../src/world/fair/deck.ts'
@@ -46,4 +47,23 @@ test('whoever stands on a raft keeps the same plank under their feet',()=>{
  const at=onDeck(raftAt(0,0,t),p)
  assert.ok(Math.hypot(at.x-.8,at.z+1)<.05,JSON.stringify(at))
  assert.equal(carried(0,{x:0,z:0},20,20.1),undefined)
+})
+test('a friend whose news is a moment old is still drawn on the deck, and pets keep clear of the edge',()=>{
+ for(const late of [.1,.4,.8]){
+  const then=fromDeck(raftAt(0,0,60-late),{x:1,z:-1.5});setRaftClock(60)
+  const on=friendAboard(0,then);assert.ok(on)
+  const q=onDeck(raftAt(0,0,60),on);assert.ok(Math.abs(q.x)<=1.6&&q.z>=-2.41&&q.z<=1.31)
+ }
+ assert.equal(friendAboard(0,{x:60,z:60}),undefined)
+ const raft=raftAt(0,0,60)
+ for(let role=0;role<6;role++)for(let i=0;i<5;i++){const q=onDeck(raft,petPlace(raft,role,i));assert.ok(Math.abs(q.x)<raftHalf.x-.3&&Math.abs(q.z)<raftHalf.z-.4)}
+ setRaftClock(undefined)
+})
+test('the landing tells how long a raft will take',()=>{
+ const [south,north]=raftLandings(0)
+ assert.match(raftNews(0,south,3),/지금 탈 수 있어, 19초 뒤 출발/)
+ assert.match(raftNews(0,south,dwell+20),/초 뒤 도착/)
+ assert.match(raftNews(0,raftAt(0,0,dwell+40),dwell+40),/초 뒤 건너편 도착/)
+ assert.equal(raftNews(0,{x:60,z:60},3),undefined)
+ for(let t=0;t<260;t+=1)for(const l of [south,north])assert.ok(!/Infinity|NaN|undefined/.test(raftNews(0,l,t)))
 })

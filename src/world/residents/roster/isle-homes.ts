@@ -12,7 +12,7 @@ import {skylineReserved,skylineSite} from '../../sky/skyline.ts'
 import {peaks} from '../../sky/sky.ts'
 import {settle} from '../../talk/community.ts'
 import {stillGround} from '../../travel/journey.ts'
-import {retreatReserved,retreatSites} from '../../travel/retreat-sites.ts'
+import {retreatBlocked,retreatReserved,retreatSites} from '../../travel/retreat-sites.ts'
 
 // Where the four first neighbours of a travel island live now: far apart, all
 // round the island. The first addresses in `settle` stay as they were, because
@@ -114,3 +114,6 @@ export function isleHomes(id:IslandId,seed:number):readonly IsleHome[]{
 }
 /** The first neighbours' front doors as they stand today, on any island. */
 export const addresses=(id:Region,seed:number):readonly IsleHome[]=>id==='home'?settle(id,seed).residents:isleHomes(id,seed)
+/** Whether somebody coming back can stand there: on land that stays, and in nobody's house. */
+export const standsFree=(id:IslandId,seed:number,x:number,z:number)=>stillGround(id,seed,x,z)!==null&&!retreatBlocked(retreatSites(id,seed),x,z)&&
+ !isleHomes(id,seed).some(h=>Math.abs(h.x-x)<1.67&&Math.abs(h.z-1.45-z)<1.42)
