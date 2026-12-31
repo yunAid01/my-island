@@ -1,3 +1,4 @@
+import {plush} from '../../people/idle-life.ts'
 import * as T from 'three'
 import type {ClerkId} from '../../../world/residents/family/clerks.ts'
 import type {Expressions} from '../../people/folk-rig.ts'
@@ -59,9 +60,13 @@ const faces:Record<ClerkId,(p:Pen,mood:Mood)=>void>={
  }
 }
 // One material per mood, drawn in the pixels of the original picture.
+// Drawn once: a friend who arrives as somebody of the village wears the same face.
+const inked=new Map<string,Expressions>()
 export function drawnFace(sheet:Sheet,draw:(p:Pen,mood:Mood)=>void,name:string):Expressions{
+ const known=inked.get(name)
+ if(known)return known
  const make=(mood:Mood)=>{
-  const mat=new T.MeshStandardMaterial({name,roughness:.92})
+  const mat=plush(new T.MeshStandardMaterial({name,roughness:.92}),'cloth')
   if(typeof document==='undefined'){mat.color.set(sheet.skin);return mat}
   const canvas=document.createElement('canvas');canvas.width=canvas.height=512
   const p=canvas.getContext('2d')!
@@ -71,6 +76,8 @@ export function drawnFace(sheet:Sheet,draw:(p:Pen,mood:Mood)=>void,name:string):
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;mat.map=map
   return mat
  }
- return {open:make('open'),shut:make('shut'),talk:make('talk')}
+ const made={open:make('open'),shut:make('shut'),talk:make('talk')}
+ inked.set(name,made)
+ return made
 }
 export const familyFace=(id:ClerkId)=>drawnFace(sheets[id],faces[id],'Family '+id)

@@ -21,7 +21,8 @@ export function stepSquash(rise:number,weight:number){
 // A plush finish for characters: a soft warm rim where the surface turns
 // away from the camera, and on hair a bright sheen band near the crown.
 // Materials are patched in place, so outfit and sleeve tints keep working.
-type Kind='cloth'|'hair'
+// 'locks' is combed hair, which has no painted shine of its own like the hosts' crowns.
+type Kind='cloth'|'hair'|'locks'
 export function plush<M extends T.Material>(m:M,kind:Kind):M{
  if(!(m instanceof T.MeshStandardMaterial)||m.userData.plush)return m
  m.userData.plush=kind
@@ -30,14 +31,20 @@ export function plush<M extends T.Material>(m:M,kind:Kind):M{
   before(shader,renderer)
   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    float facing=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
-   totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.85)*pow(1.-facing,2.6)*${kind==='hair'?'.32':'.42'};
-   ${kind==='hair'?'float band=smoothstep(.35,.6,normal.y)*(1.-smoothstep(.62,.9,normal.y));totalEmissiveRadiance+=vec3(.16,.14,.13)*band*facing;':''}`)
+   totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.85)*pow(1.-facing,2.6)*${kind==='cloth'?'.42':'.32'};
+   ${kind==='cloth'?'':`float band=smoothstep(${kind==='hair'?'.35,.6':'.3,.62'},normal.y)*(1.-smoothstep(.62,.9,normal.y));totalEmissiveRadiance+=vec3(${kind==='hair'?'.16,.14,.13':'.25,.22,.2'})*band*facing;`}`)
  }
  if(common)shareShader(m)
  const key=m.customProgramCacheKey.bind(m)
  m.customProgramCacheKey=()=>key()+'|plush-'+kind
  m.needsUpdate=true
  return m
+}
+// Another colour of the same finish: a plain clone leaves the shader patch behind.
+export function dyed(m:T.MeshStandardMaterial,color:number){
+ const next=m.clone();next.color.setHex(color)
+ if(Object.hasOwn(m,'onBeforeCompile')){next.onBeforeCompile=m.onBeforeCompile;next.customProgramCacheKey=m.customProgramCacheKey}
+ return next
 }
 export function plushCharacter(root:T.Object3D){
  root.traverse(o=>{

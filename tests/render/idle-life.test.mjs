@@ -1,8 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {MeshStandardMaterial,MeshBasicMaterial,Scene} from 'three'
-import {idleGlance,stepSquash,plush} from '../../src/render/people/idle-life.ts'
+import {dyed,idleGlance,stepSquash,plush} from '../../src/render/people/idle-life.ts'
 import {friend} from '../../src/render/people/friends.ts'
+import {applyAvatar} from '../../src/render/people/player-avatar.ts'
+import {drawnReady} from '../../src/render/avatar/arrive.ts'
+import {avatars} from '../../src/world/wardrobe/avatar.ts'
 
 test('idle glances turn the head a little, now and then, and settle back to front',()=>{
  let peak=0,front=0
@@ -28,4 +31,16 @@ test('characters get a plush finish with a soft rim, patched once in place so ti
  const s=new Scene(),f=friend(s,true);let soft=0
  f.root.traverse(o=>{if(o.isMesh&&o.material.userData?.plush)soft++})
  assert.ok(soft>8,'friend meshes use the plush finish')
+})
+test('every character has the hosts\' soft rim and hair sheen, and keeps it through a new hair colour',async()=>{
+ await drawnReady
+ const {root}=friend(new Scene(),false)
+ for(const id of avatars){
+  applyAvatar(root,id)
+  for(const name of ['play-'+id,'play-shirt-'+id])root.getObjectByName(name).traverse(o=>{
+   if(o.isMesh&&o.material.isMeshStandardMaterial)assert.ok(o.material.customProgramCacheKey().includes('|plush-'),id+' '+o.name)
+  })
+ }
+ const hair=plush(new MeshStandardMaterial({color:0x222222}),'hair'),red=dyed(hair,0xaa3322)
+ assert.equal(red.color.getHex(),0xaa3322);assert.equal(red.customProgramCacheKey(),hair.customProgramCacheKey())
 })

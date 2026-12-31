@@ -18,7 +18,7 @@ import { equippedRod } from '../../../world/fishing/gear/fishing-rods.ts'
 import { equippedTackle } from '../../../world/fishing/gear/fishing-kit.js'
 import { nearestFry,pickFish } from './pick-fish.ts'
 import { fish,fishRequirement,record,catchRarity,type FishingWater } from '../../../world/fishing/catalog/fishing.ts'
-import { isleBait,readyIsleBait,castIsleBait } from '../../../world/fishing/gear/isle-bait.ts';import { selectedBait,baitCount,baitKinds } from '../../../world/fishing/gear/bait.ts'
+import { isleBait } from '../../../world/fishing/gear/isle-bait.ts';import { tackleSwap } from './tackle-swap.ts'
 import { castGear,Nibbles,temperOf } from '../../../world/fishing/encounter/nibbles.ts'
 import { gearCode,gearOf,readGear,starterGear,type Gear } from '../../../world/fishing/gear/fishing-gear.ts'
 import { watchCast } from './fishing-view.ts'
@@ -27,6 +27,7 @@ import { tideLine,heave } from '../../../world/harbor/marina.ts'
 import { harbor } from '../../../world/harbor/harbor.ts'
 import type { Region } from '../../../world/land/terrain.ts'
 import { angling } from './angling.ts'
+import { friendLines } from './friend-lines.ts'
 import { holdRoom,holdScale } from './hold-size.ts'
 import { lurking } from './lurking.ts'
 import { journal } from '../catalog/fish-journal.ts'
@@ -67,14 +68,8 @@ export function fishing(scene:T.Scene,ctx:Context){
  const lavaEnabled=()=>!!ctx.localLava?.()&&!ctx.profile
  const targetAt=(x:number,z:number,yaw:number)=>lavaEnabled()?lavaTarget(ctx.region(),ctx.seed(),x,z,yaw)??waterTarget(ctx.region(),ctx.seed(),x,z,yaw):waterTarget(ctx.region(),ctx.seed(),x,z,yaw)
  const legalLava=()=>{const p=player().position;return spot?.kind==='lava'&&'level' in spot&&lavaCastAllowed(lavaEnabled(),ctx.region(),ctx.seed(),p.x,p.z,spot,ctx.inventory())}
- let packet:FishingPose|undefined,remoteRod:ReturnType<typeof angling>|undefined
- function peer(actor:T.Group,p?:FishingPose,elapsed=0,gear?:string){
-  if(!p){remoteRod?.(actor,'idle',0,0,0);return}
-  remoteRod??=angling(scene)
-  const seconds=p.seconds+elapsed,spec=p.species===undefined?undefined:fish[p.species]
-  remoteRod(actor,p.phase,seconds,p.level,spec?.color??0,p.distance,spec?.name,p.net,p.insect,readGear(gear))
-  if(p.phase==='caught')return celebrate(seconds)
- }
+ let packet:FishingPose|undefined
+ const peer=friendLines(scene)
  function moveTo(x:number,z:number){
   ctx.walk(x,z,()=>{player().rotation.y=Math.PI;ctx.notice('물가에 도착했어! F로 낚싯대를 던져 봐.')})
  }
@@ -86,7 +81,7 @@ export function fishing(scene:T.Scene,ctx:Context){
  const player=()=>ctx.players[ctx.active()]!
  let castLure='',look:Gear={...starterGear}
  let carried:string|undefined,carriedNext=0
- const lurk=lurking()
+ const lurk=lurking(),swap=tackleSwap(ctx,()=>busy())
  let cast:Nibbles|null=null,end=0,result:'caught'|'miss'='miss',color=0
  let candidate:typeof fish[number]|undefined,nearWater=false
  const busy=()=>!!cast||end>ctx.now()
@@ -153,6 +148,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    const {x,z}=player().position
    return castShortcut(tool,ctx.region(),x,z)
   }
+  if(tool==='rod')swap.held(ctx.now())
   const {action}=next()
   const label=tool==='rod'?
    (button.textContent==='내열 낚싯대 필요'||button.textContent==='용암 낚싯대 던지기'?button.textContent:action==='walk'||button.textContent==='낚시터로'?'낚시터로':'낚싯대 던지기'):
@@ -209,10 +205,8 @@ export function fishing(scene:T.Scene,ctx:Context){
   }
   if(!spot)return
   if(ctx.profile?.locked()){ctx.notice('저장 상태를 먼저 확인해 줘.');return}
-  const lure=readyIsleBait(ctx.inventory(),id,spot.kind),quality=lure?0:selectedBait(ctx.inventory())
-  if(!lure&&!baitCount(ctx.inventory(),quality)){ctx.notice(baitKinds[quality]!.name+'이 부족해. 미끼를 준비해 줘.');ctx.restock();return}
-  if(!(lure?castIsleBait(ctx.inventory(),lure.id,ctx.saveInventory):ctx.bait())){ctx.notice('미끼 사용을 저장하지 못했어. 다시 시도해 줘.');return}
-  castLure=lure?.id??''
+  const loaded=swap.load(spot.kind,p,now);if(!loaded)return
+  const {quality}=loaded;castLure=loaded.lure
   const equipped=equippedRod(ctx.inventory()),float=equippedTackle(ctx.inventory(),'float'),reel=equippedTackle(ctx.inventory(),'reel')
   const local=ctx.specialty?.(),water=spot.kind as FishingWater,extra=local?anglingEffects(equipped.id,quality,{region:id,water,weather:local.weather},local.rod,local.float):undefined
   look={...gearOf(ctx.inventory()),bait:quality}
@@ -240,7 +234,7 @@ export function fishing(scene:T.Scene,ctx:Context){
    return true
   }
   if(e.code==='KeyB'){if(!e.repeat)log.show();return true}
-  return false
+  return swap.key(e)
  }
  function tick(t:number){
   if(t>=carriedNext||t<carriedNext-1){carriedNext=t+.4;carried=gearCode(gearOf(ctx.inventory()))}
@@ -253,6 +247,7 @@ export function fishing(scene:T.Scene,ctx:Context){
   bugs(ctx.inventory(),ctx.worldTime(),islandNow(),climate(),p)
   const target=busy()?spot:waterAhead(ctx.region(),ctx.seed(),p.x,p.z,actor.rotation.y,t,p.y,lavaEnabled())
   nearWater=!!target
+  swap.offer(target&&!busy()&&!shallows()?target.kind:'',p,t)
   let label=target?.kind==='lava'?(equippedRod(ctx.inventory()).id==='lava'?'용암 낚싯대 던지기':'내열 낚싯대 필요'):shallows()?'뜰채로 잡기':target?'낚싯대 던지기':'낚시터로'
   if(busy()){
    const phase=cast?cast.phase(t):result

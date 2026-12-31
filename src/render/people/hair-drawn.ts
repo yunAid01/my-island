@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {dyed} from './idle-life.ts'
 import {isDrawn,type Avatar} from '../../world/wardrobe/avatar.ts'
 
 // A new cut for the people 예진 drew. Their ears, and on some a hat, are pressed
@@ -20,7 +21,7 @@ export function drawnHair(head:T.Object3D,key:Avatar|undefined,cut:number|undefi
   const old=o.geometry as T.BufferGeometry,color=old.getAttribute('color') as Hue|undefined
   if(!color){
    if(cut===undefined)hide(o)
-   else{const was=o.material as T.MeshStandardMaterial,next=was.clone();next.color.setHex(cut);o.material=next;undo.push(()=>{o.material=was;next.dispose()})}
+   else{const was=o.material as T.MeshStandardMaterial,next=dyed(was,cut);o.material=next;undo.push(()=>{o.material=was;next.dispose()})}
    return
   }
   const next=old.clone(),count=color.count
