@@ -1,12 +1,16 @@
 import {heavy,kindOf,type Kind} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
-import {line,snap,tryPiece,type World} from '../../world/build/rules.ts'
+import {line,ownIsland,snap,tryPiece,type World} from '../../world/build/rules.ts'
 import {backYard,hillLot,plotHome} from '../../world/build/plots.ts'
 import {nearestPier} from '../../world/build/shoreline.ts'
 import type {Site} from '../../world/build/site.ts'
 import type {Touch} from './gestures.ts'
 import type {BuildView} from './view.ts'
 
+// The table opens over the owner when they stand on their own ground.
+export function begin(view:BuildView,role:number,p:{x:number,y:number,z:number}){
+ if(ownIsland(role,p.x,p.z))view.go(p.x,p.z-Math.max(0,p.y)*.77)
+}
 // Where a piece in the hand would go for a finger on the glass.
 export function target(view:BuildView,role:number,site:Site,p:Piece,at:Touch,magnet:boolean){
  const kind=kindOf(p.code)!,{x,z}=spot(view,kind,site,at),q=grid(role,{...p,x,z})

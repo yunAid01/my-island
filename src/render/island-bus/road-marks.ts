@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type {Place} from '../../world/island-bus/lane.ts'
 import {bayPlace,busOn,courseBy} from '../../world/island-bus/lines/course.ts'
-import {depotLines,routes} from '../../world/island-bus/lines/plan.ts'
+import {lines,routes} from '../../world/island-bus/lines/plan.ts'
 import {districtLane} from '../../world/harbor/harbor-district.ts'
 import {nearLongLane} from '../../world/homestead/long-shore.ts'
 import {roadDeck} from '../../world/homestead/roads.ts'
@@ -18,11 +18,11 @@ function onPaving(p:Place):Place{
  }
  return best
 }
-/** Where a bus halts there is a painted box on the road, once for every stop. */
+/** Where a bus halts there is a painted box on the road, once for every stop; so it is in every bay. */
 export function markPlaces():Place[]{
  const seen=new Set<string>(),all:Place[]=[]
  routes.forEach((_,i)=>{const c=courseBy(i*2);for(const h of c.halts)if(h.id!=='terminal'&&!seen.has(h.id)){seen.add(h.id);all.push(onPaving(busOn(c,h.d)))}})
- return [...all,...depotLines.map(bayPlace)]
+ return [...all,...lines.map((_,k)=>bayPlace(k))]
 }
 function paint(){
  const c=document.createElement('canvas');c.width=256;c.height=580

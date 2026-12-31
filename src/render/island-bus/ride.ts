@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {rise,span} from '../../world/harbor/harbor.ts'
 import {walkingGround} from '../../world/travel/journey.ts'
-import {busOn} from '../../world/island-bus/lines/course.ts'
+import {busOn,slopeWait} from '../../world/island-bus/lines/course.ts'
 import {friendRides,type Friend} from '../../world/island-bus/lines/friends.ts'
 import {lines} from '../../world/island-bus/lines/plan.ts'
 import {bayDoor,bayDriver,doorOf,setHome,stopName,stopPosts,talkReach,tripsFrom,type Trip} from '../../world/island-bus/lines/stops.ts'
@@ -76,8 +76,8 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
    if(Math.hypot(x-ticketSpot.x,z-ticketSpot.z)<2)return {label:'버스 노선 보기',run:()=>choice.offer('어디로 갈까요?',tripsFrom('terminal'),trip=>{if(buses[trip.course.line]!.home())start(trip,before);else say('그 버스는 운행 중이야. 조금만 기다려 줘!')},before)}
    const post=stopPosts().find(p=>Math.hypot(x-p.x,z-p.z)<talkReach-.5)
    if(!post)return undefined
-   if(buses.some(b=>b.coming()===post.id))return {label:'버스가 오고 있어요',run:()=>say('금방 갈게, 조금만 기다려 줘!')}
-   return {label:'복슬 버스 부르기',run:()=>choice.offer(stopName(post.id)+'에서 어디로 갈까요?',tripsFrom(post.id),trip=>{if(post.id===lines[trip.course.line]!.base&&buses[trip.course.line]!.home())start(trip,before);else call(trip,stopName(post.id),before)},before)}
+   if(buses.some(b=>post.lines.includes(b.line)&&b.coming()===post.id))return {label:'버스가 오고 있어요',run:()=>say('금방 갈게, 조금만 기다려 줘!')}
+   return {label:'복슬 버스 부르기',run:()=>choice.offer(stopName(post.id)+'에서 어디로 갈까요?',tripsFrom(post.id).filter(t=>post.lines.includes(t.course.line)),trip=>{if(post.id===lines[trip.course.line]!.base&&buses[trip.course.line]!.home())start(trip,before);else call(trip,stopName(post.id),before)},before)}
   },
   carry({players,active,role,live,free,t}:Voyage){
    const dt=Math.min(.25,Math.max(0,t-last)),me=players[active]!,p=me.root.position;now=last=t;sizes.settle()
@@ -94,7 +94,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
     setHome(i,b.home()&&!riding.some(f=>f.course.line===i&&!f.course.back&&f.d<3))
    })
    const over=(k:number)=>riding.some(f=>f.course.bridge?.[0]===k&&onBridge(f.course,f.d))||buses.some(b=>b.trip&&b.course!.bridge?.[0]===k&&onBridge(b.course!,b.trip.d))
-   for(let k=0;k<4;k++)setBridgeBusy(k,over(k))
+   for(let k=0;k<=slopeWait;k++)setBridgeBusy(k,over(k))
    const at=on??leaving?.i,into=on!==undefined?T.MathUtils.smoothstep(t-since,0,hopTime):leaving?1-T.MathUtils.smoothstep(t-leaving.since,.15,.15+hopTime):0
    if(at!==undefined){
     const bus=buses[at]!.place();let n=0

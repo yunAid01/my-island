@@ -2,7 +2,7 @@ import type * as T from 'three'
 import {hillLot,plotView} from '../../world/build/plots.ts'
 import {heavy,kindOf,petHouseCode,slotCode} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
-import {ownIsland,type World} from '../../world/build/rules.ts'
+import type {World} from '../../world/build/rules.ts'
 import {buildSession,type Home,type Session} from '../../world/build/session.ts'
 import type {Site} from '../../world/build/site.ts'
 import {inStock,inStore,stock} from '../../world/build/stock.ts'
@@ -11,13 +11,12 @@ import {brazierSlot} from '../../world/homes/hearth.ts'
 import {gestures,type Touch} from './gestures.ts'
 import {buildPanel,tabs,type Tab} from './panel.ts'
 import {buildGhost} from './ghost.ts'
-import {hint,row,seek,target} from './aiming.ts'
+import {begin,hint,row,seek,target} from './aiming.ts'
 import {buildKeys} from './keys.ts'
 import {buildView} from './view.ts'
 
 export type EditorOptions={
- at:()=>{x:number,y:number,z:number},
- home:T.Object3D,owner:()=>number,name:(owner:number)=>string,world:(owner:number)=>World,
+ at:()=>T.Vector3Like,home:T.Object3D,owner:()=>number,name:(owner:number)=>string,world:(owner:number)=>World,
  read:(owner:number)=>string,write:(owner:number,text:string)=>void,yard:(owner:number)=>Yard,purse:()=>Home,
  locked:()=>boolean,save:()=>boolean,reset:()=>void,show:(owner:number,site:Site)=>void,
  fire:{label:(owner:number)=>string,toggle:(owner:number)=>string}
@@ -137,8 +136,7 @@ export function buildEditor(ctx:EditorOptions){
   session=buildSession({read:()=>ctx.read(owner),write:text=>ctx.write(owner,text),yard:()=>ctx.yard(owner),home:ctx.purse,world})
   if(!ctx.locked()&&session.adopt(owner))ctx.save()
   view=buildView(w.ground,h);brush=undefined;chosen=undefined;say('')
-  const p=ctx.at();if(ownIsland(w.role,p.x,p.z))view.go(p.x,p.z-Math.max(0,p.y)*.77)
-  panel.show();view.fit(Math.min(innerWidth,innerHeight*1.5));draw();sync()
+  begin(view,w.role,ctx.at());panel.show();view.fit(Math.min(innerWidth,innerHeight*1.5));draw();sync()
  }
  function hide(){clear();panel.hide();ctx.reset();if(session)ctx.show(owner,session.site())}
  let second=0

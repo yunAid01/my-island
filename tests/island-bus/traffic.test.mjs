@@ -43,7 +43,7 @@ test('two buses that meet lean over and never touch',()=>{
  for(let k=0;k<courseCount;k+=2){
   const go=courseBy(k),home=courseBy(k+1);let bad=''
   for(let d=20;d<go.total-14;d+=1){
-   const a=busOn(go,d);if(go.bridge&&d>go.bridge[1]-20)break
+   const a=busOn(go,d);if(go.bridge&&go.bridge[0]<4&&d>go.bridge[1]-20)break
    for(let e=0;e<home.total;e+=1){
     const b=busOn(home,e);if(Math.hypot(a.x-b.x,a.z-b.z)>3||Math.cos(a.yaw-b.yaw)>-.5)continue
     const p=makeWay(a,[b]),q=makeWay(b,[a]),x=q.x-p.x,z=q.z-p.z,side=Math.abs(x*Math.cos(p.yaw)-z*Math.sin(p.yaw)),along=Math.abs(x*Math.sin(p.yaw)+z*Math.cos(p.yaw))
