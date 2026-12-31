@@ -17,7 +17,7 @@ import {goalKeepers} from './keeper.ts'
 import {courtMatches,goalSpot,type Link} from './match.ts'
 import {posePlayer,putAway,rivalFigure,rivals,type Actor} from './players.ts'
 import {pressing} from './press.ts'
-import {sideline} from './sideline.ts'
+import {linePlace,sideline} from './sideline.ts'
 import {courtSound} from './sound.ts'
 
 const y=highlandLevel,bodies=1.12
@@ -134,7 +134,7 @@ export function sportsCourts(ctx:Context){
    if(gone>1e-4&&gone<2)b.ball.quaternion.premultiply(turn.setFromAxisAngle(spinAxis.divideScalar(gone),gone/ballSize[sport]*.6))
    for(const {role,side} of list){
     const a=actor(role);if(!a)continue
-    busy.add(a);dressed.add(a);posePlayer(a,sport,side,has?.by===role,seat.doing.get(role),now,t,role===me()?game.charge():undefined)
+    busy.add(a);dressed.add(a);a.root.userData.sideline=(n:number)=>linePlace(sport,side,n);posePlayer(a,sport,side,has?.by===role,seat.doing.get(role),now,t,role===me()?game.charge():undefined)
    }
    if(foe&&seat.foe){b.rival??=rivalFigure(ctx.scene,sport);b.rival.draw(c,y,foe,seat.foe,has?.by===rival?onMap(c,-foe*9,0):b.ball.position,seat.doing.get(rival),has?.by===rival,now,t,dt)}
    else b.rival?.hide()
@@ -145,7 +145,7 @@ export function sportsCourts(ctx:Context){
     if(v?.why==='in'&&first&&left>0&&first.u*game.mine()!.side>0){ring.visible=true;const o=onMap(c,first.u,first.v);ring.position.set(o.x,y+.065,o.z);ring.scale.setScalar(.3+.55*Math.min(1,left))}
    }
   }
-  for(const a of dressed)if(!busy.has(a)){putAway(a);dressed.delete(a)}
+  for(const a of dressed)if(!busy.has(a)){putAway(a);delete a.root.userData.sideline;dressed.delete(a)}
   const m=game.mine()
   if(!m){hud.show();hud.charge();return}
   const s=scoreNow(m.court,game.table(m.court).play,game.age(game.table(m.court).play))

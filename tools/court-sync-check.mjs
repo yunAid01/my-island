@@ -96,7 +96,9 @@ try{
   for(let i=0;i<6&&score(await board(a))===score(one);i++){if((await a.page.textContent('#use')).includes('서브'))await a.page.keyboard.press('KeyF');await a.page.waitForTimeout(700);if(i<2)await Promise.all(two.map(p=>p.shot('rally'+i)));await a.page.waitForTimeout(1500)}
  }else for(let i=0;i<5&&score(await board(a))===score(one);i++){
   await walk(a,0,{u:0,v:0},false,.6);// The friend may have picked the ball up: take it from them.
-  for(let n=0;n<10&&!(await a.page.textContent('#use')).includes('꾹');n++){await walk(a,0,where(1),false,1.25,1500);await a.page.keyboard.press('KeyF');await a.page.waitForTimeout(500)}
+  for(let n=0;n<4&&!(await a.page.textContent('#use')).includes('꾹');n++){await walk(a,0,where(1),false,1.25,1500);await a.page.keyboard.press('KeyF');await a.page.waitForTimeout(500)}
+  // Or it lies under a basket or by a goal.
+  for(const to of [{u:-8.5,v:.7},{u:-8.5,v:-.7},{u:8.3,v:.7},{u:8.3,v:-.7}])if(!(await a.page.textContent('#use')).includes('꾹'))await walk(a,0,to,false,.5,5000)
   if(!i)await Promise.all(two.map(p=>p.shot('ball')))
   await walk(a,0,sport==='hoops'?{u:5.2,v:-.9}:{u:4.6,v:.9},false,.5);await a.page.keyboard.press('KeyD')
   await a.page.keyboard.down('KeyF');await a.page.waitForTimeout(540);await a.page.keyboard.up('KeyF');await a.page.waitForTimeout(500)
