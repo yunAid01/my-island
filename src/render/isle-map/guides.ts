@@ -9,7 +9,7 @@ function overlaps(a:Area,b:Area){
  return Math.abs(a.u-b.u)<a.w+b.w+2&&Math.abs(a.v-b.v)<a.h+b.h+2
 }
 // Hemmed in by neighbours, so these choose their places first.
-const crowded=(key:string)=>['fishingStore','hammers','tailor','fir','rail-sunset'].includes(key)
+const crowded=(key:string)=>['fishingStore','hammers','tailor','fir','rail-sunset','rail-breakfast','aquarium'].includes(key)
 export function guideLabels(id:Region,guides:Guide[],occupied:Area[],town=false){
  const {x,z}=projection(id,town)
  const points=guides.map(g=>({u:x(g.marker.x),v:z(g.marker.z),w:6,h:6}))

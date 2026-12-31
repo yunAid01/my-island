@@ -36,5 +36,5 @@ export function greenGrade(x:number,z:number){
  return most
 }
 // Fruit trees at the corners of the lawn. Trunks are solid like any other.
-export const greenTrees=[[41.8,77],[52.6,77],[63.4,77],[73,79.6],[38,88.6],[47.6,90.6],[69.2,90.6]] as const
+export const greenTrees=[[41.8,77],[58.4,90.6],[63.4,77],[73,79.6],[38,88.6],[47.6,90.6],[69.2,90.6]] as const
 export const greenTreeBlocked=(x:number,z:number)=>z>74&&z<94&&x>36&&greenTrees.some(([a,b])=>Math.hypot(x-a,z-b)<.8)
