@@ -4,7 +4,9 @@ import {playWorks} from './works-play.ts'
 
 // What 꾸익 건설 builds on the home islands. An order is a count in the player's
 // log (`build.deck`: 2), so nothing new had to be added to a save.
-export type WorkSeat={u:number,v:number,y:number,turn:number,label:string,swing?:0|1,view?:true,ride?:RideId,i?:number}
+export type WorkSeat={u:number,v:number,y:number,turn:number,label:string,swing?:0|1,view?:true,ride?:RideId,i?:number,
+ // On the lawn beside the piece, or only while nothing is stacked on it.
+ lawn?:true,bare?:true}
 export type Work={id:string,name:string,say:string,use:string,miles:number,wood:number,shape:Omit<Kind,'name'|'group'|'work'>}
 const box=(w:number,d:number,to:number,o:Partial<Block>={}):Block=>({w,d,to,...o})
 const both=(b:(s:number)=>Block)=>[-1,1].map(b)
