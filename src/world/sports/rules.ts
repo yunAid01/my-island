@@ -123,4 +123,4 @@ export function readCourtMail(mail:unknown):CourtMail|undefined{
  return out
 }
 /** How far from the middle a player of the island still goes. */
-export const field:Record<Sport,readonly [number,number]>={tennis:[9.4,6.6],hoops:[8.7,6.2],futsal:[7.9,5.2]}
+export const field:Record<Sport,readonly [number,number]>={tennis:[9.4,6.6],hoops:[8.7,6.2],futsal:[9.65,6.2]}

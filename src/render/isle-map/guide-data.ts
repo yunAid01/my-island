@@ -26,6 +26,7 @@ import {stops,stopPoint} from '../../world/island-rail/stops.ts'
 import type {StopId} from '../../world/island-rail/route.ts'
 import {frontPort,hillPort} from '../../world/shops/port-names.ts'
 import {hall as busHall} from '../../world/island-bus/lines/depot.ts'
+import {cupRound,groundGate} from '../../world/sports/ground-plan.ts'
 import {inks,type Point} from './shared.ts'
 
 import {officeSite} from '../../world/build/office.ts'
@@ -47,6 +48,7 @@ const places={
  waterpark:{label:'바다 워터파크',ink:'#267a8d'},
  boatclub:{label:'파도 보트 클럽',ink:'#245f81'},
  hillPark:{label:'언덕 공원',ink:'#5b7a3a'},
+ sports:{label:'운동장',ink:'#b4562f'},
  hillPier:{label:'북쪽 바다 낚시터',ink:'#376f81'},
  fishingStore:{label:'파도 낚시용품점',ink:'#306f77'},
  cafe:{label:shops[0].name,ink:'#874326'},
@@ -90,7 +92,8 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   {key:'garage',...places.garage,marker:garageCenter,goal:garageSpot},
   {key:'botta',...places.botta,marker:bottaCenter,goal:bottaSpot},
   ...stops.map(s=>({key:`rail-${s.id}` as const,label:s.name,ink:'#7a4a35',marker:s,goal:stopPoint(s,1,-1.4)})),
-  {key:'fir',...places.fir,marker:plazaTree,goal:{x:plazaTree.x,z:plazaTree.z+2.1}}
+  {key:'fir',...places.fir,marker:plazaTree,goal:{x:plazaTree.x,z:plazaTree.z+2.1}},
+  {key:'sports',...places.sports,marker:cupRound,goal:{x:groundGate.x+4,z:groundGate.z}}
  ]
  const sites=retreatSites(id,seed),site=skylineSite(id,seed)
  const list:Guide[]=(['house','plot','arena'] as const).map(key=>{

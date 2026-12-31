@@ -8,9 +8,11 @@ import {homeRoads} from '../../world/homestead/roads.ts'
 import {railLoop} from '../../world/island-rail/route.ts'
 import {gardenLane} from '../../world/talk/community.ts'
 import {groves} from '../../world/homes/home.ts'
+import {crossings,spot,tower} from '../../world/homestead/lighthouse.ts'
 import {farmFields} from '../../world/farming/fields.ts'
 import {dot,projection} from './shared.ts'
 import type {Area} from './guides.ts'
+import {drawSportsMap} from './sports-map.ts'
 import {drawHillHamletMap} from './hill-hamlet-map.ts'
 
 export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnType<typeof projection>,span:number,town:boolean,occupied:Area[],label:(value:string,u:number,v:number)=>void,path:(points:readonly (readonly [number,number])[],ink:string,size:number)=>void){
@@ -56,5 +58,14 @@ export function drawHomeLandmarks(c:CanvasRenderingContext2D,{x,z,scale}:ReturnT
   c.fillStyle='#287758';c.fillRect(x(-32)-4,z(0)-5,9,10)
   dot(c,x(-32),z(0),2.5,'#ff7966')
   for(const line of [...districtLanes,slopeLane,...longLanes,...bathLanes])path(line,'#efd49d',town?5:3)
+  drawSportsMap(c,{x,z,scale},town,path)
+  for(const b of crossings)path([0,b.long].map(s=>{const p=spot(b,s);return [p.x,p.z] as const}),'#f1e3c4',town?5:3)
+  if(!town){
+   // The lighthouse, red and cream.
+   const u=x(tower.x),v=z(tower.z)
+   for(const [w,y,h,ink] of [[5,-1,3,'#d34437'],[4.6,-4,3,'#fff6e2'],[4.2,-7,3,'#d34437'],[3,-10,3,'#fff6e2'],[2,-12.5,2.5,'#eab54c']] as const){c.fillStyle=ink;c.fillRect(u-w,v+y,w*2,h)}
+   c.fillStyle='#d34437';c.beginPath();c.moveTo(u-3,v-12.5);c.lineTo(u,v-16);c.lineTo(u+3,v-12.5);c.fill()
+   occupied.push({u,v:v-7,w:6,h:10})
+  }
   drawHillHamletMap(c,{x,z,scale},occupied,label,path)
 }
