@@ -19,7 +19,7 @@ test('each of four roles shares identical new room identities, but cannot send f
 })
 test('all three other players render in the same cave and show generic pickaxe swings without publishing ore or inventory',()=>{
  const actor=new Group(),scene=new Scene(),camera=new PerspectiveCamera(46,1,.1,90);scene.add(actor);camera.position.set(5,7,11);camera.lookAt(0,1,0)
- const view={actor,scene,camera,key:'shop:mine',clear:(x,z)=>Math.abs(x)<10&&Math.abs(z)<10,focus:false},team=roommates()
+ const view={actor,scene,camera,key:'shop:mine',clear:(x,z)=>Math.abs(x)<10&&Math.abs(z)<10},team=roommates()
  const remote=[1,2,3].map(role=>({...pose(role,view.key,'mine',.9)}));assert.equal(team.draw(view,remote,0,.05),'1,2,3')
  for(const role of [1,2,3]){const root=team.root(role);assert.ok(root);const pick=root.userData.pick;assert.ok(pick&&pick.getObjectByName('pickaxe-0'));assert.ok(pick.parent)}
  const first=team.root(1).userData.pick;team.draw(view,remote,.3,.05);assert.equal(team.root(1).userData.pick,first)
