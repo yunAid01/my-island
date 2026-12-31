@@ -113,6 +113,7 @@ export function openBestiary(unlocked:readonly number[]){
  canvas.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.012;elevation=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.007,.039,1.12)}}
  canvas.onlostpointercapture=()=>drag=null
  canvas.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom-e.deltaY*.001,.7,1.56)}
+ modal.dataset.arrows='own';modal.dataset.keys='← → 몬스터|↑ ↓ 섬|Esc 닫기'
  modal.onkeydown=e=>{
   e.stopPropagation()
   const i=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key)

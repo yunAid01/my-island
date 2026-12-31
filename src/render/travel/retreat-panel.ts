@@ -6,6 +6,7 @@ import { forgeMenu } from '../forge/forge-menu.ts'
 import { chosenRare } from '../../world/forge/rare-weapons.ts'
 import { forgeSite,forgeBlocked,nearForge,type ForgeSite } from '../../world/forge/forge-site.ts'
 import { gateMenu } from '../hud/gate-menu.ts'
+import { arrowKey } from '../hud/arrow-nav.ts'
 import type { Level } from '../../world/monsters/attack-marks.ts'
 import { skylineSite,skylineBlocked,type SkylineSite } from '../../world/sky/skyline.ts'
 import { seatNames } from '../online/island-storage.ts'
@@ -167,9 +168,8 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   text(wave,level+' · '+s.wave+'/3')
   text(hint,s.tip)
   if(s.result==='play')return
-  finished=true
-  release()
-  stick.hidden=radar.hidden=true
+  finished=true;ownKeys(false)
+  release();stick.hidden=radar.hidden=true
   if(s.result==='win'){if(store.localAdventure()){text(hint,store.winDungeon(id,clearToken))}else act('win')}
   hit.set('다시 도전','난이도 선택')
   dash.set('나가기','포털 앞으로')
@@ -200,9 +200,8 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   battle?.dispose()
   const {x,z}=sites.arena
   battle=createBattle(id,role(),weapon,{scene:ctx.scene,x,y:ground(id,seed,x,z)??0,z,seed,roam:true,level,advanced:store.localAdventure(),relic:chosenRare(store.home(),weapon),rank:store.rank(chosenRare(store.home(),weapon)),wearing:ctx.wearing?.(),avatar:ctx.avatar?.()})
-  finished=false;clearToken=lootToken('dungeon',id,role())
-  release()
-  stick.hidden=radar.hidden=false
+  finished=false;ownKeys(true);clearToken=lootToken('dungeon',id,role())
+  release();stick.hidden=radar.hidden=false
   panel.setAttribute('aria-label',retreats[id].dungeon)
   panel.style.setProperty('--accent','#'+retreats[id].accent.toString(16).padStart(6,'0'))
   hit.set(weapon==='sword'?'검 공격':'창 공격','F')
@@ -211,10 +210,11 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   hit.btn.focus({preventScroll:true})
   status()
  }
+ // In a fight the arrows run; before and after it they choose.
+ const ownKeys=(on:boolean)=>{panel.dataset.arrows=on?'own':'';panel.dataset.keys='방향키 달리기|F 공격|Space 피하기|Esc 나가기'}
  function back(){
-  route.hide();smithy.hide()
-  menu.hide()
-  release()
+  route.hide();smithy.hide();menu.hide()
+  release();ownKeys(false)
   battle?.dispose()
   battle=undefined
   if(panel.open)panel.close()
@@ -227,8 +227,8 @@ export function retreatPanel(store:ReturnType<typeof retreatStore>,role:()=>numb
   if(!panel.open)return
   e.stopImmediatePropagation()
   if(route.active()){route.key(e);return}
-  if(menu.active()||smithy.active()){
-   if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()
+  if(menu.active()||smithy.active()||finished){
+   if(!arrowKey(e)&&e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault()
    return
   }
   if(!finished&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&/^(Key[WASD]|Arrow(Up|Right|Down|Left))$/.test(e.code)){

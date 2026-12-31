@@ -5,11 +5,11 @@
 form{border-radius:33px;background:#fff9e8;padding:24px;width:min(364px,90vw);box-shadow:0 7px #c5b99570,0 18px 50px #31646620}
 form>*{width:100%}input{background:#eee9d8;text-align:center;margin:16px 0 10px}form button,#wave{background:#147966;color:#fffbe7}#error{margin:12px 0 0;color:#a44230;font-size:13px}#error:empty{display:none}
 #game{touch-action:none;user-select:none;position:fixed;inset:0}
-canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:flex;align-items:center;gap:9px}header{left:4vw;top:5vh;background:#fffae9;padding:12px 19px;border-radius:27px;box-shadow:0 5px 15px #0002}b{color:#197661;font-size:18px}#score{border-left:1px solid #c8c5af;padding-left:10px}aside{right:4vw;top:5vh}footer{right:4vw;bottom:6vh;flex-wrap:wrap;justify-content:end;max-width:56vw}#note{left:50%;translate:-50%;bottom:20%;width:max-content;max-width:90%;text-align:center;padding:13px 22px;background:#413524de;color:#fffce5;border-radius:24px;pointer-events:none}#pad{left:5vw;bottom:6vh;border-radius:50%;width:114px;height:114px;background:#fffae960;border:3px solid #fffae9aa;justify-content:center}#knob{background:#fffbe6;border-radius:50%;width:48px;height:48px;box-shadow:0 3px 9px #473e2830}#tips{position:absolute;bottom:2vh;width:100%;text-align:center;color:white;text-shadow:0 1px 4px #362817;pointer-events:none;font-size:13px}
-[hidden]{display:none!important}@media(pointer:coarse),(max-width:720px){#tips{display:none}button{padding:12px 15px;font-size:14px}header{font-size:13px;padding:9px 14px}aside{flex-direction:column;align-items:end}#note{bottom:28%}#pad{width:99px;height:99px}}
+canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:flex;align-items:center;gap:9px}header{left:4vw;top:5vh;background:#fffae9;padding:12px 19px;border-radius:27px;box-shadow:0 5px 15px #0002}b{color:#197661;font-size:18px}#score{border-left:1px solid #c8c5af;padding-left:10px}aside{right:4vw;top:5vh}footer{right:4vw;bottom:6vh;flex-wrap:wrap;justify-content:end;max-width:56vw}#note{left:50%;translate:-50%;bottom:20%;width:max-content;max-width:90%;text-align:center;padding:13px 22px;background:#413524de;color:#fffce5;border-radius:24px;pointer-events:none}#pad{left:5vw;bottom:6vh;border-radius:50%;width:114px;height:114px;background:#fffae960;border:3px solid #fffae9aa;justify-content:center}#knob{background:#fffbe6;border-radius:50%;width:48px;height:48px;box-shadow:0 3px 9px #473e2830}
+[hidden]{display:none!important}@media(pointer:coarse),(max-width:720px){button{padding:12px 15px;font-size:14px}header{font-size:13px;padding:9px 14px}aside{flex-direction:column;align-items:end}#note{bottom:28%}#pad{width:99px;height:99px}}
 
 #openAtlas{background:#236958;color:#fff8dc}
-.tour header,.tour aside,.tour #note,.tour #pad,.tour #tips,.tour footer{display:none}
+.tour header,.tour aside,.tour #note,.tour #pad,.tour footer{display:none}
 #atlas{position:absolute;inset:0;pointer-events:none;text-align:center}
 #atlas button{pointer-events:auto}
 #atlas nav,#atlas div{position:absolute;left:50%;translate:-50%;display:flex;align-items:center;justify-content:center;gap:9px;width:96%}
@@ -249,8 +249,8 @@ canvas{display:block}header,footer,#note,#pad,aside{position:absolute;display:fl
 #tools{background:#ffcf62;color:#51351d}
 #game.working :is(aside,footer,#pad,#note,#encounter){display:none}
 @media(max-width:520px){#studio{padding:12px}footer{max-width:58vw}}
-#game.walking :is(aside,footer button:not(#stopWalk),#encounter,#tips),#game.indoors :is(aside,header,footer button:not(#use),#encounter,#tips,#note),#game:not(.walking) #stopWalk{display:none}
-#game.firPortrait>:is(aside,header,#handTools,#leftHUD,footer,#tips,#encounter,#note){display:none!important}
+#game.walking :is(aside,footer button:not(#stopWalk),#encounter),#game.indoors :is(aside,header,footer button:not(#use),#encounter,#note),#game:not(.walking) #stopWalk{display:none}
+#game.firPortrait>:is(aside,header,#handTools,#leftHUD,footer,#encounter,#note){display:none!important}
 #game.firPortrait #pad{opacity:.48}
 #firBack{position:absolute;right:4vw;bottom:max(4vh,env(safe-area-inset-bottom));min-height:44px;background:#126550;color:#fffbe8;border:2px solid #ffefce;border-radius:13px;box-shadow:0 4px #1936344d}
 #use,#stopWalk{background:#15796b;color:white}
@@ -583,7 +583,6 @@ body:has(#yardEditor[open]) #game>:not(canvas){visibility:hidden}
 <div id="hookHint" role="status" hidden></div><footer><button id="stopWalk">걷기 중지 · Esc</button>
 <div class="fieldActions"><button id="toyHammer" aria-keyshortcuts="H" hidden></button><button id="quick" hidden></button><button id="use" hidden></button><button id="leap" hidden>저중력 점프</button></div>
 <div class="islandDock"><button id="tools" aria-label="생활 메뉴 · 낚시, 도끼, 건축, 가방, 상점, 텃밭">도구</button><button id="satchel">가방</button><button id="fish">낚시터로</button><button id="wave">손 흔들기</button><button id="deskMode" hidden>업무 모드</button><button id="leave" onclick="location.reload()">나가기</button></div></footer>
-<div id="tips"></div>
 <section id="atlas" hidden><button id="atlasMap">항해 지도</button><nav><button id="prev" aria-label="이전 섬">‹</button><section aria-live="polite"><b id="region"></b><span id="subtitle"></span></section><button id="next" aria-label="다음 섬">›</button></nav>
 <p>드래그로 회전 · 섬 선택 후 부두에서 출발</p>
 <div><button id="shuffle">부두 보기</button><button id="magnify">배율 변경</button><button id="solo">혼자 가기</button><button id="depart">같이 가기</button><button id="back">산책으로</button></div></section>

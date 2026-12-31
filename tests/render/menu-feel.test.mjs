@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {projectFiles,generatedFiles} from '../../tools/repo-map.mjs'
-import {neighbour,menuSoundOn} from '../../src/render/hud/ui-feel.ts'
+import {menuSoundOn} from '../../src/render/hud/ui-feel.ts'
+import {nearest,neighbour} from '../../src/render/hud/arrow-pick.ts'
+import {namedKeys,walkKeys} from '../../src/render/hud/key-legend.ts'
 import {beltAngle} from '../../src/render/forge/hand-tools.ts'
 import {trayOrder,pinnedMenu} from '../../src/render/hud/hud-tray.ts'
 import {arc,pocketSpaces,pocketRows} from '../../src/render/pocket/pocket.ts'
@@ -18,6 +20,19 @@ test('arrow keys move to the item in that direction and stop at the edge',()=>{
  assert.equal(neighbour(boxes[1],boxes,0,1),4)
  assert.equal(neighbour(boxes[5],boxes,-1,0),4)
  assert.equal(neighbour(boxes[2],boxes,1,0),-1)
+})
+test('a list below a corner button is reached loosely, and a redrawn page keeps the place',()=>{
+ const close={left:400,top:0,width:40,height:40},rows=[0,1].map(i=>({left:0,top:90+i*50,width:200,height:40}))
+ assert.equal(neighbour({...rows[0],top:600},[close],1,0),-1,'a corner far above is not to the right')
+ assert.equal(neighbour(close,rows,0,1),-1);assert.equal(neighbour(close,rows,0,1,true),0)
+ assert.equal(nearest(rows[1],[close,...rows]),2)
+})
+test('the key strip keeps its order and only dims what does nothing now',()=>{
+ const moments=[{},{use:true,tool:true},{indoors:true},{fishing:true},{strolling:true}],order=l=>l.map(h=>h.key).join()
+ for(const m of moments)assert.equal(order(walkKeys(m)),order(walkKeys({})))
+ const off=(m,key)=>!!walkKeys(m).find(h=>h.key===key).off
+ assert.ok(off({},'F')&&!off({tool:true},'F')&&off({indoors:true},'M')&&!off({indoors:true,use:true},'Space'))
+ assert.deepEqual(namedKeys('방향키 옮기기|R 돌리기'),[{key:'방향키',does:'옮기기'},{key:'R',does:'돌리기'}])
 })
 test('the tool ring starts at the top and keeps its circles apart',()=>{
  const spots=order.map((_,i)=>[1.88*Math.sin(beltAngle(i,order.length)),-1.88*Math.cos(beltAngle(i,order.length))])

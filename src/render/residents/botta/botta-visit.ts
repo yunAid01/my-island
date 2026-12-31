@@ -40,6 +40,7 @@ export function visitCard(again:(h:Host)=>{lines:readonly string[],topics:readon
   const {host,text}=pages[at]!
   panel.querySelector('h2')!.textContent='보따마을 · '+host.name
   panel.querySelector('small')!.textContent=host.place+'　·　'+host.role
+  if(!at&&document.activeElement===back)on.focus()
   back.disabled=!at
   on.textContent=at+1<pages.length?'다음':'다른 이야기'
   started=performance.now();length=speakLine(line,text);spoke()
@@ -70,14 +71,10 @@ export function visitCard(again:(h:Host)=>{lines:readonly string[],topics:readon
  }
  function previous(){if(at){turn(at-1);line.classList.add('spoken')}}
  back.onclick=previous;on.onclick=next;line.onclick=next
- panel.onkeydown=e=>{
-  e.stopPropagation()
-  if(e.code==='ArrowLeft'){e.preventDefault();previous()}
-  else if(e.code==='ArrowRight'){e.preventDefault();next()}
- }
+ panel.onkeydown=e=>e.stopPropagation()
  function show(h:Host,opening:readonly string[],topics:readonly Topic[]){
   owner=h;pages=opening.map(text=>({host:h,text}))
-  ask(topics);panel.showModal();turn(0)
+  ask(topics);panel.showModal();turn(0);on.focus()
  }
  return {show,open:()=>panel.open,close:()=>panel.close(),page:()=>pages[at]!,turn:()=>at,speaking:()=>performance.now()-started<length&&!line.classList.contains('spoken')}
 }

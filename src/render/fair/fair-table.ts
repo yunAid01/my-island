@@ -137,16 +137,6 @@ export function fairTable(role:number|null,token='',purse?:IslandPurse){
   e.stopPropagation()
   if(e.key==='Escape'){e.preventDefault();if(!e.repeat)requestExit();return}
   if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault()
-  if(!question.hidden||!e.key.startsWith('Arrow'))return
-  const el=e.target as HTMLElement
-  const move=el.hasAttribute('data-flip')?'flip':el.hasAttribute('data-drop')?'drop':''
-  if(!move)return
-  e.preventDefault()
-  const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:(move==='flip'?4:1)*(e.key==='ArrowDown'?1:-1)
-  const buttons=modal.querySelectorAll<HTMLButtonElement>('[data-'+move+']')
-  for(let i=Number(el.dataset[move])+step;i>=0&&i<buttons.length;i+=step){
-   if(!buttons[i]!.disabled){buttons[i]!.focus();break}
-  }
  }
  modal.onclick=e=>{
   const button=(e.target as Element).closest('button')

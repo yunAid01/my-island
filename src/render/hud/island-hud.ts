@@ -79,9 +79,6 @@ const paper=`
 #pad:after{transform:rotate(90deg)}
 #game #knob{z-index:1;background:radial-gradient(circle at 47% 38%,#fffdf0 40%,#ffeec6 82%);box-shadow:0 2px #c9a273,0 5px 10px #3a2a1840}
 #game #note{background:#fffbeaf5;text-align:center;color:#5f402d;box-shadow:var(--shade);padding:11px 20px;border-radius:16px;bottom:24%;word-break:keep-all;line-height:1.55;pointer-events:none}
-#game #tips{bottom:8px;letter-spacing:.005em;font-size:12px;text-shadow:0 1px 4px #382907,0 0 3px #382907;animation:tipsRest 1s 7s both}
-#game.trayOpen #tips{visibility:hidden}
-@keyframes tipsRest{to{opacity:0;visibility:hidden}}
 #game .fieldActions .stamp:before,#game.fishing #fish.stamp:before{display:inline-block;width:23px;height:23px;vertical-align:middle;margin-right:6px}
 #game :is(.fieldActions button,#toyHammer){min-height:44px}
 #game .fieldActions button{padding:10px 16px;box-shadow:var(--shade);line-height:1.28;border-radius:13px}
@@ -101,7 +98,6 @@ const paper=`
 }
 @media(max-width:870px),(max-height:570px){
  #game{--sz:58px;--art:33px}
- #game #tips{display:none}
  #game>footer{bottom:max(18px,env(safe-area-inset-bottom));gap:8px}
 }
 @media(max-width:675px){
