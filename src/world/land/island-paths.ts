@@ -160,8 +160,8 @@ function plan(id:IslandId,seed:number){
  }
  // Smaller ways come after every lane to a door, which so keep their places.
  const looks:TrailLook[]=lines.map(()=>'road')
- // They also keep well away from the crater and its bridges.
- const aside=(x:number,z:number)=>pass(x,z)&&!(id==='lava'&&craterDistance(x,z)<3.6*span)
+ // They also keep off the flank of the crater, though a footpath may cross a lava stream below it.
+ const aside=(x:number,z:number)=>pass(x,z)&&!(id==='lava'&&craterDistance(x,z)<2.6*span)
  const rest=(p:Point)=>{
   const y=ground(id,seed,p.x,p.z)
   return y!==null&&(id==='deep'||id==='moon'||y>.1)&&

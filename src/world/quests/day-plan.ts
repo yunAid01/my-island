@@ -24,6 +24,8 @@ export type Group={
 }
 export function timetable({salt,homes,spots,way,favourites,matches,meetings,bank,drills,rounds}:Group){
  const plans=new Map<number,Plan[]>()
+ // Only days on which at least one pair has a place in common, if there are any.
+ const near=rounds?matches.filter(set=>set.some(([a,b])=>rounds[a]!.some(k=>k>=0&&rounds[b]!.includes(k)))):matches,sets=near.length?near:matches
  function plan(cycle:number):Plan[]{
   const known=plans.get(cycle)
   if(known)return known
@@ -31,7 +33,7 @@ export function timetable({salt,homes,spots,way,favourites,matches,meetings,bank
   const result:Plan[]=homes.map((p,i)=>({at:p,yaw:0,kind:favourites[i]![2]!}))
   if(spots.length>=4){
    // Some pairs meet, the others keep to themselves.
-   const pairs=matches[roll%matches.length]!,meeting=meetings[(roll>>>4)%6]!,lead=(roll>>>8)%pairs.length
+   const pairs=sets[roll%sets.length]!,meeting=meetings[(roll>>>4)%6]!,lead=(roll>>>8)%pairs.length
    let met=0
    const taken=new Set<number>(),knows=(i:number,k:number)=>!rounds||rounds[i]!.includes(k)
    const pick=(...who:number[])=>{

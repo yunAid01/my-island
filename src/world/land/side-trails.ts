@@ -34,9 +34,9 @@ export function sideTrails({lines,ends,reach,pass,rest,search}:Ground){
  const goals=[...ends,...views],pairs=goals.flatMap((a,i)=>goals.slice(i+1).map(b=>({a,b})))
  const steps=latticeWalk(reach)
  const tried=new Set<typeof pairs[number]>()
- for(let made=0,i=0;made<3&&i<6;i++){
+ for(let made=0,i=0;made<3&&i<14;i++){
   const net=pathNetwork(lines)
-  let best:typeof pairs[number]|undefined,score=2.1
+  let best:typeof pairs[number]|undefined,score=1.8
   for(const pair of pairs){
    const d=gap(pair.a,pair.b)
    if(tried.has(pair)||d<24||d>105)continue

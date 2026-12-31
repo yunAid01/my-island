@@ -2,6 +2,8 @@ import * as T from 'three'
 import {finish,type Slow} from '../../world/slow-work.ts'
 import type {IslandId} from '../../world/land/islands.ts'
 import {islandVerge,laneAt} from '../../world/land/island-verge.ts'
+import {lavaFlow} from '../../world/land/lava-flow.ts'
+import {lavaCrossings} from './lava-bridge.ts'
 import {islandPaths} from '../../world/land/island-paths.ts'
 import {steppingStones} from '../../world/land/stepping-stones.ts'
 import {islandTrees} from '../../world/land/island-trees.ts'
@@ -66,7 +68,7 @@ export function* planting(parent:T.Object3D,id:IslandId,seed:number):Slow<{frame
   return mesh
  }
  const lane=laneAt(id,seed),{lots}=islandPaths(id,seed),sprigs=islandVerge(id,seed);yield
- const outer=outerVerge(id,seed,islandTrees(id,seed)).filter(p=>lane(p.x,p.z)<.04&&!lots.some(l=>Math.abs(p.x-l.x)<l.w+.45&&Math.abs(p.z-l.z)<l.d+.6)),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
+ const outer=outerVerge(id,seed,islandTrees(id,seed)).filter(p=>lane(p.x,p.z)<.04&&!(id==='lava'&&lavaFlow(seed,p.x,p.z,lots)>-.16)&&!lots.some(l=>Math.abs(p.x-l.x)<l.w+.45&&Math.abs(p.z-l.z)<l.d+.6)),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
  for(const kind of [0,1,2,3,4] as const){
   const geo=vergePlant(id,kind),triangles=geo.index!.count/3
   // The outer land shares the cap, so a larger island costs no more to draw.
@@ -85,7 +87,9 @@ export function* planting(parent:T.Object3D,id:IslandId,seed:number):Slow<{frame
  const half=trailExtent*.47,port=harbor(id,seed)
  const rim=layPath((x,z)=>(.2-lane(x,z))*1.88,{x0:-half,x1:half,z0:-half,z1:half},.5,()=>false).loops
  yield
+ const slabs=id==='lava'?lavaCrossings(seed).flat():[]
  const edge=kerbs(rim,1.1).filter(k=>{
+  if(slabs.some(p=>(p.x-k.x)**2+(p.z-k.z)**2<1.9))return false
   const y=floor(k.x,k.z)
   if(!Number.isFinite(y)||id!=='deep'&&y<-.27*rise||Math.abs(k.x-port.x)<1.5&&k.z>port.start-.8)return false
   // Steep banks, bridges and lava crossings keep the painted edge alone.
