@@ -72,7 +72,7 @@ async function visit(width,height){
   }
   else{
    // Space at the mat goes out again, just as it came in.
-   const room=interiors[key];await page.evaluate(z=>window.review.stand(0,z),room.z-1.05);await use('밖으로 나가기');await page.keyboard.press('Space')
+   const room=interiors[key];await page.evaluate(z=>window.review.stand(0,z),room.z-.4);await use('밖으로 나가기');await page.keyboard.press('Space')
   }
   assert.equal(await page.locator('#game.shop-open').count(),0)
   const back=await page.evaluate(()=>window.review.spot());assert.ok(Math.hypot(back[0]-door.x,back[1]-door.z)<.6,'you come out where you went in')
