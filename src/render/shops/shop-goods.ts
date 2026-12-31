@@ -19,6 +19,7 @@ import {animalFigure} from '../people/animal-crew.ts'
 import {fishingGoods,rodSample} from '../fishing/market/fishing-store.ts'
 import {shopRoom,priceCards,wallSign,type Kit} from './shop-room.ts'
 import {looks} from './shop-looks.ts'
+import {hallFittings} from '../garage/showroom.ts'
 import {floristScene} from '../market-square/florist-room.ts'
 import {joiner} from '../parts/house-kit.ts'
 import type {FloorVisitor} from '../plaza-gardens/garden-interior-control.ts'
@@ -200,22 +201,13 @@ function supplies():ShopScene{
 function garage():ShopScene{
  const {scene,light,root,k,z}=setting('garage'),desk=2.35,top=counter(k,-6.6,desk,.95,0xd9914f,0xb9c4c6)
  till(k,-6.2,top,desk-.42,0x4b988a);k.box(cream,-6.95,top+.02,desk-.38,.34,.03,.44,{ry:.2})
- // Painted bays, roller door, tyres and a board of tools.
- for(const s of interior('garage').stands)if(s.id!=='keeper'&&s.id!=='dragon')for(const e of [-1,1])k.box(0xf2c65f,s.x+e*(s.w+.06),.012,s.z,.07,.012,s.d*2+.3)
- for(let i=0;i<9;i++)k.box(0xd7dcdb,-.4,.2+i*.27,-z+.07,5.2,.25,.07,undefined,.03)
- k.box(0x4a5a63,-.4,2.68,-z+.12,5.5,.26,.22)
- for(const e of [-1,1])k.box(0x4a5a63,-.4+e*2.7,1.3,-z+.08,.16,2.6,.14)
- const tyre=new T.TorusGeometry(.27,.115,10,24)
- for(let i=0;i<3;i++)k.put(tyre,0x3b3f45,-7.75,.12+i*.23,-4.55,{rx:Math.PI/2},.04)
- k.put(tyre,0x3b3f45,-7.2,.38,-4.95,{rx:-.2},.04);tyre.dispose()
- k.box(oak,4.0,1.75,-z+.06,1.6,1.1,.06)
- for(let i=0;i<5;i++){const px=3.4+i*.3;k.box(steel,px,1.72,-z+.12,.05,.5-.05*i,.03);k.pole(i%2?0xd8604f:0x3f8a84,px,1.98,-z+.12,.045,.2);k.ball(steel,px,1.72-.25+.025*i,-z+.12,.06,.06,.02)}
+ hallFittings(k,z,interior('garage').stands.filter(s=>s.id!=='keeper'&&s.id!=='dragon'))
  // Straw nest for the king dragon.
  const nest=new T.TorusGeometry(1.75,.26,9,34);nest.rotateX(Math.PI/2);nest.scale(1,.7,1.12);k.put(nest,0xe5c06a,5.4,.13,-1.9,undefined,0,p=>.85+.25*Math.abs(Math.sin(Math.atan2(p.z,p.x)*23)));nest.dispose()
  root.add(k.bake('garage-fittings'))
  const king=kingDragon(),size=.86;king.root.scale.setScalar(size);king.root.position.set(5.4,0,-1.9);king.root.rotation.y=-.3;root.add(king.root)
  for(const s of interior('garage').stands)if(s.id==='bike'||s.id==='motorbike'||s.id==='car'||s.id==='tank'){const m=landVehicle(s.id).root;m.position.set(s.x,0,s.z);root.add(m)}
- cards(root,'garage');wallSign(root,'탈것 판매장',2,.4,-.4,2.69,-z+.24)
+ cards(root,'garage');wallSign(root,'탈것 판매장',2.3,.42,-.4,2.5,-z+.24)
  const keeper=person(root,'garage',-6.6,1.15)
  return {scene,light,tick(t,visitor){roomStaff(keeper,'garage',t,visitor);king.move(t,0,0)}}
 }

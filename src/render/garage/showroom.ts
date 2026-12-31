@@ -16,6 +16,16 @@ function picture(k:Joiner,x:number,bike:boolean){
  if(bike){k.box(coral,x-.03,y-.03,z+.09,.36,.035,.03,{rz:.12});k.box(coral,x-.1,y-.1,z+.09,.2,.035,.03,{rz:-.9});k.box(coral,x+.2,y-.02,z+.09,.035,.3,.03,{rz:.2});k.box(iron,x-.13,y+.07,z+.09,.15,.04,.03);k.box(iron,x+.15,y+.13,z+.09,.15,.03,.03);return}
  k.box(teal,x,y-.06,z+.07,.74,.17,.04);k.box(teal,x-.03,y+.08,z+.07,.4,.15,.04);k.box(cream,x-.03,y+.085,z+.09,.31,.09,.03)
 }
+/** What the hall inside shares with the front: carpets, wall pictures, pennants. */
+export function hallFittings(k:Joiner,z:number,stands:readonly {x:number,z:number,w:number,d:number}[]){
+ stands.forEach((s,i)=>{
+  const r=Math.hypot(s.w,s.d)+.06
+  k.pole(cream,s.x,.004,s.z,r,.012,undefined,0);k.pole([coral,teal,brass][i%3]!,s.x,.008,s.z,r-.08,.012,undefined,0);k.pole(cream,s.x,.012,s.z,r-.2,.012,undefined,0)
+ })
+ for(const [i,x] of [-3.3,-.4,2.5].entries())k.within(x,-1.02,-z+3.43,{},()=>picture(k,0,i!==1),1.95)
+ k.box(coral,0,3.02,-z+.12,14.6,.05,.05)
+ for(let i=0;i<41;i++)k.cone([coral,cream,teal,brass][i%4]!,(i-20)*.355,2.9,-z+.13,.13,.24,{rx:Math.PI})
+}
 function balloons(k:Joiner){
  // Tied to a weight, so that they stay where they are.
  k.box(oak,-3,.12,2.36,.4,.24,.4);k.box(brass,-3,.25,2.36,.26,.05,.26)

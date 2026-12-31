@@ -82,7 +82,7 @@
     "src/render/room/room.ts": 280,
     "src/render/atlas/route-banks.ts": 163,
     "src/render/homes/settlement-view.ts": 171,
-    "src/render/shops/shop-goods.ts": 282,
+    "src/render/shops/shop-goods.ts": 274,
     "src/render/parts/soft-form.ts": 180,
     "src/render/monsters/star-run.ts": 235,
     "src/render/wardrobe/tailor-shop.ts": 194,
