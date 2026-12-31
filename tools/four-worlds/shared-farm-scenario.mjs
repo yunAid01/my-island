@@ -2,10 +2,14 @@
 // seats of one world after the four-bed steps, `other` stands in another world.
 import assert from 'node:assert/strict'
 import {lawnFits} from '../../src/world/farming/shared-lawn.ts'
+import {onGroundOf} from '../../src/world/accounts/world-ground.ts'
 import {onIslet} from '../../src/world/farming/home-beds.ts'
 import {openSoil} from '../../src/world/farming/free-farm.ts'
 const bare={dug:false,crop:-1,watered:-1},soil={...bare,dug:true}
-export const openLawn=()=>{for(let x=-24;x<40;x++)for(let z=26;z<44;z++)if(lawnFits([],{x,z}))return [x,z]}
+const fits=(x,z)=>onGroundOf('dkrc',()=>lawnFits([],{x,z}))
+const openLawn=()=>{for(let x=-24;x<40;x++)for(let z=26;z<44;z++)if(fits(x,z))return [x,z]}
+// Free only since the harbour houses of this world stand on the hill.
+const vacated=()=>{for(let x=0;x<30;x++)for(let z=46;z<62;z++)if(fits(x,z)&&!lawnFits([],{x,z}))return [x,z]}
 // Good earth, but on somebody's own islet.
 const islet=()=>{for(let x=-260;x<260;x+=2)for(let z=-160;z<160;z+=2)if(onIslet({x,z})&&openSoil('home',0,{x,z}))return [x,z]}
 export async function sharedFarm(call,five,other){
@@ -23,6 +27,9 @@ export async function sharedFarm(call,five,other){
  assert.ok((await wide(five[2],'water',{index:30,crop:0,expected:{...soil,crop:3}})).changed)
  assert.ok((await wide(five[3],'plant',{at,crop:1,expected:soil})).changed)
  assert.equal((await wide(five[1],'plant',{index:0,crop:3,expected:bare})).changed,false)
+ const there=vacated();assert.ok(there)
+ assert.ok((await wide(five[2],'dig',{at:there,crop:0,expected:bare})).changed)
+ assert.ok((await wide(five[2],'restore',{at:there,crop:0,expected:soil})).changed)
  // An islet is its owner's, a bed on another bed or in the sea is nobody's.
  for(const spot of [islet(),[at[0]+1,at[1]],[9000,9000],[-29,18]])assert.equal((await wide(five[0],'dig',{at:spot,crop:0,expected:bare})).changed,false,spot.join())
  assert.deepEqual((await wide(five[4],'rail',{index:3,set:true})).rails,[3])

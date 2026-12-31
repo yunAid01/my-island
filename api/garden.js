@@ -43,7 +43,7 @@ export default async function garden(req,res){
  if(!wide&&!valid(command))return res.status(400).end()
  if(member?.four){
   // The map is only needed, and only loaded, for a new bed on the lawn.
-  const fits=wide&&command.op==='dig'&&command.at?(await import('../server/common-farm-runtime.js')).lawnFits:undefined
+  const fits=wide&&command.op==='dig'&&command.at?(await import('../server/common-farm-runtime.js')).worldLawnFits(member.world):undefined
   try{return res.status(200).end(JSON.stringify(await worldPart(key,member,'farm',{},data=>(wide?wideFarm:visitorFarm)(data,player,command,seatsOf(member.world),fits))))}
   catch(error){return failed(res,error)}
  }
