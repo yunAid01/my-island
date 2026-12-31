@@ -13,7 +13,7 @@ export function poseFingerprint(p:Pose,revision:number){
 }
 export function poseActionKey(p:Pose){
  return JSON.stringify([p.zone,p.seed,p.room,p.park,p.city,p.action,p.wave,p.hammerOff,p.hammerTarget,p.game,p.plot,
-  p.crop,p.fishing?.phase,p.fishing?.species,p.jump!==undefined,p.fall,p.snack?.kind,p.trip?.stage,p.carpool,p.fair?.start,p.fair?.members,p.fair?.bonk,fightKey(p.fight)])
+  p.crop,p.fishing?.phase,p.fishing?.species,p.jump!==undefined,p.fall,p.snack?.kind,p.trip?.stage,p.carpool,p.fair?.start,p.fair?.members,p.fair?.bonk,p.boat?.on,fightKey(p.fight)])
 }
 // Friends who cannot see each other only need a pin on the map.
 const place=(p:Pose)=>[p.zone,p.zone==='home'?0:p.seed,p.room,!!p.park,!!p.city].join()
@@ -24,7 +24,7 @@ export const seesPeer=(p:Pose,peers:readonly Pose[])=>{
 // Legacy public and private rooms duplicate the partner's movement. The
 // public room remains discoverable and carries actions/chat/visibility hints,
 // but a private-pair partner alone does not require frequent public positions.
-const onFastRoute=(p:Pose)=>p.zone==='room'||p.zone==='travel'||!!p.vehicle||!!p.rail||!!p.tubes||!!p.carpool
+const onFastRoute=(p:Pose)=>p.zone==='room'||p.zone==='travel'||!!p.vehicle||!!p.rail||!!p.boat?.on||!!p.tubes||!!p.carpool
 // 'four' is the public room of the four worlds, where up to five people share
 // one free monthly allowance: full rate near a friend, map pins otherwise.
 export type Budget=boolean|'four'

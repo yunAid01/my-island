@@ -31,6 +31,7 @@ import type {contactShade} from '../../render/sky/daylight.ts'
 import type {onlineVisitors} from '../../render/people/online-visitors.ts'
 import type {newTown} from '../../render/plaza/new-town.ts'
 import {stepAside,trainBlocks} from '../../world/island-rail/footing.ts'
+import {raftCarry} from './raft-carry.ts'
 type Context={
  players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],pets:ReturnType<typeof petTeams>['pets'],
  school:ReturnType<typeof yardVisitors>,walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
@@ -49,9 +50,11 @@ type Frame={
 
 // Motion, collision, pose and water animation share one result for camera and pet systems.
 export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,bridgeFloor,live,role,newTown}:Context){
+ const rafts=raftCarry()
  return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
   const ride=id==='home'?newTown.ready()?.ride:undefined,daze=ride?.daze
   if(daze)({x,z}=daze.steer(x,z,t));if(effect.hold)x=z=0
+  rafts(id,seed,sharedSeconds,live?[players[active]]:players,live?(visitors?.ordered??players).filter(a=>a!==players[active]):[])
   const beforeX=p.position.x,beforeZ=p.position.z
   const flow=id==='home'?riverFlow(beforeX,beforeZ):{x:0,z:0}
   const vx=rooted?0:x+effect.x+flow.x*.36,vz=rooted?0:z+effect.z+flow.z*.36
@@ -112,7 +115,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
    waterparkFrame(t,(visitors?.ordered??players).map(a=>({x:a.root.position.x,y:a.root.position.y,z:a.root.position.z,visible:a.root.visible})),sharedSeconds)
   }
   players.forEach((a,i)=>{a.root.userData.dizzy=i===active?ride&&daze!.on():nearbyPeer?.dizzy});daze?.draw((visitors?.ordered??players).map(a=>a.root),t)
-  newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t})
+  newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t,x,z})
   return {key,partner,joy}
  }
 }

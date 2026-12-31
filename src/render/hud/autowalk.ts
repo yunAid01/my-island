@@ -7,7 +7,7 @@ import {route,stride,checkedStride,bufferedRoute} from '../../world/land/footpat
 import {stageSeats} from '../../world/plaza/concert.ts'
 import {walkingGround,landing} from '../../world/travel/journey.ts'
 import {waitsForTrain} from '../../world/island-rail/footing.ts'
-import {settle} from '../../world/talk/community.ts'
+import {addresses} from '../../world/residents/roster/isle-homes.ts'
 import {retreatSites,retreatBlocked} from '../../world/travel/retreat-sites.ts'
 import type {Region} from '../../world/land/terrain.ts'
 
@@ -26,7 +26,7 @@ export function autoWalk(actors:Group[],pets:Group[],active:()=>number,reset:()=
  stop.onclick=cancel
  function begin(goals:({x:number,z:number}|null)[],arrive:()=>void){
   if(done)return
-  const id=region(),variant=seed(),homes=sharedBlocked?[]:settle(id,variant).residents,home=id==='home'
+  const id=region(),variant=seed(),homes=sharedBlocked?[]:addresses(id,variant),home=id==='home'
   const sites=home||sharedBlocked?null:retreatSites(id,variant),landmark=home||sharedBlocked?null:skylineSite(id,variant)
   const forge=home||sharedBlocked?null:forgeSite(id,variant)
   const trees=home||sharedBlocked?[]:islandTrees(id,variant)

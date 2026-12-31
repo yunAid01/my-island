@@ -1,7 +1,7 @@
 import {walkingGround,landing} from '../../src/world/travel/journey.ts'
 import {accountHousePass} from '../../src/world/accounts/account-home-navigation.ts'
 import {accountHomePass,staticAccountWalk} from '../../src/world/accounts/account-home-movement.ts'
-import {settle} from '../../src/world/talk/community.ts'
+import {addresses} from '../../src/world/residents/roster/isle-homes.ts'
 import {islandTrees,treeBlocked} from '../../src/world/land/island-trees.ts'
 import {retreatSites,retreatBlocked} from '../../src/world/travel/retreat-sites.ts'
 import {skylineSite,skylineBlocked} from '../../src/world/sky/skyline.ts'
@@ -12,7 +12,7 @@ export const regions=Object.freeze([...ids])
 const cache=new Map()
 function blockers(region){
  if(cache.has(region))return cache.get(region)
- const homes=settle(region,0).residents
+ const homes=addresses(region,0)
  const trees=islandTrees(region,0),sites=retreatSites(region,0)
  const landmark=skylineSite(region,0),forge=forgeSite(region,0)
  const test=(x,z)=>homes.some(h=>Math.abs(h.x-x)<1.67&&Math.abs(h.z-1.45-z)<1.42)||

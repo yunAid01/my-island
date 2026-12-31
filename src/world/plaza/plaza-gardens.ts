@@ -1,3 +1,4 @@
+import {wingDoor} from '../halls/own-rooms.ts'
 import {insects} from '../nature/insects.ts'
 import type {Interior,Stand} from '../shops/shop-interiors.ts'
 import type {Animal,LateAnimal} from '../pets/animal-kinds.ts'
@@ -30,6 +31,7 @@ export const gardenRoom:Interior={name:'꾸익 식물원',keeper:'새순이',x:1
  spot('fountain','꽃 분수에 소원 빌기',0,.2,2.3,2.3),
  spot('topiary','꾸익이 토피어리 쓰다듬기',-4.6,-6.4,1.75,1.25),spot('maple','단풍 연못 정원 보기',4.6,-6.4,2.1,1.35),
  spot('fruit','과일나무 정원 보기',-9.4,-13.9,3.1,1.35),spot('snap','벌레잡이 식물 정원 보기',9.4,-13.9,3.1,1.35),spot('fall','열대 우림과 폭포 보기',0,-14.4,2.3,1.15),
+ spot('wing','나의 온실로 가기',wingDoor.x,wingDoor.z,.26,.85),
  ...gardenHelpers.map(seat)]}
 const cases=[[-11.7,6.6],[11.7,6.6],[-11.7,-.2],[11.7,-.2],[-5.6,-13.8],[5.6,-13.8]] as const
 export const insectRoom:Interior={name:'꾸익 곤충원',keeper:'퐁이',x:15,z:16,stands:[
@@ -38,6 +40,7 @@ export const insectRoom:Interior={name:'꾸익 곤충원',keeper:'퐁이',x:15,z
  spot('beetle','장수풍뎅이 씨름장 보기',-4.6,6.4,2.1,1.4),spot('ants','개미집 속 들여다보기',4.6,6.4,2.1,.75),
  spot('bloom','나비 꽃탑 살펴보기',0,-.4,1.5,1.5),
  spot('hidden','숨은 곤충 찾기',-11.7,-7,2.5,1.4),spot('wings','나비 날개 앞에 서기',11.7,-7.4,2.5,.7),
+ spot('wing','나의 곤충관으로 가기',wingDoor.x,wingDoor.z,.26,.85),
  spot('cocoon','번데기 방 들여다보기',-4.6,-6.8,2,1.2),spot('web','이슬 거미줄 보기',4.6,-6.8,2,1.2),
  ...insectHelpers.map(seat)]}
 const looks:Record<string,readonly string[]>={

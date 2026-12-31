@@ -6,7 +6,7 @@ import {railNear} from '../island-rail/line.ts'
 import {inTunnel} from '../island-rail/grade.ts'
 import {railScale} from '../island-rail/size.ts'
 import {walkingGround} from '../travel/journey.ts'
-import {settle} from '../talk/community.ts'
+import {isleHomes} from '../residents/roster/isle-homes.ts'
 import {forgeSite,forgeReserved} from '../forge/forge-site.ts'
 import {skylineSite,skylineReserved} from '../sky/skyline.ts'
 import {retreatSites,retreatReserved} from '../travel/retreat-sites.ts'
@@ -17,7 +17,7 @@ import type {Region} from '../land/terrain.ts'
 // Prepare static footprints once for all the ambient animals on an island.
 // Keep the larger swept wing span clear as well as the centre of the model.
 export function wildlifeGround(id:Region,seed:number){
- const village=id==='home'?null:settle(id,seed).residents
+ const village=id==='home'?null:isleHomes(id,seed)
  const forge=id==='home'?null:forgeSite(id,seed)
  const monument=id==='home'?null:skylineSite(id,seed)
  const retreat=id==='home'?null:retreatSites(id,seed)

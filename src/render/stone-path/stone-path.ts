@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {grainTile} from '../parts/material-grain.ts'
 import {sandstoneFinish} from '../parts/sandstone-finish.ts'
-export {type Kerb,kerbs,kerbGeometry} from './kerbs.ts'
+export {type Kerb,kerbs,kerbGeometry,loafGeometry} from './kerbs.ts'
 
 // One way of paving for the home island and the park. Every lane, square and
 // doorstep is joined into a single outline before any stone is laid, so roads

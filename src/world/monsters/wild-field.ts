@@ -1,6 +1,6 @@
 import type {Region} from '../land/terrain.ts'
 import {fieldName,settle} from '../talk/community.ts'
-import {ground,walkingGround} from '../travel/journey.ts'
+import {ground,stillGround} from '../travel/journey.ts'
 import {fieldFooting} from './field-monsters.ts'
 import {fieldSpawns} from './field-spawns.ts'
 import {roamingSpot,sinceMove,type RoamingSpot} from './roaming.js'
@@ -19,7 +19,7 @@ export function wildField(id:Region,seed:number):WildSlot[]{
 }
 /** Where a creature walking its round is now, and how high the ground is there. */
 export function strolling(id:Region,seed:number,rank:Wild|null,spot:RoamingSpot,angle:number){
- const floor=(x:number,z:number)=>seed===0?walkingGround(id,seed,x,z):ground(id,seed,x,z)
+ const floor=(x:number,z:number)=>seed===0?stillGround(id,seed,x,z):ground(id,seed,x,z)
  const x=spot.x+1.74*spot.patrol*Math.cos(angle),z=spot.z+1.41*spot.patrol*Math.sin(angle),y=fieldFooting(floor,x,z,rank?.radius??0)
  return y===null?{x:spot.x,z:spot.z,y:floor(spot.x,spot.z)??0}:{x,z,y}
 }

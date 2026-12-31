@@ -59,7 +59,7 @@ const places={
  plot:{label:'텃밭',ink:'#236b54'},
  arena:{label:'던전 포털',ink:'#675199'}
 }
-export type Guide={key:keyof typeof places|`rail-${StopId}`|'forge'|'port'|'angler'|`resident${number}`,label:string,ink:string,marker:Point,goal:Point}
+export type Guide={key:keyof typeof places|`rail-${StopId}`|'forge'|'port'|'angler'|'raft0'|'raft1'|`resident${number}`,label:string,ink:string,marker:Point,goal:Point}
 export function mainHomeGuide(role:number):Guide{
  const h=mainHomes[role]!
  return {key:'myHome',...places.myHome,ink:role>=2?inks[role]!:places.myHome.ink,marker:h,goal:h.door}
@@ -104,7 +104,7 @@ export function expeditionGuides(id:IslandId,seed:number,homes:boolean):Guide[]{
  for(const stop of islandPaths(id,seed).stops){
   if(stop.key==='port')guides.push({...stop,ink:'#27647d'})
   else if(stop.key==='angler')guides.splice(homes?4:3,0,{...stop,ink:'#087472'})
-  else if(!homes&&stop.key==='forge')guides.push({...stop,ink:'#aa4129'})
+  else if(!homes&&(stop.key==='forge'||stop.key==='raft0'||stop.key==='raft1'))guides.push({...stop,ink:stop.key==='forge'?'#aa4129':'#1f7a5c'})
   else if(homes&&stop.key.startsWith('resident'))guides.push({...stop,ink:'#994536'})
  }
  return guides

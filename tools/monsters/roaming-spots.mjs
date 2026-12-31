@@ -6,13 +6,14 @@ import {writeFileSync} from 'node:fs'
 import {promisify} from 'node:util'
 import {ids} from '../../src/world/land/terrain.ts'
 import {harbor} from '../../src/world/harbor/harbor.ts'
-import {settle} from '../../src/world/talk/community.ts'
+import {isleHomes} from '../../src/world/residents/roster/isle-homes.ts'
+import {islandPaths} from '../../src/world/land/island-paths.ts'
 import {islandTrees} from '../../src/world/land/island-trees.ts'
 import {retreatSites,retreatReserved} from '../../src/world/travel/retreat-sites.ts'
 import {skylineSite,skylineReserved} from '../../src/world/sky/skyline.ts'
 import {forgeSite,forgeReserved} from '../../src/world/forge/forge-site.ts'
 import {depthAt} from '../../src/world/land/basins.ts'
-import {landing,walkingGround} from '../../src/world/travel/journey.ts'
+import {landing,stillGround} from '../../src/world/travel/journey.ts'
 import {spanFor} from '../../src/world/land/scale.ts'
 import {fieldFooting} from '../../src/world/monsters/field-monsters.ts'
 import {slotCount,wildMonster} from '../../src/world/monsters/roster.ts'
@@ -20,13 +21,13 @@ import {slotCount,wildMonster} from '../../src/world/monsters/roster.ts'
 const cell=.75,each=8,seed=0,middle=82
 export function survey(id){
  const memo=new Map(),reach=Math.round(20*spanFor(id)/cell)
- const at=(i,j)=>{const k=i*4096+j;let y=memo.get(k);if(y===undefined){y=walkingGround(id,seed,i*cell,j*cell);memo.set(k,y)}return y}
- const floor=(x,z)=>walkingGround(id,seed,x,z)
+ const at=(i,j)=>{const k=i*4096+j;let y=memo.get(k);if(y===undefined){y=stillGround(id,seed,i*cell,j*cell);memo.set(k,y)}return y}
+ const floor=(x,z)=>stillGround(id,seed,x,z)
  // Everywhere a visitor can walk to from the pier.
  const [from]=landing(id,seed),start=[Math.round(from.x/cell),Math.round(from.z/cell)],seen=new Set([start[0]*4096+start[1]]),queue=[start]
  for(let q=0;q<queue.length;q++){const [i,j]=queue[q];for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b,k=u*4096+v;if(Math.abs(u)>reach||Math.abs(v)>reach||seen.has(k))continue;const h=at(u,v);if(h===null)continue;seen.add(k);queue.push([u,v])}}
- const port=harbor(id,seed),{residents}=settle(id,seed),trees=islandTrees(id,seed),retreat=retreatSites(id,seed),sky=skylineSite(id,seed),forge=forgeSite(id,seed)
- const clear=(x,z,r)=>Math.hypot(x-port.x,z-port.start)>13+r&&!residents.some(p=>Math.hypot(x-p.x,z-p.z)<8.5+r)&&!trees.some(p=>Math.hypot(x-p.x,z-p.z)<(r?r+1.1:1.9))&&
+ const port=harbor(id,seed),residents=isleHomes(id,seed),{stops}=islandPaths(id,seed),trees=islandTrees(id,seed),retreat=retreatSites(id,seed),sky=skylineSite(id,seed),forge=forgeSite(id,seed)
+ const clear=(x,z,r)=>Math.hypot(x-port.x,z-port.start)>13+r&&!residents.some(p=>Math.hypot(x-p.x,z-p.z)<9+r)&&!stops.some(p=>Math.hypot(x-p.goal.x,z-p.goal.z)<5+r)&&!trees.some(p=>Math.hypot(x-p.x,z-p.z)<(r?r+1.1:1.9))&&
   !retreatReserved(retreat,x,z)&&!skylineReserved(sky,x,z,r)&&!forgeReserved(forge,x,z,r)&&!depthAt(id,x,z)
  // How far a creature of this girth may stroll here: the whole round, a small one, or none.
  const room=(x,z,r)=>{

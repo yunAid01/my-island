@@ -1,19 +1,12 @@
-import { desc,miles,seaStage,type Wallet,type Host } from './watercraft-stage.ts'
+import { desc,miles,type Wallet,type Host } from './watercraft-sign.ts'
 import { transportEnabled,isLocalWater,variantOffer,selectVariant,selectedWater,transportBaseName } from '../../world/vehicles/local-transport.ts'
-import * as T from 'three'
-import { watercraft,craftOrder,ownsWatercraft,canBuyWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft,watercraftSwell,watercraftStart,steerWatercraft,type Watercraft } from '../../world/boats/watercraft.js'
-import { personalVessel } from './personal-vessels.ts'
-import { personalBoats,type PersonalCraft } from '../../world/boats/personal-fleet.ts'
+import { watercraft,craftOrder,ownsWatercraft,canBuyWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft } from '../../world/boats/watercraft.js'
+import { personalBoats } from '../../world/boats/personal-fleet.ts'
 import { boatAppearanceSelections } from '../../world/boats/boat-appearance.ts'
 import { boatPhoto,developBoatPhotos } from './watercraft-photo.ts'
-import { friend } from '../people/friends.ts'
-import { applyAvatar } from '../people/player-avatar.ts'
-import { dressPlayer } from '../player-clothes.ts'
-import { guestStyle } from '../people/guest-style.ts'
-export {watercraftSign} from './watercraft-stage.ts'
+export {watercraftSign} from './watercraft-sign.ts'
 
 export function watercraftRide(host:Host){
- const game=document.getElementById('game')!
  const panel=document.createElement('dialog')
  panel.id='watercraftShop';panel.setAttribute('aria-label','파도 보트 클럽')
  panel.innerHTML=`<style>
@@ -36,25 +29,11 @@ export function watercraftRide(host:Host){
  #watercraftShop [data-close]{background:#f3ead0;color:#5f4636}
  #watercraftShop [data-launch]{display:block;width:min(340px,100%);margin:4px auto 0;font-size:17px;min-height:50px}
  #watercraftShop p{font-size:14px;line-height:1.55;margin:0;color:#7d6751}
- #game.watercraft-open.indoors .roomPlay{display:none}
- #game.watercraft-open #use,#game.watercraft-open #crew,#game.watercraft-open #pocketMap{display:none}
- #watercraftHud{position:absolute;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));width:min(430px,92vw);z-index:15;pointer-events:none}
- #watercraftHud .water-banner{background:#fffaea;color:#5f4636;padding:10px 12px 10px 18px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 0 #d8c096,0 10px 20px #28445533}
- #watercraftHud b{font-size:15px}#watercraftHud small{display:block;font-size:12px}
- #watercraftHud button{pointer-events:auto;padding:8px 14px;background:#1f7d69;color:#fffbe8;border-radius:13px;box-shadow:0 3px 0 #2a1d162e;min-height:42px;font-size:13px;white-space:nowrap}
- #watercraftHud[hidden]{display:none}
  @media(max-width:620px){#watercraftShop{padding:16px 14px 18px}#watercraftShop h2{font-size:19px}#watercraftShop output{font-size:13px;padding:7px 11px}#watercraftShop .watercraft-list{grid-template-columns:1fr 1fr;gap:9px}#watercraftShop section{padding:7px}#watercraftShop small{font-size:12px}#watercraftShop strong{font-size:15px}}
- </style><div class="top"><h2>꾸익 선박 구매점</h2><output></output><button data-close>닫기</button></div><p>뗏목부터 차례로 키워 가요. 장만한 배는 항구에 매여 있고 언제든 다시 타요.</p><button data-art>3D 선박 디자인 10종</button><div class="watercraft-list"></div><button data-launch>바다 산책 시작</button>`
+ </style><div class="top"><h2>꾸익 선박 구매점</h2><output></output><button data-close>닫기</button></div><p>뗏목부터 차례로 키워 가요. 고른 배는 내 섬 선착장에 매여 있고, 거기서 바로 바다로 나가요.</p><button data-art>3D 선박 디자인 10종</button><div class="watercraft-list"></div><button data-launch>내 선착장으로 가기</button>`
  document.body.append(panel)
  const list=panel.querySelector<HTMLElement>('.watercraft-list')!,wallet=panel.querySelector('output')!,launch=panel.querySelector<HTMLButtonElement>('[data-launch]')!
- const hud=document.createElement('div');hud.id='watercraftHud';hud.hidden=true
- hud.innerHTML='<div class="water-banner"><div><b></b><small>방향키 또는 조이스틱 · 부표 안에서만 이동</small></div><button>내리기 · 항구</button></div>'
- game.append(hud)
- const label=hud.querySelector('b')!,leave=hud.querySelector('button')!
- let stage:ReturnType<typeof seaStage>|undefined,camera=new T.PerspectiveCamera(42,1,.15,150),active=false
- const appearances=boatAppearanceSelections(),models=new Map<PersonalCraft,ReturnType<typeof personalVessel>>(),riders=new Map<number,ReturnType<typeof friend>>()
- let oar:T.Object3D|undefined,rider:ReturnType<typeof friend>|undefined,model:ReturnType<typeof personalVessel>|undefined,id:Watercraft='raft',appearance:PersonalCraft='raft',motion=watercraftStart(),wakeIndex=0,lastWake=-10,bank=0
- const identity=new T.Quaternion()
+ const appearances=boatAppearanceSelections()
  function transact(action:()=>boolean){
   const home=host.state(),before=home.watercraft?structuredClone(home.watercraft):undefined,amount=home.miles
   if(host.locked()||!action())return
@@ -85,11 +64,11 @@ export function watercraftRide(host:Host){
    row.append(b);list.append(row)
   }
   const modelId=appearanceFor(state)
-  launch.textContent=personalBoats[modelId].name+' 타기'
+  launch.textContent=personalBoats[modelId].name+' 타러 내 선착장으로'
   launch.disabled=!host.canLaunch()
  }
  function show(){
-  if(active||panel.open||!host.canLaunch())return
+  if(panel.open||!host.canLaunch())return
   host.reset();refresh();panel.showModal()
   developBoatPhotos((kind,url)=>panel.querySelector<HTMLImageElement>('[data-photo='+kind+']')?.setAttribute('src',url))
  }
@@ -107,65 +86,6 @@ export function watercraftRide(host:Host){
  panel.addEventListener('cancel',host.reset)
  panel.addEventListener('keydown',e=>e.stopPropagation())
  panel.addEventListener('close',host.reset)
- function begin(){
-  if(active||!host.canLaunch())return
-  close();host.leave?.();stage??=seaStage()
-  id=equippedWatercraft(host.state());appearance=appearanceFor(host.state());model=models.get(appearance)
-  if(!model){model=personalVessel(appearance);models.set(appearance,model);stage.scene.add(model.root)}
-  for(const item of models.values())item.root.visible=item===model
-  const role=host.role()
-  rider=riders.get(role)
-  if(!rider){rider=friend(stage.scene,role%2===1);if(role===2||role===3)guestStyle(rider.root,role);riders.set(role,rider)}
-  for(const actor of riders.values())actor.root.visible=actor===rider
-  applyAvatar(rider.root,host.avatar());dressPlayer(rider.root,host.wearing(),host.hat())
-  oar=model.root.getObjectByName('paddle');oar?.position.set(0,model.seat.y+.73,model.seat.z+.5)
-  model.root.add(rider.root);rider.root.position.copy(model.seat);rider.root.rotation.set(0,0,0)
-  motion=watercraftStart();bank=0;lastWake=-10;wakeIndex=0
-  stage.wakes.forEach(w=>{w.born=-10;w.mesh.visible=false})
-  model.root.position.set(motion.x,watercraftSwell(motion.x,motion.z,0),motion.z);model.root.rotation.set(0,0,0)
-  camera.position.set(motion.x+7,10,motion.z+13);camera.lookAt(motion.x,0,motion.z)
-  game.classList.add('indoors','watercraft-open');hud.hidden=false;label.textContent=personalBoats[appearance].name;active=true
-  host.reset()
- }
- launch.onclick=begin
- function exit(){
-  if(!active)return
-  active=false;hud.hidden=true;game.classList.remove('indoors','watercraft-open')
-  if(model)model.root.visible=false
-  if(rider)rider.root.visible=false
-  host.reset()
- }
- leave.onclick=exit
- function frame(renderer:T.WebGLRenderer,x:number,z:number,dt:number,t:number){
-  if(!active||!stage||!model||!rider)return false
-  const last=motion.yaw;motion=steerWatercraft(motion,id,x,z,dt)
-  const turn=Math.atan2(Math.sin(motion.yaw-last),Math.cos(motion.yaw-last))
-  bank=T.MathUtils.damp(bank,T.MathUtils.clamp(-turn*2.1,-.18,.18),5,dt)
-  const {x:px,z:pz,yaw,speed}=motion
-  model.root.position.set(px,watercraftSwell(px,pz,t),pz)
-  model.root.rotation.set(.038*Math.sin(t*2.2),yaw,bank+.025*Math.cos(t*2.7))
-  rider.ridePose(t,identity)
-  if(oar)oar.rotation.z=.1*Math.sin(t*3.4)*Math.min(1,speed)
-  stage.sea.material.uniforms.time!.value=t
-  if(speed>.5&&t-lastWake>.14){
-   lastWake=t;const w=stage.wakes[wakeIndex++%stage.wakes.length]!,back=id==='banana'?3.8:id==='yacht'?3:1.9
-   w.born=t;w.mesh.position.set(px-Math.sin(yaw)*back,.0,pz-Math.cos(yaw)*back);w.mesh.rotation.y=yaw;w.mesh.visible=true
-  }
-  for(const w of stage.wakes){
-   const age=t-w.born
-   w.mesh.visible=age>=0&&age<1.8
-   if(w.mesh.visible){w.mesh.position.y=watercraftSwell(w.mesh.position.x,w.mesh.position.z,t)+.055;w.mesh.scale.setScalar(.7+age*.83);w.mesh.material.opacity=.55*(1-age/1.8)}
-  }
-  const aspect=Math.max(.35,renderer.domElement.clientWidth/Math.max(1,renderer.domElement.clientHeight))
-  const tall=id==='yacht'?1.24:1,dist=(aspect<.85?1.25:1)*tall
-  camera.aspect=aspect
-  camera.position.x=T.MathUtils.damp(camera.position.x,px+7*dist,8,dt)
-  camera.position.y=T.MathUtils.damp(camera.position.y,10*dist,8,dt)
-  camera.position.z=T.MathUtils.damp(camera.position.z,pz+13*dist,8,dt)
-  camera.lookAt(px,id==='yacht'?1.7:0,pz);camera.updateProjectionMatrix()
-  label.textContent=personalBoats[appearance].name+' · '+speed.toFixed(1)+' m/s'
-  renderer.render(stage.scene,camera)
-  return true
- }
- return {show,exit,frame,inside:()=>active,open:()=>panel.open}
+ launch.onclick=()=>{if(!host.canLaunch())return;close();host.leave?.();host.goHome()}
+ return {show,open:()=>panel.open,look:()=>appearanceFor(host.state())}
 }
