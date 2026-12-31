@@ -44,7 +44,8 @@ export function interiorFrame({renderer,role,players,live,choices,hairs,tailor,c
   if(gearShop.inside()){
    street.tick(t,false)
    const {x,z}=movement.axes(),moved=gearShop.update(x,z,dt)
-   players[active].animate(t,moved>.001?1:0,false,moved,'')
+   const pick=gearShop.shop()==='mine'&&tools[active]==='pick'?'pick':''
+   players[active].animate(t,moved>.001?1:0,false,moved,pick,undefined,undefined,studio.equippedRelicRank(pick))
    if(live)syncRoom(gearShop.view(),newTown.ready()?.packet(gearShop.shop()))
    players[active].snack(gearShop.snack());newTown.ready()?.inside(gearShop.shop(),players[active],dt,moved>.001)
    if(gallery(renderer,t))return true

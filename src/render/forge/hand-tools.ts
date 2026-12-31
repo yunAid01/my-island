@@ -108,7 +108,7 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
  let last=''
  function refresh(){
   const id=equipped()
-  const key=id+'/'+stock.relics?.sword+'/'+stock.relics?.spear+'/'+stock.forged?.length
+  const key=id+'/'+stock.relics?.sword+'/'+stock.relics?.spear+'/'+stock.forged?.length+'/'+stock.mine?.pick
   if(key===last)return
   last=key
   const {name,label,desc}=toolGuide(id,stock)
