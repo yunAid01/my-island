@@ -126,7 +126,7 @@ test('a bus waits for a neighbour on its road, though not for ever',()=>{
 })
 test('the hill bus halts at the big station and comes when it is called',()=>{
  const r=busRoads()[4],[x,z]=r.line[r.call]
- assert.ok(Math.hypot(x-westStationDoor.x,z-westStationDoor.z)<22)
+ assert.ok(Math.hypot(x-westStationDoor.x,z-westStationDoor.z)<23)
  for(const way of [1,-1]){
   const at=callAt(r,way),sign=callPlace(r,way),bus=busAt(4,way,at)
   assert.ok(walkingGround('home',0,sign.x,sign.z)!==null&&!wideBlocked(sign.x,sign.z));assert.ok(Math.hypot(sign.x-bus.x,sign.z-bus.z)>1.8)

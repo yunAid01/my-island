@@ -86,15 +86,15 @@ export function garage(ctx:Host){
  }
  function draw(id?:Vehicle){
   pending=id
-  panel.innerHTML=css+'<div class="top"><h2 id="garageTitle">탈것 구매점</h2><span>'+miles(ctx.state().miles)+'</span><button data-close aria-label="차고 닫기">×</button></div>'+
+  panel.innerHTML=css+'<div class="top"><h2 id="garageTitle">'+(ownedOnly?'내 차고':'탈것 구매점')+'</h2><span>'+miles(ctx.state().miles)+'</span><button data-close aria-label="차고 닫기">×</button></div>'+
    '<p style="color:#267767;font-weight:700">'+welcome+'</p>'+ (id?'<div class="confirm">'+icon(id)+'<strong>'+vehicles[id].name+' · '+miles(vehicles[id].price)+'</strong><p>구매 후 '+miles(ctx.state().miles-vehicles[id].price)+'이 남아.</p></div>'+
     '<nav><button data-cancel>취소</button><button data-confirm="'+id+'">구매하고 타기</button></nav>':
     '<nav><button data-mode=shop>구매점</button><button data-mode=owned>내 차고</button><button data-art>3D 디자인 15종</button></nav>'+Object.keys(vehicles).filter(isVehicle).filter(v=>!ownedOnly||ownsVehicle(ctx.state(),v)).map(row).join('')+(ownedOnly&&transportEnabled(ctx.state())?personalLand(ctx.state(),ctx.active()).map(v=>'<section><div><strong>'+landName(v)+'</strong><small>개인 구매 변형</small></div><button data-local-variant="'+v+'">타기</button></section>').join(''):'')+'<p>걷기 기준 속도 · 구매 후 계속 이용 가능<span class="keyHint"><br><kbd>V</kbd> 마지막 탈것 타기 · 내리기</span></p>')
   panel.scrollTop=0
   if(id)panel.querySelector<HTMLButtonElement>('[data-cancel]')?.focus()
  }
- function show(id?:Vehicle){
-  ctx.reset();welcome=visitShop('garage')
+ function show(id?:Vehicle,mine=false){
+  ctx.reset();ownedOnly=mine;welcome=mine?'오늘은 뭘 타고 나갈까?':visitShop('garage')
   draw(id&&!ownsVehicle(ctx.state(),id)&&ctx.state().miles>=vehicles[id].price?id:undefined)
   if(!panel.open)panel.showModal()
  }
@@ -144,5 +144,5 @@ export function garage(ctx:Host){
   entry.onclick=()=>{host.closest('dialog')?.close();show()}
   host.append(entry)
  }
- return {button,show,variant:(i=ctx.active())=>{const k=current(i);return k?selectedLand(ctx.state(),i,k):undefined},preview:()=>panel.open?pending:undefined,open:()=>panel.open,current,dismount,toggle}
+ return {button,show,latest:(i:number)=>last.get(i),variant:(i=ctx.active())=>{const k=current(i);return k?selectedLand(ctx.state(),i,k):undefined},preview:()=>panel.open?pending:undefined,open:()=>panel.open,current,dismount,toggle}
 }

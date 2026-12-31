@@ -7,13 +7,14 @@ import {berths} from '../../world/harbor/marina.ts'
 import {berthRow} from '../shops/berth-row.ts'
 import {carve} from '../parts/carvings.ts'
 import {rails} from '../vehicles/lunar-train.ts'
-import {dock} from './dock/index.ts'
+import type {dock} from './dock/index.ts'
 import * as T from 'three'
 import {harbor,rise,span} from '../../world/harbor/harbor.ts'
 import {type Region} from '../../world/land/terrain.ts'
 import {group,batch,box,oval} from '../pets/toys.ts'
 
-export function pier(parent:T.Object3D,id:Region,seed:number){
+// Only a travel island hands in its own dock, so home need not fetch them.
+export function pier(parent:T.Object3D,id:Region,seed:number,build?:typeof dock){
  const {x,y,start,end}=harbor(id,seed)
  const g=group(parent)
  const port=group(g,x/span,y/rise,start/span)
@@ -52,7 +53,7 @@ export function pier(parent:T.Object3D,id:Region,seed:number){
  }
  const flagBase=group(parent,x/span,y/rise,start/span)
  flagBase.scale.set(1/span,1/rise,1/span)
- const burn=id==='home'?undefined:dock(flagBase,id,seed),wave=islandBanner(flagBase,id,length)
+ const burn=id==='home'?undefined:build?.(flagBase,id,seed),wave=islandBanner(flagBase,id,length)
  return (t:number)=>{wave(t);burn?.(t)}
 }
 
