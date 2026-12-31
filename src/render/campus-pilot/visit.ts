@@ -1,3 +1,4 @@
+import {viewRatio} from '../draw/view-size.ts'
 import * as T from 'three'
 import {campusScene} from './index.ts'
 import {campusEntry,campusWalk,campusWalkY,type CampusPoint} from '../../world/campus-pilot/walk.ts'
@@ -36,7 +37,7 @@ export function campusVisit(ctx:CampusOptions){
   if(d>.001)yaw=Math.atan2(next.x-at.x,next.z-at.z)
   at=next;const y=campusWalkY(at)
   actor.root.position.set(at.x,y+.12,at.z);actor.root.rotation.y=yaw;actor.animate(clock,d>.001?1:0,false,d)
-  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?58:46;camera.updateProjectionMatrix()
+  camera.aspect=viewRatio();camera.fov=camera.aspect<1?58:46;camera.updateProjectionMatrix()
   target.set(at.x+10,y+13,at.z+19);camera.position.lerp(target,1-Math.exp(-Math.min(.1,dt)*6))
   camera.lookAt(at.x,y+1,at.z-3);renderer.render(world.scene,camera)
  }

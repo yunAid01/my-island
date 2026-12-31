@@ -1,3 +1,4 @@
+import {viewRatio} from '../draw/view-size.ts'
 import {galaxyHeight} from '../../world/travel/rail-profile.ts'
 import {alignTrain,wheelContact} from '../vehicles/lunar-train.ts'
 import {nightVertex} from '../sky/galaxy.ts'
@@ -72,7 +73,7 @@ export function crossing(scene:T.Scene,id:Region){
  const camera=new T.PerspectiveCamera(42,1,.1,320)
  function draw(f:ReturnType<typeof passage>,t:number,mount:T.Group,returning=false,solo=-1,passengers=2,formation=false){
   time.value=t
-  globe.material.uniforms.ratio!.value=innerWidth/innerHeight
+  globe.material.uniforms.ratio!.value=viewRatio()
   ocean.material.uniforms.back!.value=returning?1:0
   scenery.scale.x=returning?-1:1
   scenery.position.x=returning?118:0
@@ -88,7 +89,7 @@ export function crossing(scene:T.Scene,id:Region){
   globe.position.copy(pos)
   vistas.update(t)
   effects(pos,t,returning)
-  camera.aspect=innerWidth/innerHeight
+  camera.aspect=viewRatio()
   const panorama=Math.sin(Math.PI*f.u)**2
   const narrow=Math.max(0,1-camera.aspect)
   camera.fov=45+(reduced?4:6*panorama)+narrow*12

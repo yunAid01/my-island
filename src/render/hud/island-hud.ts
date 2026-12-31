@@ -1,4 +1,5 @@
 import {trayLook} from './kkutendo.ts'
+import {compactLook} from './compact-look.ts'
 import {developMenuPhotos,photoAt,photoFill,type MenuPhoto} from '../icons/menu-photo.ts'
 import {hudTray} from './hud-tray.ts'
 
@@ -40,7 +41,7 @@ export function islandHud(){
  if(game?.querySelector?.('.islandDock')&&!document.getElementById('hudTray'))tray=hudTray()
 }
 const paper=`
-#game{--edge:clamp(12px,2.35vw,40px);--top:max(env(safe-area-inset-top),clamp(12px,3.1vh,30px));--cocoa:#5f4636;--cream:#fffbea;--shade:0 3px 0 #cfb58ee0,0 6px 13px #3a2a182e;--sz:64px;--art:38px}
+#game{--side:max(env(safe-area-inset-left),env(safe-area-inset-right));--edge:max(var(--side),clamp(12px,2.35vw,40px));--top:max(env(safe-area-inset-top),clamp(12px,3.1vh,30px));--cocoa:#5f4636;--cream:#fffbea;--shade:0 3px 0 #cfb58ee0,0 6px 13px #3a2a182e;--sz:64px;--art:38px}
 #game button,#game header,#note{font-family:ui-rounded,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.04em;font-weight:800}
 #game .stamp:before{content:"";display:block;width:var(--art);height:var(--art);${photoFill};margin:0 auto;padding:0}
 #game>header{left:var(--edge);top:var(--top);background:var(--cream);box-shadow:var(--shade);padding:5px 15px 6px 9px;border-radius:14px;gap:9px;max-width:50%}
@@ -105,25 +106,25 @@ const paper=`
  #game header #place{font-size:14px}
  #game header .stamp:before{--art:22px}
  #game #note{bottom:34%;max-width:84%;font-size:13px;padding:8px 14px}
- #game .fieldActions{max-width:calc(100vw - 150px);margin-left:auto} #game .fieldActions button{font-size:13px;padding:9px 13px}
+ #game .fieldActions button{font-size:13px;padding:9px 13px}
 }
 @media(max-width:360px),(max-height:560px){
- #game{--edge:9px;--sz:54px;--art:29px}
+ #game{--edge:max(var(--side),9px);--sz:54px;--art:29px}
  #game #pad{width:84px;height:84px;bottom:25px}
  #pad:before,#pad:after{box-shadow:0 32px #fff6d2,0 -32px #fff6d2}
  #game #note{bottom:37%}
  #game header #score:before{display:none}
 }
 @media(max-height:530px){
- #game{--top:7px;--art:24px}
+ #game{--top:max(7px,env(safe-area-inset-top));--art:24px}
  #game>header{padding:2px 10px}
  #game header .stamp:before{--art:21px}
  #game #leftHUD{top:calc(var(--top) + 37px);gap:5px}
  #game #leftHUD :is(#linkState,#saveState){padding:2px 9px;font-size:11px}
  #game #leftHUD #chatToggle{--art:20px}
- #game>footer{bottom:10px}
+ #game>footer{bottom:max(10px,env(safe-area-inset-bottom))}
  #game #note{bottom:41%;font-size:12px;padding:6px 10px}
- #game #pad{width:77px;height:77px;bottom:12px}
+ #game #pad{width:77px;height:77px;bottom:max(12px,env(safe-area-inset-bottom))}
  #game .fieldActions button{padding:6px 11px;font-size:12px}
 }
 /* Scene overlays must leave the player, room and preview furniture visible. */
@@ -133,4 +134,5 @@ dialog:where(:not(.cottage,#retreat,#roomDecor,#villageEditor,#bottaVisit,#islan
 #chatPanel b{color:#895433;font-size:19px}
 #chatPanel>div button{box-shadow:none;background:#efdfbd;color:#5d4028;padding:8px 19px}
 ${trayLook}
+${compactLook}
 `

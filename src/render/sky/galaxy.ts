@@ -1,3 +1,4 @@
+import {viewRatio} from '../draw/view-size.ts'
 import * as T from 'three'
 import {atmosphere} from '../atlas/route-weather.ts'
 
@@ -20,6 +21,6 @@ export function galaxy(scene:T.Scene){
  return (visible:boolean,t:number)=>{
   sky.visible=visible
   time.value=t
-  ratio.value=innerWidth/innerHeight
+  ratio.value=viewRatio()
  }
 }

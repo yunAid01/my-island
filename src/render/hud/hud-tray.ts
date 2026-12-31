@@ -41,6 +41,7 @@ export function hudTray(){
  }
  function mark(){
   pin.setAttribute('aria-pressed',String(pinned))
+  game.classList.toggle('trayPinned',pinned)
  }
  const shown=()=>game.classList.contains('trayOpen')
  more.onclick=e=>{
