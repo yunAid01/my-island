@@ -456,10 +456,8 @@ export function workshop(ctx:Host){
    if(grove)return grove
    if(tool==='axe')return awayTree(Infinity,true)
   }
-  if(tool==='shovel'||tool==='can'){
-   const meadow=nearGrass()
-   if(meadow)return meadow
-  }
+  const meadow=tool==='shovel'||tool==='can'?nearGrass():undefined
+  if(meadow)return meadow
   if(tool!=='hammer'&&onIslet(savedIn('home',ctx.player().position)??ctx.player().position))return // the village fields are a long walk away
   const suggestion=fieldShortcut(tool,resourceState(),ctx.player().position,plotCenters,seed,farmTime())
   if(!suggestion)return
