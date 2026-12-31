@@ -5,7 +5,9 @@ import type * as T from 'three'
 import {town,townKeys,type TownKey} from '../../world/plaza/new-town.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 import {joinLateAnimals} from './town-animals.ts'
-import type {LateAnimal} from '../people/animal-crew.ts'
+import type {Animal,LateAnimal} from '../people/animal-crew.ts'
+import {hammerShopRoom} from '../hammer-shop/room.ts'
+import {hammerMenu} from '../hammer-shop/menu.ts'
 import {townFront} from '../town-fronts/town-fronts.ts'
 import {tickAquariumWindows} from '../harbor-town/aquarium-window-school.ts'
 import {exchangeRoom} from '../shops/exchange-room.ts'
@@ -62,19 +64,20 @@ import type {ShopScene} from '../shops/shop-goods.ts'
 // is fetched after the island is up; the game walks on without it until then.
 type Actor={root:T.Group,work:(action:string,t:number)=>void}
 type Context={specialtyPick?:()=>import('../../world/gear-dungeon/specialty-craft.ts').Specialty|undefined,home:T.Object3D,folk:Folk,state:()=>Settlement,save:()=>unknown,locked:()=>boolean,now:()=>number,notice:(text:string)=>void,say:(text:string)=>void,scene:T.Scene,warm:(piece:T.Object3D)=>void,family:PetFamily,tank:AquariumLink,garden?:GardenLink,place:()=>T.Vector3,mail:Mail&Crew,blocked:(x:number,z:number)=>boolean,boatLook:()=>PersonalCraft}
-const keepers:readonly {key:TownKey,animal:LateAnimal,hello:readonly string[]}[]=[
+const keepers:readonly {key:TownKey,animal:Animal|LateAnimal,hello:readonly string[]}[]=[
  {key:'exchange',animal:'owl',hello:['어서 와! 숫자는 내가 두 번씩 세 뒀어.','생생전자가 오르면 내 깃털도 서더라.','쌀 때 사서 비쌀 때 파는 거야. 말은 쉽지!']},
  {key:'pets',animal:'rabbit',hello:['어서 와! 오늘은 누구 옷을 고를까?','털이 눌리지 않게 넉넉히 재단했어.','꼬리 구멍은 꼭 두 번씩 확인해!']},
  {key:'mineshop',animal:'badger',hello:['왔구나! 헬멧은 챙겼어?','땅속은 겨울에도 따뜻해.','좋은 곡괭이는 소리부터 달라.']},
  {key:'aquarium',animal:'otter',hello:['어서 와! 오늘은 누굴 데려왔어?','물고기 이름은 내가 다 외웠어. 아마도!','고래상어는 밥때를 나보다 잘 알아.']},
  {key:'garden',animal:'fawn',hello:gardenTales},
- {key:'insectarium',animal:'frog',hello:['어서 와! 곤충 친구들 보러 왔구나.','살금살금 걸어 줘. 나비가 자고 있거든.','새 곤충을 잡으면 나한테 데려와!']}
+ {key:'insectarium',animal:'frog',hello:['어서 와! 곤충 친구들 보러 왔구나.','살금살금 걸어 줘. 나비가 자고 있거든.','새 곤충을 잡으면 나한테 데려와!']},
+ {key:'hammers',animal:'mole',hello:[]}
 ]
 export function newTown(ctx:Context){
  joinLateAnimals()
  const scenes=new Map<LateRoom,ShopScene>(),waiting=[...townKeys],visits=new Map<TownKey,number>()
  let unseen:T.Object3D[]|undefined,aquariumExterior:T.Group|undefined
- const shares=exchangeMenu(ctx),gear=mineMenu(ctx)
+ const shares=exchangeMenu(ctx),gear=mineMenu(ctx),hammers=hammerMenu(ctx)
  const pictures=petPictures(),rack=petMenu(ctx,pictures),sparkles=petSparkles(ctx.scene)
  openSewingRoom(sewPetSuit,n=>({name:petClothes[n]!.name,picture:()=>pictures.outfit(n)}),petSparkles)
  const harbor=harborTown(ctx.home),wide=wideIsland(ctx.home,ctx.notice)
@@ -91,16 +94,17 @@ export function newTown(ctx:Context){
  function scene(key:LateRoom){
   let s=scenes.get(key)
   if(!s){
-   s=key==='harbour'?waitingHall():key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):petShopRoom(ctx.now())
+   s=key==='harbour'?waitingHall():key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='hammers'?hammerShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):petShopRoom(ctx.now())
    scenes.set(key,s)
    if(key==='mine')digging=mining(s as MineScene,ctx)
   }
   return s
  }
- return {scene,clerk:clerks.nearby,ride,sail:sea.ride.embark,approach:entrance.begin,boat:boat.packet,sailing:boat.riding,aboard:()=>train.riding()||bus.riding()||sea.ride.riding(),open:()=>shares.open()||gear.open()||rack.open(),
+ return {scene,clerk:clerks.nearby,ride,sail:sea.ride.embark,approach:entrance.begin,boat:boat.packet,sailing:boat.riding,aboard:()=>train.riding()||bus.riding()||sea.ride.riding(),open:()=>shares.open()||gear.open()||hammers.open()||rack.open(),
   desk:{
    exchange:(item:string)=>{if(item==='pig')return ['쓰담쓰담. 황금 꾸익이가 코를 찡긋했어. 오늘은 왠지 부자가 될 것 같아!','꾸익! 저금통 속 동전이 짤랑 소리를 냈어.','코를 만지면 수익률이 오른대. …소문이지만!'][Math.floor(t0++%3)];shares.show(item==='keeper'?hello('exchange'):undefined)},
    mineshop:(item:string)=>{if(item==='keeper')gear.show(1);else gear.show(0,item==='lamp'?'h0':'p'+item.slice(4))},
+   hammers:(item:string)=>hammers.show(item==='keeper'?undefined:Number(item.slice(6))),
    mine:(item:string)=>digging?.begin(Number(item.slice(4))),
    pets:(item:string)=>{rack.show(item==='gem'?40:item==='keeper'?undefined:windowSets(ctx.now())[Number(item.slice(4))],item==='keeper'?hello('pets'):undefined)}
    ,aquarium:(item:string)=>{if(item==='main')ctx.tank.tour();else if(item==='keeper')ctx.tank.open();else if(item==='horses'||item==='deep')return '기증한 물고기는 유리 터널과 메인 수조에서 만날 수 있어.';else return hallNote(item)},
