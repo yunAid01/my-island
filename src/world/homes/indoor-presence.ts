@@ -2,10 +2,10 @@ import {residents} from '../residents/roster/neighbors.ts'
 import {club} from '../residents/club/people.ts'
 import type {Pose} from '../talk/pair.ts'
 import {isSeat} from './house-lots.ts'
-import {shopRooms,type ShopRoom} from '../shops/shop-interiors.ts'
+import {shopRooms,type OwnHall,type ShopRoom} from '../shops/shop-interiors.ts'
 
 const houses=['house:0','house:1','house:2','house:3','house:4'] as const
-export type RoomKey=typeof houses[number]|`${typeof houses[number]}:${1|2|3}`|'annex'|ShopRoom|'furniture-store'|`cottage:${string}`
+export type RoomKey=typeof houses[number]|`${typeof houses[number]}:${1|2|3}`|'annex'|ShopRoom|OwnHall|'furniture-store'|`cottage:${string}`
 const keys=new Set<string>([...houses,...houses.flatMap(key=>[1,2,3].map(n=>key+':'+n)),'annex',...shopRooms,'furniture-store',...residents.map(([first])=>'cottage:'+first!.id),...Object.keys(club).map(id=>'cottage:'+id)])
 
 export function validRoomKey(value:unknown):value is RoomKey{

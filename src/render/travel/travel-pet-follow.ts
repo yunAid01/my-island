@@ -7,6 +7,8 @@ import {travelPetSlot,type TravelPetVisitor} from '../../world/pets/travel-pet-v
 import {siruModel} from '../residents/visual/siru.ts'
 import type {WornLook} from '../../world/pets/pet-looks.ts'
 import type {DanceStep} from '../../world/quests/dance.ts'
+import {aboardNow} from '../../world/expedition/raft.ts'
+import {petPlace} from '../../world/expedition/raft-riders.ts'
 import {travelPetPose} from '../../world/pets/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
 type Seat={x:number,y:number,z:number,yaw:number,size:number}
@@ -44,8 +46,9 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    active.add(slot)
    const a=ensure(v),r=a.model.root
    if(r.parent!==scene){scene.add(r);a.pose=undefined}
-   if(seat){
-    const q=seat(Math.min(3,slot%5),slot%5);r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
+   const raft=seat?undefined:aboardNow(owner.position)
+   if(seat||raft){
+    const q=raft?petPlace(raft,v.role,slot%5):seat!(Math.min(3,slot%5),slot%5);r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
     a.model.move(time+slot*.37,0,Math.max(.001,dt));a.pose=undefined
     continue
    }

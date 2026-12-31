@@ -3,7 +3,7 @@
   "comment": "Current legacy sizes are ceilings, not targets. On a split remove obsolete allowances; never increase blindly.",
   "legacyCaps": {
     "server/profile-state.js": 262,
-    "src/main.ts": 682,
+    "src/main.ts": 681,
     "src/render/people/animal-crew.ts": 267,
     "src/render/atlas/atlas.ts": 201,
     "src/render/plaza/barbecue-menu.ts": 164,
@@ -95,7 +95,6 @@
     "src/render/atlas/voyage.ts": 166,
     "src/render/people/walker.ts": 176,
     "src/render/boats/watercraft-model.ts": 241,
-    "src/render/boats/watercraft-ride.ts": 171,
     "src/render/land/wild-grass.ts": 216,
     "src/render/workshop/workshop.ts": 507,
     "src/world/park/bumper.ts": 215,

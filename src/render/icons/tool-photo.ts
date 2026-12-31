@@ -1,6 +1,6 @@
 import {order} from '../../world/wardrobe/bag.ts'
 import type {Tool} from '../../world/forge/equipment.ts'
-import {toolAtlas} from './tool-atlas.ts'
+import {fetchSheet,sheet} from './sheets.ts'
 import {latePicture} from './late-picture.ts'
 
 let ready=false
@@ -9,8 +9,8 @@ export function toolPhoto(id:Tool){
  if(!ready){
   ready=true
   const style=document.createElement('style')
-  style.textContent='.toolSprite{display:block;background:url("'+toolAtlas+'") no-repeat;background-size:'+order.length*100+'% 100%}'
-  document.head.append(style)
+  style.textContent='.toolSprite{display:block;background:'+sheet('tools')+' no-repeat;background-size:'+order.length*100+'% 100%}'
+  document.head.append(style);fetchSheet('tools')
  }
  const icon=document.createElement('i')
  icon.className='toolSprite'

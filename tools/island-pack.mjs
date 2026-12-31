@@ -40,6 +40,9 @@ export async function buildIsland(entry='src/main.ts'){
  }
  visit(main)
  const core=order.length
+ // What is on show first comes first: the belt's pictures, then the travel islands.
+ for(const wanted of ['src/render/icons/tool-atlas.ts','src/render/atlas/raise-island.ts','src/render/travel/retreat-panel.ts'])
+  for(const [name,o] of outputs)if(o.entryPoint===wanted)visit(name)
  for(const name of outputs.keys())visit(name)
  // Splitting can leave a shared piece with nothing in it; it still has to be a
  // real module, or the page check could not tell it from any text at all.

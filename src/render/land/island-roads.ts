@@ -1,8 +1,9 @@
 import {trailExtent} from '../../world/land/scale.ts'
 import * as T from 'three'
+import {lookouts} from '../../world/land/lookouts.ts'
 import {islandPaths} from '../../world/land/island-paths.ts'
 import {plazaRadius,trailField,trailSize} from '../../world/land/island-verge.ts'
-import {ground} from '../../world/travel/journey.ts'
+import {stillGround as ground} from '../../world/travel/journey.ts'
 import {span,rise} from '../../world/harbor/harbor.ts'
 import type {IslandId} from '../../world/land/islands.ts'
 import {retreats} from '../../world/travel/retreat.ts'
@@ -44,14 +45,14 @@ export function waymarks(parent:T.Object3D,id:IslandId,seed:number){
  lanterns.name='trail-lanterns'
  lanterns.scale.set(1/span,1/rise,1/span)
  const timber=0x714333,honey=0xffc668,glass=0xfff0a3,paint=retreats[id].color
- const used:{x:number,z:number}[]=[]
+ const used:{x:number,z:number}[]=[],benches=lookouts(id,seed)
  for(const [index,line] of roads.lines.entries()){
   if(!index)continue
   const a=line[0]!,b=line[1]!,angle=Math.atan2(b.x-a.x,b.z-a.z)
   if(used.some(p=>Math.hypot(p.x-a.x,p.z-a.z)<6))continue
   for(const [offset,away] of [2.25,3.1,3.9].flatMap(r=>[-1.36,1.36,-2.35,2.35,3.14].map(o=>[o,r] as const))){
    const x=a.x+away*Math.sin(angle+offset),z=a.z+away*Math.cos(angle+offset)
-   if(roads.near(x,z,1.67)||roads.stops.some(s=>Math.hypot(s.marker.x-x,s.marker.z-z)<3.45||
+   if(roads.near(x,z,1.67)||benches.some(b=>Math.hypot(b.x-x,b.z-z)<2)||roads.stops.some(s=>Math.hypot(s.marker.x-x,s.marker.z-z)<3.45||
     s.key!=='port'&&Math.hypot(s.goal.x-x,s.goal.z-z)<plazaRadius(s.key)*.82+.3))continue
    const y=ground(id,seed,x,z)
    if(y===null||Math.abs(y-(ground(id,seed,a.x,a.z)??0))>.62||!roads.clear(x,z))continue

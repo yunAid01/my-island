@@ -4,10 +4,11 @@ import {apron,brow,cheeks,cloth,joinCrew,mix,nose,patch,pocket,sleeve,smile,trun
 
 import {otter} from '../harbor-town/otter.ts'
 import {fawn,frog} from '../plaza-gardens/keepers.ts'
+import {capybaraPlan} from '../bathhouse/capybara-plan.ts'
 // Keepers of the three later shops, built exactly like the rest of the crew.
 const white=0xfffaf0,cream=0xfff1d8,gold=0xe6b04a
-const late:Record<LateAnimal,()=>Plan>={
- otter,fawn,frog,
+const late:Record<LateAnimal,(coat?:number)=>Plan>={
+ otter,fawn,frog,capybara:capybaraPlan,
  // 셈이: an owl who counts everything twice. Round glasses, waistcoat, bow tie.
  owl(){
   const brown=0x9a7356,deep=0x6a4b3c,pale=0xf3dfbe

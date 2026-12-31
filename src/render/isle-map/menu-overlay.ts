@@ -1,6 +1,6 @@
 import {islandPaths} from '../../world/land/island-paths.ts'
 import {samePlace} from '../../world/talk/pair.ts'
-import {ground} from '../../world/travel/journey.ts'
+import {walkingGround} from '../../world/travel/journey.ts'
 import type {Region} from '../../world/land/terrain.ts'
 import {dot,inks,namesOf,projection,title,type Options} from './shared.ts'
 import {compactMapMarkers,drawCompactGuides,type Guide} from './guides.ts'
@@ -45,7 +45,7 @@ export function mapOverlay(ctx:Options,c:CanvasRenderingContext2D,crew:HTMLEleme
   }
   // Preview the same paved branch that the automatic walk will follow.
   if(preview&&id!=='home'){
-   const path=islandPaths(id,seed).follow(me,preview.goal,(x,z)=>ground(id,seed,x,z)!==null)
+   const path=islandPaths(id,seed).follow(me,preview.goal,(x,z)=>walkingGround(id,seed,x,z)!==null)
    if(path.length){
     c.save();c.beginPath();c.moveTo(a,b)
     let meters=0,previous=me

@@ -25,8 +25,11 @@ for(const key of interiorKeys)test(interiors[key].name+': everything on sale can
  const start=entrance(key),room=interior(key)
  assert.ok(interiorClear(key,start.x,start.z))
  assert.equal(nearestStand(key,start.x,start.z),undefined,'nothing on sale is triggered at the door')
- assert.ok(atDoor(key,start.x,start.z),'the key that lets you in lets you out')
- const reached=new Set(visited(key).map(p=>nearestStand(key,p.x,p.z)?.id))
+ assert.ok(!atDoor(key,start.x,start.z),'coming in never offers the way out at once')
+ const walked=visited(key),mat=walked.filter(p=>atDoor(key,p.x,p.z))
+ assert.ok(mat.some(p=>p.z>=room.z-.3),'the mat is reached on foot')
+ assert.ok(mat.every(p=>Math.abs(p.x)<1.1&&p.z>room.z-.8))
+ const reached=new Set(walked.map(p=>nearestStand(key,p.x,p.z)?.id))
  for(const s of room.stands){
   if(s.label)assert.ok(reached.has(s.id),s.id+' can be used')
   // Standing square in front always means that very item.

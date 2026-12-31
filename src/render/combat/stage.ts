@@ -2,10 +2,13 @@ import * as T from 'three'
 import type {Weapon} from '../../world/forge/equipment.ts'
 import {contact,drawnAge,hitStop} from '../../world/combat/beat.ts'
 import {movesOf,nextMove,type Move} from '../../world/combat/moves.ts'
-import {fallLength,reelAt,reelLength,type Blow,type Reel} from '../../world/combat/reel.ts'
+import {fallLength,fallTime,reelAt,reelLength,type Blow,type Reel} from '../../world/combat/reel.ts'
 import {braceMonster} from '../monsters/monster.ts'
 import {healthOf} from '../wildlife/wild-health.ts'
-import {gave,prowlModel} from './duel.ts'
+import {fallOf} from '../../world/combat/falls.ts'
+import {gave} from './duel.ts'
+import {prowlModel,ring} from './foes.ts'
+import {recovered} from './hurt-pose.ts'
 import {impact} from './impact.ts'
 import {posedMove,tips,type Fighter,type Reach} from './move-pose.ts'
 import {reelPose} from './reel-pose.ts'
@@ -15,10 +18,11 @@ import {strikeSound} from './strike-sound.ts'
 /** `y` is how high the middle of the body floats over the model's own origin. */
 type Target={model:T.Object3D,y:number,r:number}
 type Bout={seen:T.Vector3,index:number,at:number,age:number,move:Move,target?:Target,reach:Reach,swished:boolean,bitten:boolean}
-type Hurt=Blow&{at:number,yaw:number,from?:Reel}
+type Hurt=Blow&{at:number,yaw:number,from?:Reel,popped?:boolean}
 const bouts=new WeakMap<T.Object3D,Bout>(),hurts=new WeakMap<T.Object3D,Hurt>(),lights=new WeakMap<T.Object3D,ReturnType<typeof strikeLight>>()
 const tip=new T.Vector3(),heel=new T.Vector3(),box=new T.Box3(),part=new T.Box3(),size=new T.Vector3(),axis=new T.Vector3(),none:Reach={step:0,side:0,rise:0,dip:0}
-const longest=1.9,spotted=new T.Vector3()
+/** The longest lunge, and a little more towards somebody the rules already count as hit. */
+const longest=1.9,certain=2.9,spotted=new T.Vector3()
 const clock=()=>performance.now()/1000
 
 const shown=(o:T.Object3D|null)=>{for(;o;o=o.parent)if(!o.visible)return false;return true}
@@ -44,17 +48,24 @@ const inside=(root:T.Object3D,t:Target,out:T.Vector3)=>{t.model.getWorldPosition
 function measure(root:T.Object3D,f:Fighter,move:Move,target:Target):Reach|undefined{
  posedMove(f,move,contact,none);root.updateWorldMatrix(true,true)
  root.worldToLocal(f.grip.localToWorld(tip.set(0,0,tips[move.weapon])));inside(root,target,heel)
- const step=heel.z-target.r*.55/(root.scale.x||1)-tip.z,over=heel.y-tip.y
- if(step>longest)return
+ const step=heel.z-target.r*(target.r>.6?.9:.55)/(root.scale.x||1)-tip.z,over=heel.y-tip.y
+ if(step>(root.userData.aim?certain:longest))return
  return {step:Math.max(-.35,step),side:T.MathUtils.clamp(heel.x-tip.x,-.8,.8),rise:T.MathUtils.clamp(over,0,1.5),dip:Math.min(.4,Math.max(0,-over)/tips[move.weapon])}
 }
 function hurt(model:T.Object3D,move:Move,yaw:number){
  const health=healthOf(model as T.Group)
- const heavy=1+.08*Math.max(0,(health?.maxHp??3)-3)
- hurts.set(model,{at:clock(),yaw,shove:move.shove,lift:move.lift,push:move.shove?.55:.8,weight:heavy,fatal:health?.hp===0})
+ const heavy=1+.08*Math.max(0,(health?.worth??5)-5)
+ hurts.set(model,{at:clock(),yaw,shove:move.shove,lift:move.lift,push:move.shove?.55:.8,weight:heavy,fatal:health?.hp===0,fall:way(model)})
 }
+/** How this one goes when it is beaten. */
+function way(model:T.Object3D){const h=healthOf(model as T.Group),n=h?.nature;return n&&fallOf(n.slot,h.life,n.flies,n.boss)}
 impact.reeling=model=>{const h=hurts.get(model);return !!h&&clock()-h.at<1.6}
-impact.fall=model=>{const h=hurts.get(model);if(!h)return false;if(!h.fatal){h.from=reelAt(clock()-h.at,h);h.fatal=true;h.at=clock()-hitStop;strikeSound('fall')}return clock()-h.at<fallLength+hitStop}
+impact.fall=(model,fresh)=>{
+ let h=hurts.get(model)
+ if(!h){if(!fresh)return false;hurts.set(model,h={at:clock()-hitStop,yaw:model.rotation.y+Math.PI,shove:0,lift:0,push:.8,weight:1+.08*Math.max(0,(healthOf(model)?.worth??5)-5),fatal:true,fall:way(model)});strikeSound('fall')}
+ if(!h.fatal){h.from=reelAt(clock()-h.at,h);h.fatal=true;h.at=clock()-hitStop;strikeSound('fall')}
+ return clock()-h.at<fallTime(h)+hitStop
+}
 /** The scale a monster was given on its island, kept from before anybody touched it. */
 const bases=new WeakMap<T.Object3D,T.Vector3>()
 impact.after=model=>{
@@ -64,12 +75,13 @@ impact.after=model=>{
 }
 function recoil(model:T.Group){
  const h=hurts.get(model);if(!h)return
- const age=clock()-h.at,done=age>=(h.fatal?fallLength+hitStop:reelLength)
+ const age=clock()-h.at,done=age>=(h.fatal?fallTime(h)+hitStop:reelLength)
  // Whoever is out stays out of sight until the encounter puts it back on its feet.
  if(done&&(!h.fatal||!model.visible||healthOf(model)?.hp)){hurts.delete(model);return}
  const r=reelAt(age,h)
  if(h.from){const rest=1-Math.min(1,age/fallLength);r.back+=h.from.back;r.side+=h.from.side;r.up+=h.from.up*rest;r.tip+=h.from.tip*rest;r.lean+=h.from.lean*rest}
  reelPose(model,r,h.yaw)
+ if(h.fatal&&h.fall&&!h.popped&&age>=fallTime(h)-.1){h.popped=true;model.getWorldPosition(spotted);const big=1+(healthOf(model)?.reach??0);ring.scraps?.splash(spotted.x,spotted.y+.3,spotted.z,0xffe27a,h.fall==='grand'?26:13,big,clock())}
 }
 /** Draws one frame of a blow, and lets it land on the very frame the edge arrives. */
 export function strikeFrame(root:T.Object3D,fighter:Fighter,weapon:Weapon,age:number){
@@ -81,13 +93,13 @@ export function strikeFrame(root:T.Object3D,fighter:Fighter,weapon:Weapon,age:nu
   // A hunter whose rules already know whom this swing reaches says so; the drawn blow must agree.
   const aim=root.userData.aim as T.Object3D|null|undefined,target=bout.bitten||aim===null?undefined:seek(root,tips[weapon],aim)
   if(target){const snap=keep(fighter),reach=measure(root,fighter,move,target);snap();if(reach){bout.reach=reach;bout.target=target;inside(root,target,bout.seen);if(healthOf(target.model as T.Group))braceMonster(target.model as T.Group)}}
-  bouts.set(root,bout);light.begin()
+  bouts.set(root,bout);light.begin();recovered(root)
  }
  bout.age=age
  if(bout.target&&!bout.bitten){
   // Either of them may still be moving, so the step keeps reaching for the body.
   inside(root,bout.target,tip);bout.reach.step=Math.max(-.35,bout.reach.step+tip.z-bout.seen.z);bout.reach.side+=tip.x-bout.seen.x;bout.reach.rise=T.MathUtils.clamp(bout.reach.rise+tip.y-bout.seen.y,0,1.5);bout.seen.copy(tip)
-  if(bout.reach.step>longest||Math.abs(bout.reach.side)>1.2||!shown(bout.target.model)){bout.target=undefined;bout.reach=none}
+  if(bout.reach.step>(root.userData.aim?certain:longest)||Math.abs(bout.reach.side)>1.2||!shown(bout.target.model)){bout.target=undefined;bout.reach=none}
  }
  const {move,target}=bout,drawn=drawnAge(age,!!target)
  posedMove(fighter,move,drawn,bout.reach);root.updateWorldMatrix(true,true)

@@ -37,7 +37,13 @@ function bay(line:readonly Spot[],side:number,end=false):Spot[][]{
  const a=standAt-6,b=standAt+8
  return [[beside(a+1.5,1.4),beside(b-1.8,1.4)],[beside(a,0),beside(a+2.6,2.85),beside(b-3.4,2.85),beside(b,0)]]
 }
+const strip=(line:readonly Spot[],side:number,out:number):Spot[]=>[standAt+7,standAt-5.5].map(s=>{
+ const k=line.length-1-Math.round(s),[x,z]=line[k]!,[a,b]=line[k-1]!,[c,d]=line[k+1]!,r=Math.hypot(c-a,d-b)
+ return [x-(d-b)/r*out*side,z+(c-a)/r*out*side]
+})
 // Laid as more lanes, so that the paving, the lawn, the map and whatever asks
 // for a free spot all know about them.
 export const bayLanes:readonly (readonly Spot[])[]=[...stations.flatMap(({side},i)=>bay(stationRoads[i]!,side)),...bay(hillWay,hillSides.side)]
+/** The same lay-by as one strip of paving beside the kerb of the road. */
+export const hillBayWay:readonly Spot[]=strip(hillWay,hillSides.far,2.72)
 export const hillBays:readonly (readonly Spot[])[]=bay(hillWay,hillSides.far,true)

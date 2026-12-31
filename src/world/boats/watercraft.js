@@ -31,27 +31,3 @@ export function equipWatercraft(home,id){
  if(!ownsWatercraft(home,id))return false
  home.watercraft={owned:[...kit(home).owned],equipped:id};return true
 }
-// A buoy-edged, recreational sea area. No ground spot, harbor route, or
-// saved player coordinates are changed; clearance includes the tow boat.
-export const waterBounds={x:25,z:22}
-const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
-const finite=v=>Number.isFinite(v)?v:0
-export const watercraftStart=()=>({x:0,z:-13,yaw:0,speed:0})
-export const watercraftSwell=(x,z,t)=>.11*Math.sin(.21*x+.16*z-t*1.4)+.055*Math.sin(-.3*x+.28*z-t*1.9)
-export function steerWatercraft(state,id,dx,dz,dt){
- const craft=watercraft[isWatercraft(id)?id:'raft']
- const delta=clamp(finite(dt),0,.08),power=clamp(Math.hypot(finite(dx),finite(dz)),0,1)
- const xLimit=waterBounds.x-craft.clearance,zLimit=waterBounds.z-craft.clearance
- let yaw=finite(state.yaw),speed=clamp(finite(state.speed),0,craft.speed)
- if(power>.05){
-  const angle=Math.atan2(finite(dx),finite(dz))
-  const turn=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw))
-  yaw+=clamp(turn,-craft.turn*delta,craft.turn*delta)
- }
- speed+=(craft.speed*power-speed)*(1-Math.exp(-delta*2.4))
- const x=clamp(finite(state.x)+Math.sin(yaw)*speed*delta,-xLimit,xLimit)
- const z=clamp(finite(state.z)+Math.cos(yaw)*speed*delta,-zLimit,zLimit)
- const edge=Math.abs(x)>=xLimit-.001||Math.abs(z)>=zLimit-.001
- if(edge)speed*=.74
- return {x,z,yaw,speed}
-}

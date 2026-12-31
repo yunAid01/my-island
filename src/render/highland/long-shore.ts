@@ -1,5 +1,6 @@
 import type * as T from 'three'
 import {boardwalkY,boardwalks,laneHalf,longBenches,longLanes} from '../../world/homestead/long-shore.ts'
+import {bathLanes} from '../../world/bathhouse/site.ts'
 import {rise,span} from '../../world/harbor/harbor.ts'
 import {terrainMesh} from '../land/garden-terrain-sample.ts'
 import {joiner,type Joiner} from '../parts/house-kit.ts'
@@ -36,9 +37,9 @@ function bench(k:Joiner,sample:Sample,[x,z,ry]:(typeof longBenches)[number]){
 export function longShoreWalks(home:T.Object3D){
  const root=group(home as T.Group),sample=terrainMesh(false);root.name='long-shore';root.scale.set(1/span,1/rise,1/span)
  // The two southern roads are laid with the home roads that they fork from.
- for(const line of longLanes.slice(2)){
+ for(const [i,line] of longLanes.slice(2).entries()){
   const [u,v]=line.at(-1)!
-  root.add(laidRoad([{line,half:laneHalf}],[(x,z)=>Math.hypot(x-u,z-v)-2.1],[],(x,z)=>boardwalkY(x,z)===undefined))
+  root.add(laidRoad([{line,half:laneHalf},...(i?[]:bathLanes).map(spur=>({line:spur,half:1.1}))],[(x,z)=>Math.hypot(x-u,z-v)-2.1],[],(x,z)=>boardwalkY(x,z)===undefined))
  }
  // One mesh for each end of the island, so the far one is culled whole.
  for(const south of [true,false]){

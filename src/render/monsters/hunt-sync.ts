@@ -1,5 +1,6 @@
 import type {Profile} from '../online/profile.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
+import {slotCount} from '../../world/monsters/roster.ts'
 import {ids,type Region} from '../../world/land/terrain.ts'
 import {readSpot,routeVersion} from '../../world/talk/resume.ts'
 import {blowQueue,type Place} from './hunt-blows.ts'
@@ -19,11 +20,11 @@ export function huntSync(profile:Account|null,send:Send,notify:(message:string)=
  const fresh=()=>!!row&&last+freshFor>=clock()
  function update(next:Reply){
   if(!safe(next.now)||!safe(next.availableAt)||!safe(next.revision)||!safe(next.sequence)||!safe(next.profileRevision)||
-    !Array.isArray(next.monsters)||!next.monsters.length||next.monsters.length>112||!Array.isArray(next.pending)||next.pending.length!==4||!next.pending.every(safe))throw Error('Invalid hunt snapshot')
+    !Array.isArray(next.monsters)||!next.monsters.length||next.monsters.length>8*slotCount||!Array.isArray(next.pending)||next.pending.length!==4||!next.pending.every(safe))throw Error('Invalid hunt snapshot')
   const incoming=new Map<string,FieldHP>()
   for(const m of next.monsters){
    const id=key(m.region,m.slot)
-   if(m.region==='home'||!ids.includes(m.region)||!safe(m.slot)||m.slot>=14||!safe(m.maxHp)||m.maxHp<3||m.maxHp>12||
+   if(m.region==='home'||!ids.includes(m.region)||!safe(m.slot)||m.slot>=slotCount||!safe(m.maxHp)||m.maxHp<3||m.maxHp>60||
      !safe(m.hp)||m.hp>m.maxHp||!safe(m.generation)||!safe(m.deadUntil)||(m.hp===0)!==(m.deadUntil>0)||incoming.has(id))throw Error('Invalid field monster')
    incoming.set(id,m)
   }

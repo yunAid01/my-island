@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {dkrcBannerData} from './dkrc-banner-data.ts'
+import {lateTexture} from './late-texture.ts'
 import {dkrcMonoTexture} from './dkrc-mono-texture.ts'
 export const dkrcBannerAspect=832/394
 const clock={value:0}
@@ -8,8 +8,7 @@ let shared:T.MeshStandardMaterial|undefined
 // banners and any future handheld DKRC banner. No separate image requests.
 export function dkrcBannerMaterial(){
  if(shared)return shared
- const map=typeof document==='undefined'?null:new T.TextureLoader().load(dkrcBannerData)
- if(map){map.colorSpace=T.SRGBColorSpace;map.anisotropy=4}
+ const map=typeof document==='undefined'?null:lateTexture(async()=>(await import('./dkrc-banner-data.ts')).dkrcBannerData)
  const material=new T.MeshStandardMaterial({map,color:map?0xffffff:0x132c52,roughness:.94,side:T.DoubleSide})
  material.customProgramCacheKey=()=>'dkrc-double-face-banner-v1'
  material.onBeforeCompile=s=>{

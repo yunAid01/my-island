@@ -12,7 +12,7 @@ import {homeSailed,homeSpeed,sailSpeed,sailed,seaShot} from '../src/world/cruise
 import {homeward} from '../src/world/travel/island-ride.ts'
 import {walkingGround} from '../src/world/travel/journey.ts'
 import {selectWestStation} from '../src/world/homestead/station-layout.ts'
-import {avenue,harbourWays,onHarbourWalk,pierBranch,stationCross} from '../src/world/homestead/harbour-walks.ts'
+import {avenue,hamletWays,harbourWays,onHarbourWalk,pierBranch,stationCross} from '../src/world/homestead/harbour-walks.ts'
 import {harbourLamps,harbourTubs,harbourWalls} from '../src/world/homestead/harbour-dress.js'
 import {westStationBlocked,atPierGate,westStationDoor} from '../src/world/homestead/west-station-geometry.js'
 import {highlandBlocked} from '../src/world/homestead/highland.ts'
@@ -65,6 +65,11 @@ test('the brick walks are free to walk and nothing stands on them',()=>{
  const [x,z]=pierBranch.line.at(-5);assert.ok(atPierGate(x,z),'the garden gate boards too')
 })
 
+test('no way on the hill lies over another',()=>{
+ const ways=[...harbourWays,...hamletWays]
+ ways.forEach((a,i)=>ways.slice(i+1).forEach((b,j)=>{for(const [x,z] of a.line)for(const [u,v] of b.line)
+  assert.ok(Math.hypot(x-u,z-v)>Math.max(a.half,b.half)-.02,`${i} and ${i+1+j} at ${x} ${z}`)}))
+})
 test('the hall: the doors are open before one walks in, and both gates can be reached',()=>{
  assert.ok(doorAt(0)<1e-9&&strideAt(.44)<1e-9);assert.ok(doorAt(.85)===1&&strideAt(.85)<.35);assert.equal(strideAt(1.72),1)
  const {stands}=interior('harbour');for(const id of ['park','lap','keeper']){const s=stands.find(s=>s.id===id);assert.ok(interiorClear('harbour',s.x,s.z+s.d+.5),id);assert.equal(nearestStand('harbour',s.x,s.z+s.d+.5).id,id)}

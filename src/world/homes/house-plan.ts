@@ -1,3 +1,4 @@
+import {matFloor} from './doormat.ts'
 export const roomNames=['안방','작은 서재','다이닝룸','별빛 다락방'] as const
 export const houseSizes=[
  {width:13,depth:10,area:'아늑한 방'},
@@ -19,7 +20,7 @@ export function housePlan(level:number,room=0){
  const pieces=room?[books,tea,fire]:[bed,dresser,books,tea,fire]
  const left=.7-right,near=-back-.52,far=back+.8
  function clear(x:number,z:number){
-  return x>=left&&x<=-left&&z>=far&&z<=near&&
+  return x>=left&&x<=-left&&z>=far&&(z<=near||matFloor(-back,x,z))&&
    !pieces.some(o=>o&&Math.abs(x-o.x)<o.w/2+.46&&Math.abs(z-o.z)<o.d/2+.46)
  }
  return {...size,room,pieces,bed,dresser,books,tea,fire,clear,entry:-back-1.3,left,near,far}

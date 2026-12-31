@@ -16,7 +16,7 @@ import {huntOverlay} from '../monsters/hunt-overlay.ts'
 import {fieldStrike} from '../combat/field-strike.ts'
 import {impact} from '../combat/impact.ts'
 import {fight} from '../combat/load.ts'
-import {ground} from '../../world/travel/journey.ts'
+import {walkingGround as ground} from '../../world/travel/journey.ts'
 import {ids,type Region} from '../../world/land/terrain.ts'
 import {landmarkOffer} from '../quests/landmark-interaction.ts'
 import {crowdTales} from '../residents/newcomers/arrive.ts'
@@ -91,5 +91,5 @@ export function errands(scene:T.Scene,shop:ReturnType<typeof workshop>,notice:(s
   if(!linked)return {label:'공동 사냥 연결 확인',run:()=>{void hunt?.refresh()}}
   return {label:npc.name+' 공격 · ♥ '+health.hp+(health.maxHp>3?'/'+health.maxHp:''),run:swing,swing:true}
  }
- return {tick,letter,sway:<D extends Parameters<NonNullable<typeof impact.sway>>[0]>(drift:D)=>impact.sway?.(drift)??drift,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{if(kind==='fish')tellNews({kind:'fish'},islandNow());else if(kind==='flower'||kind==='mushroom')tellNews({kind:'harvest'},islandNow());book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:strikes.arm.age,swing}
+ return {tick,letter,fight:()=>impact.report?.(),sway:<D extends Parameters<NonNullable<typeof impact.sway>>[0]>(drift:D)=>impact.sway?.(drift)??drift,chapters:book.step,lights:(visible:boolean,t:number,point:T.Vector3)=>lights.frame(visible,t,book.step(),point),meet:book.meet,harvest:(kind:Parameters<typeof book.harvest>[0],count:number)=>{if(kind==='fish')tellNews({kind:'fish'},islandNow());else if(kind==='flower'||kind==='mushroom')tellNews({kind:'harvest'},islandNow());book.harvest(kind,count)},reading:()=>book.open()||chat.open(),openBook:book.browse,attack:strikes.arm.age,swing}
 }
