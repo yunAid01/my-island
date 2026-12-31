@@ -7,7 +7,7 @@ import {fishPrice} from '../../../../src/world/fishing/market/fish-sale.ts'
 
 test('a silhouette hints at actual hours, island and lengths without disclosing its name',()=>{
  const entries=catalog({},[{}],'guide')
- assert.equal(entries.length,302)
+ assert.equal(entries.length,482)
  for(const row of entries){
   const card=fishGuide(row,false)
   assert.equal(card.known,false)
