@@ -19,7 +19,7 @@ export const hillTerminal={x:28.5,z:-75} as const
 const forecourt=[hillTerminal.x,hillTerminal.z+4.1] as const
 export const highlandLanes=[
  [[22.4,-40.6],[22.4,-48.9]],
- [[22.4,-64.4],[22.8,-66.4],forecourt],
+ [[22.4,-64.4],[22.4,-70.9],forecourt],
  [forecourt,[38,-70.9],[39.4,-72.8],[49,-77.5],[53,-83],[53,-138],[49,-154],[crossing.from-1,crossing.z]]
 ] as const
 // A cliff falls from the lawn to a strip of sand. Heights are in terrain units.
@@ -59,7 +59,7 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  return y>6.1&&(z>-74&&Math.abs(x)<37||highlandOutside(x,z)<-1)?y:undefined
 }
 // A few trees along the way; the rest of the lawn is free for everybody's own plans.
-export const highlandTrees=[[38.6,-63.6],[39.5,-86],[19,-87],[33,-96],[-20,-72],[-27,-71],[-32,-84],[-50,-88],[-54,-112],[-38,-136],[-8,-140],[22,-138],[50,-128],[47,-113],[3,-114]] as const
+export const highlandTrees=[[38.6,-63.6],[39.5,-86],[19,-87],[26,-100.5],[-20,-72],[-27,-71],[-32,-84],[-50,-88],[-54,-112],[-38,-136],[-8,-140],[22,-138],[50,-128],[24,-126],[25,-133]] as const
 // Boulders and the stream above the falls.
 const torrent=(x:number,z:number,margin=0)=>Math.abs(x)<15.5+margin&&z>-94-margin&&z<-60
 const nearHillTree=nearPoints(highlandTrees)

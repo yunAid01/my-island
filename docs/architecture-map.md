@@ -17,6 +17,7 @@
 | 장기·체스 | `src/world/strategy/`, `src/render/strategy/` | 규칙·상대·두 기기 약속 / 판·말·움직임·로비; [설명](design/strategy-boards.md) |
 | 주민·보따·집 | `src/world/residents/`, `src/render/residents/` | roster/life/dialogue/home/botta, visual/life/dialogue/home/botta |
 | 지도 | `src/render/isle-map/` | background/guides/live-map/menu + 공유 타입·스타일 |
+| 언덕 위 길 (모두 붉은 벽돌) | `src/world/homestead/{hill-bus-lane,hill-park,highland}.ts`의 길 좌표, `harbour-walks.ts`(harbourWays: 만나는 길은 가장자리에서 끊어 겹치지 않게) | `src/render/hill-harbour/walks.ts`, `src/render/highland/park/paving.ts`(brickLane) | tests/cruise.test.mjs, tools/long-shore-preview.mjs hillAir |
 | 언덕 공원 | `src/world/homestead/hill-park.ts`, `park-seats.ts`, `src/render/highland/park/`, 광장 모닥불 `src/render/island-wide/campfire*.ts`, `src/world/homestead/rest-seats.ts` | 충돌·배치(첫 번들), 앉는 자리·그네 / 조형·분수·달리기 길·앉기(new-town과 함께 나중에 로드). 태영 집터와 기존 예약 잔디 밖으로 나가지 않는다 |
 | 꾸버랜드 | `src/render/theme-park/` | scene/boarding/ferry/party/visitors; 기존 controller는 단계적 분리 |
 | 항해·의상 | `src/render/voyage-vistas/`, `src/render/player-clothes/` | 섬별 조형·공용 geometry / 계절 의복·착용 |
