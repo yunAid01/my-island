@@ -13,6 +13,8 @@ import * as T from 'three'
 import {finish,type Slow} from '../../world/slow-work.ts'
 import {expeditionHeight,expeditionGrid,expeditionGridPoint} from '../../world/travel/expedition-expansion.ts'
 import {height,ease,type Region} from '../../world/land/terrain.ts'
+import {harbor,rise} from '../../world/harbor/harbor.ts'
+import {spanFor} from '../../world/land/scale.ts'
 import {coastAt,hasCoast} from '../../world/expedition/coast.ts'
 
 export const palettes:Record<Region,number[]> = {
@@ -47,11 +49,13 @@ export function* landscaping(parent:T.Object3D,id:Region,seed:number):Slow<(t:nu
  const geo=new T.PlaneGeometry(size*wide/segments,size,wide,segments)
  geo.rotateX(-Math.PI/2)
  const pos=geo.attributes.position!,rgb=new Float32Array(pos.count*3)
+ // The land dips a little under the pier, which would otherwise be buried in it.
+ const port=harbor(id,seed),unit=spanFor(id),under=(x:number,z:number)=>Math.abs(x-port.x)<2.4&&z>port.start-.3&&z<port.end?(port.y-.1)/rise:9
  for(let i=0;i<pos.count;i++){
   const x=id==='home'||id==='amazon'?pos.getX(i):expeditionGridPoint(i%(segments+1)),z=id==='home'||id==='amazon'?pos.getZ(i):expeditionGridPoint(Math.floor(i/(segments+1)))
   if(id==='deep'&&Math.max(Math.abs(x),Math.abs(z))>21.9){
    pos.setXYZ(i,Math.abs(x)>21.9?110*Math.sign(x):x,-3,Math.abs(z)>21.9?110*Math.sign(z):z)
-  }else pos.setXYZ(i,x,id==='home'?height(id,x,z,seed):expeditionHeight(id,x,z,seed),z)
+  }else pos.setXYZ(i,x,id==='home'?height(id,x,z,seed):Math.min(expeditionHeight(id,x,z,seed),under(x*unit,z*unit)),z)
   if(i%2048===0)yield
  }
  yield

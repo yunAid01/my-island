@@ -9,15 +9,20 @@ import {openProfile} from '../src/render/online/profile.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
 import {islands} from '../src/world/land/islands.ts'
 import {landing,walkingGround} from '../src/world/travel/journey.ts'
+import {skylineSite} from '../src/world/sky/skyline.ts'
+import {iceBridge} from '../src/world/expedition/ice-bridge.ts'
 import {castle} from './frame-cost/castle.mjs'
 import {watchFrames} from './frame-cost/watch.mjs'
 const args=process.argv.slice(2),pick=(all)=>all.filter(n=>args.includes(n)),shot=args.includes('--shot')?args[args.indexOf('--shot')+1]:''
 const far=Object.keys(islands)
 const places=pick(['plaza','islet','hunt',...far]),screens=pick(['phone','pc'])
 const sizes={phone:{viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true},pc:{viewport:{width:1280,height:720}}}
-// On an island: at the pier looking inland, or with SPOT=middle in the open country.
+// On an island: at the pier looking inland, with SPOT=middle in the open country, with
+// SPOT=landmark in front of the big landmark, or with SPOT=bridge on the ice bridge.
 function farSpot(id){
  const pier=landing(id,0)[0],facing=(x,z)=>Math.atan2(-x,-z)
+ if(process.env.SPOT==='landmark'){const s=skylineSite(id,0);return {x:s.goal.x,z:s.goal.z,yaw:Math.atan2(s.x-s.goal.x,s.z-s.goal.z)}}
+ if(process.env.SPOT==='bridge'){const b=iceBridge(0);return {x:b.west+6,z:b.z,yaw:Math.PI/2}}
  if(process.env.SPOT!=='middle')return {x:pier.x,z:pier.z,yaw:facing(pier.x,pier.z)}
  for(let r=14;r<40;r+=2)for(let a=0;a<6.2;a+=.4){const x=Math.cos(a)*r,z=Math.sin(a)*r;if([[0,0],[2,0],[-2,0],[0,2],[0,-2]].every(([u,v])=>walkingGround(id,0,x+u,z+v)!==null))return {x,z,yaw:facing(x,z)}}
  return pier
@@ -43,14 +48,14 @@ function walkers(place,at){
 async function measure(place,size){
  const seat=async role=>{
   const {state}=await openProfile(role%2,null,{getItem:()=>null,setItem(){}},()=>{})
-  state.spot={seed:0,yaw:Math.PI,...spots[place],...(place==='hunt'?{route:2}:{})}
+  state.spot={seed:0,yaw:Math.PI,...spots[place],...(spots[place].zone==='home'?{}:{route:2})}
   if(place==='hunt')state.tool='sword'
   if(role===me)state.home.build=castle(me)
   return {revision:1,state}
  }
  for(const slot of [0,1])rows.set(slot,{revision:1,state:pack(slot,{owner:await seat(slot),visitor:await seat(slot+2),letters:[],farm:null},1)})
  const began=performance.now(),{p,context}=await open(me,undefined,sizes[size],async page=>{
-  await page.addInitScript(()=>localStorage.setItem('kkuik.graphics-quality.v1','standard'))
+  await page.addInitScript(folded=>{localStorage.setItem('kkuik.graphics-quality.v1','standard');if(folded)localStorage.setItem('kkuik.menu.pinned','0')},!!shot)
   await page.addInitScript(watchFrames)
  })
  console.log('island up after',Math.round(performance.now()-began),'ms')
