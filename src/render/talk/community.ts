@@ -30,7 +30,7 @@ export type Local={fieldSlot?:number,name:string,x:number,z:number,index:number,
 export let local:Local|undefined
 export const company:{voice?:()=>Voice|undefined,hunt?:ReturnType<typeof import('../monsters/hunt-overlay.ts').huntOverlay>}={}
 import {doing} from '../travel/travel-doing.ts'
-import {rafts} from '../expedition/rafts.ts'
+import {benches,rafts} from '../expedition/late-scenery.ts'
 import {supportingCommunity} from '../people/supporting-community.ts'
 export function community(parent:T.Object3D,id:Region,seed:number){
  const residents=addresses(id,seed)
@@ -74,7 +74,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   model.scale.set(1/span,1/rise,1/span).multiplyScalar(rank?.size??1)
   return {model,p,rare,move,perform,health,rank,rod}
  })
- batch(houses)
+ batch(houses);if(id!=='home')benches(parent,id,seed)
  if(id==='home')cover(houses)
  houses.add(spills)
  const air=daily&&new T.Group()
@@ -144,7 +144,7 @@ export function community(parent:T.Object3D,id:Region,seed:number){
   })
   const guest=supporters?.(t,player,voice||undefined,night)
   if(guest&&guest.distance<nearest)indicator=guest.label
-  const news=river?.(t,player);if(!indicator&&news)indicator=news
+  indicator||=river?.(t,player)??''
   whisper?.(t,player?hearers.filter(h=>Math.hypot(h.x-player.x,h.z-player.z)<30):[])
   return indicator
  }

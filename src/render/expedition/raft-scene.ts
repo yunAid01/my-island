@@ -2,7 +2,8 @@ import * as T from 'three'
 import {ferryman,raftAt} from '../../world/expedition/raft.ts'
 import {contactShade} from '../sky/daylight.ts'
 import {ferrymanModel} from './ferryman.ts'
-import {metres,raftModel,raftStages,raftWake} from './raft-model.ts'
+import {metres} from './metres.ts'
+import {raftModel,raftStages,raftWake} from './raft-model.ts'
 
 /** The two rafts of 아마존섬 with their ferrymen, and the landings they call at. */
 export function raftScene(parent:T.Object3D,seed:number){

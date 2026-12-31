@@ -10,13 +10,15 @@ export type SideTrail={line:Point[],look:TrailLook}
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 type Ground={
  lines:Point[][],ends:readonly Point[],reach:readonly Point[],pass:Pass,
+ /** Level, dry and out of harm's way: somewhere to sit down and look. */
+ rest:(p:Point)=>boolean,
  search:(a:Point,b:Point)=>Point[]
 }
-export function sideTrails({lines,ends,reach,pass,search}:Ground){
+export function sideTrails({lines,ends,reach,pass,rest,search}:Ground){
  const trails:SideTrail[]=[],views:Point[]=[]
  // Look-outs: open spots at the edge that no lane comes near yet.
  const open=(p:Point)=>[0,1,2,3,4,5,6,7].every(k=>pass(p.x+4.2*Math.cos(k*Math.PI/4),p.z+4.2*Math.sin(k*Math.PI/4)))
- const quiet=reach.filter(p=>Math.hypot(p.x,p.z)<120&&pass(p.x,p.z)&&open(p)).map(p=>({p,far:Infinity}))
+ const quiet=reach.filter(p=>Math.hypot(p.x,p.z)<120&&pass(p.x,p.z)&&open(p)&&rest(p)).map(p=>({p,far:Infinity}))
  const mark=(line:readonly Point[])=>{const net=pathNetwork([line]);for(const q of quiet){const t=net.touch(q.p,q.far);if(t)q.far=gap(t.at,q.p)}}
  lines.forEach(mark)
  for(let i=0;i<5&&views.length<3;i++){

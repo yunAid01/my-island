@@ -4,7 +4,7 @@ import {litGlass} from '../parts/window-glow.ts'
 import {stageFloor,stageHalf,raftLandings,type Landing} from '../../world/expedition/raft.ts'
 import {expeditionHeight} from '../../world/travel/expedition-expansion.ts'
 import {spanFor} from '../../world/land/scale.ts'
-import {rise,span} from '../../world/harbor/harbor.ts'
+import {rise} from '../../world/harbor/harbor.ts'
 import {tideLine} from '../../world/harbor/marina.ts'
 
 const bark=0x9a6a43,pale=0xe8c48f,rope=0xd9b679,dark=0x6e4a30,moss=0x7fae58,leaf=0x4f9a52
@@ -98,4 +98,3 @@ export function raftWake(){
  const wake=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}))
  wake.name='raft-wake';wake.position.y=tideLine+.05;return wake
 }
-export const metres=(parent:T.Object3D)=>{const g=new T.Group();g.scale.set(1/span,1/rise,1/span);parent.add(g);return g}

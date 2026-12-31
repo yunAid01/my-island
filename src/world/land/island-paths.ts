@@ -160,7 +160,15 @@ function plan(id:IslandId,seed:number){
  }
  // Smaller ways come after every lane to a door, which so keep their places.
  const looks:TrailLook[]=lines.map(()=>'road')
- const {trails,views}=sideTrails({lines,ends:stops.map(s=>s.goal),reach:reachable(id,seed),pass,search:(a,b)=>lane(id,seed,'easy',a,b,pass,.2,effort)})
+ // They also keep well away from the crater and its bridges.
+ const aside=(x:number,z:number)=>pass(x,z)&&!(id==='lava'&&craterDistance(x,z)<3.6*span)
+ const rest=(p:Point)=>{
+  const y=ground(id,seed,p.x,p.z)
+  return y!==null&&(id==='deep'||id==='moon'||y>.1)&&
+   !(id==='lava'&&[0,1,2,3,4,5,6,7].some(k=>[3,6].some(r=>lavaFlow(seed,p.x+r*Math.cos(k*Math.PI/4),p.z+r*Math.sin(k*Math.PI/4),lots)>-.12)))&&
+   [0,1,2,3,4,5,6,7].every(k=>Math.abs((ground(id,seed,p.x+2*Math.cos(k*Math.PI/4),p.z+2*Math.sin(k*Math.PI/4))??99)-y)<.5)
+ }
+ const {trails,views}=sideTrails({lines,ends:stops.map(s=>s.goal),reach:reachable(id,seed),pass:aside,rest,search:(a,b)=>lane(id,seed,'aside',a,b,aside,.2,effort)})
  looks.push(...trails.map(t=>t.look))
  meander(lines,pass)
  stops.push({key:'port',label:'부두 상점',marker:pier,goal:pier})

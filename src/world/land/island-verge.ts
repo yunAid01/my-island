@@ -4,10 +4,12 @@ import {harbor} from '../harbor/harbor.ts'
 import {islandPaths} from './island-paths.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
+import {ground,stillGround} from '../travel/journey.ts'
 import {drySoil} from '../plaza/placement.ts'
 import {lavaFlow} from './lava-flow.ts'
 import {spanFor,trailExtent} from './scale.ts'
-import {peaks} from '../sky/sky.ts'
+import {skyStream} from './sky-streams.ts'
+export {skyBank,skyStream} from './sky-streams.ts'
 
 // Low planting for the voyage islands: soft drifts beside every lane, a loose
 // ring round each small square and thinner clumps over the open ground. It is
@@ -60,6 +62,10 @@ export function laneAt(id:IslandId,seed:number):Lane{
  }
 }
 
+// The land added round the first island, a hand above the wash.
+const outerSoil=(id:IslandId,seed:number,x:number,z:number)=>ground(id,seed,x,z)===null&&[[.35,0],[-.35,0],[0,.35],[0,-.35]].every(([a,b])=>{
+ const y=stillGround(id,seed,x+a!,z+b!);return y!==null&&(id==='deep'||y>-.3)
+})
 const cached=new Map<string,Sprig[]>()
 export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
  const key=id+'/'+seed,known=cached.get(key)
@@ -75,7 +81,7 @@ export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
   if(trees.some(t=>(x-t.x)**2+(z-t.z)**2<.8**2)||depthAt(id,x,z))return false
   if(id==='sky'&&skyStream(x,z)||id==='lava'&&(lavaFlow(seed,x,z,roads.lots)>-.16||Math.hypot(x,z+2*spanFor(id))<20))return false
   if(id==='squirrel'&&Math.hypot(x,z+spanFor(id))<26)return false
-  return drySoil(id,seed,x,z,.3)
+  return drySoil(id,seed,x,z,.3)||outerSoil(id,seed,x,z)
  }
  function sow(x:number,z:number,kind:Sprig['kind'],size:number){
   if(!free(x,z))return
@@ -126,26 +132,4 @@ export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
  if(cached.size>3)cached.delete(cached.keys().next().value!)
  cached.set(key,out)
  return out
-}
-
-// Metres between a point of the sky streams and the nearest lane, square or
-// house; negative where the ground has to stay dry.
-export function skyBank(seed:number):Lane{
- const {lines,stops,lots}=islandPaths('sky',seed)
- return (x,z)=>{
-  let near=4
-  for(const line of lines)for(let i=1;i<line.length;i++){
-   const a=line[i-1]!,b=line[i]!,u=b.x-a.x,v=b.z-a.z
-   const t=Math.max(0,Math.min(1,((x-a.x)*u+(z-a.z)*v)/(u*u+v*v||1)))
-   near=Math.min(near,Math.hypot(x-a.x-t*u,z-a.z-t*v)-1.85)
-  }
-  for(const s of stops)if(s.key!=='port')near=Math.min(near,Math.hypot(x-s.goal.x,z-s.goal.z)-plazaRadius(s.key)*.84-.35)
-  for(const l of lots)near=Math.min(near,Math.hypot(Math.max(0,Math.abs(x-l.x)-l.w),Math.max(0,Math.abs(z-l.z)-l.d))-1.15)
-  return near
- }
-}
-// Open water of the sky islands, where nothing takes root.
-export function skyStream(x:number,z:number){
- const unit=spanFor('sky')
- return peaks.some(([u,v,r,h])=>(u===-1||h>4||u===-8)&&Math.abs(x-u*unit)<r*unit*.155+.9&&z>v*unit)
 }
