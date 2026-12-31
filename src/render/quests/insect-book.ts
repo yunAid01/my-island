@@ -53,8 +53,8 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
  back.textContent=hall?'‹ 물고기 기증 보기':'‹ 물고기 도감 보기'
  const note=document.createElement('p')
  note.style.cssText='margin:0 0 12px;font-size:14px;line-height:1.5;word-break:keep-all'
- note.textContent=readOnly?'각 섬의 곤충을 뜰채로 찾아보세요. 기증은 본섬 곤충원에서 할 수 있어요.':hall?'기증한 곤충은 문화의 거리 꾸익 곤충원에서 자기 방을 갖고 살아요.':
-  '곤충 그림을 누르면 뜰채를 들고 찾아가요.'
+ note.textContent=readOnly?'각 섬의 곤충을 잠자리채로 찾아보세요. 기증은 본섬 곤충원에서 할 수 있어요.':hall?'기증한 곤충은 문화의 거리 꾸익 곤충원에서 자기 방을 갖고 살아요.':
+  '곤충 그림을 누르면 잠자리채를 들고 찾아가요.'
  const grid=document.createElement('section')
  grid.className='fishGrid'
  host.append(back,note,grid)
@@ -70,7 +70,7 @@ export function bugBook(host:HTMLElement,s:Settlement,hall:boolean,actions:Actio
    (extra?'<small>'+({common:'보통',uncommon:'희귀',rare:'매우 희귀'}[extra.rarity])+' · '+(extra.hours?extra.hours.join('–')+'시':'종일')+' · '+(extra.month?extra.month.join(',')+'월':'사계절')+' · '+(extra.weather?({clear:'맑음',rain:'비',snow:'눈'}[extra.weather]):'모든 날씨')+'</small>':'')+
    (total?'<small>지금까지 '+total+'마리 · 가방에 '+held+'마리</small>':'')
   const find=document.createElement('button')
-  find.textContent=bugAway(s,i,now)?'다시 찾기':'뜰채 들고 찾기'
+  find.textContent=bugAway(s,i,now)?'다시 찾기':'잠자리채 들고 찾기'
   find.dataset.trackBug=String(i)
   find.setAttribute('aria-label',(known?bug.name:bug.place)+' '+find.textContent)
   find.onclick=()=>actions.find(i)

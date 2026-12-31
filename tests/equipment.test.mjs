@@ -4,7 +4,7 @@ import {availableTool,isTool} from '../src/world/forge/equipment.ts'
 
 test('only available tools can be equipped, including after loading an old save',()=>{
  const stock={axe:false,can:false}
- for(const value of ['','rod','net','shovel','hammer','pick']){
+ for(const value of ['','rod','net','shovel','hammer','pick','bugnet']){
   assert.ok(isTool(value))
   assert.equal(availableTool(value,stock),value)
  }
