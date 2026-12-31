@@ -11,8 +11,12 @@ export function drawnAge(age:number,lands:boolean){
  const from=contact+hitStop*.06,left=(age-contact-hitStop)/(moveLength-contact-hitStop)
  return Math.min(moveLength,from+(moveLength-from)*left)
 }
-/** Seconds the target has been moving since the blow; negative until the bite is over. */
 /** What the hand feels: the bite comes `quick` seconds after the press, and the next swing may follow after `swingTime`. */
 export const quick=.12,swingTime=.44
 /** Where the drawn move is, `s` seconds after the press. The wind-up is hurried most, so a press answers at once. */
 export const paced=(s:number,whole=swingTime)=>s<=quick?s/quick*contact:Math.min(moveLength,contact+(s-quick)/(whole-quick)*(moveLength-contact))
+/** Where a friend's move is, `since` seconds after they said it was at `drawn`: it runs on at the pace it has over there. */
+export function carriedOn(drawn:number,since:number){
+ const s=drawn<=contact?drawn/contact*quick:quick+(drawn-contact)/(moveLength-contact)*(swingTime-quick)
+ return paced(s+Math.max(0,since))
+}

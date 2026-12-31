@@ -250,7 +250,7 @@ function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
 const garden=profile&&token?sharedGarden(profile,token):null;const resources=resourcePreview?sharedResources(profile,token):null
 const studio=workshop({forest:tour.forest,profile,garden,resources,home,woods,wire:live,localTransport:localDraft,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,timedUpgrade:i=>content?.requestHouse(i),upgradeRemaining:i=>content?.houseRemaining(i),
- region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z)||tour.trip.where()==='home'&&(!!lots.ready()?.reserved(x,z)||jettyReserved(x,z)),tilled:tour.tilled,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
+ region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z)||tour.trip.where()==='home'&&(!!lots.ready()?.reserved(x,z)||jettyReserved(x,z)),tilled:tour.tilled,lens:()=>zoom===1?walkLens:camera,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
 const petHome=laterRoom(()=>import('./render/pet-home/index.ts').then(m=>m.petLife({home,world:worldId,live,active:()=>active,companions,freedom,packet:seat=>({...companions.packet(seat),...school.packet(seat)}),ground:(x,z)=>walkingGround('home',0,x,z),taken:(x,z)=>ownHome(x,z)||!!lots.ready()?.reserved(x,z)||jettyReserved(x,z)||studio.yard.blocked(x,z),placed:role=>studio.yard.petHouse(role),people:()=>visitors?.ordered??players,me:()=>players[active].root,beds:(x,z)=>!!studio.state().freePlots?.some(q=>q.region==='home'&&(p=>Math.hypot(p.x-x,p.z-z)<1)(toWorld(q.x,q.z))),reset,notice})),()=>{})
 const lots:ReturnType<typeof laterRoom<ReturnType<typeof homeGarages>>>=laterRoom(()=>import('./render/homes/home-garage.ts').then(m=>m.homeGarages({home,names:worldNames,me:()=>mailRole(),live:!!live,state:studio.state,friends:()=>live?.others()??[],ground:(x,z)=>walkingGround('home',0,x,z),taken:(x,z)=>ownHome(x,z)||!!petHome.ready()?.blocked(x,z)||studio.yard.covers(x,z)||jettyReserved(x,z),ready:()=>!!petHome.ready()||petHome.lost(),riding:i=>rides.current(i as 0|1),last:rides.latest,walk,garage:()=>rides.show(undefined,true),wardrobe:()=>tailor.show(true)})),()=>{})
 const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||townBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)||busBlocked(x,z)
@@ -574,7 +574,7 @@ function drawFrame(){
   chat.draw()
   return
  }
- angler.building.visible=home.visible
+ angler.building.visible=!sailing&&!tour.visible()
  milkyWay(tour.moonVisible(),t)
  leapBtn.hidden=sailing||id!=='moon'
  if(tipsEl.dataset.region!==id){

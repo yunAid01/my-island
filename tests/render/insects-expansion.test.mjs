@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import * as T from 'three'
-import {insects,bugSpec,bugAvailable,bugAnchor,bugAt,catchBug,donateBug,nearBug} from '../../src/world/nature/insects.ts'
+import {insects,bugSpec,bugAvailable,hauntAt,hauntOut,bugAnchor,bugAt,catchBug,donateBug,nearBug} from '../../src/world/nature/insects.ts'
+import {haunts} from '../../src/world/nature/insect-haunts.ts'
+import {onParkLawn} from '../../src/world/homestead/park-plan.ts'
 import {insectCount} from '../../src/world/nature/insect-count.js'
 import {validInsects} from '../../src/world/nature/forage-save.js'
 import {settlement} from '../../src/world/land/settlement.ts'
@@ -38,8 +41,9 @@ test('season, nocturnal windows, snow/rain and rare deterministic periods restri
  assert.equal(bugAvailable(6,{...summer,now:ms(1,12)}),false)
  assert.equal(bugAvailable(6,{...summer,now:ms(7,23)}),false)
  assert.equal(bugAvailable(11,{...rain,weather:weather(0)}),false)
- assert.equal(bugAvailable(14,{...snow,weather:weather(0)}),false)
- assert.equal(bugAvailable(14,snow),bugAvailable(14,{...snow}))
+ const frost={...window(22),weather:weather(71)}
+ assert.equal(bugAvailable(22,{...frost,weather:weather(0)}),false)
+ assert.ok(bugAvailable(14,snow)&&bugAvailable(14,{...snow,weather:weather(0)}))
 })
 test('legacy 6-slot records remain valid and append-only catch/donation survive reload/profile validation',()=>{
  const home=settlement(null)
@@ -83,4 +87,46 @@ test('weather-available island bug appears in local renderer and after donated i
  const museum=insectRoomScene(()=>home.insects?.donated??[])
  museum.tick(0);const exhibit=museum.scene.getObjectByName('museum-bug-15');assert.equal(exhibit.visible,false)
  assert.ok(donateBug(home,15));museum.tick(1);assert.equal(exhibit.visible,true)
+})
+test('the game draws insects on every island, not only while the home island is shown',()=>{
+ const line=readFileSync(new URL('../../src/main.ts',import.meta.url),'utf8').match(/angler\.building\.visible=(.*)/)
+ assert.equal(line?.[1],'!sailing&&!tour.visible()')
+})
+
+test('every travel island has an insect at any hour of any month in any weather',()=>{
+ for(const region of ['lava','sky','ice','amazon','deep','desert','squirrel','moon'])
+  for(let month=1;month<=12;month++)for(let hour=0;hour<24;hour++)for(const code of [0,61,71])
+   assert.ok(insects.some((_,i)=>bugAvailable(i,{region,seed:0,now:ms(month,hour),weather:weather(code)})),region+' '+month+'/'+hour)
+})
+test('the home island has many insects in winter, also in the hill park, each standing on open ground',()=>{
+ const c={region:'home',seed:0,now:ms(12,13),weather:weather(0)}
+ const out=haunts.map((h,k)=>[...h,k]).filter(([,,,k])=>hauntOut(k,c.now,c))
+ assert.equal(out.length,42)
+ assert.equal(out.filter(([,x,z])=>onParkLawn(x,z)).length,6)
+ for(const [k,[i,x,z]] of haunts.entries()){
+  assert.ok(i<12&&bugAnchor(i,c))
+  assert.notEqual(walkingGround('home',0,x,z+1.6),null)
+  const b=hauntAt(k,3,c),floor=walkingGround('home',0,b.x,b.z)
+  assert.ok(b.y>floor&&b.y<floor+1.4,'haunt '+k)
+ }
+})
+test('catching one at a haunt rests that spot only and leaves a valid save',()=>{
+ const home=settlement(null),c={region:'home',seed:0,now:ms(12,13),weather:weather(0)},k=0,[i,x,z]=haunts[k]
+ assert.equal(nearBug(home,{x,z},0,c.now,c)?.haunt,k)
+ assert.ok(catchBug(home,i,{x,z},0,c.now,c))
+ assert.equal(hauntOut(k,c.now+1,c),false)
+ assert.equal(catchBug(home,i,{x,z},0,c.now+1,c),false)
+ assert.equal(home.insects.ready[i],0)
+ assert.equal(home.insects.total[i],1)
+ assert.ok(validInsects(home.insects))
+ assert.equal(haunts.filter((h,n)=>h[0]===i&&hauntOut(n,c.now+1,c)).length,6)
+ assert.ok(hauntOut(k,c.now+180001,{...c,now:c.now+180001}))
+})
+test('only haunts near the viewer are placed in the scene',()=>{
+ const scene=new T.Scene(),draw=bugGarden(scene),c={region:'home',seed:0,now:ms(12,13),weather:weather(0)}
+ const shown=()=>scene.children.filter(o=>o.visible&&o.name.startsWith('haunt-bug-')).length
+ draw(settlement(null),1,c.now,c,{x:-20,z:-128})
+ assert.ok(shown()>=6&&shown()<20,String(shown()))
+ draw(settlement(null),1,c.now,{...c,region:'lava'},{x:-20,z:-128})
+ assert.equal(shown(),0)
 })
