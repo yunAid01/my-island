@@ -3,7 +3,7 @@ import {bridgeFloor} from '../expedition/ice-bridge.ts'
 import {spanFor} from '../land/scale.ts'
 import {harborTerrace} from '../harbor/harbor-terrace.ts'
 import {quayGround} from '../harbor-town/quay.ts'
-import {clubWalkGround} from '../boats/watercraft-site.ts'
+import {jettyFloor} from '../boats/moorings.ts'
 import {waterparkGround,waterparkSwimming} from '../waterpark/waterpark.ts'
 import {deck} from '../fair/deck.ts'
 import {depthAt} from '../land/basins.ts'
@@ -58,8 +58,6 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
   if(!naturalHome&&park!==undefined)return park
   const quay=naturalHome?undefined:quayGround(wx,wz)
   if(quay!==undefined)return quay
-  const club=clubWalkGround(wx,wz)
-  if(!naturalHome&&club!==undefined)return club
   const z=wz-dock.start,x=Math.abs(wx)
   const terrace=harborTerrace(wx-dock.x,z)
   if(terrace!==undefined)return terrace===null?null:dock.y+terrace
@@ -111,7 +109,7 @@ export function landing(id:Region,seed:number,row:boolean|number=false){
 // Keep legacy ground sampling for seeded scenery and saved coordinate anchors.
 // Actual walking alone uses the measured trunk footprint.
 export function walkingGround(id:Region,seed:number,x:number,z:number){
- if(id==='home'){const built=builtFloor(x,z);if(built!==undefined)return built}
+ if(id==='home'){const built=builtFloor(x,z);if(built!==undefined)return built;const jetty=jettyFloor(x,z);if(jetty!==undefined)return Math.max(jetty,ground(id,seed,x,z,false,true)??jetty)}
  if(id==='ice'){const arch=bridgeFloor(seed,x,z);if(arch!==undefined)return arch}
  const previous=ground(id,seed,x,z,false,true)
  if(previous!==null||id==='home')return previous

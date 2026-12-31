@@ -8,9 +8,10 @@ import {selectGuestStorage,storageKey} from '../src/render/online/island-storage
 function keystroke(code,repeat=false){
  return {code,repeat,prevented:false,preventDefault(){this.prevented=true}}
 }
-test('island keyboard respects quality modal, boat chat, exit and held keys',()=>{
+test('island keyboard respects quality modal, shop chat, exit and held keys',t=>{
+ const old=globalThis.document;t.after(()=>{globalThis.document=old});globalThis.document={querySelector:()=>null}
  let quality=true,chat=false,exits=0;const presses=[]
- const key=islandKeyboard(()=>({quality:{open:()=>quality},firPortrait:false,boats:{inside:()=>true,exit:()=>exits++},
+ const key=islandKeyboard(()=>({quality:{open:()=>quality},firPortrait:false,gearShop:{inside:()=>true,exit:()=>exits++},
   chat:{key:()=>chat},movement:{press:code=>presses.push(code)}}))
  key(keystroke('ArrowLeft'));assert.deepEqual(presses,[])
  quality=false;chat=true;key(keystroke('Escape'));assert.equal(exits,0)
@@ -46,7 +47,7 @@ test('shop keys preserve modal and text entry; Space uses current context only o
  const old=globalThis.document;t.after(()=>{globalThis.document=old})
  let modal=false,chat=false,uses=0,exits=0,digs=0
  globalThis.document={querySelector:()=>modal?{}:null}
- const key=islandKeyboard(()=>({quality:{open:()=>false},firPortrait:false,boats:{inside:()=>false},chat:{key:()=>chat},
+ const key=islandKeyboard(()=>({quality:{open:()=>false},firPortrait:false,chat:{key:()=>chat},
   gearShop:{inside:()=>true,use:()=>uses++,dig:()=>digs++,exit:()=>exits++},movement:{press(){}}}))
  for(const extra of [{isComposing:true},{defaultPrevented:true},{target:{closest:()=>({})}}]){
   const event={...keystroke('Space'),...extra};key(event);assert.equal(event.prevented,false)
@@ -60,14 +61,16 @@ test('shop keys preserve modal and text entry; Space uses current context only o
 })
 
 test('on every island F uses what is in the hand, held or tapped, and Space does what stands nearby',t=>{
- const old=globalThis.document;t.after(()=>{globalThis.document=old});globalThis.document={querySelector:()=>null}
+ const old=globalThis.document;t.after(()=>{globalThis.document=old});globalThis.document={querySelector:()=>null,getElementById:()=>null}
  const did=[],no={open:()=>false},swing={label:'',swing:true,run:()=>did.push('swing')},door={label:'',run:()=>did.push('door')}
- let action=door,shortcut=swing,where='home'
- const key=islandKeyboard(()=>({quality:no,firPortrait:false,boats:{inside:()=>false},chat:{key:()=>false},gearShop:{inside:()=>false},movement:{press(){}},
+ let action=door,shortcut=swing,where='home',aboard=true
+ const key=islandKeyboard(()=>({quality:no,firPortrait:false,chat:{key:()=>false},gearShop:{inside:()=>false},movement:{press(){}},
   room:{inside:()=>false,editing:()=>false},jobs:{reading:()=>false},specialMenu:()=>false,residents:{open:()=>false,cottage:{inside:()=>false}},roster:null,post:no,away:no,localMap:{opened:()=>false},
-  calendar:{isOpen:()=>false},guide:no,studio:{yard:no,decor:no,open:()=>false,working:()=>false},rides:no,pair:null,fun:{key:()=>false},walks:{busy:()=>false},
+  calendar:{isOpen:()=>false},guide:no,studio:{yard:no,decor:no,open:()=>false,working:()=>false},rides:{open:()=>false,toggle:()=>did.push('ride')},riding:()=>aboard,convoy:{riding:()=>false},clock:{elapsedTime:0},pair:null,fun:{key:()=>false,packet:()=>({action:''})},walks:{busy:()=>false},
   tour:{trip:{busy:()=>false,where:()=>where},chart:{opened:()=>false},visible:()=>false},hammer:{key:()=>false},games:{key:()=>false},angler:{busy:()=>false,key:()=>false},
   action,shortcut,leap:()=>did.push('leap'),greet:()=>did.push('greet')}))
+ // Nobody gets on a bicycle in the middle of the sea.
+ key(keystroke('KeyV'));assert.deepEqual(did,[]);aboard=false;key(keystroke('KeyV'));assert.deepEqual(did.splice(0),['ride'])
  key(keystroke('KeyF'));key(keystroke('KeyF',true));key(keystroke('Space'));key(keystroke('Space',true))
  assert.deepEqual(did.splice(0),['swing','swing','door'])
  action=undefined;key(keystroke('Space'));where='moon';key(keystroke('Space'));assert.deepEqual(did.splice(0),['greet','leap'])
