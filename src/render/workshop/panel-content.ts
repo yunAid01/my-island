@@ -7,6 +7,7 @@ import {isleBaitRows} from '../fishing/market/isle-bait-row.ts'
 import {shopRow,cropPhotos} from './shop-row.ts'
 import {logBook} from '../../world/nature/forage.ts'
 import {availability,recipes} from '../../world/forge/workbench.ts'
+import {lawnLimit,sharedLand} from '../../world/farming/shared-lawn.ts'
 import {bedRoom,onIslet} from '../../world/farming/home-beds.ts'
 import {findFree,connectedField,fieldDirections,fieldExpansionCost,freeExpansionPlan,type FieldDirection,type Point} from '../../world/farming/free-farm.ts'
 import {fixedFieldScope} from '../../world/farming/field-access.ts'
@@ -39,7 +40,7 @@ export function renderWorkshopPanel(input:PanelInput){
  const {ctx,panel,s,owners,page,seed,slot,treeKind,temporary,freeCell,plots,farmTime,freeObstacle,awayTree}=input
  const online=!!ctx.profile||guestStorage()
  const sharedLink=ctx.onHome()&&ctx.garden?button('area1','함께 밭 보기'):''
- const personalHint=online?'<p><b>개인 저장 농지</b> · 같은 좌표에 있어도 각자 저장되며 친구와 상태를 공유하지 않아요. 함께 돌보려면 꾸익 농장의 함께 밭을 이용해 주세요. '+sharedLink+'</p>':''
+ const personalHint=online?'<p><b>개인 저장 농지</b> · 각자 저장되며 친구와 상태를 공유하지 않아요. 꾸익섬 밭은 친구 모두가 함께 돌봐요. '+sharedLink+'</p>':''
  function freeContent(){
   const p=freeCell&&findFree(s,ctx.region(),ctx.variant(),freeCell)
   if(!p)return '<p>이 자리에는 밭이 없어요. 삽을 들고 빈 땅 앞에서 F를 누르면 밭을 만들 수 있어요!</p>'
@@ -48,12 +49,13 @@ export function renderWorkshopPanel(input:PanelInput){
   const action=p.crop<0?button('freeplant',produceName(seed)+' 심기',!s.seeds?.[seed]&&s.miles<seedPrices[seed]!)+button('freerestore','빈 밭을 잔디로 되돌리기'):
    phase===0?button('freewater','물 주기',!s.can):phase===3?button('freeharvest',produceName(p.crop)+' 수확'):
     '<p>자라는 중 · '+Math.max(0,Math.ceil((p.watered+duration[p.crop]!-farmTime())/1000))+'초</p>'
-  const room=bedRoom(s.freePlots,p.region,p.seed,p),own=p.region==='home'&&onIslet(p)
+  const room=bedRoom(s.freePlots,p.region,p.seed,p),own=p.region==='home'&&onIslet(p),common=!!ctx.garden?.wide&&sharedLand(p.region,p)
   const connected=connectedField(s,p.region,p.seed,p).length
   const expansions=(Object.keys(fieldDirections) as FieldDirection[]).map(dir=>{
    const plan=freeExpansionPlan(s,p.region,p.seed,p,dir,freeObstacle)
    return button('freeexpand-'+dir,fieldDirections[dir].label+(plan?' +'+plan.cells.length+'칸<br>'+plan.cost+'마일':'<br>확장 불가'),!plan)
   }).join('')
+  if(common)return '<p><b>함께 밭</b> · 꾸익섬 잔디 '+(s.freePlots??[]).filter(q=>sharedLand(q.region,q)).length+'/'+lawnLimit+'칸</p><p>친구 모두가 심고 물 주고 거둘 수 있어요. 거둔 사람이 작물을 가져가요.</p><div class="seeds">'+choices+'</div><div>'+action+'</div><small>없는 씨앗은 심을 때 바로 사요. 작물을 심은 밭은 수확한 다음에만 잔디로 돌아가요.</small>'
   return '<p><b>내 텃밭</b> · '+names[ids.indexOf(p.region)]+'<br>이어진 농지 '+connected+'칸 · '+(own?'내 섬':'이 섬')+' '+room.used+'/'+room.most+'칸</p>'+
    (own?online?'<p>친구들도 볼 수 있지만, 돌보고 거두는 건 나만 할 수 있어요.</p>':'':personalHint)+'<div class="seeds">'+choices+'</div><div>'+action+'</div>'+
    '<section class="widen"><h3>텃밭 확장하기</h3><p>밭의 바깥쪽 줄을 통째로 넓혀요. 기존 작물은 그대로 자라요. 한 칸 '+fieldExpansionCost+'마일.</p><div class="seeds">'+expansions+'</div><small>길·물·경사·다른 물건·한도·마일 부족 때문에 확장하지 못할 수 있어요.</small></section>'+
@@ -69,7 +71,7 @@ export function renderWorkshopPanel(input:PanelInput){
      button('craft-'+plan.id,reason||'만들기',!!reason)+'</div>'
    }).join('')+
    '<small role="status">첫 목재는 리스항구의 첫 항해 꾸러미에서 얻을 수 있어요.</small>'
-  if(page===0)return farmPage({s,plots,slot,seed,now:farmTime(),scope:fixedFieldScope(0,online,!!ctx.garden),online,button})
+  if(page===0)return farmPage({s,plots,slot,seed,now:farmTime(),scope:fixedFieldScope(0,online,!!ctx.garden),online,common:!!ctx.garden?.wide,button})
   if(page===1){
    if(!ctx.onHome()){
     const log=logBook.find(p=>p.id===ctx.region())!

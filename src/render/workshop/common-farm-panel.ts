@@ -123,7 +123,7 @@ export function commonFarmPanel(ctx:Host,home:Settlement,studio:HTMLDialogElemen
   return occupied(x,z)||coversBed(view()?.plots,ctx.region(),ctx.variant(),x,z)
  }
  // Any bed anybody dug here, for whoever wants to build on the spot.
- const beds=(x:number,z:number)=>[home.freePlots,view()?.plots,...personal?.fields().map(f=>f.plots)??[]].some(plots=>coversBed(plots,'home',0,x,z))
+ const beds=(x:number,z:number)=>[home.freePlots,ctx.garden?.lawn(),view()?.plots,...personal?.fields().map(f=>f.plots)??[]].some(plots=>coversBed(plots,'home',0,x,z))
  return {active,beds,display,occupied:privateOccupied,personalTick:(hint:boolean)=>{
   if(ctx.freeVisible()&&!document.hidden){personal?.tick(hint);client?.tick(hint)}
  },now,entry}

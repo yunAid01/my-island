@@ -1,6 +1,6 @@
 import {budgetedPose,legacyPose,onFoot,poseStartsAction} from '../../world/pose-budget.ts';import {walkForecast} from '../../world/social/walk-forecast.ts'
 import {historyLimit,readChat,type Chat} from '../../world/talk/chat.ts'
-import {retryChats,acknowledgeChat,type Pending} from './live-retry.ts';import {farmHintLane} from '../social/farm-hint-lane.ts'
+import {retryChats,acknowledgeChat,type Pending} from './live-retry.ts';import {farmLanes} from '../social/farm-hint-lane.ts'
 import {isRole,publicPose,readPose,type Pose} from '../../world/talk/pair.ts';import {hairMail} from '../../world/mail/hair-mail.ts';import {deckMail} from '../../world/mail/deck-mail.ts'
 import {worldLease,type WorldConnection} from './live-lease.ts';import {houseMail} from '../social/house-mail.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
@@ -8,7 +8,7 @@ const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=s
 type Revision=()=>number|null
 type Peer={pose:Pose,session:string,revision:number,serial:number,received:number}
 const roles=[0,1,2,3,4]
-const timeout=8500
+const timeout=8500,longestLetter=16384 // a well furnished yard is more than four thousand signs
 
 export function connect(role:number,channel:string,revision:Revision=()=>0,privateChannel?:string,neighbors?:string,world?:WorldConnection,budget=false,tank?:()=>string[]|undefined,farm?:()=>number|undefined){
  if(!isRole(role))throw Error('Unknown player role')
@@ -20,7 +20,7 @@ export function connect(role:number,channel:string,revision:Revision=()=>0,priva
  return {
   get,partner:()=>get(role^1),
   others:()=>roles.map(get).filter((p):p is Pose=>!!p),
-  farmHints:lobby.farmHints,listen:lobby.listen,visit:lobby.visit,visits:lobby.visits,chat:lobby.chat,ready:lobby.ready,
+  farmHints:lobby.farmHints,bedsHint:lobby.bedsHint,listen:lobby.listen,visit:lobby.visit,visits:lobby.visits,chat:lobby.chat,ready:lobby.ready,
   update(p:Pose){
    if(p.role!==role)return
    const pose=tank?{...p,homeTank:tank()}:p
@@ -43,7 +43,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  let socket:WebSocket,ready=false,seq=1,attempt=0,closed=false
  const walk=pilot==='four'?walkForecast():undefined
  let latest:Pose|null=null,told:Pose|undefined,last='',lastAction='',sent=0,pong=0
- const fieldHints=farmHintLane(role,farm)
+ const fieldHints=farmLanes(role,farm)
  function current(i:number){
   const slot=peers.get(i)
   if(slot&&Date.now()-slot.received<=timeout)return slot
@@ -66,7 +66,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   pong=Date.now()
   ws.onopen=()=>send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:locked},...(locked?{access_token:auth}:{})},'1')
   ws.onmessage=e=>{
-   if(closed||ws!==socket||typeof e.data!=='string'||e.data.length>4096)return
+   if(closed||ws!==socket||typeof e.data!=='string'||e.data.length>longestLetter)return
    try{
     const m=JSON.parse(e.data)
     if(m.event==='phx_reply'&&m.payload.status==='ok'){
@@ -104,7 +104,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
      return
     }
     if(privateRoom||packet.to!==undefined&&packet.to!==session||id&&previous&&id!==previous.session)return
-    if(m.payload.event==='farm-visible'){fieldHints.receive(packet,previous?.session);return}
+    if(fieldHints.receive(m.payload.event,packet,previous?.session))return
     if(m.payload.event==='visit'){if(id&&previous&&packet.to===session)for(const hear of callers)hear(packet.role,packet.mail)}
     else if(m.payload.event==='chat'){
      const msg=readChat(packet,role)
@@ -149,7 +149,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   const now=Date.now()
   retryChats(retries,now,canChat,i=>current(i)?.session,transmit)
   broadcastPose(now)
-  if(farm&&latest&&serial&&revision()!==null&&(typeof document==='undefined'||!document.hidden))fieldHints.send(session,payload=>send('broadcast',{type:'broadcast',event:'farm-visible',payload}))
+  if((farm||world)&&latest&&serial&&revision()!==null&&(typeof document==='undefined'||!document.hidden))fieldHints.send(session,(event,payload)=>send('broadcast',{type:'broadcast',event,payload}))
  },60)
  return {
   listen:(onMessage:(msg:Chat)=>void,onReceipt:typeof receipt)=>{receive=onMessage;receipt=onReceipt},
@@ -177,10 +177,10 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   update:(p:Pose,whole:Pose=p)=>{
    // A slow software frame can span a whole action between two timer ticks.
    const start=poseStartsAction(p,latest,privateRoom)
-   latest=p;walk?.see(p,Date.now());house?.hold(whole)
+   latest=p;if(world)fieldHints.hold(whole.garden);walk?.see(p,Date.now());house?.hold(whole)
    if(start)broadcastPose(Date.now(),true)
   },
-  farmHints:()=>fieldHints.list(current),
+  farmHints:()=>fieldHints.list(current),bedsHint:()=>fieldHints.beds(current),
   get:(i:number)=>current(i)?.pose??null,
   ready:()=>ready,
   stop:()=>{closed=true;ready=false;peers.clear();fieldHints.clear();retries.clear();clearInterval(timer);clearInterval(heartbeat);socket.close();release?.()}

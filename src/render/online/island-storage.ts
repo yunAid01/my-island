@@ -3,6 +3,7 @@ import type {Avatar} from '../../world/wardrobe/avatar.ts'
 import type {Hair} from '../../world/wardrobe/hair.ts'
 import {chooseYards} from '../../world/homes/yard.ts'
 import {selectHillHamlet,type HillHamletMode} from '../../world/residents/club/hill-hamlet.ts'
+import {standWorld} from '../../world/accounts/world-ground.ts'
 import {isFourWorld,fourWorlds,type FourWorldId} from '../../world/accounts/four-worlds.js'
 import {memberAt,memberName,selectMembers} from '../../world/homes/house-lots.ts'
 import {selectHomes} from '../../world/homes/main-homes.ts'
@@ -19,7 +20,7 @@ function settleMembers(id?:string){selectMembers(id);selectHomes();selectMailPos
 function selectFourWorld(role:number,id:FourWorldId){
  const member=memberAt(role)
  if(!Number.isInteger(role)||!member)throw Error('Unknown world seat')
- selectHillHamlet(id==='dkrc'?5:4);setWestStationLayout(true)
+ standWorld(id)
  offset=role-role%2;guest=role>=2;world=id;account=member
  chooseYards(offset as 0|2|4)
  worldNames.splice(0,worldNames.length,...fourWorlds[id].members.map((_,i)=>memberName(i)))

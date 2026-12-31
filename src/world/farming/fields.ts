@@ -1,9 +1,9 @@
 // 꾸익 농장: every laid-out bed stands in one place, just below the orchard.
 // Numbers are save keys and never change: 0-11 are the first village beds
-// (`plots`), of which the first four are the shared garden, 12-35 are the
-// meadow's own beds (`meadow.beds`).
+// (`plots`), 12-35 are the meadow's (`meadow.beds`). In the four worlds the server
+// holds all of them and they are everybody's; elsewhere only the first four are.
 const middle=18.65
-export const farmFields=[{name:'내 밭',x:-28.2,z:middle,half:6.4},{name:'함께 밭',x:-15.7,z:middle,half:5.3}] as const
+export const farmFields=[{name:'서쪽 밭',x:-28.2,z:middle,half:6.4},{name:'동쪽 밭',x:-15.7,z:middle,half:5.3}] as const
 export const farmPitch={col:2.5,row:2.85} as const
 const rowZ=(row:number)=>middle-4.35+row*farmPitch.row
 /** West: five beds in a row. East: four, the front row shared. */

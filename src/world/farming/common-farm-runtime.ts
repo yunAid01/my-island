@@ -2,3 +2,4 @@ export {emptySharedFreeField,proposeFreeField,validSharedFreeField} from './shar
 export {reconcileFreeLedger} from './shared-free-ledger.ts'
 export {commonFarmObstacle} from './common-farm-obstacle.ts'
 export {emptyFixedGarden,proposeFixedGarden,validFixedGarden} from './fixed-canonical.ts'
+export {worldLawnFits} from './world-lawn.ts'

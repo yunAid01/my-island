@@ -8,7 +8,7 @@ export const farmWalks=[
  {line:[[-29,6],[-29.6,12.5]],half:.62}
 ] as const
 export const farmSigns=[
- {id:'farm-mine-sign',text:'꾸익 농장\n내 밭',x:-25.4,z:12.35},
+ {id:'farm-mine-sign',text:'꾸익 농장\n함께 밭',x:-25.4,z:12.35},
  {id:'farm-shared-sign',text:'꾸익 농장\n함께 밭',x:-13.4,z:12.35},
  {id:'farm-orchard-sign',text:'과수원',x:-27.8,z:-7.8}
 ] as const

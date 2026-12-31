@@ -2,6 +2,9 @@ import {islandNow} from '../../island-time.ts'
 import {perform,rice,transplantRice,type Action,type Settlement} from '../../world/land/settlement.ts'
 import {bedsPerField} from '../../world/farming/fields.ts'
 import type {Profile} from '../online/profile.ts'
+import type {Task} from '../../world/farming/meadow.ts'
+import type {FreePlot} from '../../world/farming/free-farm-save.js'
+import {handoverNote,sharedFarmSync} from './shared-farm-sync.ts'
 import {memberFetch} from '../hud/session-over.ts'
 
 type Plots=Settlement['plots']
@@ -71,34 +74,44 @@ export function gardenSync(profile:Profile,send:Send){
   if(!perform(structuredClone(home),action,now()))return false
   return call({op:type,index:i,crop,expected})
  }
- return {now,refresh,apply,revision:()=>revision}
+ return {wide:false,now,refresh,apply,revision:()=>revision,lawn:():FreePlot[]=>[],
+  dress:async(_op:Task,_x:number,_z:number,_crop:number)=>false,rail:async(_i:number,_set:boolean)=>false}
 }
 
-export function sharedGarden(profile:Profile,token:string){
- const garden=gardenSync(profile,async command=>{
+/** `wide`: one of the four worlds, where every bed of 꾸익섬 is shared. */
+export function sharedGarden(profile:Profile,token:string,wide=false,say:(note:string)=>void=()=>{}){
+ const send=async(command:unknown)=>{
   const response=await memberFetch(token,'/api/garden',{method:'POST',cache:'no-store',
    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
    body:JSON.stringify(command),signal:AbortSignal.timeout(8500)})
   if(!response.ok)throw Error('garden offline')
   return response.json()
- })
- let busy=false,next=0
+ }
+ const garden=wide?sharedFarmSync(profile,send,h=>say(handoverNote(h))):gardenSync(profile,send)
+ let busy=false,next=0,read=0
  async function refresh(){
   if(busy)return
   busy=true
-  try{await garden.refresh();next=Date.now()+(profile.ready()?15000:4000)}
+  try{await garden.refresh();read=Date.now();next=Date.now()+(profile.ready()?15000:4000)}
   catch{next=Date.now()+4000}
   finally{busy=false}
  }
  let lastHint=0
- function tick(hint:number){
+ /** `hint` is the newest revision a friend knows of; `together` means somebody else may be at work here right now. */
+ function tick(hint:number,together=false){
   if(document.hidden||busy||profile.locked())return
   const due=Date.now()
   if(hint>garden.revision()&&due-lastHint>1200){lastHint=due;void refresh()}
-  else if(due>=next)void refresh()
+  else if(due>=next||together&&due>=read+5000&&due>=lastHint+5000){lastHint=due;void refresh()}
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()})
  addEventListener('online',refresh)
  void refresh()
- return {...garden,tick}
+ // A refusal means the beds are not as drawn: look again at once instead of repeating it.
+ const again=<A extends unknown[]>(run:(...a:A)=>Promise<boolean>)=>async(...a:A)=>{
+  const done=await run(...a)
+  if(!done)void refresh()
+  return done
+ }
+ return {...garden,apply:again(garden.apply),dress:again(garden.dress),rail:again(garden.rail),tick}
 }

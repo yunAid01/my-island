@@ -100,6 +100,8 @@ import { enrolMembers,memberLine,startSpot } from './app/session/member-island.t
 import { nearestSafe,type SafeGround } from './world/land/safe-spot.ts'
 import { sharedResources,sharedHunt } from './app/session/shared-features.ts'
 import { sharedGarden,farmAction } from './render/farming/garden-sync.ts'
+import { isFourWorld } from './world/accounts/four-worlds.js'
+import { onFarm } from './world/farming/fields.ts'
 import { startIslandSession } from './app/session/admission.ts'
 import { islandChat } from './render/talk/chat.ts'
 import { together } from './render/people/together.ts'
@@ -246,7 +248,7 @@ function toDock(arrive:()=>void,alone:boolean){walks.dock(arrive,alone)}
 const fares=fareWindow({state:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),reset,notice}),abroad=farIslands(reset,notice,{role:()=>live?role:active,tool:()=>tools[active]!,avatar:()=>hairs.look(active),wearing:()=>tailor.wearing(active),hat:()=>tailor.hat(active),pets:()=>tripPets()},{home:()=>studio.state(),save:()=>studio.save(),locked:()=>!!profile?.locked(),now:islandNow,seat:()=>active,closet:{read:i=>tailor.read(i),apply:(i,n)=>tailor.apply(i,n)},hair:{look:()=>hairs.look(active),cut:next=>hairs.cut(active,next)},pets:{friends:()=>companions.friends(active),wear:(id,n)=>companions.wear(active,id,n)}})
 const tour=atlas(scene,home,camera,()=>{reset();resize()},players.map(p=>p.root),target,toDock,()=>active,live?(i,v)=>pair?.ask(i,v):undefined,guest,fares)
 function walk(x:number,z:number,arrive:()=>void){walks.walk(x,z,arrive)}
-const garden=profile&&token?sharedGarden(profile,token):null;const resources=resourcePreview?sharedResources(profile,token):null
+const garden=profile&&token?sharedGarden(profile,token,isFourWorld(worldId),notice):null;const resources=resourcePreview?sharedResources(profile,token):null
 const studio=workshop({forest:tour.forest,profile,garden,resources,home,woods,wire:live,localTransport:localDraft,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,timedUpgrade:i=>content?.requestHouse(i),upgradeRemaining:i=>content?.houseRemaining(i),
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z)||tour.trip.where()==='home'&&(!!lots.ready()?.reserved(x,z)||jettyReserved(x,z)),tilled:tour.tilled,lens:()=>zoom===1?walkLens:camera,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
@@ -487,7 +489,7 @@ function drawFrame(){
   if(localDraft){const r=tour.trip.where(),age=weatherAge(r,worldTime),active=age>=0&&age<15,weather=r==='ice'&&active?'snow':r==='sky'&&active?'wind':r==='lava'&&active?'heat':rainStrength(r,worldTime)>0||islandSky().rain>0?'rain':'clear';syncNativeWearable(actor.root,i,t,true,r,weather,(new Date(wallTime).getUTCHours()+9)%24)}
  })
  const pilotPeers=(farmVisibility.enabled||huntPreview?live?.others():undefined)?.filter(other=>samePlace(other,tour.trip.where(),tour.trip.seed()))
- if(farmVisibility.enabled)farmVisibility.observe(live?.farmHints()??[]);const {sampled,sampleAge,here,remoteAge,peerAction}=observePeer(peer,t,farmVisibility.enabled&&!!pilotPeers?.some(other=>farmAction(other.action)))
+ if(farmVisibility.enabled)farmVisibility.observe(live?.farmHints()??[]);const {sampled,sampleAge,here,remoteAge,peerAction}=observePeer(peer,t,farmVisibility.enabled&&!!pilotPeers?.some(other=>farmAction(other.action)));if(live&&garden)garden.tick(live.bedsHint(),tour.trip.where()==='home'&&!!pilotPeers?.length&&onFarm(me.position.x,me.position.z,6))
  roster?.tick()
  pair?.tick()
  fun.tick(t)

@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Matrix4,Vector3} from 'three'
 import {breeze} from '../../src/render/sky/breeze.ts'
-import {farmSite} from '../../src/render/farming/farm-site.ts'
 import {daylight} from '../../src/render/sky/daylight.ts'
 import {nearStage} from '../../src/world/plaza/concert.ts'
 import {nearOrchard} from '../../src/world/farming/orchard.ts'
@@ -133,25 +132,4 @@ test('even the outermost leaves stay on turf clear of fields, paths, pool and co
   }
  }
  assert.ok(nearVillage>12)
-})
-
-test('the east field has rooted leaf fans and separate stones that clear under the grader',()=>{
- const scene=new Scene(),draw=farmSite(scene)
- const brush=scene.getObjectByName('east-brush')
- assert.equal(brush.children.length,2)
- const weeds=brush.getObjectByName('east-weeds')
- assert.equal(weeds.count,60)
- assert.ok(weeds.geometry.attributes.flex)
- const m=new Matrix4()
- draw(false)
- weeds.getMatrixAt(0,m)
- assert.equal(m.elements[13],0)
- assert.ok(m.determinant()>0)
- draw(true,4)
- weeds.getMatrixAt(0,m)
- assert.equal(m.determinant(),0)
- weeds.getMatrixAt(59,m)
- assert.ok(m.determinant()>0)
- draw(true)
- assert.equal(brush.visible,false)
 })

@@ -1,21 +1,19 @@
 import {perform,type Settlement} from '../land/settlement.ts'
-import {eastAt,farmFields,farmPitch,mineAt} from './fields.ts'
+import {eastAt,farmFields,mineAt} from './fields.ts'
 
 type Soil={crop:number,watered:number,dug:boolean}
 type Point={x:number,z:number}
 export type Meadow={beds:(Soil|null)[],rails:number[]}
 export type Task='dig'|'restore'|'plant'|'water'|'harvest'
 export const seedPrices=[5,8,10,12] as const
-export const expansionCost=350
-// Already tended eastern beds and rails predate the paid expansion.
-export function eastOpen(s:Settlement){
- return s.eastFarm===true||!!s.meadow?.beds.some((bed,i)=>i>=12&&!!bed)||!!s.meadow?.rails.some(i=>i>=13)
-}
-export function expandFarm(s:Settlement){
- if(eastOpen(s)||!Number.isSafeInteger(s.miles)||s.miles<expansionCost)return false
- s.miles-=expansionCost
- s.eastFarm=true
- return true
+/** What the eastern beds cost until the whole farm was opened to everybody on 2026-12-31. */
+export const eastPaid=350
+/** Gives that price back, once: the mark that says it was paid goes in the same save. */
+export function refundEast(s:Settlement){
+ const paid=s.eastFarm===true
+ delete s.eastFarm
+ if(paid)s.miles=Math.min(Number.MAX_SAFE_INTEGER,s.miles+eastPaid)
+ return paid?eastPaid:0
 }
 // Beside the village beds in the west, behind the shared row in the east.
 export const bedSites=[
@@ -39,16 +37,17 @@ function crosses(i:number,x:number,z:number){
  const r=railSites[i]!
  return Math.abs(x-r.x)<(r.vertical?.41:r.length/2+.26)&&Math.abs(z-r.z)<(r.vertical?2.26:.41)
 }
+/** Nobody stands where this fence would go. */
+export const railClear=(i:number,people:readonly Point[])=>!people.some(p=>crosses(i,p.x,p.z))
 export const railBlocks=(v:Meadow|undefined,x:number,z:number)=>!!v?.rails.some(i=>crosses(i,x,z))
 export function turnRail(s:Settlement,i:number,people:readonly Point[]){
- if(!Number.isInteger(i)||!railSites[i]||i>=13&&!eastOpen(s))return false
+ if(!Number.isInteger(i)||!railSites[i])return false
  const rails=s.meadow?.rails,j=rails?.indexOf(i)??-1
  if(rails&&j>=0)rails.splice(j,1)
  else{
-  if(people.some(p=>crosses(i,p.x,p.z)))return false
+  if(!railClear(i,people))return false
   open(s).rails.push(i)
  }
- if(i>=13)s.eastFarm=true
  return true
 }
 export function buySeeds(s:Settlement,crop:number){
@@ -62,11 +61,10 @@ export function buySeeds(s:Settlement,crop:number){
 /** A seed from the bag, or one paid for on the spot. */
 export const haveSeed=(s:Settlement,crop:number)=>!!s.seeds?.[crop]||buySeeds(s,crop)
 export function tend(s:Settlement,type:Task,i:number,crop:number,now:number){
- if(!Number.isInteger(i)||!bedSites[i]||i>=12&&!eastOpen(s))return false
+ if(!Number.isInteger(i)||!bedSites[i])return false
  const p=s.meadow?.beds[i]
  if(type==='restore'){
   if(!p||p.crop!==-1)return false
-  if(i>=12)s.eastFarm=true
   s.meadow!.beds[i]=null
   return true
  }
@@ -75,7 +73,6 @@ export function tend(s:Settlement,type:Task,i:number,crop:number,now:number){
  // Use the same growth clock and reward rules without extending the shared array.
  const draft={...s,plots:[p?{...p}:{crop:-1,watered:-1,dug:false}]}
  if(!perform(draft,{type,i:0,crop},now))return false
- if(i>=12)s.eastFarm=true
  if(type==='plant')s.seeds![crop]!--
  s.miles=draft.miles
  s.harvested=draft.harvested
