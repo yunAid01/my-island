@@ -1,9 +1,10 @@
-import {fish,type Journal} from '../catalog/fishing.ts'
+import {baitFor,fish,type Journal} from '../catalog/fishing.ts'
 import type {Settlement} from '../../land/settlement.ts'
 
 type Fish=typeof fish[number]
+// Anyone with the bait can land its giants, so their length stops paying at two metres.
 export function fishPrice(species:Fish){
- return (species.period==='rare'?60:species.period==='night'?10:6)+Math.ceil(species.size/2)
+ return (species.period==='rare'?60:species.period==='night'?10:6)+Math.ceil((baitFor(species.name)?Math.min(200,species.size):species.size)/2)
 }
 const prices=new Map<string,number>(fish.map(f=>[f.name,fishPrice(f)]))
 export function quoteFish(cart:ReadonlyMap<string,number>){
