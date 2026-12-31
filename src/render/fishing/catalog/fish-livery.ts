@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { lavaFish } from '../../../world/fishing/catalog/lava-fish.ts'
-import { extraFish } from '../../../world/fishing/catalog/fish-expansion.js'
+import { baitFish } from '../../../world/fishing/catalog/bait-fish.js';import { extraFish } from '../../../world/fishing/catalog/fish-expansion.js'
 import { type Kind,shark,families,palettes,motifs } from './fish-palettes.ts'
 export {type Kind,shark} from './fish-palettes.ts'
-const extras=new Map([...extraFish,...lavaFish].map(f=>[f.name,f]))
+const extras=new Map([...extraFish,...lavaFish,...baitFish].map(f=>[f.name,f]))
 export function livery(name:string,color:number){
  const extra=extras.get(name)
  const kind=(extra?.kind as Kind|undefined)??families.find(([pattern])=>pattern.test(name))?.[1]??'trout'
