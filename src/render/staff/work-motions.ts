@@ -22,6 +22,7 @@ export const jobs={
  mineshop:{period:19,offset:7,pitch:.11,scan:.29,left:.83,right:.44,spread:.30,beat:1.2},
  aquarium:{period:20,offset:5,pitch:.09,scan:.37,left:.95,right:.49,spread:.44,beat:.7},
  insectarium:{period:15,offset:6,pitch:.17,scan:.16,left:.30,right:1.30,spread:.09,beat:1.3},
+ sauna:{period:21,offset:4,pitch:.20,scan:.14,left:.52,right:.60,spread:.10,beat:.6},
  garden:{period:18,offset:3,pitch:.30,scan:.20,left:.36,right:.91,spread:.14,beat:1.6},
  ticket:{period:11,offset:1,pitch:.23,scan:.12,left:.67,right:.83,spread:.16,beat:3},
  guide:{period:20,offset:9,pitch:.02,scan:.39,left:.32,right:.88,spread:.66,beat:.6}

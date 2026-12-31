@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {clearTownGround,nearTown,town,townBlocked,townDoor,townKeys,townReserved} from '../src/world/plaza/new-town.ts'
 import {ground} from '../src/world/travel/journey.ts'
+import {nearLongLane} from '../src/world/homestead/long-shore.ts'
 import {homePath} from '../src/world/plaza/placement.ts'
 import {districtLane,districtLanes} from '../src/world/harbor/harbor-district.ts'
 import {storeBlocked} from '../src/world/plaza/high-street.ts'
@@ -12,7 +13,7 @@ test('every new building has dry level ground, a paved door and room to pass',()
  for(const k of townKeys){
   const s=town[k],d=townDoor(k)
   assert.equal(nearTown(d.x,d.z),k);assert.equal(townBlocked(d.x,d.z),false);assert.ok(townBlocked(s.x,s.z));assert.ok(townReserved(s.x,s.z))
-  assert.notEqual(ground('home',0,d.x,d.z),null,k+' door');assert.ok(homePath(d.x,d.z,.6),k+' is on a lane');assertHomeRoute({x:0,z:2},d,k)
+  assert.notEqual(ground('home',0,d.x,d.z),null,k+' door');assert.ok(homePath(d.x,d.z,.6)||nearLongLane(d.x,d.z,.3),k+' is on a lane');assertHomeRoute({x:0,z:2},d,k)
   for(const o of townKeys)if(o!==k)assert.ok(Math.abs(s.x-town[o].x)>s.w+town[o].w||Math.abs(s.z-town[o].z)>s.d+town[o].d)
   for(let x=s.x-s.w;x<=s.x+s.w;x+=.4)for(let z=s.z-s.d;z<=s.z+s.d;z+=.4)assert.ok(!storeBlocked(x,z)&&!tailorBlocked(x,z)&&!stageBlocked(x,z)&&!districtLane(x,z,.9),k+' '+x+','+z)
  }

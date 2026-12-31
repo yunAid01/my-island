@@ -1,4 +1,5 @@
 import {nearLines} from '../land/near.ts'
+import {bathLanes} from '../bathhouse/site.ts'
 import {smooth} from '../smooth.ts'
 import {curve} from './curve.ts'
 import {hillPier} from './hill-park.ts'
@@ -35,7 +36,7 @@ export const laneHalf=1.25
 // A look-out bench at the end of each road; the third number turns it. The road
 // beside the harbour has the big one of sea-bench.ts instead.
 export const longBenches=[[11,185.4,Math.PI/2],[4.8,-195.4,Math.PI/2],[54,-187.6,Math.PI]] as const
-const beside=nearLines(longLanes)
+const beside=nearLines([...longLanes,...bathLanes])
 export const nearLongLane=(x:number,z:number,margin=0)=>beside(x,z,laneHalf+margin)
 // Their planks ease from the pier down to the sand they end on.
 export const boardwalks=[
