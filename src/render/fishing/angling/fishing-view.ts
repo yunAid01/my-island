@@ -4,7 +4,7 @@ import {blocked,nearbyTriangles} from './sightline.ts'
 // Shot over the shoulder for the wait and the plunge. fishing.ts says where the angler
 // and the float are; the last step of the island camera eases into this view.
 export type FishingShot={x:number,y:number,z:number,yaw:number,water:number,distance:number,scene?:T.Object3D}
-const eye=new T.Vector3(),look=new T.Vector3(),spot=new T.Vector3(),rotation=new T.Quaternion()
+const eye=new T.Vector3(),look=new T.Vector3(),spot=new T.Vector3(),way=new T.Vector3(),pivot=new T.Vector3(),rotation=new T.Quaternion()
 let shot:FishingShot|undefined,held:FishingShot|undefined,blend=0,stance=1,near:number|undefined,fresh=false
 export const watchCast=(next?:FishingShot)=>{if(next&&!shot)fresh=true;shot=next;if(next)held=next}
 const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -51,10 +51,15 @@ export function frameCast(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:numbe
  if(fresh&&lens instanceof T.PerspectiveCamera){fresh=false;stance=clearestStance(held,lens)}
  const aspect=lens instanceof T.PerspectiveCamera?lens.aspect:(lens.right-lens.left)/(lens.top-lens.bottom)
  castCamera(held,aspect,eye,look,stance)
+ // Swing round the spot being looked at. Seen from almost straight above, aiming from a
+ // point halfway there would spin the picture and throw the float off a narrow screen.
+ const from=Math.max(1,lens.getWorldDirection(spot).dot(way.copy(look).sub(lens.position)))
+ pivot.copy(lens.position).addScaledVector(spot,from).lerp(look,blend)
+ const range=T.MathUtils.lerp(from,eye.distanceTo(look),blend)
  rotation.copy(lens.quaternion)
- lens.position.lerp(eye,blend)
- lens.lookAt(look)
+ lens.position.copy(eye);lens.lookAt(look)
  lens.quaternion.slerp(rotation,1-blend)
+ lens.position.copy(pivot).addScaledVector(spot.set(0,0,-1).applyQuaternion(lens.quaternion),-range)
  // Whatever is still left between the camera and the angler is not drawn.
  near??=lens.near
  lens.getWorldDirection(spot)
