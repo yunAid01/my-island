@@ -1,0 +1,88 @@
+// Most are real fish at their usual full-grown length; 구름, 달빛 and the crater
+// pond have made-up ones, since nothing real lives there.
+// Each island sells two baits of its own, and ten fish bite on nothing else each.
+// Ids and names are saved: append only, never rename. The server reads this too.
+// bait: island, water, id, name, miles, share of rare fish, picture, colours
+// fish: four by day, four by night, two rare; name, body, size in cm, colour, fin
+const rows=[
+ [['home','fresh','cornball','옥수수 경단',14,.15,'ball',0xf7cf52,0xe59a35],
+  '각시붕어 bream 5 c98fa0 5fa0b0, 쉬리 trout 12 e89a3f 4f6fa8, 납자루 bream 9 a8b8b0 e0705a, 누치 carp 45 c8cdb8 b08a5a',
+  '동자개 catfish 20 a88f3f 4a3f2a, 꺽지 bream 20 6f7a55 3f8fa0, 뱀장어 eel 70 4a5240 d8c88a, 가물치 trout 80 4f4a38 8a805a',
+  '황쏘가리 trout 50 f0bc2f d88a2a, 초어 carp 100 9aa070 6a7050'],
+ [['home','sea','krill','크릴 새우',22,.22,'shrimp',0xf08a78,0xffd2c2],
+  '감성돔 bream 45 6f7a80 b8c4c8, 학공치 gar 35 b8d4dc e8604a, 고등어 trout 35 3f7a8a dfe8e4, 쥐치 bream 25 9a8a68 5f7a8a',
+  '볼락 bream 25 7a5a45 c89a6a, 조피볼락 bream 40 4f4d48 8a8478, 붕장어 eel 80 8a6f55 f0e4c8, 갈치 eel 110 d8e0ea a8b4c8',
+  '청새치 gar 300 2f5fa0 6a8fd0, 방어 trout 100 4a7f90 f0cf4a'],
+ [['lava','fresh','pepper','매운 고추 떡밥',14,.15,'ball',0xd8402f,0x6fa044],
+  '고추송사리 guppy 13 d93a2d 73a848, 피망복 puffer 18 4f9a3f e8483a, 고춧가루피라미 trout 12 c9472f f7dc8c, 김치붕어 carp 25 d8553a f6f0d8',
+  '화끈메기 catfish 52 8b3a32 ffa04a, 후추점미꾸리 eel 18 6b5a52 1f1a1a, 매콤가재미 flat 31 b5532f f6a35a, 노을숯아귀 angler 33 5c3838 ff8f3a',
+  '용수염잉어 carp 92 c9452c ffd15c, 불닭가오리 ray 76 e0492a ffd34a'],
+ [['lava','sea','emberworm','불씨 갯지렁이',22,.22,'grub',0xf07a2e,0xffd873],
+  '파랑비늘돔 bream 40 3fa8b0 f08aa0, 황줄나비고기 bream 18 f5d23f 2f3038, 남양쥐돔 bream 25 2f5fd0 ffd83a, 주벅대치 gar 60 a8604a e8c090',
+  '쏠배감펭 bream 30 b84a3a f7e6d8, 홍투어 bream 25 d83a3a ffb8a0, 얼룩통구멍 angler 25 a08a68 5a4a3a, 대왕곰치 eel 200 7a6a45 3a3020',
+  '매가오리 ray 120 4a5058 f0f0ea, 큰꼬치고기 gar 130 a8b8c0 4a5a68'],
+ [['sky','any','cottoncandy','솜사탕 미끼',14,.15,'ball',0xffc3dc,0xb9e2fb],
+  '솜사탕구피 guppy 15 ffb7d5 a9dcfa, 마시멜로복 puffer 20 fff8f4 ffc2d8, 젤리빈피라미 trout 10 8fdcc0 ff8fb0, 레몬구름돔 bream 28 fff0a0 a8dcf5',
+  '분홍구름복 puffer 26 f0b6cc ffffff, 라벤더미꾸리 eel 21 b7a2dc f3e6ff, 꿈결해마 horse 17 a9b4ee ffd7ea, 포근메기 catfish 40 d8d0e8 f6b8cc',
+  '무지개솜잉어 carp 88 f6e7ff ff9fc4, 유니콘넙치 flat 82 fdeffc b99cf0'],
+ [['sky','any','feather','깃털 루어',24,.24,'leaf',0xf4f8ff,0x7eb6e6],
+  '종이비행기치 gar 48 f3f5f8 6aa7dd, 바람개비가오리 ray 52 7fc6e8 ff8a70, 연꼬리잉어 carp 44 e8604c fff2d0, 참새피라미 trout 13 a87a55 f2dfc0',
+  '저녁놀날치 trout 36 f0996f 8b74c4, 부엉이아귀 angler 41 7a6350 ffc84a, 별똥갈치 eel 87 9aa6dc fff3a8, 달구름돔 bream 38 c9cbe6 8088c4',
+  '천둥새가오리 ray 136 5b6796 ffdf5e, 두루미돛새치 gar 142 f7f9fb d23f3a'],
+ [['ice','fresh','icebug','얼음 애벌레',14,.15,'grub',0xbfe6f7,0x7fb6dc],
+  '빙어 trout 12 cfe0e4 8fb0c0, 큰가시고기 guppy 8 7f9a9a e0604a, 북극사루기 trout 40 7a7f98 d06a90, 북극곤들매기 trout 60 5f7f7a f0804a',
+  '곤들매기 trout 30 6f6a50 f2e8d0, 둑중개 angler 12 8a7a58 4a4230, 칠성장어 eel 45 4f5f70 c8ccc8, 모캐 catfish 60 6a6040 b8a468',
+  '철갑상어 gar 150 6a7078 d8d8d0, 자치 trout 110 8a7060 d85a40'],
+ [['ice','sea','snowcrab','눈꽃 게살',24,.24,'slice',0xfff3ee,0xef7f6c],
+  '명태 trout 50 a89a78 e4dcc8, 청어 trout 30 4a7a9a e8eef0, 임연수어 trout 45 7a7a48 d8c87a, 까나리 eel 18 8ab0b0 eef4f0',
+  '뚝지 puffer 25 6a6a60 a8a08a, 늑대장어 eel 180 7f7a80 4a4650, 홍어 ray 80 a87a55 e8c8a8, 파타고니아이빨고기 trout 120 5a5a5e 8a8a8a',
+  '대서양큰넙치 flat 200 6a6450 b0a888, 돌묵상어 trout 680 6f7468 a8ac9c'],
+ [['amazon','fresh','grub','야자 애벌레',14,.15,'grub',0xf0dfa8,0x9c6b3c],
+  '네온테트라 trout 4 2fa0e8 f03a3a, 엔젤피시 bream 15 e8e4d0 3a3a3a, 코리도라스 catfish 6 c8a878 5a6a5a, 실버달러 bream 15 d8e0e4 e8604a',
+  '플레코 catfish 40 4a4030 a8885a, 파쿠 bream 80 4a4a50 d85a3a, 붉은꼬리메기 catfish 120 4a4a4a e85a2a, 전기뱀장어 eel 180 4a4a3a e8903a',
+  '남아메리카폐어 eel 100 5a5a48 c8b068, 피라이바 catfish 230 8a9098 d8d8d0'],
+ [['amazon','sea','mango','망고 조각',22,.22,'slice',0xffb52e,0xf0702f],
+  '퀸에인절피시 bream 35 3f9ad0 ffd83a, 노랑꼬리퉁돔 bream 45 b8c4e0 f7d02f, 동갈방어 trout 35 7a90b0 2f3f58, 쥐돔 bream 25 4a4038 e8903a',
+  '곰치 eel 100 b8903a 4a3828, 가시복 puffer 30 c8a868 5a4a38, 전기가오리 ray 40 a8683a 5a3a28, 노랑가오리 ray 80 a88a3a f0c84a',
+  '대왕바리 bream 180 7a7048 e8c84a, 톱가오리 gar 400 9a9078 c8c0a8'],
+ [['desert','fresh','dates','대추야자 떡밥',14,.15,'ball',0x8c4a2c,0xd99a55],
+  '나일틸라피아 bream 40 9a9a88 d87a6a, 모스키토피시 guppy 5 b8b89a 8a8a78, 타이거피시 trout 70 c8ccc8 e8582a, 폴립테루스 eel 45 8a8a58 4a4a30',
+  '전기메기 catfish 60 b0a098 e89888, 거꾸로메기 catfish 10 8a7a68 4a4038, 코끼리코고기 trout 23 3a3a42 8a8aa0, 아프리카폐어 eel 90 7a6a58 c8a888',
+  '아프리카왕메기 catfish 120 5a5a50 c8c0a8, 나일농어 trout 150 a8b0b4 e8d08a'],
+ [['desert','sea','scarab','풍뎅이 루어',24,.24,'bug',0x2f9a94,0xe8bf4a],
+  '황금나비고기 bream 20 ffd02f 5a7ab8, 푸른점가오리 ray 35 b89a58 3f8ff0, 그물코쥐치 bream 35 a8c0c8 e8a03a, 동갈치 gar 90 6ab0b8 e0f0ec',
+  '복해마 horse 14 e0a83a 7a4a28, 정원장어 eel 36 f0e8d0 e8a04a, 쑤기미 angler 22 8a4a3a e8c868, 제비활치 bream 40 a89a78 4a4238',
+  '나폴레옹피시 bream 160 3fa89a 6ad0c0, 뱀상어 trout 380 7a8a90 c8d0cc'],
+ [['squirrel','fresh','acorn','도토리 경단',14,.15,'ball',0xb87a3e,0x7a4a28],
+  '은어 trout 22 b8c088 f0d84a, 산천어 trout 25 b8a888 5a6a78, 열목어 trout 60 a87a5a d85a48, 잉어 carp 60 a88a48 c87a3a',
+  '미꾸라지 eel 15 8a7048 5a4a30, 동사리 angler 13 7a6848 3a3020, 드렁허리 eel 45 a87838 e8b868, 메기 catfish 50 4a4a38 c8b878',
+  '쏘가리 trout 45 c8a048 5a4028, 백연어 carp 90 c8d0d0 8a9898'],
+ [['squirrel','sea','maple','단풍시럽 미끼',22,.22,'leaf',0xe2552f,0xf6b04a],
+  '꽁치 trout 35 3f6a98 e8ecec, 도루묵 trout 25 b89868 f0e8d8, 연어 trout 75 c88a7a 5a6a70, 삼치 trout 90 6a90a0 e4ecec',
+  '전어 trout 23 7a9a88 e8c84a, 참가자미 flat 35 8a7048 f0d868, 성대 trout 35 d8583a 3fb0a8, 아귀 angler 80 6a5440 b89870',
+  '개복치 puffer 180 a0a8b0 6a727a, 참다랑어 trout 220 2f4a78 f7d03a'],
+ [['moon','any','stardust','별가루 떡밥',14,.15,'ball',0x7f78d0,0xffe98a],
+  '별사탕구피 guppy 14 ffc6e6 fff08f, 로켓피라미 trout 13 f4f4f8 e8483f, 토성고리복 puffer 24 e8c88a b8a0e0, 은하수미꾸리 eel 18 6a70c8 e8f0ff',
+  '달토끼해마 horse 20 e9e4f8 f6a8c4, 블랙홀구피 guppy 11 24223a a070f0, 외계메기 catfish 39 7fd88a d8a0f0, 망원경금붕어 carp 22 b04a4a ffe0a0',
+  '은하수잉어 carp 94 4a4596 bfe6ff, 오로라별돔 bream 74 5fd0c0 f08fd8'],
+ [['moon','any','mooncake','월병 조각',24,.24,'slice',0xd99a4a,0xfff0b8],
+  '월병넙치 flat 45 d9a45c fff0c4, 계수나무돔 bream 35 a8c87a ffe9a8, 떡방아가오리 ray 54 f2ecf8 e89ab8, 우주비행치 gar 46 e6ebf2 f0a03a',
+  '유성장어 eel 84 595f9c ffd06a, 그믐달아귀 angler 47 3a3a5f f7e6a0, 크레이터복 puffer 29 a8a8b8 686880, 달그림자메기 catfish 56 5a5878 c8b8f0',
+  '보름달개복치 puffer 130 f4ecc2 aab4d8, 혜성꼬리청새리 trout 205 4f60b0 a8f0ff'],
+ [['deep','any','glowjelly','반짝 해파리',16,.15,'jelly',0x9fe8f0,0xe7b8f4],
+  '도끼고기 bream 8 b8c8d0 6a7a90, 샛비늘치 trout 10 4a5a78 8ae0f0, 독사고기 eel 30 2f3f4a 6ac8d8, 은상어 trout 90 b8b0a8 6a5a58',
+  '블로브피시 puffer 30 e8b0a8 c88a8a, 귀신고기 angler 15 3a2f2f 7a6a60, 펠리컨장어 eel 75 2a2530 f08ab0, 초롱아귀 angler 40 4a4040 b8f0d8',
+  '통안어 trout 15 4a5a50 a0ffb0, 넓은주둥이상어 trout 500 5a6068 c8d0d4'],
+ [['deep','any','inksquid','먹물 오징어',26,.24,'jelly',0xf2e6e0,0x5a4a78],
+  '금눈돔 bream 45 e84a3a ffd84a, 홍살치 bream 30 e8604a f8c8a8, 청대구 trout 80 6a90a8 c8dce4, 꼬리민태 eel 70 8a8a90 5a5a68',
+  '먹장어 eel 50 a07a78 e0b8b0, 홍감펭 bream 40 d85a48 f8e0c8, 통치 gar 100 4a4a58 8a8aa0, 황아귀 angler 90 8a6a48 d8b888',
+  '돗돔 bream 180 5a5a5a a89a88, 마귀상어 trout 380 d8a8a8 a87a88']
+]
+const mix=(c,k,t)=>[16,8,0].reduce((n,b)=>n+(Math.round((c>>>b&255)*(1-t)+(k>>>b&255)*t)<<b),0)
+export const isleBaits=rows.map(([[region,water,id,name,price,rare,shape,color,accent]])=>({region,water,id,name,price,rare,shape,color,accent}))
+const periods=['day','night','rare']
+export const baitFish=rows.flatMap(([[region,water,bait],...groups],cell)=>groups.flatMap((list,p)=>list.split(', ').map((line,i)=>{
+ const [name,kind,size,tone,trim]=line.split(' '),color=parseInt(tone,16),n=p*4+i
+ return {region,name,period:periods[p],color,size:Number(size),kind,bait,fin:parseInt(trim,16),pearl:mix(color,0xfff6d9,.72),motif:(cell+n*2)%6,variant:(n*2+cell)%7,
+  physicalHabitat:water==='fresh'?'pond':water==='any'?region==='deep'?'deep':'pond':'sea'}
+})))
