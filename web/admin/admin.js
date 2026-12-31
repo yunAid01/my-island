@@ -14,7 +14,7 @@ async function knock(){
 }
 function draw(){
  const now=latest.now?+new Date(latest.now):Date.now()
- showCockpit(latest,doors,now);showPeople(latest,now,kick);showHealth(latest,doors);showErrors(latest,now,resolve);showBackups(latest,download,choose)
+ showCockpit(latest,doors,now);showCards(latest,now,go);showPeople(latest,now,kick);showHealth(latest,doors);showErrors(latest,now,resolve);showBackups(latest,download,choose)
 }
 function gate(open){$('gate').hidden=!open;$('board').hidden=$('leave').hidden=$('tabs').hidden=open;if(open)$('fresh').textContent=''}
 async function refresh(){
@@ -34,10 +34,11 @@ async function refresh(){
 }
 // Each screen has its own address, so it can be bookmarked or linked.
 function go(name){
- tab=['dash','data','logs','backup'].includes(name)?name:'dash'
+ tab=['dash','server','faults','data','logs','backup'].includes(name)?name:'dash'
  for(const panel of document.querySelectorAll('.panel'))panel.hidden=panel.id!==tab
  for(const button of $('tabs').children)if(button.dataset.tab===tab)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')
  if(location.hash.slice(1)!==tab)history.replaceState(null,'','#'+tab)
+ scrollTo(0,0)
  if(tab==='data')void openData()
  if(tab==='logs')void readLog(true)
 }

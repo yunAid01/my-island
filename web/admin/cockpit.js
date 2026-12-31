@@ -52,5 +52,5 @@ function showCockpit(data,doors,now){
  $('ver').textContent=live?'#'+live.number:data.build;$('verName').textContent=live?.title??'';$('verMeta').textContent=live?`${at(live.at)} 공개 · ${data.build}`:''
  $('verdictTitle').textContent={good:'다 괜찮아요',warn:'확인할 게 있어요',bad:'문제가 있어요'}[level]
  $('screen').className=level;[...$('gear').children].forEach((n,i)=>n.classList.toggle('on',i==={good:3,warn:2,bad:0}[level]))
- $('verdict').hidden=!why.length;$('verdict').className=level;$('verdictWhy').replaceChildren(...why.map(text=>el('li',{},text)))
+ $('verdict').hidden=!why.length;$('verdict').className=level;$('verdictWhy').replaceChildren(...why.map(text=>el('li',{title:text},text)))
 }
