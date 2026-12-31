@@ -9,7 +9,8 @@ import type {Pet} from '../../island-wide/passengers.ts'
 
 type Spot={x:number,z:number}
 type Trip={players:readonly Actor[],active:number,free:boolean,seconds:number,t:number}
-const upright=new T.Quaternion()
+// Where the park swing's ropes hang, left and right of the rider.
+const ropes=.76
 // Sitting down in the hill park and round the plaza's campfire. Swings answer to whoever is on them.
 export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>readonly T.Object3D[]){
  let seat:ParkSeat|undefined,leaving:ParkSeat|undefined,last=0,began=0,mix=0
@@ -20,7 +21,7 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
  const place=(actor:Actor,s:ParkSeat,seconds:number,t:number)=>{
   const angle=s.swing===undefined?0:swingAngle(seconds,s.swing,reach[s.swing]!),feet=swingFeet(angle),p=actor.root.position
   p.set(s.x,s.swing===undefined?s.y??seatFloor:feet.y,s.swing===undefined?s.z:s.z+feet.z)
-  actor.ridePose(t,upright);actor.root.rotation.set(angle,s.yaw,0)
+  actor.restPose(t,s.swing===undefined?'lap':ropes);actor.root.rotation.set(angle,s.yaw,0)
  }
  return {
   sitting:()=>!!seat,

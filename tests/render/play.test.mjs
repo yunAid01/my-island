@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import {restPose} from '../../src/render/people/rest-pose.ts'
 import {playground} from '../../src/render/plaza/playground.ts'
 import {playNames} from '../../src/world/fair/play.ts'
 import {hammerPart} from '../../src/render/hammer-play/part.ts'
@@ -8,7 +9,8 @@ await hammerPart
 test('each toy uses finite transforms, then clears without adding scene nodes',()=>{
  const root=new T.Group(),body=new T.Group()
  const pair=()=>[new T.Group(),new T.Group()]
- const play=playground(root,body,pair(),pair(),false)
+ const arms=pair(),rest=restPose({body,head:new T.Group(),arms,limbs:[]})
+ const play=playground(root,body,arms,pair(),false,rest)
  play('hammer',0,0,0)
  const props=root.children[0],count=props.children.length
  for(const game of Object.keys(playNames)){

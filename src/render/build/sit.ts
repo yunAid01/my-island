@@ -7,6 +7,8 @@ import {keepTime,push,ridden,swayAngle,timeNow} from './sway.ts'
 type Spot={x:number,y?:number,z:number}
 type Trip={players:readonly Actor[],active:number,free:boolean,seconds:number,t:number}
 const upright=new T.Quaternion(),{bar}=swingShape
+// How far out the ropes of a built swing hang.
+const ropes=.42
 // How near one has to come to the middle of each ride.
 const reach={wheel:4.4,round:4.1,seesaw:3.2,bounce:3.4} as const
 const same=(a:BuiltSeat,b:BuiltSeat)=>Math.hypot(a.x-b.x,a.z-b.z)<.05&&Math.abs(a.y-b.y)<.05
@@ -18,7 +20,7 @@ export function builtRest(friends:()=>readonly Spot[]){
   const q=seatNow(s,timeNow(),ridden(s.ride!))
   actor.root.position.set(q.x,q.y,q.z);actor.root.rotation.set(q.rx,q.yaw,0,'YXZ');posed.add(actor)
   // Arms up on the trampoline, everybody else sits.
-  if(s.ride!.id==='bounce')actor.cheer?.(t,.1,.9);else actor.ridePose(t,upright)
+  if(s.ride!.id==='bounce')actor.cheer?.(t,.1,.9);else if(s.ride!.id==='wheel')actor.restPose(t);else actor.ridePose(t,upright)
  }
  // The build closest by, and on a ride its best free place: the lowest car, the nearest horse.
  function choose(x:number,z:number){
@@ -35,7 +37,7 @@ export function builtRest(friends:()=>readonly Spot[]){
   const p=actor.root.position,angle=s.swing===undefined?0:swayAngle(s),back=-bar*Math.sin(angle)
   p.set(s.x+back*Math.sin(s.yaw),s.swing===undefined?s.y:s.floor+bar*(1-Math.cos(angle)),s.z+back*Math.cos(s.yaw))
   // Standing at the rail needs no pose of its own.
-  if(!s.view)actor.ridePose(t,upright)
+  if(!s.view)actor.restPose(t,s.swing===undefined?'lap':ropes)
   actor.root.rotation.set(angle,s.yaw,0,'YXZ');posed.add(actor)
  }
  return {

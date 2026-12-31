@@ -53,7 +53,10 @@ export function pieceBatches(home:T.Object3D,name:string,look:Look={}){
   for(const b of batches.values()){b.matrices.length=0;b.grounded.length=0}
   if(hearth)hearth.visible=false
   list.forEach((p,i)=>{
-   const kind=kindOf(p.code)!,y=p.y+(kind.prop?.012:0)+(look.lift??0)
+   const kind=kindOf(p.code)!
+   // The pets' own room draws the real one.
+   if(kind.pet&&!look.material)return
+   const y=p.y+(kind.prop?.012:0)+(look.lift??0)
    if(kind.slot===brazierSlot&&!look.material){
     // Its flames need a whole model, and there is only ever one a home.
     if(!hearth){hearth=group(root);hearth.add(yardProp(kind.prop!))}
