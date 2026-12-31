@@ -46,7 +46,7 @@ export function renderWorkshopPanel(input:PanelInput){
   const phase=stage(p,farmTime())
   const choices=crops.map((name,i)=>button('freeseed'+i,(seed===i?'✓ ':'')+name+' '+(s.seeds?.[i]?s.seeds[i]+'개':seedPrices[i]+'마일'))).join('')
   const action=p.crop<0?button('freeplant',produceName(seed)+' 심기',!s.seeds?.[seed]&&s.miles<seedPrices[seed]!)+button('freerestore','빈 밭을 잔디로 되돌리기'):
-   phase===0?button('freewater','물 주기',!s.can):phase===3?button('freeharvest',produceName(p.crop)+' 수확 +20마일'):
+   phase===0?button('freewater','물 주기',!s.can):phase===3?button('freeharvest',produceName(p.crop)+' 수확'):
     '<p>자라는 중 · '+Math.max(0,Math.ceil((p.watered+duration[p.crop]!-farmTime())/1000))+'초</p>'
   const room=bedRoom(s.freePlots,p.region,p.seed,p),own=p.region==='home'&&onIslet(p)
   const connected=connectedField(s,p.region,p.seed,p).length

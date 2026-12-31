@@ -40,7 +40,7 @@ export function farmPage({s,plots,slot,seed,now,scope,online,button}:Input){
  const cannot=!free&&!s.seeds?.[seed]&&s.miles<seedPrices[seed]!||free&&scope==='shared'&&seed===rice
  const work=free&&scope==='unavailable'?'<small>친구와 이어지면 돌볼 수 있어.</small>':
   n<0?p.dug?button('plant'+slot,crops[seed]+' 심기',cannot)+(slot>=12?' '+button('undo','잔디로 되돌리기'):''):button('dig'+slot,'밭 일구기'):
-  n===0?s.can?button('water'+slot,'물 주기'):button('tab3','물뿌리개 사러 가기'):n===3?button('harvest'+slot,produceName(p.crop)+' 수확 +20'):left+'초 후 수확'
+  n===0?s.can?button('water'+slot,'물 주기'):button('tab3','물뿌리개 사러 가기'):n===3?button('harvest'+slot,produceName(p.crop)+' 수확'):left+'초 후 수확'
  const more=east&&!eastOpen(s)?'<div><span><b>내 밭 12칸 넓히기</b><br><small>'+expansionCost+'마일'+(s.miles<expansionCost?' · '+(expansionCost-s.miles)+'마일 부족':'')+'</small></span>'+button('expandFarm','착공',s.miles<expansionCost)+'</div>':''
  return '<style>'+css+'</style>'+nav+'<p>'+(east?'앞줄 네 칸은 '+(scope==='private'?'씨앗이 무료야.':'친구와 함께 돌보는 밭이야. 씨앗은 무료!'):online?'나만 돌보는 밭이야.':'빈 밭에 서면 바로 씨앗을 심을 수 있어.')+' 가장자리의 ＋는 울타리 자리야.</p>'+
   grid+'<div class="seeds">'+crops.map((name,i)=>button('seed'+i,(seed===i?'✓ ':'')+name+' '+units(i))).join('')+'</div>'+

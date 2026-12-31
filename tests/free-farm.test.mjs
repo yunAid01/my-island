@@ -23,7 +23,9 @@ test('grid identity is stable by island and seed; no malformed or duplicate cell
  assert.notEqual(freeKey('home',0,point),freeKey('ice',0,point))
  assert.notEqual(freeKey('ice',0,point),freeKey('ice',1,point))
  assert(!validFreePlots([{region:'home',seed:1,x:0,z:0,crop:-1,watered:-1,dug:true}]))
- assert(!validFreePlots([{region:'ice',seed:0,x:1,z:0,crop:-1,watered:-1,dug:true}]))
+ // Whole metres since 2026-12-31; before that only every third one.
+ assert(validFreePlots([{region:'ice',seed:0,x:1,z:0,crop:-1,watered:-1,dug:true}]))
+ assert(!validFreePlots([{region:'ice',seed:0,x:.5,z:0,crop:-1,watered:-1,dug:true}]))
 })
 test('private tilling, seed debit, crop growth, single harvest and empty-only restore',()=>{
  const s=settlement(null),p=find(s),legacy=structuredClone(s.plots)
@@ -38,7 +40,7 @@ test('private tilling, seed debit, crop growth, single harvest and empty-only re
  assert(tendFree(s,'home',0,p,'harvest',0,47000))
  assert(!tendFree(s,'home',0,p,'harvest',0,48000))
  assert.equal(s.stock[0],1)
- assert.equal(s.miles,150)
+ assert.equal(s.miles,130,'a harvest fills the bag, only a sale pays')
  assert.equal(s.harvested,1)
  assert.deepEqual(s.plots,legacy)
  assert.deepEqual(settlement(JSON.stringify(s)).freePlots,s.freePlots)
