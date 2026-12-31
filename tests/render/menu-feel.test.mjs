@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {projectFiles,generatedFiles} from '../../tools/repo-map.mjs'
 import {neighbour,menuSoundOn} from '../../src/render/hud/ui-feel.ts'
-import {beltAngle} from '../../src/render/forge/hand-tools.ts'
+import {beltAngle,beltReach} from '../../src/render/forge/hand-tools.ts'
 import {trayOrder,pinnedMenu} from '../../src/render/hud/hud-tray.ts'
 import {arc,pocketSpaces,pocketRows} from '../../src/render/pocket/pocket.ts'
 import {propKinds,propPhoto,furniturePhoto} from '../../src/render/icons/prop-photo.ts'
@@ -20,7 +20,7 @@ test('arrow keys move to the item in that direction and stop at the edge',()=>{
  assert.equal(neighbour(boxes[2],boxes,1,0),-1)
 })
 test('the tool ring starts at the top and keeps its circles apart',()=>{
- const spots=order.map((_,i)=>[1.88*Math.sin(beltAngle(i,order.length)),-1.88*Math.cos(beltAngle(i,order.length))])
+ const spots=order.map((_,i)=>[beltReach*Math.sin(beltAngle(i,order.length)),-beltReach*Math.cos(beltAngle(i,order.length))])
  assert.ok(Math.abs(spots[0][0])<1e-9&&spots[0][1]<0)
  assert.ok(spots[1][0]>0,'clockwise')
  for(const [i,a] of spots.entries())for(const b of spots.slice(i+1))assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>1.25)

@@ -1,5 +1,8 @@
 import * as T from 'three'
 import type {FishingPose} from '../../../world/talk/pair.ts'
+import {netAim} from './net-aim.ts'
+import type {NetKind} from '../gear/net-models.ts'
+import {reachFor} from '../../people/two-hands.ts'
 import {celebrate,missSeconds} from '../../../world/quests/celebrate.ts'
 
 type Phase=FishingPose['phase']
@@ -10,11 +13,12 @@ const ramp=T.MathUtils.smoothstep
 export function castAction(){
  const body=new T.Object3D(),right=new T.Object3D(),left=new T.Object3D()
  const head=new T.Euler(),hand=new T.Vector3(),palms=new T.Vector3()
+ const grip=new T.Vector3(),line=new T.Vector3(),pole=new T.Vector3(),turn=new T.Quaternion(),angles=new T.Euler()
  function mitten(target:T.Vector3,arm:T.Object3D){
   return target.set(0,-.291,0).applyQuaternion(arm.quaternion).add(arm.position)
    .applyQuaternion(body.quaternion).add(body.position)
  }
- return (phase:Phase,seconds:number,net:boolean)=>{
+ return (phase:Phase,seconds:number,net:NetKind|false|undefined,water=0,distance=1.6)=>{
   const t=Math.max(0,seconds),caught=phase==='caught',returning=caught||phase==='miss'
   const {pose,lift}=celebrate(caught?t:-1)
   const cast=phase==='cast',flight=cast?ramp(t,.218,.7):1
@@ -38,7 +42,8 @@ export function castAction(){
   const breath=phase==='wait'?Math.sin(t*3.2):0
   const shift=drive+dip-pull
   const lean=.037*hold-.139*torsoLoad+.159*drive+.277*dip-.174*pull+.091*(bite+tug)
-  const twist=-.56*torsoLoad+.3*drive-.312*pull+.34*sweep+.082*hold
+  const both=net==='scoop'
+  const twist=both?hold*(.56*sweep-1.46):-.56*torsoLoad+.3*drive-.312*pull+.34*sweep+.082*hold
   const sink=.057*torsoLoad+.079*drive+.114*dip+.056*pull+.036*bite
    +.067*caughtCrouch(caught,t)
   body.rotation.set(lean,twist,.073*shift-.051*torsoLoad)
@@ -57,7 +62,15 @@ export function castAction(){
    -.086*breath+.121*bite-1.656*gather,0,-.252-.204*hold-.975*wristLoad-.367*pull+.634*gather)
   left.rotation.set(-.686*hold-.86*torsoLoad+.372*drive-.469*bite-.859*pull-1.656*gather,
    0,.252+.429*drive+.734*dip-.751*gather)
+  // The big net takes both hands: the right one low before the chest, the left one wherever
+  // the pole passes nearest to its shoulder. The body turns to swing it.
+  if(both)reachFor(right,grip.set(-.28,.58,.37),hold)
   mitten(hand,right)
+  if(both){
+   const {pitch,yaw}=netAim({dip,sweep,pull,hand},'scoop',water,distance)
+   pole.set(0,0,1).applyEuler(angles.set(pitch,yaw,0,'YXZ')).applyQuaternion(turn.copy(body.quaternion).invert())
+   reachFor(left,grip.addScaledVector(pole,T.MathUtils.clamp(pole.dot(line.subVectors(left.position,grip)),.36,.7)),hold)
+  }
   mitten(palms,left).lerp(hand,.5)
   palms.y+=.045
   palms.z+=.069

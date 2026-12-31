@@ -38,7 +38,7 @@ try{
  await page.fill('#pass','qa-only');await page.click('#login button[type=submit]');await page.selectOption('#mode','-1');await page.click('#login button[type=submit]')
  await page.waitForSelector('#game:visible',{timeout:120000})
  for(const {i,region,now,weather,x,z} of plan){
-  await page.evaluate(([zone,x,z,now,weather])=>{Object.assign(globalThis.islandClimate,{now:()=>now,weather:()=>weather});window.review.go(zone,x,z);window.review.hold('net')},[region,x-1.5,z+.5,now,weather])
+  await page.evaluate(([zone,x,z,now,weather])=>{Object.assign(globalThis.islandClimate,{now:()=>now,weather:()=>weather});window.review.go(zone,x,z);window.review.hold('bugnet')},[region,x-1.5,z+.5,now,weather])
   await page.waitForFunction(([zone,i])=>window.review.where()===zone&&window.review.bug('meadow-bug-'+i)?.shown,[region,i],{timeout:15000}).catch(()=>{})
   await page.waitForTimeout(1200)
   const bug=await page.evaluate(i=>window.review.bug('meadow-bug-'+i),i)
@@ -54,7 +54,7 @@ try{
   const shut=await page.evaluate(list=>list.flatMap(([,x,z],k)=>window.review.clear(x,z)?[]:[[k,x,z]]),haunts)
   console.log('blocked haunts',JSON.stringify(shut))
   for(const k of shots){const [i,x,z]=haunts[k]
-   await page.evaluate(([x,z])=>{window.review.go('home',x-1.5,z+.5);window.review.hold('net')},[x,z])
+   await page.evaluate(([x,z])=>{window.review.go('home',x-1.5,z+.5);window.review.hold('bugnet')},[x,z])
    await page.waitForTimeout(2500)
    const bug=await page.evaluate(k=>window.review.bug('haunt-bug-'+k),k)
    await page.screenshot({path:'.local-only/insect-haunt-'+String(k).padStart(2,'0')+'.jpg',type:'jpeg',quality:85})

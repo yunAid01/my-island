@@ -8,7 +8,8 @@ import {retailShelf,priceTag} from '../../shops/retail-display.ts'
 import {fishingStoreSite} from '../../../world/fishing/market/fishing-store.ts'
 import {span,rise} from '../../../world/harbor/harbor.ts'
 import {restingRod} from '../gear/rod-blank.ts'
-import {baitModel,floatModel,fullRod,netRim,reelModel,spoolModel} from '../gear/fishing-gear-look.ts'
+import {baitModel,floatModel,fullRod,reelModel,spoolModel} from '../gear/fishing-gear-look.ts'
+import {netModel} from '../gear/net-models.ts'
 import {rods} from '../../../world/fishing/gear/fishing-rods.ts'
 import {wallSign} from '../../shops/shop-room.ts'
 const teal=0x307b78,cream=0xffedc9,oak=0xa16a43,ink=0x30545a,brass=0xe5b867
@@ -21,9 +22,8 @@ export function rodSample(parent:T.Group,index:number,x:number,y:number,z:number
  g.rotation.z=-.095
 }
 function netSample(parent:T.Group,index:number,x:number,y:number,z:number){
- const g=group(parent,x,y,z);g.rotation.x=-Math.PI/2;g.scale.setScalar(.72)
- const handle=atelierMesh('handle'),rim=netRim(index),lace=atelierMesh('lace')
- rim.position.z=lace.position.z=1.58;g.add(handle,rim,lace)
+ const g=group(parent,x,y,z);g.rotation.x=-Math.PI/2;g.scale.setScalar(.54)
+ const {net,tint}=netModel('scoop');tint(index);g.add(net)
 }
 export function fishingStoreExterior(home:T.Object3D){
  const root=group(home,fishingStoreSite.x/span,.02/rise,fishingStoreSite.z/span);root.scale.set(1/span,1/rise,1/span);root.name='fishing-store'

@@ -7,7 +7,7 @@ import type {Region} from '../../../world/land/terrain.ts'
 export type Context={
  localLava?:()=>boolean,localTank?:boolean,
  specialty?:()=>{rod?:Specialty,float?:Specialty,weather:Weather}|undefined,
- saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,holdNet:()=>void,
+ saveInventory:()=>boolean,findPlant:(kind:'flower'|'mushroom')=>void,holdNet:(tool:'net'|'bugnet')=>void,
  mirror:(host:HTMLElement)=>void,
  profile:import('../../online/profile.ts').Profile|null,equip:(host:HTMLElement)=>void,
  active:()=>number,players:readonly T.Group[],region:()=>Region,seed:()=>number,
