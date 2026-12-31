@@ -1,38 +1,33 @@
 import * as T from 'three'
 import {blocked,nearbyTriangles} from './sightline.ts'
 
-// Over-the-shoulder shot for the wait and the tug-of-war. fishing.ts says where the angler
-// and the fish are; the last step of the island camera eases into this view and
-// reports where the fish's lane falls on screen, so the timing spots sit on it.
+// Shot over the shoulder for the wait and the plunge. fishing.ts says where the angler
+// and the float are; the last step of the island camera eases into this view.
 export type FishingShot={x:number,y:number,z:number,yaw:number,water:number,distance:number,scene?:T.Object3D}
-export type Lane={left:number,right:number,y:number,half:number}
 const eye=new T.Vector3(),look=new T.Vector3(),spot=new T.Vector3(),rotation=new T.Quaternion()
-const settled=new T.Camera()
 let shot:FishingShot|undefined,held:FishingShot|undefined,blend=0,stance=1,near:number|undefined,fresh=false
-let lane:Lane={left:.18,right:.82,y:.45,half:2}
-export const watchFight=(next?:FishingShot)=>{if(next&&!shot)fresh=true;shot=next;if(next)held=next}
-export const fightLane=()=>lane
+export const watchCast=(next?:FishingShot)=>{if(next&&!shot)fresh=true;shot=next;if(next)held=next}
 const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches
 
-// Look over one shoulder: the head stays off the rod, the line and the fish.
-// `side` is 1 for the rod hand and -1 for the other shoulder; beyond that the
-// camera climbs. It always faces straight out, so the fish's lane stays level. A tall phone steps further back so the lane still fits.
-export function fightCamera(s:FishingShot,aspect:number,at:T.Vector3,aim:T.Vector3,side=1){
- const back=aspect<1?7.6:5.8,up=(aspect<1?7.1:6.3)+(Math.abs(side)-1)*2.5
- const fx=Math.sin(s.yaw),fz=Math.cos(s.yaw)
- const across=Math.sign(side)*(aspect<1?.8:1.6)
+// Stand high beside one shoulder and look down past it: the big head stays off the
+// float, and so does the shadow swimming up to it. `side` is 1 for the rod hand and -1
+// for the other shoulder; beyond that the camera climbs. A tall phone has no room
+// beside the head, so there it looks down from almost straight above.
+export function castCamera(s:FishingShot,aspect:number,at:T.Vector3,aim:T.Vector3,side=1){
+ const tall=aspect<1,back=tall?.6:1.4,up=(tall?9:6.4)+(Math.abs(side)-1)*2.5,ahead=s.distance*.66
+ const fx=Math.sin(s.yaw),fz=Math.cos(s.yaw),across=Math.sign(side)*(tall?.4:2.6)
  at.set(s.x-fx*back-fz*across,s.y+up,s.z-fz*back+fx*across)
- aim.set(s.x+fx*s.distance*.62-fz*across,(s.y+s.water)/2+.1,s.z+fz*s.distance*.62+fx*across)
+ aim.set(s.x+fx*ahead,s.water+.1,s.z+fz*ahead)
 }
 // Which shoulder has the clearer view? Rays through the picture count what
 // hides the water; anything nearer the camera than the angler is not drawn. Asked once as each shot begins.
-const clipBefore=2.1,stances=[1,1.8,-1] as const,ray=new T.Raycaster(),ndc=new T.Vector2()
+const clipBefore=3.1,stances=[1,1.8,-1] as const,ray=new T.Raycaster(),ndc=new T.Vector2()
 export function clearestStance(s:FishingShot,lens:T.PerspectiveCamera){
  if(!s.scene)return 1
  const eyeAt=new T.Vector3(),aimAt=new T.Vector3(),centre=new T.Vector3(s.x,s.y+4,s.z),parts=nearbyTriangles(s.scene,centre,13)
  const probe=lens.clone();let best=1,least=Infinity
  for(const side of stances){
-  fightCamera(s,lens.aspect,eyeAt,aimAt,side)
+  castCamera(s,lens.aspect,eyeAt,aimAt,side)
   probe.position.copy(eyeAt);probe.lookAt(aimAt);probe.updateMatrixWorld()
   // The other shoulder hides the rod, so it has to be much clearer.
   let hits=side<0?3:0
@@ -46,18 +41,7 @@ export function clearestStance(s:FishingShot,lens:T.PerspectiveCamera){
  }
  return best
 }
-// Where the fish's lane falls on screen for a camera at rest.
-export function laneFor(s:FishingShot,from:T.Camera,widest=5.6){
- const fx=Math.sin(s.yaw),fz=Math.cos(s.yaw)
- const project=(side:number)=>spot.set(s.x+fx*s.distance-fz*side,s.water+.14,s.z+fz*s.distance+fx*side).project(from)
- const middle=project(0).x,unit=Math.abs(project(1).x-middle)
- const aspect=from.projectionMatrix.elements[5]!/from.projectionMatrix.elements[0]!
- // Leave room for the fish itself at either end.
- const half=T.MathUtils.clamp(((aspect<1?.92:.88)-Math.abs(middle))/Math.max(.05,unit),1,widest)
- const a=project(-half).x,b=project(half)
- lane={left:(a+1)/2,right:(b.x+1)/2,y:(1-b.y)/2,half}
-}
-export function frameFight(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:number){
+export function frameCast(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:number){
  const goal=shot?1:0
  blend=reduced()?goal:T.MathUtils.damp(blend,goal,shot?5:7,dt)
  if(blend<.002||!held){
@@ -66,7 +50,7 @@ export function frameFight(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:numb
  }
  if(fresh&&lens instanceof T.PerspectiveCamera){fresh=false;stance=clearestStance(held,lens)}
  const aspect=lens instanceof T.PerspectiveCamera?lens.aspect:(lens.right-lens.left)/(lens.top-lens.bottom)
- fightCamera(held,aspect,eye,look,stance)
+ castCamera(held,aspect,eye,look,stance)
  rotation.copy(lens.quaternion)
  lens.position.lerp(eye,blend)
  lens.lookAt(look)
@@ -76,12 +60,4 @@ export function frameFight(lens:T.PerspectiveCamera|T.OrthographicCamera,dt:numb
  lens.getWorldDirection(spot)
  const reach=(held.x-lens.position.x)*spot.x+(held.y+1.2-lens.position.y)*spot.y+(held.z-lens.position.z)*spot.z
  lens.near=T.MathUtils.lerp(near,Math.max(near,reach-clipBefore),blend*blend);lens.updateProjectionMatrix()
- // Place the lane for the finished shot, or the spots would sweep across the
- // screen while the camera is still travelling.
- settled.position.copy(eye)
- settled.up.copy(lens.up)
- settled.lookAt(look)
- settled.updateMatrixWorld()
- settled.projectionMatrix.copy(lens.projectionMatrix)
- laneFor(held,settled)
 }

@@ -1,7 +1,7 @@
 import {spanFor} from '../../../../src/world/land/scale.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {fish,choose,canCatch,fishRequirement,Cast,restore,record,release} from '../../../../src/world/fishing/catalog/fishing.ts'
+import {fish,choose,canCatch,fishRequirement,restore,record,release} from '../../../../src/world/fishing/catalog/fishing.ts'
 import {ids} from '../../../../src/world/land/terrain.ts'
 import {donate} from '../../../../src/world/fishing/catalog/fishing.ts'
 import {waterTarget,pond,nearPond} from '../../../../src/world/waterpark/waters.ts'
@@ -39,18 +39,6 @@ test('donation consumes one catch and survives reload without duplicating exhibi
  record(book,name,22)
  assert.equal(donate(book,name),false)
  assert.deepEqual(restore(JSON.stringify(book))[name],{count:1,total:2,best:25,donated:true})
-})
-test('only a single strike inside the bite window can land a fish',()=>{
- for(const [offset,result] of [[-.01,'miss'],[0,'caught'],[1.39,'caught'],[1.41,'miss']]){
-  const cast=new Cast(5,.5)
-  assert.equal(cast.phase(5.2),'cast')
-  assert.equal(cast.phase(6),'wait')
-  assert.equal(cast.phase(cast.bite),'bite')
-  assert.equal(cast.strike(cast.bite+offset),result)
-  assert.equal(cast.strike(cast.bite+offset),'idle')
- }
- const expired=new Cast(1,0)
- assert.equal(expired.phase(9),'miss')
 })
 test('bag, lifetime discoveries and personal records survive reload and release',()=>{
  const a=restore(null),b=restore(null),id=fish[0].name

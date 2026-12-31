@@ -122,21 +122,23 @@ export async function run(gameText){
  await presentStory(call,five[4].token,five[0].token)
  assert.equal((await call('profile',{op:'villageSend',to:4,id,text:'없는 자리'},{token:other.token})).code,400)
 
- // Monsters: five strikes land together, everyone is paid once.
- const hunt=(t,b)=>call('hunt',b,{token:t.token}),field=(await hunt(five[0],{op:'read'})).json().monsters.find(m=>m.region==='lava'&&m.maxHp===3)
- const {huntCatalog}=await import('../../server/hunt-preview.js'),at=huntCatalog.find(m=>m.region===field.region&&m.slot===field.slot)
+ // Monsters: five strikes land together and three more finish it; everyone is paid once.
+ const hunt=(t,b)=>call('hunt',b,{token:t.token}),field=(await hunt(five[0],{op:'read'})).json().monsters.find(m=>m.region==='lava'&&m.maxHp===8)
+ const {roamingSpot}=await import('../../src/world/monsters/roaming.js'),at={...field,...roamingSpot(field.region,field.slot,0,Date.now()/1000)}
  await Promise.all(five.map(async t=>{
   const p=await load(t);p.state.tool='sword';p.state.spot={zone:at.region,seed:0,x:at.x,z:at.z,yaw:0};assert.equal((await save(t,p)).code,200)
  }))
  const hits=await Promise.all(five.map(t=>hunt(t,{op:'attack',region:at.region,slot:at.slot,generation:0,sequence:1})))
- assert.equal(hits.filter(r=>r.code===200).length,3)
+ assert.equal(hits.filter(r=>r.code===200).length,5)
+ await new Promise(r=>setTimeout(r,900))
+ const last3=await Promise.all(five.slice(0,3).map(t=>hunt(t,{op:'attack',region:at.region,slot:at.slot,generation:0,sequence:2})));assert.ok(last3.every(r=>r.code===200))
  const paid=await Promise.all(five.map(async t=>{
   const before=(await load(t)).state.home.miles,a=await hunt(t,{op:'redeem'}),b=await hunt(t,{op:'redeem'})
   assert.equal(a.code,200);assert.equal(b.json().changed,false)
   return (await load(t)).state.home.miles-before
  }))
- assert.equal(paid.filter(n=>n>0).length,3)
- assert.equal((await hunt(other,{op:'read'})).json().monsters.find(m=>m.region===at.region&&m.slot===at.slot).hp,3)
+ assert.equal(paid.filter(n=>n>0).length,5)
+ assert.equal((await hunt(other,{op:'read'})).json().monsters.find(m=>m.region===at.region&&m.slot===at.slot).hp,8)
 
  // Leaving and signing in again keeps everything.
  const last=await load(five[3]),back=await join('dkrc','beomjin')

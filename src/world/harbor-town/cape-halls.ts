@@ -1,4 +1,5 @@
 import {nearLines,nearPoints} from '../land/near.ts'
+import {stallsBlocked,stallsReserved} from '../halls/stalls.ts'
 import {longLanes} from '../homestead/long-shore.ts'
 
 // Culture street, 문화의 거리: the road past the photo studio, the glasshouse and the insect hall on the arm east of the
@@ -44,10 +45,11 @@ export const hallLamps=[...hallRails.map(r=>{const [x,z]=r.at(-1)!;return [x,z+.
 const nearHallLamp=nearPoints(hallLamps),nearHallRail=nearLines(hallRails)
 export function capeHallsBlocked(x:number,z:number){
  if(x<66||x>98||z<99||z>152)return false
+ if(stallsBlocked(x,z))return true
  const s=streetSign,cx=x-s.x,cz=z-s.z
  if([-s.half,s.half].some(a=>Math.hypot(cx-a*Math.cos(s.turn),cz+a*Math.sin(s.turn))<.36))return true
  if(hallTubs.some(([a,b])=>Math.hypot(x-a,z-b)<.72)||hallBenches.some(([a,b])=>Math.abs(x-a)<1.05&&Math.abs(z-b)<.5))return true
  return nearHallLamp(x,z,.34)||nearHallRail(x,z,.3)
 }
-export const capeHallsReserved=(x:number,z:number,margin=0)=>x>66&&z>95&&(onHallCourt(x,z,.3+margin)||
+export const capeHallsReserved=(x:number,z:number,margin=0)=>x>66&&z>95&&(stallsReserved(x,z,margin)||onHallCourt(x,z,.3+margin)||
  hallRails.some(line=>line.some(([a,b])=>Math.hypot(x-a,z-b)<1.1+margin))||hallLamps.some(([a,b])=>Math.hypot(x-a,z-b)<.6+margin)||Math.hypot(x-streetSign.x,z-streetSign.z)<1.8+margin)

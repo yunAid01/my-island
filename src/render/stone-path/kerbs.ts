@@ -26,6 +26,19 @@ export function kerbs(loops:readonly Spot[][],size:number){
  return out
 }
 
+// A plain loaf of stone for the many kerbs of a travel island: ten triangles,
+// rounded by its normals alone. The buried underside is left out.
+export function loafGeometry(){
+ const xyz:number[]=[]
+ for(const [h,w,d] of [[0,.5,.5],[1,.42,.33]] as const)for(const [x,z] of [[-1,-1],[-1,1],[1,1],[1,-1]] as const)xyz.push(x*w,h,z*d)
+ const index=[4,5,6,4,6,7]
+ for(let i=0;i<4;i++){const j=(i+1)%4;index.push(i,j,j+4,i,j+4,i+4)}
+ const shape=new T.BufferGeometry()
+ shape.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ shape.setIndex(index)
+ shape.computeVertexNormals()
+ return shape
+}
 // Three rings of clipped corners, with a sloped shoulder catching the light.
 export function kerbGeometry(){
  const xyz:number[]=[],index:number[]=[]

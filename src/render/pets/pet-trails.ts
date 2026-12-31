@@ -3,8 +3,23 @@ import type {Port} from '../../world/harbor/harbor.ts'
 import type {trail,Conversation,Floor} from '../../world/park/parade.ts'
 import type {walker} from '../people/walker.ts'
 import type {DanceStep} from '../../world/quests/dance.ts'
+import {aboardNow} from '../../world/expedition/raft.ts'
+import {petPlace} from '../../world/expedition/raft-riders.ts'
 import {petsWaitAt} from '../../world/build/waiting.ts'
 import {petIdleClock,petSocialCues} from '../../world/pets/pet-social.ts'
+
+// On a raft pets sit along the edge of the deck until everyone is ashore.
+function sitOnRaft(pets:Team['pets'],owner:Group,seat:number,{dt,t,staying}:Frame){
+ const raft=aboardNow(owner.position)
+ if(!raft)return false
+ pets.forEach((pet,j)=>{
+  if(staying?.(pet.root)||pet.root.userData.commanded)return
+  const p=petPlace(raft,seat,j),r=pet.root,k=Math.hypot(r.position.x-p.x,r.position.z-p.z)>7?1:1-Math.exp(-dt*7)
+  r.position.set(r.position.x+(p.x-r.position.x)*k,p.y,r.position.z+(p.z-r.position.z)*k);r.rotation.y=turnToward(r.rotation.y,p.yaw,dt)
+  pet.move(t+seat*1.2+j*.68,0,dt)
+ })
+ return true
+}
 
 type Team={follow:ReturnType<typeof trail>,pets:(Pick<ReturnType<typeof walker>,'root'|'move'>&{socialReady?:()=>boolean})[]}
 type Frame={
@@ -29,6 +44,7 @@ export function movePetTeams(teams:readonly Team[],players:readonly {root:Group}
    team.pets.forEach((pet,j)=>{if(!frame.staying?.(pet.root)&&!pet.root.userData.commanded)pet.move(t+i*1.2+j*.68,0,dt)})
    return
   }
+  if(sitOnRaft(team.pets,players[i]!.root,i,frame)){clock.reset();return}
   const owner=petsWaitAt(players[i]!.root.position,frame.seconds??t,floor)
   const visit=i===active||shot?.groupShot?shot:undefined
   const dance=frame.dance?.(i)

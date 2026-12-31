@@ -1,3 +1,4 @@
+import {castFor,landOnPlunge,rareRoll} from './fishing-cast.mjs'
 import {pinMenu} from './pinned-menu.mjs'
 import {createServer} from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
@@ -51,29 +52,8 @@ try{
   await page.click('#baitShop [data-close]')
   const stock=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.homestead.v1')??'{}'))
   const before=await stock()
-  await page.click('#fish')
-  await page.waitForSelector('#fish.bite',{timeout:15000})
-  await page.keyboard.press('Space')
-  await page.waitForSelector('.fishing-rhythm:visible')
-  assert.ok(Number.parseInt(await page.locator('.rhythm-time').textContent())>=19)
-  const rect=await page.locator('.fishing-rhythm').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width)
-  await page.screenshot({path:`.local-only/fishing-challenge-${width}.png`})
-  // Hit through the same on-screen button until the fight ends; no obsolete
-  // eight-hit cap, and only one browser-driver round trip for the whole fight.
-  await page.evaluate(async()=>{
-   const start=performance.now()
-   await new Promise((resolve,reject)=>{
-    function frame(){
-     if(document.querySelector('.fishing-rhythm').hidden){resolve();return}
-     if(performance.now()-start>35000){reject(Error('Fight remained open'));return}
-     if(document.querySelector('.rhythm-target.ready'))document.querySelector('.rhythm-hit').click()
-     requestAnimationFrame(frame)
-    }
-    requestAnimationFrame(frame)
-   })
-  })
-  assert.equal(await page.locator('.fishing-rhythm').isVisible(),false)
-  const caught=await page.locator('#hookHint').textContent()
+  await castFor(page,rareRoll)
+  const caught=await landOnPlunge(page)
   assert.match(caught,/cm · 보관했어! 판매가 /)
   assert.equal((await stock()).miles,before.miles)
   assert.equal((await stock()).caught,(before.caught??0)+1)

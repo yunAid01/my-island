@@ -14,7 +14,7 @@ import {validTankJournal} from '../src/world/homes/home-tank-save.js'
 import {extraFish} from '../src/world/fishing/catalog/fish-expansion.js';import {lavaNames} from '../src/world/fishing/catalog/lava-names.js';import {baitFish} from '../src/world/fishing/catalog/bait-fish.js';import {validIsleBait} from '../src/world/fishing/gear/isle-bait-save.js'
 import {validTownFields} from '../src/world/plaza/new-town-save.js'
 import {validWatercraft} from '../src/world/boats/watercraft.js'
-import {validFishingKit} from '../src/world/fishing/gear/fishing-kit.js';import {flowerKinds} from '../src/world/nature/flower-kinds.js';import {barrelKinds} from '../src/world/gifts/gift-store.js'
+import {validFishingKit} from '../src/world/fishing/gear/fishing-kit.js';import {flowerKinds} from '../src/world/nature/flower-kinds.js';import {barrelKinds} from '../src/world/gifts/gift-store.js';import {validHalls} from '../src/world/halls/save.js'
 // Version 1 is a strict save format. Keep the fish keys in sync with the game catalog.
 const species=new Set([
  '귤빛돔 달점농어 버들붕어 모래망둑 청보리송사리 달무리메기 조약돌복 수국금붕어 노을숭어 소라볼락 진주고래치 별사탕비단잉어',
@@ -110,7 +110,7 @@ function settlement(s,role){
   if(!fixed(s.picked,10))return false
   keys.push('picked')
  }
- for(const [key,check] of [['fruit',fruitRow],['woods',validWoods]])if(Object.hasOwn(s,key)){
+ for(const [key,check] of [['fruit',fruitRow],['woods',validWoods],['halls',validHalls]])if(Object.hasOwn(s,key)){
   if(!check(s[key]))return false
   keys.push(key)
  }

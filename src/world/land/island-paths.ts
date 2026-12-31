@@ -1,27 +1,26 @@
 import {spanFor} from './scale.ts'
+import {raftLandings} from '../expedition/raft.ts'
 import {forgeSite} from '../forge/forge-site.ts'
 import {ratio,rim} from './basins.ts'
-import {settle} from '../talk/community.ts'
+import {isleHomes,reachable} from '../residents/roster/isle-homes.ts'
+import {lengthOf,nearestOn as nearest,openWalk,pathNetwork} from './path-network.ts'
+import {lastFork,meander,sideTrails,splitAt,type TrailLook} from './side-trails.ts'
 import {lane} from './surveyed-paths.ts'
 import {harbor} from '../harbor/harbor.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
-import {ground} from '../travel/journey.ts'
+import {stillGround as ground} from '../travel/journey.ts'
+import {skyExpandedRadius} from '../travel/expedition-expansion.ts'
 import {craterDistance,craterReach,lavaFlow} from './lava-flow.ts'
 import {counter} from '../shops/port-shops.ts'
 import {retreatSites} from '../travel/retreat-sites.ts'
-import {peaks,rim as shelf} from '../sky/sky.ts'
+import {peaks} from '../sky/sky.ts'
 import {skylineSite} from '../sky/skyline.ts'
 import {pond} from '../waterpark/waters.ts'
 
 type Point={x:number,z:number}
-type Stop={key:'forge'|'house'|'plot'|'arena'|'landmark'|'port'|'angler'|`resident${number}`,goal:Point,marker:Point,label:string}
+type Stop={key:'forge'|'house'|'plot'|'arena'|'landmark'|'port'|'angler'|'raft0'|'raft1'|`resident${number}`,goal:Point,marker:Point,label:string}
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
-function nearest(a:Point,b:Point,p:Point){
- const u=b.x-a.x,v=b.z-a.z
- const t=((p.x-a.x)*u+(p.z-a.z)*v)/(u*u+v*v||1)
- return t<=0?a:t>=1?b:{x:a.x+u*t,z:a.z+v*t}
-}
 export {plan as planAnew}
 const cached=new Map<string,ReturnType<typeof plan>>()
 export function islandPaths(id:IslandId,seed:number){
@@ -35,7 +34,7 @@ export function islandPaths(id:IslandId,seed:number){
 function plan(id:IslandId,seed:number){
  const span=spanFor(id)
  const dock=harbor(id,seed),pier:Point=counter(id,seed),basin=pond(id)!
- const residents=settle(id,seed).residents,sites=retreatSites(id,seed),site=skylineSite(id,seed)
+ const residents=isleHomes(id,seed),sites=retreatSites(id,seed),site=skylineSite(id,seed)
  const trees=islandTrees(id,seed),forge=forgeSite(id,seed)
  const lots=[
   ...residents.map(h=>({x:h.x,z:h.z-1.45,w:1.67,d:1.42})),
@@ -49,7 +48,7 @@ function plan(id:IslandId,seed:number){
  function skyLane(x:number,z:number){
   for(const [cx,cz,r] of peaks){
    const a=Math.atan2(z-cz*span,x-cx*span)
-   if(Math.hypot(x-cx*span,z-cz*span)<(r*shelf(a,seed*2.4+cx+cz)-.12)*span-.4)return true
+   if(Math.hypot(x-cx*span,z-cz*span)<(skyExpandedRadius(cx,cz,r,a,seed)-.12)*span-.5)return true
    if(cx===-1)continue
    const dx=(cx+1)*span,dz=(cz+1)*span
    const t=((x+span)*dx+(z+span)*dz)/(dx*dx+dz*dz)
@@ -63,7 +62,8 @@ function plan(id:IslandId,seed:number){
   const stored=cells.get(key)
   if(stored!==undefined)return stored
   const x=i/8,z=j/8
-  const clear=!lots.some(h=>Math.abs(x-h.x)<h.w+.55&&Math.abs(z-h.z)<h.d+.55)&&
+  // Nobody lays a path on the flank of the crater itself.
+  const clear=!(id==='lava'&&craterDistance(x,z)<2.15*span)&&!lots.some(h=>Math.abs(x-h.x)<h.w+.55&&Math.abs(z-h.z)<h.d+.55)&&
   !trees.some(t=>(x-t.x)**2+(z-t.z)**2<1.7**2)&&ratio(basin,x,z)>1.06&&
   (id==='sky'?skyLane(x,z):ground(id,seed,x,z)!==null&&ground(id,seed,x+.26,z)!==null&&
    ground(id,seed,x-.26,z)!==null&&ground(id,seed,x,z+.26)!==null&&ground(id,seed,x,z-.26)!==null)
@@ -117,6 +117,7 @@ function plan(id:IslandId,seed:number){
  }).filter(p=>pass(p.x,p.z))
  banks.sort((a,b)=>distance(a,shore)-distance(b,shore))
  if(banks.length)stops.push({key:'angler',label:'낚시터',marker:basin,goal:banks[0]!})
+ if(id==='amazon')for(const [i,l] of raftLandings(seed).entries())stops.push({key:i?'raft1':'raft0',label:'뗏목 타는 곳',marker:l.berth,goal:{...l.goal}})
  const lines:Point[][]=[[pier,shore]]
  // Each new branch joins its closest point on the existing path network,
  // so neighbouring front doors share a lane instead of crossing one another.
@@ -149,48 +150,38 @@ function plan(id:IslandId,seed:number){
    !lots.some(h=>Math.abs(x-h.x)<h.w+.14&&Math.abs(z-h.z)<h.d+.14)&&
    !trees.some(t=>(x-t.x)**2+(z-t.z)**2<1.12**2)&&ratio(basin,x,z)>1.022&&ground(id,seed,x,z)!==null)
   if(path.length){
-   if(from!==join[at]&&from!==join[at-1])join.splice(at,0,from)
-   lines.push([from,...path])
+   const late=lines.length>1?lastFork(lines.slice(1),[from,...path]):undefined
+   if(late)lines.push([splitAt(lines,late.touch),...late.rest])
+   else{
+    if(from!==join[at]&&from!==join[at-1])join.splice(at,0,from)
+    lines.push([from,...path])
+   }
   }
  }
- stops.push({key:'port',label:'부두 상점',marker:pier,goal:pier})
- function near(x:number,z:number,width:number){
-  const p={x,z}
-  return lines.some(line=>line.some((b,i)=>i&&distance(nearest(line[i-1]!,b,p),p)<width))
+ // Smaller ways come after every lane to a door, which so keep their places.
+ const looks:TrailLook[]=lines.map(()=>'road')
+ // They also keep off the flank of the crater, though a footpath may cross a lava stream below it.
+ const aside=(x:number,z:number)=>pass(x,z)&&!(id==='lava'&&craterDistance(x,z)<2.6*span)
+ const rest=(p:Point)=>{
+  const y=ground(id,seed,p.x,p.z)
+  return y!==null&&(id==='deep'||id==='moon'||y>.1)&&
+   !(id==='lava'&&[0,1,2,3,4,5,6,7].some(k=>[3,6].some(r=>lavaFlow(seed,p.x+r*Math.cos(k*Math.PI/4),p.z+r*Math.sin(k*Math.PI/4),lots)>-.12)))&&
+   [0,1,2,3,4,5,6,7].every(k=>Math.abs((ground(id,seed,p.x+2*Math.cos(k*Math.PI/4),p.z+2*Math.sin(k*Math.PI/4))??99)-y)<.5)
  }
- // Split junctions share the same object, so each branch has a unique
- // route back to the pier. A walker can join midway along any segment.
- const parent=new Map<Point,Point>()
- for(const line of lines)for(let i=1;i<line.length;i++)parent.set(line[i]!,line[i-1]!)
+ const {trails,views}=sideTrails({lines,ends:stops.map(s=>s.goal),reach:reachable(id,seed),pass:aside,rest,search:(a,b)=>lane(id,seed,'aside',a,b,aside,.2,effort)})
+ looks.push(...trails.map(t=>t.look))
+ meander(lines,pass)
+ stops.push({key:'port',label:'부두 상점',marker:pier,goal:pier})
+ const net=pathNetwork(lines)
+ // Loops give more than one way home, so a walk takes the shortest.
  function follow(start:Point,end:Point,ok:(x:number,z:number)=>boolean){
   const finish=stops.find(s=>s.goal.x===end.x&&s.goal.z===end.z)?.goal
-  if(!finish||finish!==pier&&!parent.has(finish)||distance(start,end)<3)return []
-  let best=6,a=pier,b=shore,entry=pier
-  for(const [q,p] of parent){
-   const r=nearest(q,p,start),d=distance(r,start)
-   if(d<best){a=p;b=q;entry=r;best=d}
-  }
-  if(best===6)return []
-  const chain=(p:Point)=>{
-   const points=[p]
-   while(parent.has(p)){p=parent.get(p)!;points.push(p)}
-   return points
-  }
-  const to=chain(finish)
-  const path=[entry]
-  if(to.includes(b))path.push(...to.slice(0,to.indexOf(b)+1).reverse())
-  else{
-   const from=chain(a),common=from.find(p=>to.includes(p))!
-   path.push(...from.slice(0,from.indexOf(common)+1),...to.slice(0,to.indexOf(common)).reverse())
-  }
-  let p=start
-  for(const q of path){
-   const n=Math.ceil(distance(p,q)*6)
-   for(let i=1;i<=n;i++)if(!ok(p.x+(q.x-p.x)*i/n,p.z+(q.z-p.z)*i/n))return []
-   p=q
-  }
-  return path
+  if(!finish||distance(start,end)<3)return []
+  const path=net.between(start,finish),straight=distance(start,end)
+  // Nobody walks round half the island to reach a place just across the grass.
+  if(straight<25&&distance(start,path[0]??start)+lengthOf(path)>straight*2.5+8)return []
+  return path.length&&openWalk(start,path,ok)?path:[]
  }
  cells.clear();efforts.clear();levels.clear()
- return {lines,stops,lots,near,clear:pass,follow}
+ return {lines,looks,views,stops,lots,near:net.near,between:net.between,clear:pass,follow}
 }

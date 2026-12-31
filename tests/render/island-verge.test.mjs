@@ -7,7 +7,7 @@ import {footing} from '../../src/render/land/footing.ts'
 import {basalt,boulderGeometry,lunarHalt,pyramid} from '../../src/render/land/island-monuments.ts'
 import {span} from '../../src/world/harbor/harbor.ts'
 import {spanFor} from '../../src/world/land/scale.ts'
-import {ground} from '../../src/world/travel/journey.ts'
+import {stillGround} from '../../src/world/travel/journey.ts'
 import {islandVerge} from '../../src/world/land/island-verge.ts'
 
 const islands=['lava','sky','ice','amazon','deep','desert','squirrel','moon']
@@ -46,7 +46,7 @@ test('plants and kerbs rest on the drawn ground, and a tilled bed clears only it
 test('drawn footing stays with the walking height on open ground',()=>{
  for(const id of ['desert','ice']){
   const floor=footing(id,0)
-  for(const p of islandVerge(id,0).filter((_,i)=>i%31===0))assert.ok(Math.abs(floor(p.x,p.z)-ground(id,0,p.x,p.z))<.35)
+  for(const p of islandVerge(id,0).filter((_,i)=>i%31===0))assert.ok(Math.abs(floor(p.x,p.z)-stillGround(id,0,p.x,p.z))<.35)
  }
 })
 test('the pyramid keeps the square that walkers already avoid, and monuments are sound',()=>{

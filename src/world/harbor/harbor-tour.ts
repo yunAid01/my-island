@@ -1,4 +1,4 @@
-import {settle} from '../talk/community.ts'
+import {addresses} from '../residents/roster/isle-homes.ts'
 import {ground} from '../travel/journey.ts'
 import {skylineSite,skylineBlocked} from '../sky/skyline.ts'
 import {retreatSites,retreatBlocked} from '../travel/retreat-sites.ts'
@@ -17,7 +17,7 @@ const sights={
 } as const
 
 export function tourStops(id:Region,seed:number){
- const homes=settle(id,seed).residents
+ const homes=addresses(id,seed)
  const monument=id==='home'?null:skylineSite(id,seed)
  const retreat=id==='home'?null:retreatSites(id,seed)
  function free(x:number,z:number){

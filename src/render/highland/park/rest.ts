@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {seatFloor,swingAngle,swingFeet,type ParkSeat} from '../../../world/homestead/park-seats.ts'
-import {restSeatAt,restSeats} from '../../../world/homestead/rest-seats.ts'
+import {restSeatAt,restSeats,seatReach} from '../../../world/homestead/rest-seats.ts'
 import {parkSwings} from '../../../world/homestead/park-plan.ts'
 import {settle} from '../../../world/homestead/sea-bench.ts'
+import {lendGown,returnGown} from '../../bathhouse/wear.ts'
 import type {Actor} from '../rest.ts'
 import {seaBenchView} from '../sea-bench-view.ts'
 import type {Pet} from '../../island-wide/passengers.ts'
@@ -19,6 +20,7 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
  let seats:(ParkSeat|undefined)[]=[]
  const stand=()=>{leaving=seat;seat=undefined}
  const place=(actor:Actor,s:ParkSeat,seconds:number,t:number)=>{
+  if(s.bath)lendGown(actor.root,'towel')
   const angle=s.swing===undefined?0:swingAngle(seconds,s.swing,reach[s.swing]!),feet=swingFeet(angle),p=actor.root.position
   p.set(s.x,s.swing===undefined?s.y??seatFloor:feet.y,s.swing===undefined?s.z:s.z+feet.z)
   actor.restPose(t,s.swing===undefined?'lap':ropes);actor.root.rotation.set(angle,s.yaw,0)
@@ -26,23 +28,23 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
  return {
   sitting:()=>!!seat,
   nearby(x:number,z:number,before:()=>void){
-   if(seat)return {label:seat.swing===undefined?'일어나기':'그네에서 내리기',run:stand}
+   if(seat)return {label:seat.bath?'탕에서 나오기':seat.swing===undefined?'일어나기':'그네에서 내리기',run:stand}
    const taken=(s:ParkSeat)=>friends().some(p=>restSeatAt(p.x,p.z)===s)
-   const near=restSeats.map(s=>({s,d:Math.hypot(x-s.x,z-s.z)})).filter(o=>o.d<(o.s.sea?1.9:1.45)&&!taken(o.s)).sort((a,b)=>a.d-b.d)[0]?.s
-   return near&&{label:near.swing!==undefined?'그네 타기':near.sea?'앉아서 바다 보기':near.fire?'불가에 앉기':'앉아서 쉬기',run:()=>{before();seat=near;began=last}}
+   const near=restSeats.map(s=>({s,d:Math.hypot(x-s.x,z-s.z)})).filter(o=>o.d<seatReach(o.s)&&!taken(o.s)).sort((a,b)=>a.d-b.d)[0]?.s
+   return near&&{label:near.swing!==undefined?'그네 타기':near.sea?'앉아서 바다 보기':near.fire?'불가에 앉기':near.bath?'탕에 들어가기':'앉아서 쉬기',run:()=>{before();seat=near;began=last}}
   },
   carry({players,active,free,seconds,t}:Trip){
    const dt=Math.min(.1,Math.max(0,t-last));last=t
    const me=players[active]!
    if(seat&&!free)seat=undefined
-   if(leaving){const s=leaving;leaving=undefined;if(free){me.root.position.set(s.x+Math.sin(s.yaw)*.95,s.y===undefined||s.y>seatFloor?seatFloor:0,s.z+Math.cos(s.yaw)*.95);me.root.rotation.set(0,s.yaw,0)}}
+   if(leaving){const s=leaving;leaving=undefined;if(free){const to=s.out??{x:s.x+Math.sin(s.yaw)*.95,z:s.z+Math.cos(s.yaw)*.95};me.root.position.set(to.x,s.y===undefined||s.y>seatFloor?seatFloor:0,to.z);me.root.rotation.set(0,s.yaw,0)}}
    seats=players.map((a,i)=>{
     if(i===active)return seat
     const p=a.root.position,found=restSeatAt(p.x,p.z)
     return a.root.visible&&found&&Math.abs(p.y-(found.y??seatFloor))<.8?found:undefined
    })
    for(const i of reach.keys()){const goal=seats.some(s=>s?.swing===i)?.42:.02;reach[i]=reach[i]!+(goal-reach[i]!)*Math.min(1,dt*.7)}
-   seats.forEach((s,i)=>{if(s)place(players[i]!,s,seconds,t)})
+   seats.forEach((s,i)=>{if(s)place(players[i]!,s,seconds,t);if(!s?.bath)returnGown(players[i]!.root,'towel')})
    swings().forEach((g,i)=>{g.rotation.x=swingAngle(seconds,i,reach[i]!)})
    mix=seat?.fire?T.MathUtils.smoothstep(t-began,0,1.3):seat?.sea?settle(t-began):0
    bench.tick(t,seat?.sea?mix:0)
