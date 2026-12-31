@@ -2,6 +2,8 @@ import * as T from 'three'
 import {span,rise} from '../../world/harbor/harbor.ts'
 import {spanFor} from '../../world/land/scale.ts'
 import {peaks} from '../../world/sky/sky.ts'
+import type {Slow} from '../../world/slow-work.ts'
+import {tileGeometry} from '../draw/draw-savings.ts'
 import {mason,type Mason,type P3,PI,sides,sin} from '../sky/landmarks/mason.ts'
 
 // The bridges between the floating islands: pale boards in a gold frame, held up
@@ -36,8 +38,11 @@ function crossing(k:Mason,x:number,z:number,h:number){
   for(const [t,e] of [[t0,-1],[t1,1]] as const)for(let i=0;i<5;i++){const r=.95+.4*k.roll();k.orb(p=>p.y<-.1?0xd5e5fa:0xffffff,t*long+e*(.15+.3*k.roll()),y(t)-.35-r*.75,(i-2)*2.05,[r,r*.85,r*1.25],11)}
  })
 }
-export function skyBridges(parent:T.Object3D){
+export function* skyBridges(parent:T.Object3D):Slow<void>{
  const root=new T.Group(),k=mason(61);root.name='sky-bridges';root.scale.set(1/span,1/rise,1/span)
- for(const [x,z,,h] of peaks)if(x!==hx)crossing(k,x,z,h)
+ for(const [x,z,,h] of peaks)if(x!==hx){crossing(k,x,z,h);yield}
  k.finish(root,'sky-bridge',{cap:0xffffff,grain:.16,day:.2});parent.add(root)
+ yield
+ // Four bridges in one mesh, on four sides of the island: only the near one is in view.
+ for(const o of root.children)if(o instanceof T.Mesh)tileGeometry(o.geometry,8)
 }
