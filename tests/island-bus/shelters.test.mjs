@@ -18,7 +18,7 @@ const at=(s,u,v)=>({x:s.x+u*Math.cos(s.yaw)+v*Math.sin(s.yaw),z:s.z-u*Math.sin(s
 test('every stop has a shelter close by, on level ground of its own',()=>{
  assert.deepEqual(new Set(shelters.map(s=>s.id)),new Set(stopPosts().map(p=>p.id)))
  for(const s of shelters){
-  const post=stopPosts().find(p=>p.id===s.id);assert.ok(Math.hypot(post.x-s.x,post.z-s.z)<8&&Math.hypot(post.x-s.x,post.z-s.z)>1.8,s.id)
+  const post=stopPosts().findLast(p=>p.id===s.id);assert.ok(Math.hypot(post.x-s.x,post.z-s.z)<8&&Math.hypot(post.x-s.x,post.z-s.z)>1.8,s.id)
   assert.ok(wideReserved(s.x,s.z));assert.ok(!homeTrees().some(t=>Math.hypot(t.x-s.x,t.z-s.z)<2.6),s.id+' tree')
   for(const u of [-half-.15,0,half+.15])for(const v of [-.35,0,.55]){
    const q=at(s,u,v),y=walkingGround('home',0,q.x,q.z);assert.ok(y!==null&&Math.abs(y-(s.y??0))<.15,s.id+' floor')

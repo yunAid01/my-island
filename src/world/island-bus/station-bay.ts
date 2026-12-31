@@ -48,4 +48,6 @@ export const bayLanes:readonly (readonly Spot[])[]=[...stations.flatMap(({side},
 export const hillBayWay:readonly Spot[]=strip(hillWay,hillSides.far,2.72)
 /** Where 59 waits, beside the road from the slope to the round crossing. */
 export const harbourBay:readonly Spot[]=[[-21.34,-85.2],[-21.34,-96]]
-export const hillBays:readonly (readonly Spot[])[]=[...bay(hillWay,hillSides.far,true),harbourBay]
+/** Across from it the lay-by of 24, which comes up from the village. */
+export const upBay:readonly Spot[]=[[-26.7,-83.4],[-26.7,-94.6]]
+export const hillBays:readonly (readonly Spot[])[]=[...bay(hillWay,hillSides.far,true),harbourBay,upBay]
