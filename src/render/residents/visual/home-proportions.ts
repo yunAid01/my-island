@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {plush} from '../../people/idle-life.ts'
 import {textured} from '../../parts/material-grain.ts'
 
 // Measured neutral player 'home-outfit' and stride-boot in rig units.
@@ -20,7 +21,7 @@ export function fitPortrait(head:T.Group,face:T.Mesh){
 export function fitResident(body:T.Group,head:T.Group,face:T.Mesh,pair:readonly {arm:T.Group,side:number}[],tailored:boolean){
  fitPortrait(head,face)
  for(const piece of head.children){
-  if(piece instanceof T.Mesh&&['club-hair','clerk-hair','sister-hair'].includes(piece.name))textured(piece.material,'hair')
+  if(piece instanceof T.Mesh&&['club-hair','clerk-hair','sister-hair'].includes(piece.name))plush(textured(piece.material,'hair'),'locks')
  }
  for(const {arm,side} of pair)arm.position.set(side*.377,homeBody.shoulder,0)
  if(!tailored){

@@ -13,6 +13,9 @@ export const pocketStyle=`
 #fishBook nav button:hover{color:#126458}
 #fishBook nav button:focus-visible{outline-offset:-2px}
 #fishBook .bagBody{padding:6px 20px 16px}
+/* A long wardrobe slides under the mouse while the pet stays in view. */
+#fishBook .bagBody.dragging,#fishBook .bagBody.dragging *{cursor:grabbing;user-select:none;-webkit-user-select:none}
+@media(min-width:561px){#fishBook .petPreview{position:sticky;top:0;align-self:start}}
 #fishBook .bagFoot{background:none;border:0;font-size:13px;color:#796449;padding:4px 8px 12px}
 /* A soft pebble rather than a card: round shoulders, a rounder belly. */
 #fishBook .pocket{background:#f9f1db;border-radius:46% 46% 42% 42%/30% 30% 24% 24%;padding:16px 46px 14px;box-shadow:none}

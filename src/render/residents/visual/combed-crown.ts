@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type {Neighbor} from '../../../world/residents/roster/neighbors.ts'
+import {plush} from '../../people/idle-life.ts'
 import {grainTile} from '../../parts/material-grain.ts'
 
 export const hairFinish=new T.MeshStandardMaterial({name:'Brushed hair',vertexColors:true,roughness:.62})
@@ -17,6 +18,7 @@ hairFinish.onBeforeCompile=shader=>{
   diffuseColor.rgb*=1.+nap.z*fibre*.78;
  `)
 }
+plush(hairFinish,'locks')
 
 type Hair=Neighbor['hair']
 const length:Record<Hair,number>={short:.414,bun:.442,pony:.456,braid:.49,bob:.606,curl:.814,long:.996,bangs:.934}
