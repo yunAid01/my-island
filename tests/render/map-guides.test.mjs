@@ -1,4 +1,3 @@
-import {mileageShopDoor,mileageShopSite,nearMileageShop} from '../../src/world/shops/mileage-shop.ts'
 import {hillFishingGoal} from '../../src/world/homestead/hill-park.ts'
 import {walkingGround} from '../../src/world/travel/journey.ts'
 import {station,stationDoor,nearStation} from '../../src/world/city/city.ts'
@@ -26,11 +25,10 @@ test('the barbecue pin marks the grill but walking stops at the counter',()=>{
 
 test('home routes mark all new buildings and railway and stop at reachable doors',()=>{
  const guides=mapGuides('home',0)
- assert.equal(guides.length,37)
+ assert.equal(guides.length,36)
  const front=guides.find(g=>g.key==='frontPort');assert.equal(front.label,'리스항구');assert.notEqual(walkingGround('home',0,front.goal.x,front.goal.z),null)
- const mileage=guides.find(g=>g.key==='mileageShop')
- assert.deepEqual(mileage.marker,mileageShopSite);assert.deepEqual(mileage.goal,mileageShopDoor)
- assert.ok(nearMileageShop(mileage.goal.x,mileage.goal.z))
+ assert.ok(!guides.some(g=>g.label==='꾸익 상점'))
+ const hammers=guides.find(g=>g.key==='hammers');assert.deepEqual(hammers.goal,townDoor('hammers'))
  const pier=guides.find(g=>g.key==='hillPier')
  assert.deepEqual(pier.goal,hillFishingGoal);assert.deepEqual(pier.marker,hillFishingGoal)
  assert.notEqual(walkingGround('home',0,pier.goal.x,pier.goal.z),null)
@@ -44,7 +42,7 @@ test('home routes mark all new buildings and railway and stop at reachable doors
  assert.deepEqual(rail.goal,stationDoor)
  assert.ok(nearStation(rail.goal.x,rail.goal.z))
  assert.equal(guides.find(g=>g.key==='botta').label,'보따 마을')
- assert.equal(guides.find(g=>g.key==='garage').label,'차고')
+ assert.equal(guides.find(g=>g.key==='garage').label,'탈것 판매장')
  const tailor=guides.find(g=>g.key==='tailor'),yard=guides.find(g=>g.key==='nursery')
  assert.equal(tailor.label,'바늘꽃 옷집')
  assert.deepEqual(tailor.marker,tailorCenter)
