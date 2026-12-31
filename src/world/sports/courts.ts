@@ -6,7 +6,7 @@ export type Court={id:Sport,name:string,x:number,z:number,w:number,d:number,turn
 const south=-Math.PI/2
 
 export const courts:Readonly<Record<Sport,Court>>={
- tennis:{id:'tennis',name:'테니스장',x:26.2,z:-116.4,w:10,d:7.8,turn:south,gate:1,gateX:0},
+ tennis:{id:'tennis',name:'테니스장',x:26.2,z:-116.4,w:10,d:7.8,turn:south,gate:1,gateX:-5.2},
  hoops:{id:'hoops',name:'농구장',x:43,z:-116.4,w:10,d:7.8,turn:south,gate:1,gateX:-4.6},
  futsal:{id:'futsal',name:'풋살장',x:41.6,z:-96.7,w:9.2,d:5.9,turn:0,gate:-1,gateX:0}
 }

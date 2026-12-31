@@ -4,9 +4,10 @@ const css=`
 #courtBoard{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:grid;grid-template-columns:minmax(64px,1fr) auto minmax(64px,1fr);align-items:center;gap:4px 12px;padding:9px 18px 10px;border-radius:22px;background:#fffae9;color:#54402c;box-shadow:0 4px 14px #0002;pointer-events:none;text-align:center;font-size:14px;white-space:nowrap}
 #courtBoard[hidden],#courtPower[hidden]{display:none}
 #courtBoard b{font-size:27px;line-height:1;color:#197661}#courtBoard i{font-style:normal;grid-column:1/-1;font-size:13px;color:#8a7253}#courtBoard .mine{color:#c2562f}
+#game:has(#courtBoard:not([hidden])) :is(#petOrders,#petDash){display:none}
 #courtPower{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);width:min(250px,56vw);height:17px;border-radius:12px;background:#fffae9;box-shadow:0 3px 9px #0003;overflow:hidden;pointer-events:none}
 #courtPower u{position:absolute;inset:3px auto 3px 3px;border-radius:9px;background:#e58a3c;width:0}#courtPower s{position:absolute;top:0;bottom:0;background:#4fb07b}
-@media(max-width:720px){#courtBoard{top:max(64px,calc(env(safe-area-inset-top) + 58px));padding:7px 14px;font-size:12px}#courtBoard b{font-size:22px}#courtPower{bottom:31%}}`
+@media(max-width:720px){#courtBoard{top:max(188px,calc(env(safe-area-inset-top) + 182px));padding:7px 14px;font-size:12px}#courtBoard b{font-size:22px}#courtPower{bottom:31%}}`
 export type Board={names:readonly [string,string],score:readonly [string,string],line:string,mine:0|1}
 export function courtHud(){
  let board:HTMLElement|undefined,power:HTMLElement|undefined,last=''

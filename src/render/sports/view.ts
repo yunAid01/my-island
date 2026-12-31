@@ -18,11 +18,11 @@ export function courtView(){
    const c=courts[seen.court],{u,v}=local(c,seen.me),s=seen.side,b=seen.ball,y=highlandLevel
    if(turned(seen.court)){
     const tennis=seen.court==='tennis'
-    const back=upright?8.6:7.2,high=upright?7.4:tennis?6.3:5.4
+    const back=upright?9.6:7.2,high=upright?7.4:tennis?6.3:5.4
     // In front of the own basket, never behind its board.
     const far=(tennis?Math.max(6,u*s):u*s)+back,over=seen.court==='hoops'?Math.max(0,far-7.2):0
     const e=onMap(c,s*(far-over),v*.72),a=onMap(c,tennis?s*.9:u-s*(3.4-over*.45),v*.42+b.v*.12)
-    toEye.set(e.x,y+high+over*.5,e.z);toAim.set(a.x,y+.7,a.z)
+    toEye.set(e.x,y+high+over*.75,e.z);toAim.set(a.x,y+.7,a.z)
    }else{
     const at=u*.62+Math.max(-3,Math.min(3,b.u-u))*.35;const wide=c.d-5.9,e=onMap(c,at,v*.4+11.9+wide),a=onMap(c,at,v*.4-.4);toEye.set(e.x,y+8.8+wide*.4,e.z);toAim.set(a.x,y+1.1,a.z)
    }

@@ -17,6 +17,7 @@ import {goalKeepers} from './keeper.ts'
 import {courtMatches,goalSpot,type Link} from './match.ts'
 import {posePlayer,putAway,rivalFigure,rivals,type Actor} from './players.ts'
 import {pressing} from './press.ts'
+import {sideline} from './sideline.ts'
 import {courtSound} from './sound.ts'
 
 const y=highlandLevel,bodies=1.12
@@ -36,7 +37,7 @@ export function sportsCourts(ctx:Context){
  const built:{sport:Sport,parts:T.Object3D[],ball:T.Mesh,rival?:ReturnType<typeof rivalFigure>,heard:number,seq:number}[]=[]
  let keepers:ReturnType<typeof goalKeepers>|undefined
  const waitingToBuild=[...sports],dressed=new Set<Actor>()
- let free=false,last=0,here={x:0,z:0},pin:{x:number,z:number}|undefined
+ let free=false,last=0,crew:readonly unknown[]=[],actors:readonly Actor[]=[],here={x:0,z:0},pin:{x:number,z:number}|undefined
  const spinAxis=new T.Vector3(),was=new T.Vector3(),turn=new T.Quaternion()
  function build(){
   const sport=waitingToBuild.shift()
@@ -81,7 +82,13 @@ export function sportsCourts(ctx:Context){
    const back=view.turned(m.court),l=Math.max(1,Math.hypot(x,z)),u=back?m.side*z:x,v=back?-m.side*x:z;game.lean(u/l,v/l)
    const o=onMap({...courts[m.court],x:0,z:0},u,v);return {x:o.x,z:o.z}
   },
+  pets:sideline(i=>{
+   const role=actors.findIndex(a=>a===crew[i]);if(role<0)return
+   for(const court of sports){const p=game.players(court).find(p=>p.role===role);if(p)return {court,side:p.side}}
+   return
+  },court=>{const b=game.ballAt(court,last);return onMap(courts[court],b.u,b.v)}),
   carry(trip:Trip){
+   crew=trip.players;actors=ctx.actors()
    const dt=Math.min(.1,Math.max(0,trip.t-last));last=trip.t;free=trip.free
    const self=actor(me());if(!self)return
    const p=self.root.position,m=game.mine();here={x:p.x,z:p.z}
@@ -98,7 +105,10 @@ export function sportsCourts(ctx:Context){
   },
   frame(lens:T.Camera){const m=game.mine();view.frame(lens,m&&{court:m.court,side:m.side,me:here,ball:game.ballAt(m.court,last)},last)},
   tick(p:{x:number,z:number}){
-   for(const b of built){const c=courts[b.sport],near=Math.hypot(p.x-c.x,p.z-c.z)<110;for(const o of b.parts)o.visible=near;if(!near)b.ball.visible=false}
+   for(const b of built){const c=courts[b.sport],near=Math.hypot(p.x-c.x,p.z-c.z)<110;for(const o of b.parts)o.visible=near;
+    // The board over the gate would hang before the lens.
+    if(game.mine()?.court===b.sport)for(const o of b.parts.slice(2))o.visible=false
+    if(!near)b.ball.visible=false}
   }
  }
  /** Nobody runs through the one they play against. */
