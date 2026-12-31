@@ -9,7 +9,7 @@ import {ids} from '../src/world/land/terrain.ts'
 // Check the actual walk targets in both map scales, including the exchange
 // and all five coastal stations. Only the historical fixture has 15 places.
 const destinations=[
- 'market','florist','works','friends','cafe','mileageShop','furniture','tailor','pets','exchange','mineshop','nursery','myHome',
+ 'market','florist','works','friends','cafe','furniture','tailor','pets','exchange','mineshop','nursery','myHome',
  'waterpark','hillPark','stage','barbecue','mine','aquarium','garden','insectarium','studio','botta','fir',
  'station','frontPort','fishingStore','boatclub','hillPier','garage','rail-sunset','rail-breakfast','rail-lantern','rail-sparkle','rail-gather'
 ]

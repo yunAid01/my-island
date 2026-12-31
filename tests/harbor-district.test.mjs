@@ -12,18 +12,19 @@ import {barbecueSpot} from '../src/world/plaza/barbecue.ts'
 import {tailorSpot} from '../src/world/shops/tailor-shop.ts'
 import {stageCenter,stageSeats} from '../src/world/plaza/concert.ts'
 import {yardCenter,yardSpot} from '../src/world/homes/boksul-yard.ts'
-import {garageCenter,garageSpot} from '../src/world/vehicles/village-garage.ts'
+import {townDoor} from '../src/world/plaza/new-town.ts'
+import {garageSpot} from '../src/world/vehicles/village-garage.ts'
 import {stationDoor,stationBlocked} from '../src/world/city/city.ts'
 import {fishingStoreSite,fishingStoreDoor} from '../src/world/fishing/market/fishing-store.ts'
 import {onFarm} from '../src/world/farming/fields.ts'
 import {storeBlocked} from '../src/world/plaza/high-street.ts'
 test('harbor services have independent dry entrances and reachable routes',()=>{
  const dock=harbor('home',0)
- const locations=[yardCenter,garageCenter,fishingStoreSite]
+ const locations=[yardCenter,fishingStoreSite]
  for(const p of locations)assert.ok(Math.hypot(p.x-dock.x,p.z-dock.start)<40,'harbor district')
- for(const [name,goal] of [['nursery',yardSpot],['garage',garageSpot],['station',stationDoor],['tackle',fishingStoreDoor],['fish market',fishMarketDoor],['produce',produceDoor],['orchard',orchardDoor],...stageSeats.map((p,i)=>['concert '+i,p])])
+ for(const [name,goal] of [['nursery',yardSpot],['station',stationDoor],['tackle',fishingStoreDoor],['fish market',fishMarketDoor],['produce',produceDoor],['orchard',orchardDoor],...stageSeats.map((p,i)=>['concert '+i,p])])
   assertHomeRoute({x:0,z:dock.start},goal,name)
- for(const [name,goal] of [...shops.map(s=>[s.id,s.door]),['flower',flowerDoor],['tailor',tailorSpot],['barbecue',barbecueSpot]])
+ for(const [name,goal] of [...shops.map(s=>[s.id,s.door]),['flower',flowerDoor],['tailor',tailorSpot],['vehicle shop',garageSpot],['hammer shop',townDoor('hammers')],['barbecue',barbecueSpot]])
   assertHomeRoute({x:0,z:2},goal,name)
  assert.ok(stageCenter.x>0)
  for(let x=stageCenter.x-5;x<=stageCenter.x+5;x++)for(let z=stageCenter.z-3;z<=stageCenter.z+3;z++){

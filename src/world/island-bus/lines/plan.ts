@@ -12,7 +12,7 @@ export type RoutePlan={inland:readonly Spot[],isle?:number,side:1|-1,stops:reado
 
 // From the crossing by the pier past the market, up to the high road.
 const spine:readonly Spot[]=[[.5,80.6],[.2,77],[0,70],[0,56],[-.6,50],[-1.7,45]]
-const west:readonly Spot[]=[...spine,[-2.6,40],[-4.4,36.4],[-7.6,34.6],[-12,34.35],[-31,34.35],[-35.5,34.85],[-40,34.85],[-44,34.5],[-50,34.35],[-54.4,36.1],[-58,37.3],[-62,38.7],[-67,39.2],[-73,39.3],[-85,39.3],[-93,40.5]]
+const west:readonly Spot[]=[...spine,[-2.6,40],[-4.4,36.4],[-7.6,34.6],[-12,34.35],[-31,34.35],[-35.5,34.85],[-46,34.85],[-50.5,34.7],[-54.4,36.1],[-58,37.3],[-62,38.7],[-67,39.2],[-73,39.3],[-85,39.3],[-93,40.5]]
 const east:readonly Spot[]=[...spine,[-1.9,40.5],[-.7,37.4],[2,35],[6,34.35],[17,34.35],[19.6,36.4],[20,39.6],[22.4,41.7],[26,41.7],[31,41.6],[80,40.6],[95,40.6]]
 const square:readonly Spot[]=[...spine,[-2.5,40],[-1.7,35.5],[-.1,30],[1.4,26],[2.4,22],[2.6,17],[.8,12],[-2.6,5.6],[-6.4,.6],[-7.6,-6],[-5.4,-11],[-2,-14.4]]
 export const lines:readonly Line[]=[
@@ -34,4 +34,4 @@ export const routes=lines.flatMap((line,k)=>line.routes.map(plan=>({...plan,line
 /** The bays of the terminal belong to these lines, in this order. */
 export const depotLines=lines.flatMap((l,i)=>l.base==='terminal'?[i]:[])
 /** Where houses, rocks or a parapet stand close, the two directions share the middle. */
-export const closeKeep=(x:number,z:number)=>Math.abs(x)<5&&z>70&&z<84?.95:x<-28&&x>-46&&z>33&&z<36||x<-56&&x>-68&&z>36&&z<42?0:Math.abs(z-41)<4&&x>85&&x<97||Math.abs(z+31)<4&&x>-94&&x<-83||Math.abs(z+34.5)<3&&x>96&&x<105||Math.hypot(x+4,z+13)<8||z<-93&&z>-102&&x>-14&&x<25||z<-68&&z>-76&&x>24&&x<42?.25:x>68&&z>86?.35:undefined
+export const closeKeep=(x:number,z:number)=>Math.abs(x)<5&&z>70&&z<84?.95:x<-28&&x>-52&&z>33&&z<36||x<-56&&x>-68&&z>36&&z<42?0:Math.abs(z-41)<4&&x>85&&x<97||Math.abs(z+31)<4&&x>-94&&x<-83||Math.abs(z+34.5)<3&&x>96&&x<105||Math.hypot(x+4,z+13)<8||z<-93&&z>-102&&x>-14&&x<25||z<-68&&z>-76&&x>24&&x<42?.25:x>68&&z>86?.35:undefined
