@@ -2,8 +2,9 @@
 // the original elements, moved here, so their handlers and shortcuts still work.
 import {sprout} from './kkutendo.ts'
 import {uiFeel} from './ui-feel.ts'
+import {playBar} from './play-bar.ts'
 
-export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','play','wave','fish','zoom','crew','switch','graphicsQuality','scenicHud','deskMode','leave'] as const
+export const trayOrder=['openIsleMap','openAtlas','mapBtn','portGuide','residents','quests','openPost','zoom','graphicsQuality','scenicHud','deskMode','leave'] as const
 const key='kkuik.menu.pinned'
 export function pinnedMenu(read:()=>string|null){
  try{return read()==='1'}catch{return false}
@@ -29,6 +30,7 @@ export function hudTray(){
   const button=document.getElementById(id)
   if(button)tray.append(button)
  }
+ playBar()
  dock.before(tray)
  dock.append(more)
  let pinned=pinnedMenu(()=>localStorage.getItem(key))

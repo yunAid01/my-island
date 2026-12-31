@@ -26,7 +26,7 @@ try{for(const [width,height] of [[1280,720],[390,844]]){
  assert.ok(await page.locator('#hudTray').isVisible())
  assert.equal(await page.locator('#pinTray').getAttribute('aria-pressed'),'true')
  await page.waitForTimeout(400) // the drawer's opening motion
- const toggle=page.locator('#scenicHud'),count=()=>page.locator('#game button:visible').count(),initial=await count()
+ const toggle=page.locator('#scenicHud'),count=()=>page.locator('#game button:visible:not(.bite)').count(),initial=await count()
  assert.equal(await toggle.getAttribute('aria-pressed'),'false');const b=await toggle.boundingBox();assert.ok(b&&b.height>=44&&b.width>=44)
  await page.screenshot({path:`.local-only/scenic-before-${width}.png`})
  if(width===390)await toggle.tap();else await toggle.click()
