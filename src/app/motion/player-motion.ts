@@ -1,3 +1,4 @@
+import {carriedOn} from '../../world/combat/beat.ts'
 import * as T from 'three'
 import {drive} from '../../world/city/driving.ts'
 import {advance,walkingGround} from '../../world/travel/journey.ts'
@@ -94,7 +95,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   partner.cast(nearbyPeer?.fishing,sampleAge)
   if(live)impact.friend?.(partner.root,nearbyPeer?.fight)
   if(strike)players[active].strike(strike,attack)
-  if(nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,remoteAge+sampleAge)
+  if(nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,carriedOn(remoteAge,sampleAge))
   if(id==='moon')players.forEach((actor,i)=>{
    const lift=i!==active&&nearbyPeer?peerLift(nearbyPeer,sampleAge):jumpHeight(t-jumps[i]!)
    const body=portraitBodies[i]!
