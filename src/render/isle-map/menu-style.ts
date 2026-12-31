@@ -1,5 +1,7 @@
 // Island map dialog markup and scoped presentation.
 
+import {tripStyle} from './trips.ts'
+
 export const mapMarkup=`<style>
  #isleMap{width:min(500px,95vw,max(290px,calc(94dvh - 204px)));max-width:96vw;max-height:95dvh;border:0;padding:12px;background:#fff8df;color:#23564f;border-radius:26px;box-shadow:0 6px #ddc99a,0 18px 74px #06384266}
  #isleMap::backdrop{background:#4a2f1f7a}
@@ -44,7 +46,7 @@ export const mapMarkup=`<style>
  #isleFind[aria-pressed=true]{background:#9c4a5b}
  @media(max-height:555px) and (min-aspect-ratio:6/5){
  #isleMap[open]{display:grid;grid-template-columns:auto min(39vw,228px);grid-template-rows:auto auto auto 1fr;width:fit-content;gap:8px}
- #isleMap canvas{grid-area:1/1/5/2;width:min(50vw,calc(93dvh - 24px))}
+ #isleMap #isleSheet{grid-area:1/1/5/2;width:min(50vw,calc(93dvh - 24px))}
  #isleMap nav{margin:0}
  #isleMap section{display:flex;flex-direction:column;justify-content:center;padding:0;gap:8px;text-align:center}
  #isleMap h2{font-size:16px}
@@ -53,15 +55,20 @@ export const mapMarkup=`<style>
  @media(min-width:720px) and (min-aspect-ratio:6/5){
  #isleMap[open]{display:grid;width:min(900px,94vw,calc(135dvh - 25px));grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:8px;padding:14px}
  #isleMap h2{grid-column:1/-1;font-size:20px;min-height:28px;margin:2px 180px 2px 5px}
- #isleMap canvas{grid-area:2/1/5/2;width:100%;height:auto;align-self:start;position:sticky;top:0}
+ #isleMap #isleSheet{grid-area:2/1/5/2;width:100%;align-self:start;position:sticky;top:0}
  #isleMap #islePicked{grid-area:2/2;margin:0}
- #isleMap nav{grid-area:3/2;margin:0;max-height:none;align-self:start}
+ #isleMap nav{grid-area:3/2;margin:0;max-height:none;overflow:visible;align-self:start}
  #isleMap section{grid-area:4/2;padding:3px 2px 0}
  #isleMap .mapPlaces button{font-size:12px;min-height:30px}
  }
  #isleMap #isleScale{position:absolute;top:10px;right:64px;padding:8px 12px;background:#d3ebcb;color:#194f48;font-size:13px;border-radius:20px}
  @media(max-height:555px) and (min-aspect-ratio:6/5){#isleMap #isleScale{right:auto;left:20px;top:19px}}
+${tripStyle}
+ @media(min-width:720px) and (min-aspect-ratio:6/5){#isleTrips{margin-top:6px;padding:6px 8px}#isleTrips .trips svg{height:23px}}
+ /* Too low to hold map and islands at once: let them scroll with the list. */
+ @media(max-height:700px){#isleMap #isleSheet{position:static}}
  </style><button id="isleScale"></button><h2 id="isleTitle"></h2><button id="isleClose" aria-label="섬 지도 닫기">×</button>
- <canvas width="720" height="720" role="img" aria-label="현재 섬과 친구들의 위치"></canvas>
+ <div id="isleSheet"><canvas width="720" height="720" role="img" aria-label="현재 섬과 친구들의 위치"></canvas>
+ <div id="isleTrips" role="group" aria-labelledby="isleTripsName" hidden><h3 id="isleTripsName">여행 섬으로 떠나기</h3><div class="trips"></div><div class="leave" aria-live="polite" hidden><span></span><button type="button" data-alone>혼자 가기</button><button type="button" data-together>같이 가기</button></div></div></div>
  <div id="islePicked" aria-live="polite"><strong hidden></strong><span>지도 번호를 누르면 장소를 확인할 수 있어요.</span><button disabled>걸어가기</button></div><nav aria-label="걸어갈 곳 선택"></nav>
  <section><p></p><button id="isleFind"></button><p id="isleCrew"></p><output></output><button id="isleCalendar" hidden>생활 달력 · 별빛 소원</button></section>`

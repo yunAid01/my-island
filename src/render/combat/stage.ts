@@ -1,23 +1,26 @@
 import * as T from 'three'
 import type {Weapon} from '../../world/forge/equipment.ts'
 import {contact,drawnAge,hitStop} from '../../world/combat/beat.ts'
-import {movesOf,nextMove,type Move} from '../../world/combat/moves.ts'
+import {movesOf,nextMove,styleOf,type Move,type Style} from '../../world/combat/moves.ts'
 import {fallLength,fallTime,reelAt,reelLength,type Blow,type Reel} from '../../world/combat/reel.ts'
 import {braceMonster} from '../monsters/monster.ts'
 import {healthOf} from '../wildlife/wild-health.ts'
 import {fallOf} from '../../world/combat/falls.ts'
+import {glows} from './blade-glow.ts'
 import {gave} from './duel.ts'
 import {prowlModel,ring} from './foes.ts'
+import {told} from './friend-fight.ts'
 import {recovered} from './hurt-pose.ts'
 import {impact} from './impact.ts'
 import {posedMove,tips,type Fighter,type Reach} from './move-pose.ts'
 import {reelPose} from './reel-pose.ts'
+import {restore,still,towards,type Still} from './settle.ts'
 import {strikeLight} from './strike-light.ts'
 import {strikeSound} from './strike-sound.ts'
 
 /** `y` is how high the middle of the body floats over the model's own origin. */
 type Target={model:T.Object3D,y:number,r:number}
-type Bout={seen:T.Vector3,index:number,at:number,age:number,move:Move,target?:Target,reach:Reach,swished:boolean,bitten:boolean}
+type Bout={seen:T.Vector3,index:number,at:number,age:number,style:Style,move:Move,fighter:Fighter,drawn:number,cuts:number,from?:Still,bare?:Still,last?:Still,target?:Target,reach:Reach,swished:boolean,bitten:boolean}
 type Hurt=Blow&{at:number,yaw:number,from?:Reel,popped?:boolean}
 const bouts=new WeakMap<T.Object3D,Bout>(),hurts=new WeakMap<T.Object3D,Hurt>(),lights=new WeakMap<T.Object3D,ReturnType<typeof strikeLight>>()
 const tip=new T.Vector3(),heel=new T.Vector3(),box=new T.Box3(),part=new T.Box3(),size=new T.Vector3(),axis=new T.Vector3(),none:Reach={step:0,side:0,rise:0,dip:0}
@@ -50,7 +53,9 @@ function measure(root:T.Object3D,f:Fighter,move:Move,target:Target):Reach|undefi
  root.worldToLocal(f.grip.localToWorld(tip.set(0,0,tips[move.weapon])));inside(root,target,heel)
  const step=heel.z-target.r*(target.r>.6?.9:.55)/(root.scale.x||1)-tip.z,over=heel.y-tip.y
  if(step>(root.userData.aim?certain:longest))return
- return {step:Math.max(-.35,step),side:T.MathUtils.clamp(heel.x-tip.x,-.8,.8),rise:T.MathUtils.clamp(over,0,1.5),dip:Math.min(.4,Math.max(0,-over)/tips[move.weapon])}
+ // A little higher is reached by pointing up; only what is really above takes a leap.
+ const up=T.MathUtils.clamp(over,0,.34)
+ return {step:Math.max(-.35,step),side:T.MathUtils.clamp(heel.x-tip.x,-.8,.8),rise:T.MathUtils.clamp(over-up,0,1.5),dip:Math.min(.4,Math.max(0,-over)/tips[move.weapon])-up/tips[move.weapon]}
 }
 function hurt(model:T.Object3D,move:Move,yaw:number){
  const health=healthOf(model as T.Group)
@@ -83,19 +88,36 @@ function recoil(model:T.Group){
  reelPose(model,r,h.yaw)
  if(h.fatal&&h.fall&&!h.popped&&age>=fallTime(h)-.1){h.popped=true;model.getWorldPosition(spotted);const big=1+(healthOf(model)?.reach??0);ring.scraps?.splash(spotted.x,spotted.y+.3,spotted.z,0xffe27a,h.fall==='grand'?26:13,big,clock())}
 }
+/** What a figure swings right now, read from the weapon that is really in its mitten. */
+const heldStyle=(f:Fighter,weapon:Weapon)=>styleOf(weapon,String(f.grip.userData.relic??'').split(':')[0])
+const strokes=new WeakMap<T.Object3D,{style:Style,index:number,at:number}>()
+impact.begin=(root,weapon,relic)=>{
+ const style=styleOf(weapon,relic),was=strokes.get(root),at=clock(),index=nextMove(style,was?.style===style?was:undefined,at)
+ strokes.set(root,{style,index,at});root.userData.move=index;told.move(index)
+}
+/** How long a figure takes to come back from its last blow. The next one starts from there instead. */
+const settling=.26
+impact.settle=root=>{
+ const b=bouts.get(root);if(!b?.last)return
+ const rest=clock()-b.drawn;if(rest>=settling){b.last=b.bare=undefined;lights.get(root)?.hide();return}
+ b.bare=still(b.fighter);towards(b.last,1-T.MathUtils.smoothstep(rest,0,settling))
+}
 /** Draws one frame of a blow, and lets it land on the very frame the edge arrives. */
 export function strikeFrame(root:T.Object3D,fighter:Fighter,weapon:Weapon,age:number){
  let bout=bouts.get(root);const now=clock(),scene=root.parent??root
  let light=lights.get(root);if(!light)lights.set(root,light=strikeLight(scene))
  if(!bout||age<bout.age||now-bout.at>1){
-  const index=nextMove(weapon,bout&&bout.move.weapon===weapon?bout:undefined,now),move=movesOf(weapon)[index]!
-  bout={seen:new T.Vector3(),index,at:now-age,age,move,reach:none,swished:false,bitten:age>contact+.12}
+  const style=heldStyle(fighter,weapon),set=movesOf(style),said=root.userData.move as number|undefined
+  const index=said===undefined?nextMove(style,bout?.style===style?bout:undefined,now):said%set.length,move=set[index]!
+  // Between two frames of a string there is no rest: the wind-up grows out of the pose the last blow ended in.
+  const bare=bout?.bare,from=bare&&bout?.move.weapon===weapon?still(fighter):undefined
+  bout={seen:new T.Vector3(),index,at:now-age,age,style,move,fighter,drawn:now,cuts:0,from,bare,reach:none,swished:false,bitten:age>contact+.12}
   // A hunter whose rules already know whom this swing reaches says so; the drawn blow must agree.
   const aim=root.userData.aim as T.Object3D|null|undefined,target=bout.bitten||aim===null?undefined:seek(root,tips[weapon],aim)
-  if(target){const snap=keep(fighter),reach=measure(root,fighter,move,target);snap();if(reach){bout.reach=reach;bout.target=target;inside(root,target,bout.seen);if(healthOf(target.model as T.Group))braceMonster(target.model as T.Group)}}
-  bouts.set(root,bout);light.begin();recovered(root)
+  if(target){const pose=still(fighter),reach=measure(root,fighter,move,target);restore(pose);if(reach){bout.reach=reach;bout.target=target;inside(root,target,bout.seen);if(healthOf(target.model as T.Group))braceMonster(target.model as T.Group)}}
+  bouts.set(root,bout);light.begin(glows[style]);recovered(root)
  }
- bout.age=age
+ bout.age=age;if(bout.bare){restore(bout.bare);bout.bare=undefined}if(bout.from)towards(bout.from,1)
  if(bout.target&&!bout.bitten){
   // Either of them may still be moving, so the step keeps reaching for the body.
   inside(root,bout.target,tip);bout.reach.step=Math.max(-.35,bout.reach.step+tip.z-bout.seen.z);bout.reach.side+=tip.x-bout.seen.x;bout.reach.rise=T.MathUtils.clamp(bout.reach.rise+tip.y-bout.seen.y,0,1.5);bout.seen.copy(tip)
@@ -118,10 +140,9 @@ export function strikeFrame(root:T.Object3D,fighter:Fighter,weapon:Weapon,age:nu
    if(healthOf(target.model as T.Group)?.hp===0)strikeSound('fall')
   }
  }
+ // A flourish with a further cut in it is heard as well.
+ const cuts=move.keys.filter((k,i)=>k.cut&&drawn>=move.keys[i-1]!.t).length
+ if(cuts>bout.cuts)strikeSound('swish',weapon==='spear',true)
+ bout.cuts=cuts;bout.drawn=now;bout.last=still(fighter)
  light.edge(tip,heel,drawn);light.spark(age,move.shove?1:1.15)
-}
-/** Puts the carrying pose back after the trial pose. */
-function keep({body,head,arms,legs,limbs,grip}:Fighter){
- const all=[body,head,...arms,...legs,grip].map(o=>({o,p:o.position.clone(),q:o.quaternion.clone()}))
- return ()=>{for(const {o,p,q} of all){o.position.copy(p);o.quaternion.copy(q)}for(const l of limbs)l.place(0,0,0)}
 }
