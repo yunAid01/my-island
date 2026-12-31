@@ -1,6 +1,6 @@
 import type {IslandPurse} from '../cards/rooms/card-purse.ts'
 import type {OnlineMode} from '../../world/cards/rooms/online-cards.ts'
-import {tableSession,type TableView,type TableGame} from '../../world/fair/fair-table.ts'
+import {mostSeats,tableSession,type TableView,type TableGame} from '../../world/fair/fair-table.ts'
 import {worldNames as mailNames} from '../online/island-storage.ts'
 import {fairBoard,games,rules,seats} from './fair-board.ts'
 import {fairRooms,roomButtons} from './fair-rooms.ts'
@@ -9,7 +9,6 @@ import {cover,portrait,wearFaces} from './fair-toys.ts'
 
 const eye='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12Q12-4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="4"/></svg>'
 const gameIds=['memory','race','four'] as const satisfies readonly TableGame[]
-const mostHere=4
 
 export function fairTable(role:number|null,token='',purse?:IslandPurse){
  const rooms=fairRooms(role,token,purse)
@@ -34,26 +33,26 @@ export function fairTable(role:number|null,token='',purse?:IslandPurse){
    gameIds.map(name=>'<button data-game="'+name+'">'+art[name]+games[name]+'</button>').join('')+'</div>'+
    '<div class="fa-detail" aria-live="polite"></div>'+
    '<div class="fa-cut">한 기기에서</div><div class="fa-count" role="group" aria-label="참가 인원">'+
-   [1,2,3,4].map(n=>'<button data-count="'+n+'">'+(n===1?'1인 · 봇과':n+'인')+'</button>').join('')+'</div>'+
+   Array.from({length:mostSeats},(_,i)=>i+1).map(n=>'<button data-count="'+n+'">'+(n===1?'1인 · 봇과':n+'인')+'</button>').join('')+'</div>'+
    '<button data-local class="fa-primary"></button>'+
-   (role===null?'':'<div class="fa-cut">온라인 친구와 · 2~4인</div><button class="fa-online" data-host>친구와 할 방 만들기</button><div class="fa-offers"></div>')+'</div>'
+   (role===null?'':'<div class="fa-cut">온라인 친구와 · 2~'+mostSeats+'인</div><button class="fa-online" data-host>친구와 할 방 만들기</button><div class="fa-offers"></div>')+'</div>'
  }
  function options(v:TableView){
   for(const id of gameIds)get('[data-game="'+id+'"]').setAttribute('aria-pressed',String(game===id))
-  for(let n=1;n<=mostHere;n++)get('[data-count="'+n+'"]').setAttribute('aria-pressed',String(n===count))
+  for(let n=1;n<=mostSeats;n++)get('[data-count="'+n+'"]').setAttribute('aria-pressed',String(n===count))
   get('.fa-detail').textContent='규칙 안내원 조다현 · '+rules[game]
   get('[data-local]').textContent=count===1?'복슬봇과 시작하기':count+'명 번갈아 하기'
   if(role!==null)offers(v)
  }
  function offers(v:TableView){
   get('.fa-offers').innerHTML=v.offers.map(o=>
-   '<button data-join="'+o.host+'"'+(o.players.length>=4?' disabled':'')+'><strong>'+mailNames[o.host]+'의 '+games[o.game]+
-    '</strong> · '+o.players.length+'/4 · '+(o.players.length>=4?'가득 참':'참가하기')+'</button>').join('')
+   '<button data-join="'+o.host+'"'+(o.players.length>=mostSeats?' disabled':'')+'><strong>'+mailNames[o.host]+'의 '+games[o.game]+
+    '</strong> · '+o.players.length+'/'+mostSeats+' · '+(o.players.length>=mostSeats?'가득 참':'참가하기')+'</button>').join('')
  }
  function waiting(v:TableView){
   const host=v.mode==='host',joining=!host&&!v.players.includes(role!)
   content.innerHTML='<div class="fa-wait">'+portrait(4)+'<p>'+rules[v.game]+'</p>'+
-   '<div class="fa-cut">'+mailNames[v.host]+'의 테이블 · '+v.players.length+'/4</div>'+
+   '<div class="fa-cut">'+mailNames[v.host]+'의 테이블 · '+v.players.length+'/'+mostSeats+'</div>'+
    '<div class="fa-score">'+seats(v)+'</div><p role="status">'+(host?'친구도 꾸버랜드에서 보드게임을 열고 이 방에 참가하면 돼요.':
     joining?'참가 신청 중이에요.':'방장이 게임을 시작할 때까지 기다려요.')+'</p>'+
    (host?'<button data-start class="fa-online"'+(v.players.length<2?' disabled':'')+'>'+(v.players.length<2?'친구 기다리는 중':v.players.length+'명으로 시작')+'</button>':'')+

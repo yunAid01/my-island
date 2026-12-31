@@ -20,6 +20,8 @@ export type TableView=Offer&{
  mine:boolean,error:string,bot:number|null
 }
 const limit=1024
+/** Everybody of a world fits round one table. */
+export const mostSeats=5
 const between=(v:number,a:number,b:number)=>Number.isInteger(v)&&v>=a&&v<=b
 const kind=(s:string)=>s==='memory'||s==='race'||s==='four'||s==='gems'||s==='joker'
 const blank=(n:number):number[]=>Array(n).fill(-1)
@@ -134,7 +136,7 @@ export function validTable(value:unknown,p:Pose):value is TablePacket{
  if('game' in a){
   const roles=a.players
   return exact(a,['host','id','players','game','log','busy'])&&a.host===p.role&&kind(a.game)&&a.game!=='joker'&&
-   Array.isArray(roles)&&roles.length>0&&roles.length<=4&&roles[0]===a.host&&roles.length===Object.keys(roles).length&&
+   Array.isArray(roles)&&roles.length>0&&roles.length<=mostSeats&&roles[0]===a.host&&roles.length===Object.keys(roles).length&&
    Object.keys(roles).every((k,i)=>String(i)===k)&&roles.every(seat)&&new Set(roles).size===roles.length&&typeof a.busy==='boolean'&&
    (a.log===null?!a.busy:!!replay(a))
  }
@@ -188,7 +190,7 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
  function join(owner:number){
   const offer=hosts.find(h=>h.host===owner)
   const empty=mode==='host'&&!b&&table?.players.length===1
-  if(role===null||!seat(role)||mode!=='idle'&&!empty||!offer||offer.players.length>=4)return false
+  if(role===null||!seat(role)||mode!=='idle'&&!empty||!offer||offer.players.length>=mostSeats)return false
   error='';mode='guest';table=offer
   return true
  }
@@ -210,9 +212,9 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
   return true
  }
  function local(game:TableGame,count:number){
-  if(mode!=='idle'||!kind(game)||!between(count,1,4)||game==='joker'&&count>2)return false
+  if(mode!=='idle'||!kind(game)||!between(count,1,mostSeats)||game==='joker'&&count>2)return false
   mode='local';bot=count===1?1:null
-  create(game,[0,1,2,3].slice(0,Math.max(2,count)))
+  create(game,[0,1,2,3,4].slice(0,Math.max(2,count)))
   return start()
  }
  function mine(){
@@ -283,9 +285,9 @@ export function tableSession(role:number|null,now=Date.now,rand=Math.random){
     return q&&'move'in q&&q.host===current.host&&q.id===current.id?q:undefined
    }
    if(!b){
-    current.players=[current.host,...[0,1,2,3,4].filter(i=>accepted(i)?.move===-2)].slice(0,4)
+    current.players=[current.host,...[0,1,2,3,4].filter(i=>accepted(i)?.move===-2)]
     if(current.players.length===1){
-     const same=hosts.filter(o=>o.host<current.host&&o.game===current.game&&o.players.length<4)
+     const same=hosts.filter(o=>o.host<current.host&&o.game===current.game&&o.players.length<mostSeats)
      const first=same.sort((a,b)=>a.host-b.host)[0]
      if(first)join(first.host)
     }
