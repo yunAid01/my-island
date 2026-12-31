@@ -16,7 +16,7 @@ export function walkAt(sport:Sport,w:Walk,now:number):Point{
 export type Plan={go?:Point,take?:true,launch?:Launch}
 type View={sport:Sport,side:Side,play:Play|undefined,now:number,me:Point,mine:boolean,holder?:Point,ball:Spot,others:readonly Point[],roll:()=>number}
 /** On the field, and in futsal not in the keepers' way. */
-const inside=(sport:Sport,p:Point,loose=false):Point=>{const far=!loose&&sport==='futsal'&&Math.abs(p.v)<1.7?6.5:field[sport][0];return {u:Math.max(-far,Math.min(far,p.u)),v:Math.max(-field[sport][1],Math.min(field[sport][1],p.v))}}
+const inside=(sport:Sport,p:Point,loose=false):Point=>{const far=!loose&&sport==='futsal'&&Math.abs(p.v)<1.7?futsal.long-1.75:field[sport][0];return {u:Math.max(-far,Math.min(far,p.u)),v:Math.max(-field[sport][1],Math.min(field[sport][1],p.v))}}
 
 /** Where and when the rival can best meet a ball that landed on their side. */
 export function meeting(play:Play,side:Side){

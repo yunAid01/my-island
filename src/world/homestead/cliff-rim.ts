@@ -4,7 +4,7 @@ import {westStation} from './west-station-geometry.js'
 import {westStationLayout} from './station-layout.ts'
 import {coastDescent,descentRailGap} from './hill-park.ts'
 import {along,crossings} from './lighthouse.ts'
-import {highlandOutside} from './hill-lawn.ts'
+import {highlandOutside,hillOutside} from './hill-lawn.ts'
 
 // Canonical rim segments: renderer and narrow walking collision use the
 // same survey without extending legacy land reservations.
@@ -14,7 +14,7 @@ export type CliffGuard={from:readonly [number,number],to:readonly [number,number
 function alongRim(from:readonly [number,number],to:readonly [number,number]){
  const line:(readonly [number,number])[]=[],step=2.5
  let [x,z]=from
- for(let i=0;i<40&&Math.hypot(to[0]-x,to[1]-z)>step*1.4;i++){
+ for(let i=0;i<140&&Math.hypot(to[0]-x,to[1]-z)>step*1.4;i++){
   const slope=(u:number,v:number)=>[highlandOutside(u+.05,v)-highlandOutside(u-.05,v),highlandOutside(u,v+.05)-highlandOutside(u,v-.05)].map(d=>d/.1) as [number,number]
   const [a,b]=slope(x,z),l=Math.hypot(a,b)
   x+=b/l*step;z-=a/l*step
@@ -33,13 +33,14 @@ function besideBridge(g:CliffGuard):CliffGuard[]{
 function cliffGuards():CliffGuard[]{
  const edge=(a:number):readonly [number,number]=>{
   const c=Math.cos(a),s=Math.sin(a);let near=20,far=92
-  for(let i=0;i<18;i++){const r=(near+far)/2;if(highlandOutside(c*r,-109+s*r)<-.55)near=r;else far=r}
+  for(let i=0;i<18;i++){const r=(near+far)/2;if(hillOutside(c*r,-109+s*r)<-.55)near=r;else far=r}
   return [c*near,-109+s*near]
  }
  let last=edge(.62);const segments:CliffGuard[]=[]
  for(let i=1;i<=760;i++){
   const p=edge(.62-i/760*(Math.PI*2-1.24))
-  if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.3)continue
+  // Where the sports ground joins the hill there is no edge; the rail goes round it.
+  if(Math.hypot(p[0]-last[0],p[1]-last[1])<2.3||highlandOutside(...p)<-.6)continue
   for(const to of [...alongRim(last,p),p]){
    const from=last,[u,v]=from;last=to
    // West of the park the edge runs on along the shoulder of the hill.

@@ -10,27 +10,29 @@ import {slopeGround} from './hill-slope.ts'
 import {cascadeBlocked} from './cascade-footprint.ts'
 import {crossingY,crossings,isletRise,nearCrossing,onIslet,onTower,rest,tower,restBlocked,spot,towerGround,towerWall} from './lighthouse.ts'
 import {highlandOutside} from './hill-lawn.ts'
+import {headlandEast,headlandStrand} from '../sports/headland.ts'
 import {northGuardBlocked} from './cliff-rim.ts'
-import {courtBlocked,courtReserved} from '../sports/courts.ts'
+import {sportsBlocked,sportsReserved} from '../sports/ground-plan.ts'
 export {highlandOutside} from './hill-lawn.ts'
 export {type CliffGuard,highlandCliffGuards,activeCliffGuards,northGuardConnectorPaths,northGuardBlocked} from './cliff-rim.ts'
 
 export {stairs,highlandLevel,stairY}
 export const hillTerminal={x:28.5,z:-75} as const
 const forecourt=[hillTerminal.x,hillTerminal.z+4.1] as const
-// The lane turns off to the bridge and meets it square on.
-const gate=spot(crossings[0]!,-3)
+// The lane crosses the lawn to the bridge and meets it square on.
+const gate=[-8,-3,0].map(s=>{const {x,z}=spot(crossings[0]!,s);return [x,z] as const})
 export const highlandLanes=[
  [[22.4,-40.6],[22.4,-48.9]],
  [[22.4,-64.4],[22.4,-70.9],forecourt],
- [forecourt,[38,-70.9],[39.4,-72.8],[49,-77.5],[53,-83],[53,gate.z],[gate.x,gate.z],[crossings[0]!.x,crossings[0]!.z]]
+ [forecourt,[38,-70.9],[39.4,-72.8],[49,-77.5],[53,-83],[53,-119],[55.2,-123.4],...gate]
 ] as const
 // A cliff falls from the lawn to a strip of sand. Heights are in terrain units.
 export function highlandShape(x:number,z:number,h:number,level:number){
  if(z>-60)return h
- if(x>68){const rock=isletRise(x,z);if(rock>0)return h+(level-h)*rock}
- if(Math.abs(x)>84)return h
- const out=highlandOutside(x,z),sand=smooth(14,5,out)
+ const rock=x>68?isletRise(x,z):0
+ if(rock>0)h+=(level-h)*rock
+ if(x<-84||x>headlandEast)return h
+ const out=highlandOutside(x,z),sand=Math.max(smooth(14,5,out),headlandStrand(x,z))
  h+=(Math.max(h,-.45)-h)*sand
  // Blend the short level landing at the top step into the hill.
  const landing=smooth(4,1.8,Math.abs(x-stairs.x))*smooth(3,.4,Math.abs(z-stairs.top))
@@ -45,7 +47,7 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  if(descent!==undefined)return descent
  const slope=slopeGround(x,z)
  if(slope!==undefined)return slope
- if(z>stairs.bottom||x<-70||x>tower.x+20)return undefined
+ if(z>stairs.bottom||x<-70||x>Math.max(headlandEast,tower.x+20))return undefined
  const side=Math.abs(x-stepCentre(z))
  if(z>stairs.top&&side<stairs.half+.55){
   const y=stairY(z)
@@ -57,7 +59,7 @@ export function highlandGround(x:number,z:number,terrain:()=>number):number|null
  if(onIslet(x,z))return highlandLevel
  const shoulder=shoulderGround(x,z,terrain)
  if(shoulder!==undefined)return shoulder
- if(z>-62.5||x>70)return undefined
+ if(z>-62.5)return undefined
  const y=terrain()
  return y>6.1&&(z>-74&&Math.abs(x)<37||highlandOutside(x,z)<-1)?y:undefined
 }
@@ -68,5 +70,5 @@ const torrent=(x:number,z:number,margin=0)=>Math.abs(x)<15.5+margin&&z>-94-margi
 const nearHillTree=nearPoints(highlandTrees)
 // Two of the trees make way for the station in the west.
 const nearTrunk=[nearHillTree,nearPoints(highlandTrees.map(([a,b])=>expressTree(a,b)))] as const
-export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||hillParkBlocked(x,z)||courtBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||restBlocked(x,z)||nearTrunk[westStationLayout()?1:0](x,z,.95))
-export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||courtReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||Math.hypot(x-rest.x,z-rest.z)<rest.paved+margin||nearCrossing(x,z,margin)||nearHillTree(x,z,1.9+margin))
+export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||hillParkBlocked(x,z)||sportsBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||restBlocked(x,z)||nearTrunk[westStationLayout()?1:0](x,z,.95))
+export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||sportsReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||Math.hypot(x-rest.x,z-rest.z)<rest.paved+margin||nearCrossing(x,z,margin)||nearHillTree(x,z,1.9+margin))

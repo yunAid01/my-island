@@ -48,15 +48,15 @@ export const restBenches=[-2.5,.64].map(yaw=>({x:rest.x+3.1*Math.sin(yaw),z:rest
 export const restBlocked=(x:number,z:number)=>Math.hypot(x-rest.x,z-rest.z)<rest.bed+.2||restBenches.some(b=>{
  const u=x-b.x,v=z-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw);return Math.abs(u*c-v*s)<1.05&&Math.abs(u*s+v*c)<.42})
 
-// Straight stone bridges, rising a little over their middle: from the hill's
-// edge to the small rock, and on to the tower. `ux`, `uz` is the way they run.
+// Straight stone bridges, rising a little over their middle: from the edge
+// of the sports ground to the small rock, and on to the tower. `ux`, `uz` is the way they run.
 export type Crossing={x:number,z:number,ux:number,uz:number,long:number,half:number,arch:number,bays:number}
 function lay(from:readonly [number,number],to:readonly [number,number],short:number,arch:number,bays:number,ahead=0):Crossing{
  const l=Math.hypot(to[0]-from[0],to[1]-from[1]),ux=(to[0]-from[0])/l,uz=(to[1]-from[1])/l
  return {x:from[0]+ux*ahead,z:from[1]+uz*ahead,ux,uz,long:l-ahead-short,half:1.8,arch,bays}
 }
 export const crossings:readonly Crossing[]=[
- lay([58.2,-122.6],[rest.x,rest.z],rest.r-1.5,1.5,4),
+ lay([79.2,-140],[rest.x,rest.z],rest.r-1.5,.9,2),
  lay([rest.x,rest.z],[tower.x,tower.z],islet-1.9,2.3,5,rest.r-1.5)
 ]
 /** Metres along a bridge and to its side. */

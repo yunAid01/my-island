@@ -17,7 +17,8 @@ import {meadowGap} from '../homestead/meadows.ts'
 import {boardwalkY,longShoreGap} from '../homestead/long-shore.ts'
 import {capeGap,strait} from '../homestead/capes.ts'
 import {greenGrade,onJetty} from '../homestead/harbor-green.ts'
-import {highlandGround} from '../homestead/highland.ts'
+import {highlandGround,highlandOutside} from '../homestead/highland.ts'
+import {headlandBeach} from '../sports/headland.ts'
 import {homeSolid} from '../homestead/sites.ts'
 import {roadDeck} from '../homestead/roads.ts'
 import {railFloor} from '../island-rail/footing.ts'
@@ -88,7 +89,7 @@ export function ground(id:Region,seed:number,wx:number,wz:number,naturalHome=fal
   const original=valid(x,z,exactWalking)
   if(original&&strait(wx,wz)<.05)return footY(x,z)*rise
   // The home islands are walkable down to the wash.
-  if(!original&&capeGap(wx,wz)<-3&&(longShoreGap(wx,wz)<0||wz<-126&&homeHeight(x,z)>.12)&&(meadowGap(wx,wz)<0||groveBlocked(x,z,exactWalking)))return null
+  if(!original&&!headlandBeach(wx,wz,highlandOutside)&&capeGap(wx,wz)<-3&&(longShoreGap(wx,wz)<0||wz<-126&&homeHeight(x,z)>.12)&&(meadowGap(wx,wz)<0||groveBlocked(x,z,exactWalking)))return null
   const h=homeHeight(x,z)
   return h>-.53?h*rise:null
  }
