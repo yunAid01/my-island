@@ -1,4 +1,5 @@
 import {capeGap} from '../homestead/capes.ts'
+import {longShoreGap} from '../homestead/long-shore.ts'
 import {roadDeck} from '../homestead/roads.ts'
 import {homeHeight} from '../homes/home.ts'
 import {rise,span} from '../harbor/harbor.ts'
@@ -33,7 +34,7 @@ export function landing(p:Piece,kind:Kind,ground:Ground,bed:(x:number,z:number)=
 export function nearestPier(from:{x:number,z:number},fit:(x:number,z:number)=>Piece|undefined):Piece|undefined{
  const shores=Array.from({length:32},(_,i)=>{
   const s=Math.sin(i*Math.PI/16),c=Math.cos(i*Math.PI/16)
-  for(let r=0;r<90;r+=1.5)if(capeGap(from.x+r*s,from.z+r*c)<0)return {x:from.x+r*s,z:from.z+r*c,r}
+  for(let r=0;r<90;r+=1.5)if(Math.max(capeGap(from.x+r*s,from.z+r*c),longShoreGap(from.x+r*s,from.z+r*c))<0)return {x:from.x+r*s,z:from.z+r*c,r}
   return undefined
  }).filter(p=>p!==undefined).sort((a,b)=>a.r-b.r)
  for(const p of shores){const q=fit(p.x,p.z);if(q)return q}

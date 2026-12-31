@@ -1,7 +1,7 @@
 import {heavy,kindOf,type Kind} from '../../world/build/kinds.ts'
 import {grid,type Piece} from '../../world/build/pieces.ts'
 import {line,snap,tryPiece,type World} from '../../world/build/rules.ts'
-import {plotHome} from '../../world/build/plots.ts'
+import {backYard,hillLot,plotHome} from '../../world/build/plots.ts'
 import {nearestPier} from '../../world/build/shoreline.ts'
 import type {Site} from '../../world/build/site.ts'
 import type {Touch} from './gestures.ts'
@@ -23,7 +23,7 @@ function spot(view:BuildView,kind:Kind,site:Site,at:Touch):{x:number,z:number}{
 export function seek(view:BuildView,world:World,site:Site,p:Piece){
  if(!kindOf(p.code)!.wet)return ''
  const fit=(x:number,z:number)=>{const q=snap(world.role,site,grid(world.role,{...p,x,z}));return tryPiece(site,world,q).error?undefined:q}
- const at=nearestPier(view.focus,fit)??nearestPier(plotHome(world.role)!,fit)
+ const at=nearestPier(view.focus,fit)??nearestPier(world.role===hillLot?backYard:plotHome(world.role)!,fit)
  if(!at)return '여기에는 데크를 놓을 바닷가가 없어.'
  view.go(at.x,at.z);return ''
 }

@@ -36,7 +36,6 @@ import { constructionDuration,constructionMeter } from '../homes/construction.ts
 import type { Tool } from '../../world/forge/equipment.ts'
 import { yardStudio } from '../homes/yard-studio.ts'
 import { villageDecor } from '../plaza/village-decor.ts'
-import { yardCell } from '../../world/homes/yard.ts'
 import { atCounter,stores,trade } from '../../world/shops/port-shops.ts'
 import { isleBaitPress } from '../fishing/market/isle-bait-row.ts'
 import { crops,perform,prices,produceName,rice,refreshSettlement,stage,type Action } from '../../world/land/settlement.ts'
@@ -472,8 +471,6 @@ export function workshop(ctx:Host){
    if(n===3)return use(produceName(p.crop)+' 수확','harvest')
    if(n>=0)return {label:'농장 살피기',run:()=>{slot=i;show(0)}}
   }
-  const {x,z}=yardCell(ctx.active(),4,1.5)
-  if(Math.abs(ctx.player().position.x-x)<8.2&&Math.abs(ctx.player().position.z-z)<4.1)return {label:'내 섬 꾸미기',run:yard.show}
   return awayTree(3.55)
  }
  const blocked=(x:number,z:number)=>decor.blocked(x,z)||treeBlocks(s.orchard,x,z)||book.blocked(x,z)||railBlocks(s.meadow,x,z)

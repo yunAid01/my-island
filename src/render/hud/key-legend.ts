@@ -2,7 +2,7 @@ import {frontWindow,openDrawer,ownArrows} from './arrow-nav.ts'
 // The strip of keys that always lies along the bottom edge. Keys that do
 // nothing right now are dimmed, so nothing jumps about while walking.
 export type KeyHint={key:string,does:string,off?:boolean,spare?:1|2}
-export type Moment={use?:boolean,tool?:boolean,hammer?:boolean,pet?:boolean,indoors?:boolean,fishing?:boolean,strolling?:boolean,moon?:boolean}
+export type Moment={use?:boolean,tool?:boolean,hammer?:boolean,pet?:boolean,own?:boolean,indoors?:boolean,fishing?:boolean,strolling?:boolean,moon?:boolean}
 export function walkKeys(m:Moment):KeyHint[]{
  const busy=!!(m.indoors||m.fishing||m.strolling)
  return [
@@ -11,6 +11,7 @@ export function walkKeys(m:Moment):KeyHint[]{
   {key:'F',does:m.fishing?'낚기':'도구 쓰기',off:!m.tool&&!m.fishing},
   {key:'G',does:'도구 바꾸기',off:busy},
   {key:'T',does:'만들기·농사',off:busy},
+  {key:'N',does:'집 꾸미기',off:busy||!m.own,spare:2},
   {key:'B',does:'가방·도감',off:busy},
   {key:'M',does:'지도',off:busy},
   {key:'J',does:'퀘스트',off:busy},
@@ -60,7 +61,7 @@ export function keyLegend(){
    const is=(name:string)=>game!.classList.contains(name)||document.body.classList.contains(name)
    if(is('tour'))return namedKeys('← → 섬 고르기|Esc 산책으로')
    if(openDrawer())return windowKeys
-   return walkKeys({use:up('use'),tool:up('quick'),hammer:up('toyHammer'),pet:up('petDash')||up('petScoop'),moon:up('leap'),
+   return walkKeys({use:up('use'),tool:up('quick'),hammer:up('toyHammer'),own:up('homeCall'),pet:up('petDash')||up('petScoop'),moon:up('leap'),
     indoors:is('indoors'),fishing:is('fishing'),strolling:is('walking')})
   }
   if(dialog.dataset.keys&&ownArrows(dialog))return namedKeys(dialog.dataset.keys)
@@ -86,6 +87,7 @@ export function keyLegend(){
  watch.observe(document.body,{subtree:true,attributeFilter:['open']})
  watch.observe(game,{attributeFilter:['class','style','hidden']})
  for(const id of ['use','quick','toyHammer','petDash','petScoop','leap']){const e=document.getElementById(id);if(e)watch.observe(e,{attributeFilter:['hidden']})}
+ const left=document.getElementById('leftHUD');if(left)watch.observe(left,{subtree:true,childList:true,attributeFilter:['hidden']})
  for(const type of ['focusin','focusout'])document.addEventListener(type,soon)
  soon()
 }

@@ -113,6 +113,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
   if(e.code==='KeyJ'){el('quests').click();return}
   if(e.code==='KeyM'){localMap.show();return}
   if(e.code==='KeyR'){orbit.reset();return}
+  if(e.code==='KeyN'){const b=document.getElementById('homeCall');if(b&&!b.hidden)b.click();return}
   if(e.code==='KeyT'){studio.show();return}
   if(e.code==='KeyE'){
   const p=players[active].root.position,port=harbor(tour.trip.where(),tour.trip.seed())

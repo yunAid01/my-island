@@ -84,7 +84,7 @@ export function renderWorkshopPanel(input:PanelInput){
     '<p>섬에 서 있는 나무는 모두 벨 수 있어. 한 그루에서 목재 3개와 30마일을 얻고, 그루터기는 1시간 뒤 다시 나무로 자라. 과일나무는 베지 않고 열매만 딸 수도 있어!</p>'+
     (!s.axe?button('tab3','도끼 사러 가기'):awayTree(Infinity)?button('away-chop','가까운 나무로 걸어가서 베기'):'나무들이 다시 자라고 있어.')
   }
-  if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','내 섬 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
+  if(page===2)return '<p class="buildTools">'+button('decor','마을 꾸미기')+' '+button('yard','내 집 꾸미기')+' '+button('bench','제작대')+'</p><p>집 앞에서 들어가면 방을 꾸밀 수 있어. 증축할 때마다 방이 넓어지고 새 가구가 생겨!</p>'+
    owners.map((owner,j)=>{
     if(memberWorld()&&j!==ctx.active())return ''
     const level=s.levels[j]!,cost=upgradeCost(level),done=level===3,pending=ctx.upgradeRemaining?.(j)
