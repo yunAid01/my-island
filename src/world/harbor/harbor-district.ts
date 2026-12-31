@@ -25,8 +25,9 @@ export const exchangeSite={x:16,z:-30.6} as const
 // Its first lot by the west road stays level, for what players keep there.
 const firstExchange={x:-68.4,z:31.4} as const
 export const petSite={x:-18.55,z:30.2} as const
-// The east end of the shopping street, beside 꾸익 상점.
-export const hammerShopSite={x:18.7,z:29.95} as const
+// The east end of the shopping street. Two mushrooms of the shared catalogue
+// stand before its corners, so it keeps a step back from the road.
+export const hammerShopSite={x:14.15,z:29.6} as const
 export const mineSite={x:13.6,z:-60.35,w:4.5,d:3.6} as const
 export const mineShopSite={x:28.2,z:-46.4} as const
 // End of each station's steps on the side facing the nearest crossing.

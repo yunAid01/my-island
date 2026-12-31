@@ -1,4 +1,3 @@
-import {mileageShopApron} from '../shops/mileage-shop.ts'
 import type {Settlement} from '../land/settlement.ts'
 import {districtLane,exchangeSite,petSite,hammerShopSite,mineSite,mineShopSite} from '../harbor/harbor-district.ts'
 import {squareBlocked,squareReserved} from '../farming/produce-market.ts'
@@ -48,8 +47,8 @@ export const townBlocked=(x:number,z:number)=>wideBlocked(x,z)||capeHallsBlocked
 export function townReserved(x:number,z:number,margin=0){
  return quayReserved(x,z,margin)||capeHallsReserved(x,z,margin)||squareReserved(x,z,margin)||flowerShopReserved(x,z,margin)||clubReserved(x,z,margin)||officeReserved(x,z,margin)||bathReserved(x,z,margin)||townKeys.some(k=>{
   const s=town[k],front=z-s.z
-  // Leave the existing forage patch beside the mine's narrow approach intact.
-  const width=k==='mine'&&front>s.d+.55+margin?2.2:s.w+.5
+  // Leave the forage patches beside the approaches of the mine and the hammer shop intact.
+  const width=k==='mine'&&front>s.d+.55+margin?2.2:k==='hammers'&&front>s.d+.3+margin?1.2:s.w+.5
   return Math.abs(x-s.x)<width+margin&&front>-s.d-.55-margin&&front<s.d+2.4+margin
  })
 }
@@ -59,7 +58,7 @@ export function nearTown(x:number,z:number){
 // Anything a player had placed or planted here before goes back to its owner:
 // ornaments into the bag, a planted bed as the seed that went into it.
 // So does whatever stood where the railway, a new home or a moved shop is now.
-const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||stationReserved(x,z)||storeBlocked(x,z,.9)||mileageShopApron(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)||garageReserved(x,z,.9)
+const newLane=(x:number,z:number)=>inPlaza(x,z,.9)||districtLane(x,z,1.5)||wideReserved(x,z,.9)||stationReserved(x,z)||storeBlocked(x,z,.9)||tailorReserved(x,z)||bottaReserved(x,z,.9)||garageReserved(x,z,.9)
 // The straits round the four homes run where there used to be land.
 const sunk=(x:number,z:number)=>{const y=walkingGround('home',0,x,z);return y===null||y<-.4}
 export function clearTownGround(s:Pick<Settlement,'decor'|'freePlots'|'seeds'>){

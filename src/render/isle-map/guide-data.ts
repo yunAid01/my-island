@@ -27,7 +27,6 @@ import type {StopId} from '../../world/island-rail/route.ts'
 import {frontPort,hillPort} from '../../world/shops/port-names.ts'
 import {inks,type Point} from './shared.ts'
 
-import {mileageShopSite,mileageShopDoor} from '../../world/shops/mileage-shop.ts'
 import {officeSite} from '../../world/build/office.ts'
 import {town,townDoor} from '../../world/plaza/new-town.ts'
 const places={
@@ -36,7 +35,6 @@ const places={
  frontPort:{label:frontPort,ink:'#2a6f9a'},
  stage:{label:'공연장',ink:'#b63263'},
  market:{label:'시장',ink:'#2f7a86'},
- mileageShop:{label:'꾸익 상점',ink:'#367c6b'},
  florist:{label:'꽃집',ink:'#b04d6b'},
  works:{label:'꾸익 건설',ink:'#9a6a12'},
  friends:{label:'친구 동네',ink:'#8a5a36'},
@@ -82,7 +80,6 @@ export function mapGuides(id:Region,seed:number):Guide[]{
   ...(hillHamletMode()&&memberWorld()!=='dkrc'?hillHamletHomes.map(h=>({key:h.id,...places[h.id],marker:h,goal:h.door})):[]),
   {key:'barbecue',...places.barbecue,marker:barbecueCenter,goal:barbecueSpot},
   {key:'cafe',...places.cafe,marker:shops[0],goal:shops[0].door},
-  {key:'mileageShop',...places.mileageShop,marker:mileageShopSite,goal:mileageShopDoor},
   {key:'furniture',...places.furniture,marker:shops[1],goal:shops[1].door},
   {key:'tailor',...places.tailor,marker:tailorCenter,goal:tailorSpot},
   ...(['pets','exchange','mine','mineshop','hammers','aquarium','garden','insectarium','studio','sauna'] as const).map(key=>({key,...places[key],marker:town[key],goal:townDoor(key)})),

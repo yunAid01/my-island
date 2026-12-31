@@ -45,7 +45,7 @@ test('paving meets each terrace porch, both lanes and the tree without floating 
 })
 
 
-test('harbor garage road stays above the actual terrain triangles through the graded approach',async()=>{
+test('harbor market road stays above the actual terrain triangles through the graded approach',async()=>{
  const {PlaneGeometry,Mesh,MeshBasicMaterial}=await import('three')
  const home=new Scene(),terrain=new PlaneGeometry(52,52,284,284).rotateX(-Math.PI/2)
  const pos=terrain.attributes.position
@@ -53,7 +53,7 @@ test('harbor garage road stays above the actual terrain triangles through the gr
  const land=new Mesh(terrain,new MeshBasicMaterial())
  home.add(land);village(home);home.scale.set(span,rise,span);home.updateMatrixWorld(true)
  const path=home.getObjectByName('garden-walk'),ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
- for(let x=17;x<=23;x+=.25)for(const z of [61.62,62.5,63.38]){
+ for(let x=13;x<=19;x+=.25)for(const z of [61.62,62.5,63.38]){
   ray.ray.origin.set(x,2,z)
   const paving=ray.intersectObject(path,false)[0],ground=ray.intersectObject(land,false)[0]
   assert.ok(paving&&ground&&paving.point.y>ground.point.y+.008,`road clips terrain at ${x},${z}: ${paving?.point.y} / ${ground?.point.y}`)

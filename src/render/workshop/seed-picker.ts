@@ -45,7 +45,7 @@ export function seedPicker(reset:()=>void){
   show({list,last,sow,more:links}:SeedAsk){
    if(dialog.open)return
    reset()
-   speakLine(dialog.querySelector('p')!,list.length?'어떤 씨앗을 심을까?':'가진 씨앗이 없어. 꾸익 상점에서 살 수 있어!')
+   speakLine(dialog.querySelector('p')!,list.length?'어떤 씨앗을 심을까?':'가진 씨앗이 없어. 마일 상점에서 살 수 있어!')
    row.replaceChildren(...list.map(({crop,name,count,pond},i)=>{
     const b=document.createElement('button')
     b.type='button';b.dataset.seed=String(crop)
