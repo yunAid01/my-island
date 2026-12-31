@@ -10,6 +10,7 @@ import {hillHamletMode,hillHamletConflicts} from '../residents/club/hill-hamlet.
 import {westStationConflicts} from '../homestead/west-station-geometry.js'
 import {quayReserved} from '../harbor-town/quay.ts'
 import {capeHallsBlocked,capeHallsReserved} from '../harbor-town/cape-halls.ts'
+import {studioSite} from '../photos/studio.ts'
 import {wideBlocked,wideReserved} from '../homestead/reserved.ts'
 import {inPlaza} from './plaza.ts'
 import {walkingGround} from '../travel/journey.ts'
@@ -22,7 +23,7 @@ import {officeBlocked,officeReserved} from '../build/office.ts'
 
 // The exchange stands behind the plaza. The mine and tool shop stand below the falls.
 // w and d are half sizes of the solid footprint; everyone enters from the south.
-export type TownKey='exchange'|'pets'|'mineshop'|'mine'|'aquarium'|'garden'|'insectarium'
+export type TownKey='exchange'|'pets'|'mineshop'|'mine'|'aquarium'|'garden'|'insectarium'|'studio'
 export type Site={x:number,z:number,w:number,d:number,name:string,enter:string}
 export const town:Record<TownKey,Site>={
  exchange:{...exchangeSite,w:9.6,d:4.1,name:'꾸익 거래소',enter:'꾸익 거래소 들어가기'},
@@ -32,7 +33,8 @@ export const town:Record<TownKey,Site>={
  aquarium:{x:24,z:106.2,w:10,d:4.9,name:'꾸익 아쿠아리움',enter:'아쿠아리움 들어가기'},
  // On the arm east of the harbour, behind the road along its shore.
  garden:{x:88.6,z:115,w:7.6,d:4.72,name:'꾸익 식물원',enter:'식물원 들어가기'},
- insectarium:{x:81.8,z:137,w:7.2,d:4.72,name:'꾸익 곤충원',enter:'곤충원 들어가기'}
+ insectarium:{x:81.8,z:137,w:7.2,d:4.72,name:'꾸익 곤충원',enter:'곤충원 들어가기'},
+ studio:studioSite
 }
 export const townKeys=Object.keys(town) as TownKey[]
 export const isTown=(key:string):key is TownKey=>Object.hasOwn(town,key)

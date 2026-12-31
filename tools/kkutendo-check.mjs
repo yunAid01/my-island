@@ -49,7 +49,7 @@ try{
   }
   await press('#play')
   await snap('play','#playMenu')
-  assert.equal(await page.locator('#playMenu section button:visible').count(),6)
+  assert.equal(await page.locator('#playMenu section button:visible').count(),7)
   await press('[data-play-page=friends]')
   await snap('friends','#playMenu')
   assert.equal(await page.locator('#playMenu .duet:visible').count(),3)
