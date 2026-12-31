@@ -94,7 +94,7 @@ try{
   // The button never moves, so find it first: the round trip would eat the hit window.
   const hitRect=await page.locator('.rhythm-hit').boundingBox()
   // Smaller spots pass faster than this software renderer sometimes answers, and
-  // a player has three hearts too: one of two honest presses has to land.
+  // a player has three lives too: one of two honest presses has to land.
   let hpBefore=0,hpAfter=0,presses=0
   do{
    hpBefore=Number((await page.locator('.rhythm-count').textContent()).split('/')[0])

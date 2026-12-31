@@ -67,7 +67,7 @@ test('on every island F uses what is in the hand, held or tapped, and Space does
  const key=islandKeyboard(()=>({quality:no,firPortrait:false,chat:{key:()=>false},gearShop:{inside:()=>false},movement:{press(){}},
   room:{inside:()=>false,editing:()=>false},jobs:{reading:()=>false},specialMenu:()=>false,residents:{open:()=>false,cottage:{inside:()=>false}},roster:null,post:no,away:no,localMap:{opened:()=>false},
   calendar:{isOpen:()=>false},guide:no,studio:{yard:no,decor:no,open:()=>false,working:()=>false},rides:{open:()=>false,toggle:()=>did.push('ride')},riding:()=>aboard,convoy:{riding:()=>false},clock:{elapsedTime:0},pair:null,fun:{key:()=>false,packet:()=>({action:''})},walks:{busy:()=>false},
-  tour:{trip:{busy:()=>false,where:()=>where},chart:{opened:()=>false},visible:()=>false},hammer:{key:()=>false},angler:{busy:()=>false,key:()=>false},
+  tour:{trip:{busy:()=>false,where:()=>where},chart:{opened:()=>false},visible:()=>false},hammer:{key:()=>false},games:{key:()=>false},angler:{busy:()=>false,key:()=>false},
   action,shortcut,leap:()=>did.push('leap'),greet:()=>did.push('greet')}))
  // Nobody gets on a bicycle in the middle of the sea.
  key(keystroke('KeyV'));assert.deepEqual(did,[]);aboard=false;key(keystroke('KeyV'));assert.deepEqual(did.splice(0),['ride'])

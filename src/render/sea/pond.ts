@@ -6,14 +6,14 @@ import {skyFor} from '../sky/daylight.ts'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {group} from '../pets/toys.ts'
 import {basins,fryAt,rim,type Basin} from '../../world/land/basins.ts'
-import {suspension} from '../vehicles/ropeway.ts'
+import {ropeBridge} from '../expedition/rope-bridge.ts'
 import {iceBridgeModel} from '../expedition/ice-bridge.ts'
 import {span,rise} from '../../world/harbor/harbor.ts'
 import type {Region} from '../../world/land/terrain.ts'
 
 export function fishingPool(parent:T.Object3D,id:Region,seed=0){
  const water=basins.filter(b=>b.id===id).map(b=>lake(parent,b))
- const bridge=suspension(parent,id,seed)
+ const bridge=id==='amazon'?ropeBridge(parent,seed):undefined
  if(id==='ice')iceBridgeModel(parent,seed)
  return (t:number)=>{bridge?.(t);for(const update of water)update(t)}
 }

@@ -1,3 +1,4 @@
+import {ground} from '../../src/world/travel/journey.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Mesh,BoxGeometry,Scene,Vector3} from 'three'
@@ -35,8 +36,13 @@ test('each lava crossing gets a bridge that rests on the ground',()=>{
   const crossings=lavaCrossings(seed),root=new Group()
   assert.ok(crossings.length>0)
   lavaBridges(root,seed)
-  assert.ok(root.children.length>=crossings.length*2)
-  for(const slab of root.children)assert.ok(Math.abs(slab.rotation.x)<.9&&Math.abs(slab.rotation.z)<.9)
+  const at=root.getObjectByName('lava-bridge').geometry.attributes.position
+  for(const line of crossings)for(const p of [line[2],line[line.length>>1],line.at(-3)]){
+   // Some stone top lies right under the walker at both ends and in the middle.
+   let gap=9
+   for(let i=0;i<at.count;i++)if(Math.hypot(at.getX(i)-p.x,at.getZ(i)-p.z)<.7)gap=Math.min(gap,Math.abs(at.getY(i)-ground('lava',seed,p.x,p.z)))
+   assert.ok(gap<.15,seed+' '+gap)
+  }
  }
 })
 test('cloud puffs darken with the night sky',()=>{

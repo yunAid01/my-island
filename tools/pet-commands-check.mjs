@@ -48,6 +48,15 @@ try{for(const [width,height] of (process.env.VIEW?[process.env.VIEW.split("x").m
   await page.screenshot({path:`.local-only/pet-orders-${width}-${id}-${wait}.png`})
   await page.locator('[data-order=come]').click();await page.waitForTimeout(1800)
  }
+ if(!wanted||wanted.includes('bite')){
+  // The other player stands close by, so the button is there; it goes while the snow flies.
+  for(const trick of [1,2]){
+   const bite=page.locator('#petOrders .bite');await bite.waitFor({timeout:30000});await bite.click();await page.waitForTimeout(500)
+   assert.equal(await bite.isVisible(),false,'one snow fight at a time')
+   for(const wait of [2300,1300,900]){await page.waitForTimeout(wait);await page.screenshot({path:`.local-only/pet-bite-${width}-${trick}-${wait}.png`})}
+  }
+  await page.locator('#petOrders .bite').waitFor({timeout:60000})
+ }
  if(!wanted||wanted.includes('idle')){
   // Stand still, let the pets amuse themselves, then walk off: they come along.
   await page.waitForTimeout(wanted?.length===1?1000:20000)
