@@ -3,9 +3,11 @@ import {gradeSizes,seasonClothes,clothingSeason} from '../wardrobe/season-clothe
 import {furnishings} from '../furniture/furniture.ts'
 import {vehicles} from '../vehicles/garage.ts'
 import {watercraft} from '../boats/watercraft.js'
+import {matFloor,onDoormat} from '../homes/doormat.ts'
 import {price} from '../plaza/high-street.ts'
 import {hammerShop} from './hammer-shop.ts'
 import type {TownKey} from '../plaza/new-town.ts'
+import {studioRoom} from '../photos/studio.ts'
 import {harbourHall} from '../homestead/harbour-hall.ts'
 import {aquariumHall} from '../harbor-town/aquarium-hall.ts'
 import {gardenRoom,insectRoom} from '../plaza/plaza-gardens.ts'
@@ -81,8 +83,7 @@ export const interiors={
   ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
   stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
  hammers:hammerShop,harbour:harbourHall,
- aquarium:aquariumHall,
- garden:gardenRoom,insectarium:insectRoom,
+ aquarium:aquariumHall,garden:gardenRoom,insectarium:insectRoom,studio:studioRoom,
  mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
   stand('cart',undefined,2.6,.2,.62,.95),stand('prop',undefined,-3.1,-1.1,.22,.22),stand('prop',undefined,3.1,-3.6,.22,.22))}
 } as const satisfies Record<string,Interior>
@@ -115,13 +116,12 @@ export function boutique(now=Date.now()):Interior{
 }
 export const interior=(key:InteriorKey,now?:number):Interior=>key==='tailor'?boutique(now):interiors[key]
 export const entrance=(key:InteriorKey)=>({x:0,z:interiors[key].z-1.05})
-
-export const atDoor=(key:InteriorKey,x:number,z:number)=>Math.hypot(x,z-entrance(key).z)<1.1
+export const atDoor=(key:InteriorKey,x:number,z:number)=>onDoormat(interiors[key].z,x,z)
 
 const body=.42
 export function interiorClear(key:InteriorKey,x:number,z:number){
  const room=interior(key)
- return Math.abs(x)<=room.x-.65&&z<=room.z-.7&&z>=-room.z+.75&&
+ return Math.abs(x)<=room.x-.65&&(z<=room.z-.7||matFloor(room.z,x,z))&&z>=-room.z+.75&&
   !room.stands.some(s=>Math.abs(x-s.x)<s.w+body&&Math.abs(z-s.z)<s.d+body)
 }
 // Slide along whichever axis stays open, so a corner never holds you.
