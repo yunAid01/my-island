@@ -7,7 +7,7 @@ import type {Boating} from '../../world/boats/boating.ts'
 
 const hip=.4
 // Sets a friend down on the bench of their own seat in the moving coach.
-export type Passenger=Pick<ReturnType<typeof friend>,'root'|'ridePose'|'restPose'>
+export type Passenger=Pick<ReturnType<typeof friend>,'root'|'ridePose'|'restPose'>&Partial<Pick<ReturnType<typeof friend>,'animate'>>
 type Spot={x:number,y:number,z:number,yaw:number}
 // The minibuses of the home bridges arrive later and share the same `rail` word
 // in a pose: over a bridge it means the bus, anywhere else the train.

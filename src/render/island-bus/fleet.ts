@@ -7,7 +7,8 @@ import {depotLines,lines} from '../../world/island-bus/lines/plan.ts'
 import {stopName,stopPosts} from '../../world/island-bus/lines/stops.ts'
 import {shelters} from '../../world/island-bus/lines/shelters.ts'
 import {walkingGround} from '../../world/travel/journey.ts'
-import {busDriver,driverHop,type BusDriver} from './driver.ts'
+import type {Pose} from './crew.ts'
+import {busDriver,type BusDriver} from './driver.ts'
 import {islandBus,type IslandBus} from './model.ts'
 import {busPlatforms} from './platforms.ts'
 import {busMarks} from './road-marks.ts'
@@ -16,7 +17,7 @@ import {stopSign} from './stop-sign.ts'
 import {busTerminal,clerkAt} from './terminal.ts'
 
 type Spot={x:number,z:number}
-export type Look={line:number,at:Place,metres:number,speed:number,push:number,post:Place,aboard:number,wave:number}
+export type Look={line:number,at:Place,metres:number,speed:number,push:number,wave:number,/** Which doors, left and right, somebody needs. */doors:readonly[boolean,boolean],/** Without one he simply sits at the wheel. */driver?:Pose}
 type Slot={line:number,bus:IslandBus,driver?:BusDriver}
 const busSight=170,driverSight=60,postSight=95
 // What is drawn: the four buses of the lines and one more for each company of
@@ -59,14 +60,12 @@ export function busFleet(root:T.Object3D){
    if(close&&!s.driver)s.driver=busDriver()
    if(s.driver){if(close&&!s.driver.root.parent)root.add(s.driver.root);s.driver.root.visible=close}
    if(!seen||!look)return
-   const {at,post,aboard}=look,{bus,driver}=s
-   bus.root.position.set(at.x,at.y,at.z);bus.root.rotation.set(at.pitch,at.yaw,0,'YXZ');bus.roll(look.metres,t,look.speed,look.push)
+   const {at,driver:him}=look,{bus,driver}=s
+   bus.root.position.set(at.x,at.y,at.z);bus.root.rotation.set(at.pitch,at.yaw,0,'YXZ');bus.roll(look.metres,t,look.speed,look.push);bus.doors.tick(...look.doors,dt)
    if(!close||!driver)return
-   // He hops from his place beside the bus into the seat and back again.
-   const q=inBus(at,driverSeat,.6),u=aboard*aboard*(3-2*aboard),hop=Math.sin(Math.PI*u)*driverHop
-   driver.root.position.set(post.x+(q.x-post.x)*u,post.y+(q.y-post.y)*u+hop,post.z+(q.z-post.z)*u)
-   driver.root.rotation.y=aboard>.5?at.yaw:post.yaw-Math.PI/2
-   driver.tick(t,dt,look.wave,aboard>.9?1:0)
+   const q=him??inBus(at,driverSeat,.6),drive=!him||him.drive
+   driver.root.position.set(q.x,q.y,q.z);driver.root.rotation.y=q.yaw
+   driver.tick(t,dt,look.wave,drive?1:0,him?.walked??0,him?.act)
   }
  }
 }

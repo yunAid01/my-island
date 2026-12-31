@@ -16,7 +16,7 @@ import type {Walk} from '../hud/autowalk.ts'
 import type {errands} from '../talk/errands.ts'
 import {contactShade} from '../sky/daylight.ts'
 import {mainRole,residents} from '../../world/residents/roster/neighbors.ts'
-import {lanes,neighborWalk,greetingView,visitorMark} from '../../world/residents/life/neighbor-walk.ts'
+import {lanes,neighborWalk,greetingView,visitorMark} from '../../world/residents/life/neighbor-walk.ts';import {aside} from '../../world/residents/life/aside.ts'
 import {neighborModel} from './visual/neighbor-model.ts'
 import {neighborProps} from './visual/neighbor-props.ts'
 import {savedOutfit} from './visual/saved-outfit.ts'
@@ -98,7 +98,7 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
    try{islandStorage.setItem(key,String(index));return true}
    catch{return false}
   }
-  return {id,name,bio,friend,lane,porch:porches[i]!,walk,change,dress,mail:()=>friend?undefined:letter(i,name),model:()=>rig,lines:()=>{
+  return {giveWay:aside(),id,name,bio,friend,lane,porch:porches[i]!,walk,change,dress,mail:()=>friend?undefined:letter(i,name),model:()=>rig,lines:()=>{
     const own=friendTalk?.()
     if(own)return own
     // A new outfit introduces itself and a hobby in progress often comes
@@ -336,7 +336,7 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
      }
     }
    }
-   const pose={...together,greet:false}
+   if(facing||partnerHere||overheardNow||atStage)person.giveWay.reset();else{const next=person.giveWay(together,t);together=next===together?together:{...next,y:ground('home',0,next.x,next.z)??next.y}};const pose={...together,greet:false}
    root.position.set(pose.x,pose.y,pose.z)
    if(facing){
     if(!view)view=greetingView(pose,p)
