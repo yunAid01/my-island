@@ -26,3 +26,26 @@ test('what the server put in the bag is told once, with its amount',async()=>{
  for(let i=0;i<4;i++)await strike(p.sync)
  await p.sync.refresh();assert.deepEqual(got,[{miles:27,gear:[1,0,0]}])
 })
+test('the reward is told with the answer to the last blow, names its monster, and does not wait for the bag',async()=>{
+ const x=fixture(),p=await x.open(0),got=[];await p.sync.refresh()
+ p.sync.earned=(g,from)=>got.push([g.miles,from,x.calls.filter(([,op])=>op==='redeem').length])
+ for(let i=0;i<4;i++)await strike(p.sync)
+ assert.deepEqual(got,[[27,[region+'/'+slot],0]]);assert.equal(p.profile.state.home.miles,157)
+})
+test('a reward earned by a friend\'s last blow is told at the next read, also to the one who struck first',async()=>{
+ const x=fixture(),a=await x.open(0),b=await x.open(1),got=[];await a.sync.refresh();await b.sync.refresh()
+ a.sync.earned=(g,from)=>got.push([g.miles,from.length]);await strike(a.sync);await b.sync.refresh()
+ for(let i=0;i<3;i++)await strike(b.sync)
+ assert.deepEqual(got,[]);await a.sync.refresh();await a.sync.refresh();assert.deepEqual(got,[[27,1]]);assert.equal(a.profile.state.home.miles,157)
+})
+test('a refused payment locks nothing: it is asked for again, paid once and told once',async()=>{
+ const x=fixture(),p=await x.open(0),got=[];p.sync.earned=g=>got.push(g.miles);await p.sync.refresh();x.refuseRedeem(2)
+ for(let i=0;i<4;i++)await strike(p.sync)
+ assert.deepEqual(got,[27]);assert.equal(p.profile.locked(),false);assert.equal(p.profile.state.home.miles,130)
+ await p.sync.refresh();await p.sync.refresh();assert.equal(p.profile.state.home.miles,157);assert.deepEqual(got,[27])
+})
+test('a server whose clock runs a little behind still counts',async()=>{
+ const x=fixture(),p=await x.open(0),got=[];p.sync.earned=g=>got.push(g.miles);await p.sync.refresh();x.lagging(20)
+ for(let i=0;i<4;i++)await strike(p.sync)
+ assert.deepEqual(got,[27]);assert.equal(p.profile.locked(),false);assert.equal(p.profile.state.home.miles,157)
+})
