@@ -9,9 +9,7 @@ import {bugModel} from '../../wildlife/insect-model.ts'
 import * as T from 'three'
 import {group,oval} from '../../pets/toys.ts'
 import {carve} from '../../parts/carvings.ts'
-import {fish as speciesCatalog,fishRequirement} from '../../../world/fishing/catalog/fishing.ts'
-const bigScale=new Map(speciesCatalog.filter(f=>fishRequirement(f.name)).map(f=>[f.name,Math.min(1.9,1.18+f.size*.0011)]))
-const fishScale=(name:string)=>bigScale.get(name)??1
+import {holdOffset,holdScale} from './hold-size.ts'
 
 type Phase='idle'|'cast'|'wait'|'bite'|'caught'|'miss'
 // The local tug-of-war: how far the hooked fish is across the water (m), which
@@ -110,7 +108,7 @@ export function angling(scene:T.Scene){
   worn={...gear}
  }
  const same=(a:Gear,b:Gear)=>a.rod===b.rod&&a.reel===b.reel&&a.line===b.line&&a.float===b.float&&a.bait===b.bait&&a.net===b.net
- return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,gear:Gear=starterGear,fight?:Fight)=>{
+ return (actor:T.Group,phase:Phase,seconds:number,waterY:number,color:number,distance=3.45,name="",net=false,insect?:number,gear:Gear=starterGear,fight?:Fight,cm?:number)=>{
   root.visible=phase!=='idle'&&actor.visible
   if(phase==='idle'||!actor.visible){last='idle';lastT=0;turn=0;shadow.visible=false;for(const w of wake)w.visible=false;for(const p of trail)p.set(0,0,0);return}
   if(!worn||!same(worn,gear))equip(gear)
@@ -240,7 +238,7 @@ export function angling(scene:T.Scene){
    bug.flap(t)
   }
   if(fish.visible){
-   const mouth=display(name,color,t+.46*reel)
+   const mouth=display(name,color,t+.46*reel),scale=holdScale(name,cm),held=holdOffset(scale)
    const take=net?ease((t-.54)/.353):ease((t-.8)/.23)
    const impulse=Math.exp(-3.7*Math.max(0,t-.46))
    const flick=.052+.305*impulse
@@ -250,13 +248,12 @@ export function angling(scene:T.Scene){
    if(hoop){
     fish.position.copy(hoop)
     fish.position.y+=-.091-.115*frame.pull+.37*Math.sin(Math.PI*take)
-    fish.scale.setScalar(.68+.32*take)
+    fish.scale.setScalar(scale*(.68+.32*take))
    }else{
-    const scale=fishScale(name)
     fish.scale.setScalar(scale)
     fish.position.copy(hook).sub(mouth.multiplyScalar(scale).applyQuaternion(fish.quaternion))
    }
-   fish.position.lerp(frame.palms,take)
+   fish.position.lerp(point.copy(frame.palms).add(delta.set(0,held.y,held.z)),take)
   }
   stars.forEach((star,i)=>{
    star.visible=landed&&t>.65&&t<2.7
