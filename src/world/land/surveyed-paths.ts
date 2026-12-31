@@ -25,3 +25,12 @@ export function lane(id:string,seed:number,kind:string,a:Point,b:Point,...how:Pa
  notes?.set(key,way)
  return way
 }
+export const surveying=()=>!!notes
+/** Places picked out of the whole island by a long look around, kept in the same book. */
+export function places(id:string,seed:number,kind:string,look:()=>Point[]):Point[]{
+ const key=[id,seed,kind].join(' '),known=notes?undefined:islandLegs[key]
+ if(known)return known.map(([x,z])=>({x,z}))
+ const found=look()
+ notes?.set(key,found)
+ return found
+}

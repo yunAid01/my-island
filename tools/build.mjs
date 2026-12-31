@@ -10,10 +10,11 @@ if(process.env.VERCEL_ENV==='preview'){
 }
 import {build} from 'esbuild'
 import {buildIsland,packIsland,compressIsland} from './island-pack.mjs'
-import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {copyFile,mkdir,readFile,writeFile} from 'node:fs/promises'
 import {bundleSizes,enforceBundleBudget} from './bundle-budget.mjs'
 import {writeIslandVisits} from './island-visits.mjs'
 import {writeAccountRenderer} from './account-renderer-bundle.mjs'
+import {withTabIcon} from './tab-icon.mjs'
 import {adminPage} from './admin/page.mjs'
 import {verifyPublicAdmission} from './public-admission.mjs'
 // Verify both slots through the deployed server path without seeding or logging a save.
@@ -62,7 +63,9 @@ page=page.replace('/*arrival-clock*/',()=>clock.outputFiles[0].text)
 const loader=await readFile('web/island-loader.js','utf8')+await readFile('web/four-worlds-entry.js','utf8')
 page=page.replace('/*island-loader.js*/',()=>loader)
 page=page.replace('/*error-report.js*/',()=>report)
-await writeFile('dist/index.html',page)
+await writeFile('dist/index.html',await withTabIcon(page))
+// Phones fetch the home screen picture on their own, so it adds nothing to the page.
+await copyFile('web/apple-touch-icon.png','dist/apple-touch-icon.png')
 await writeFile('private/admin.html',await adminPage())
 const accountRenderer=await writeAccountRenderer()
 const visits=await writeIslandVisits()

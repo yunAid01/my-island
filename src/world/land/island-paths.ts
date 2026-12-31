@@ -5,7 +5,7 @@ import {ratio,rim} from './basins.ts'
 import {isleHomes,reachable} from '../residents/roster/isle-homes.ts'
 import {lengthOf,nearestOn as nearest,openWalk,pathNetwork} from './path-network.ts'
 import {lastFork,meander,sideTrails,splitAt,type TrailLook} from './side-trails.ts'
-import {lane} from './surveyed-paths.ts'
+import {lane,places} from './surveyed-paths.ts'
 import {harbor} from '../harbor/harbor.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
@@ -168,7 +168,7 @@ function plan(id:IslandId,seed:number){
    !(id==='lava'&&[0,1,2,3,4,5,6,7].some(k=>[3,6].some(r=>lavaFlow(seed,p.x+r*Math.cos(k*Math.PI/4),p.z+r*Math.sin(k*Math.PI/4),lots)>-.12)))&&
    [0,1,2,3,4,5,6,7].every(k=>Math.abs((ground(id,seed,p.x+2*Math.cos(k*Math.PI/4),p.z+2*Math.sin(k*Math.PI/4))??99)-y)<.5)
  }
- const {trails,views}=sideTrails({lines,ends:stops.map(s=>s.goal),reach:reachable(id,seed),pass:aside,rest,search:(a,b)=>lane(id,seed,'aside',a,b,aside,.2,effort)})
+ const {trails,views}=sideTrails({lines,ends:stops.map(s=>s.goal),reach:()=>reachable(id,seed),pass:aside,known:look=>places(id,seed,'views',look),rest,search:(a,b)=>lane(id,seed,'aside',a,b,aside,.2,effort)})
  looks.push(...trails.map(t=>t.look))
  meander(lines,pass)
  stops.push({key:'port',label:'부두 상점',marker:pier,goal:pier})
