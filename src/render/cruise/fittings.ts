@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {benches} from '../../world/cruise/timetable.ts'
+import {planters} from '../../world/cruise/stroll.ts'
 import {hullLines,sheet,yard,type V} from '../boats/boat-form.ts'
 import {raised,sun} from './decks.ts'
 import {paint} from './paint.ts'
@@ -70,7 +71,7 @@ function terrace(y:Yard,panes:Yard,bulbs:Yard){
   for(const a of [.6,2.7,4.8]){y.lathe(c,[[0,0],[.24,0],[.2,.4],[.27,.46],[0,.5]],[-1.75+1.05*cos(a),sun,z+1.05*sin(a)],undefined,14)}
  }
  y.lathe(paint.white,[[1.02,0],[1.1,.06],[1.1,.4],[.94,.46],[.9,.34],[.9,.3]],[-1.3,sun,-5.95],undefined,30);y.put(new T.CylinderGeometry(.92,.92,.04,30),0x7fd8e2,[-1.3,sun+.33,-5.95])
- for(const [x,z] of [[2.7,-14],[2.85,-10.8],[2.85,-7],[-2.95,-11.2],[-2.7,-14.3]] as const){y.lathe(paint.teal,[[.24,0],[.32,.42],[.36,.46],[0,.44]],[x,sun,z],undefined,14);for(let i=0;i<7;i++)y.put(new T.SphereGeometry(.15,8,6),i%3?0x4f9b51:[0xff8fae,0xffd55f,0xfff6ec][i%2]!,[x+.17*cos(i*.9),sun+.56+.06*(i%3),z+.17*sin(i*.9)])}
+ for(const [x,z] of planters){y.lathe(paint.teal,[[.24,0],[.32,.42],[.36,.46],[0,.44]],[x,sun,z],undefined,14);for(let i=0;i<7;i++)y.put(new T.SphereGeometry(.15,8,6),i%3?0x4f9b51:[0xff8fae,0xffd55f,0xfff6ec][i%2]!,[x+.17*cos(i*.9),sun+.56+.06*(i%3),z+.17*sin(i*.9)])}
  // Lamp posts at the four corners of the terrace.
  for(const x of [-3.05,3.05])for(const z of [-14.1,-8.4])if(Math.abs(x)>0){y.tube(paint.navy,[[x,sun,z],[x,sun+1.9,z]],.045,6);bulbs.put(new T.SphereGeometry(.17,10,8),undefined,[x,sun+2.05,z])}
  panes.put(new T.BoxGeometry(.01,.01,.01),undefined,[0,sun-.5,0])

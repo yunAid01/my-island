@@ -11,7 +11,7 @@ import {aboardNow} from '../../world/expedition/raft.ts'
 import {petPlace} from '../../world/expedition/raft-riders.ts'
 import {travelPetPose} from '../../world/pets/travel-pet-follow.ts'
 type Position=ReturnType<typeof travelPetPose>
-type Seat={x:number,y:number,z:number,yaw:number,size:number}
+type Seat={x:number,y:number,z:number,yaw:number,size:number,step?:number}
 type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[],seat?:(index:number,place:number)=>Seat}
 export type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number,dance?:DanceStep)=>void,trail?:(n:number)=>void,react?:(action:DragonAction)=>void,rig?:PetRig}
 type Actor={model:CompanionModel,look:WornLook,pose?:Position}
@@ -48,8 +48,8 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    if(r.parent!==scene){scene.add(r);a.pose=undefined}
    const raft=seat?undefined:aboardNow(owner.position)
    if(seat||raft){
-    const q=raft?petPlace(raft,v.role,slot%5):seat!(Math.min(3,slot%5),slot%5);r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
-    a.model.move(time+slot*.37,0,Math.max(.001,dt));a.pose=undefined
+    const q:Seat=raft?petPlace(raft,v.role,slot%5):seat!(Math.min(3,slot%5),slot%5);r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
+    a.model.move(time+slot*.37,q.step??0,Math.max(.001,dt));a.pose=undefined
     continue
    }
    const at=wait(owner.position),q=travelPetPose({x:at.x,z:at.z,yaw:owner.rotation.y},slot%5,dt,clear,a.pose)
@@ -60,7 +60,7 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
   hide(active)
  }
  // Ride as passengers on the existing ferry deck or train cabin mount.
- function aboard(parent:T.Object3D,pets:readonly TravelPetVisitor[],t:number,seat:boolean|'rail'=false){
+ function aboard(parent:T.Object3D,pets:readonly TravelPetVisitor[],t:number,seat:boolean|'rail'=false,moved=0){
   const train=seat===true
   const active=new Set<number>()
   for(const v of pets){
@@ -74,7 +74,7 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
    if(seat==='rail'){r.position.set(.62+k*.5,0,.06);r.rotation.set(0,Math.PI,0);a.pose=undefined;a.model.move(t+slot*.37,0,1/60);continue}
    r.position.set(train?(k%2===0?-1.05:.85):.88+Math.floor(k/2)*.65,train ? .31 : 0,train?.03-Math.floor(k/2)*.9:(k%2===0?-.57:.57))
    r.rotation.set(0,train?0:Math.PI/2,0);a.pose=undefined
-   a.model.move(t+slot*.37,0,1/60)
+   a.model.move(t+slot*.37,moved,1/60)
   }
   hide(active)
  }

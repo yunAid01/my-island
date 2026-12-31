@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {sheet,yard,type V} from '../boats/boat-form.ts'
+import {boardingSpot,sunDeck} from '../../world/cruise/route.ts'
 import {paint} from './paint.ts'
 
 // Decks are drawn from one rounded outline each: walls, windows, planks and
@@ -62,8 +63,6 @@ export function deckFloor(y:Yard,d:Deck,top=d.y){
  if(d.y===sun-2.6){planks(sunDeck,sun);lip(sunDeck,sun,paint.white)}
  if(d.y===sun){const o={...d.wall,z0:d.wall.z0-.3,z1:d.wall.z1+.45,half:d.wall.half+.3},h=sun+d.h+.2;y.put(sheet(6,turns(o),(u,k)=>{const p=lap(o,k),m=(o.z0+o.z1)/2;return [p.x*(1-u),h+.34*Math.sin(u*Math.PI/2),m+(p.z-m)*(1-u)]}),paint.white);lip(o,h,paint.red)}
 }
-/** The open top deck, from the wheelhouse back to the stern terrace. */
-export const sunDeck:Outline={z0:-15.1,z1:8.3,half:3.4}
 export function cabins(y:Yard,panes:Yard,d:Deck){
  const {wall:o,y:base,h}=d,skin=(from:number,to:number,out:number,color:number)=>{const skin={z0:o.z0-out,z1:o.z1+out,half:o.half+out};y.put(sheet(turns(skin),1,(k,q)=>{const p=lap(skin,k);return [p.x,from+(to-from)*q,p.z]}),color)}
  skin(base,base+h-.2,0,paint.white);skin(base,base+.34,.03,d.band);skin(base+h-.5,base+h-.4,.03,paint.gold)
@@ -78,15 +77,33 @@ export function cabins(y:Yard,panes:Yard,d:Deck){
   y.put(new T.BoxGeometry(w,.05,.05),paint.white,at(.075,d.tall*.18),[0,p.yaw,0])
  }
 }
+/** The gates in the top rail on either side, where a gangway lands. */
+export const deckGate={x:3.28,wide:1.5} as const
+/** One gate of three bars, drawn from its hinge toward the bow. */
+export function gateLeaf(y:Yard){
+ const w=deckGate.wide-.16
+ for(const [h,r,c] of [[.98,.055,paint.oak],[.66,.025,paint.white],[.36,.025,paint.white]] as const)y.put(new T.CylinderGeometry(r,r,w,6),c,[0,h,.08+w/2],[Math.PI/2,0,0])
+ for(const z of [.1,w/2+.08,w+.06])y.put(new T.CylinderGeometry(.03,.03,.94,6),paint.white,[0,.51,z])
+}
 export function rails(y:Yard,d:Deck){
- const fence=(o:Outline,base:number)=>{
-  const inside={z0:o.z0+.12,z1:o.z1-.12,half:o.half-.12},posts=round(inside,1.05)
+ const fence=(o:Outline,base:number,open=false)=>{
+  const inside={z0:o.z0+.12,z1:o.z1-.12,half:o.half-.12},gate=(p:{z:number},more:number)=>open&&Math.abs(p.z-boardingSpot)<deckGate.wide/2+more,posts=round(inside,1.05).filter(p=>!gate(p,.25))
   for(const p of posts)y.put(new T.CylinderGeometry(.035,.045,.96,6),paint.white,[p.x,base+.48,p.z])
-  for(const [h,r,c] of [[.98,.055,paint.oak],[.66,.025,paint.white],[.36,.025,paint.white]] as const)wire(y,c,round(inside,.6).map(p=>[p.x,base+h,p.z] as V),r)
+  for(const [h,r,c] of [[.98,.055,paint.oak],[.66,.025,paint.white],[.36,.025,paint.white]] as const){
+   const line=round(inside,.6)
+   if(!open){wire(y,c,line.map(p=>[p.x,base+h,p.z] as V),r);continue}
+   // Two runs, round the bow and round the stern, with the gates between them.
+   for(const e of [-1,1]){
+    const ends=[-1,1].map(s=>[s*deckGate.x,base+h,boardingSpot+e*deckGate.wide/2] as V),run=line.filter(p=>(p.z-boardingSpot)*e>deckGate.wide/2+.2),at=run.findIndex((p,i)=>{const b=run[(i+run.length-1)%run.length]!;return Math.hypot(p.x-b.x,p.z-b.z)>1})
+    const way=[...run.slice(at),...run.slice(0,at)].map(p=>[p.x,base+h,p.z] as V),first=Math.sign(way[0]![0])<0?0:1
+    wire(y,c,[ends[first]!,...way,ends[1-first]!],r,false)
+   }
+  }
+  if(open)for(const s of [-1,1])for(const e of [-1,1]){const z=boardingSpot+e*deckGate.wide/2;y.put(new T.CylinderGeometry(.06,.07,1.08,8),paint.white,[s*deckGate.x,base+.54,z]);y.put(new T.SphereGeometry(.09,10,8),paint.gold,[s*deckGate.x,base+1.12,z])}
  }
  if(d.y===sun)return
  if(d.y>2.4)fence(d.floor,d.y)
- if(d.y===sun-2.6)fence(sunDeck,sun)
+ if(d.y===sun-2.6)fence(sunDeck,sun,true)
  // Slim pillars carry the deck above along the promenade.
  for(const p of round({...d.floor,z0:d.floor.z0+.3,z1:d.floor.z1-.5,half:d.floor.half-.3},3.1))if(p.z<(d.y>2.4?d.wall.z1:5))y.put(new T.CylinderGeometry(.06,.07,d.h-.16,8),paint.white,[p.x,d.y+d.h/2-.08,p.z])
 }

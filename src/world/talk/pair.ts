@@ -31,13 +31,17 @@ import {validLoose} from '../pet-home/loose.ts'
 import {airtime,jumpHeight} from '../land/moon.ts'
 import {isPlay} from '../fair/play.ts'
 import {ids,type Region} from '../land/terrain.ts'
+/** Somebody on foot aboard a cruise ship: place and heading in her own frame
+ *  and which ship; -1 for the harbours, where the pose itself says it all. */
+export type Deck=readonly [x:number,z:number,yaw:number,ship:number]
+const validDeck=(v:unknown):v is Deck=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&Math.abs(v[0])<4.5&&Math.abs(v[1])<17&&Math.abs(v[2])<4&&[-1,0,1].includes(v[3])
 export type FishingPose={phase:'cast'|'wait'|'bite'|'caught'|'miss',seconds:number,distance:number,level:number,net:boolean,species?:number,insect?:number}
 export type Pose={fight?:FightPose,boat?:Boating,go?:Going,homeTank?:string[],gear?:string,relic?:Exclude<Region,'home'>,fair?:RidePack,table?:TablePacket,carpool?:CarpoolPacket,hammerOff?:true,hammerTarget?:number,hammerPower?:number,hammerKind?:number,game?:Game,
- rail?:true,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,hair?:Hair,snack?:Snack,daycare?:PetId[],loose?:number,crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,siru?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
+ rail?:true,deck?:Deck,tubes?:true,dizzy?:true,room?:RoomKey,park?:boolean,city?:boolean,avatar?:Avatar,hair?:Hair,snack?:Snack,daycare?:PetId[],loose?:number,crop?:number,wearing?:number,hat?:number,vehicle?:Vehicle,fireUntil?:number,decor?:Decor,yard?:Yard,boksul?:BoksulLook,companionLooks?:PetOutfits,companionJewels?:PetJewels,petOutfits?:PetOutfits,companionWear?:PetWear,companionTrail?:number,siru?:number,visiting?:number,looks?:Looks,jump?:number,fall?:boolean,fishing?:FishingPose,garden?:number,plot?:number,tool?:Tool,trip?:Trip,role:number,zone:Region|'room'|'travel',seed:number,x:number,y:number,z:number,yaw:number,wave:boolean,action:string,age:number}
 export const isRole=(n:number)=>isSeat(n)
 const canSnack=(p:Pose)=>p.zone==='travel'?p.park&&!p.fair&&!p.table&&concessions.some(f=>f.kind===p.snack?.kind):
  p.zone==='room'||p.zone==='home'||isFruit(p.snack?.kind)||p.snack?.kind==='tea'
-const roomFields=new Set(['fight','go','boat','carpool','role','zone','room','park','avatar','hair','snack','daycare','loose','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','hammerKind','game','companionLooks','rail','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
+const roomFields=new Set(['fight','go','boat','carpool','role','zone','room','park','avatar','hair','snack','daycare','loose','crop','seed','x','y','z','yaw','wave','action','age','jump','fall','tool','vehicle','wearing','fishing','trip','session','revision','serial','relic','gear','hat','table','fair','city','hammerOff','hammerTarget','hammerPower','hammerKind','game','companionLooks','rail','deck','tubes','dizzy','homeTank','companionJewels','companionWear','companionTrail','siru'] )
 // Deliberately list public keys, including nested packets. Adding a field to
 // the saved profile must never silently publish it to the guest room.
 export function publicPose(p:Pose):Pose{
@@ -51,7 +55,7 @@ export function publicPose(p:Pose):Pose{
   ...(isTackle(tool)&&validGear(p.gear)?{gear:p.gear}:{}),
   ...(p.carpool&&validCarpool(p.carpool,p)?{carpool:structuredClone(p.carpool)}:{}),
   ...(zone==='room'&&validRoomKey(p.room)?{room:p.room}:{}),
-  ...(zone==='home'&&validBoating(p.boat)?{boat:structuredClone(p.boat)}:{}),...(zone==='home'&&p.rail===true?{rail:true}:{}),...(zone==='home'&&p.tubes===true?{tubes:true}:{}),...(zone==='home'&&p.dizzy===true?{dizzy:true}:{}),
+  ...(zone==='home'&&validBoating(p.boat)?{boat:structuredClone(p.boat)}:{}),...(zone==='home'&&p.rail===true?{rail:true,...(validDeck(p.deck)?{deck:[...p.deck] as unknown as Deck}:{})}:{}),...(zone==='home'&&p.tubes===true?{tubes:true}:{}),...(zone==='home'&&p.dizzy===true?{dizzy:true}:{}),
   ...(zone==='travel'&&p.park===true?{park:true}:{}),
   ...(zone==='travel'&&!p.park&&p.city===true&&cityClear(x,z)?{city:true}:{}),
   ...(validAvatar(p.avatar)?{avatar:p.avatar}:{}),...(validHair(p.hair)?{hair:p.hair}:{}),
@@ -86,6 +90,7 @@ export function readPose(value:unknown,role:number,paired=false):Pose|null{
  if(p.room!==undefined&&(p.zone!=='room'||!validRoomKey(p.room))||p.action==='mine'&&!validMineMotion(p.zone,p.room,p.age))return null
  if(p.tubes!==undefined&&(p.zone!=='home'||p.tubes!==true)||p.boat!==undefined&&(p.zone!=='home'||!validBoating(p.boat)||p.boat.on&&(p.vehicle!==undefined||p.rail)))return null
  if(p.rail!==undefined&&(p.zone!=='home'||p.rail!==true||p.vehicle!==undefined))return null
+ if(p.deck!==undefined&&(p.rail!==true||!validDeck(p.deck)))return null
  if(p.dizzy!==undefined&&(p.zone!=='home'||p.dizzy!==true))return null
  if(p.park!==undefined&&(p.zone!=='travel'||p.park!==true))return null
  if(p.city!==undefined&&(p.zone!=='travel'||p.park||p.city!==true||!cityClear(p.x,p.z)))return null

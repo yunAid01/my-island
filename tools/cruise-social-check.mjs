@@ -105,6 +105,9 @@ try{
  await both(p=>label(p,'언덕항구에 내리기'))
  await skipTo(t=>callAt('hill',t).wait>0);await both(p=>label(p,'다음은 리스항구'));await pages[0].waitForTimeout(4000)
  await poses(p=>waitingAt(p)===undefined&&p.y>3,'aboard together');await shot('aboard')
+ // One walks round the deck; the other hears of the place on board, not only of the sea.
+ const was=observed.get(0).deck;assert.equal(was?.length,4);await pages[0].keyboard.down('ArrowUp');await pages[0].waitForTimeout(2500);await pages[0].keyboard.up('ArrowUp');await pages[0].waitForTimeout(1500)
+ const is=observed.get(0).deck;console.log('walked on deck',was,is);assert.ok(Math.hypot(is[0]-was[0],is[1]-was[1])>.4);await poses(p=>p.deck,'on foot together');await shot('deck')
  await skipTo(t=>callAt('front',t).wait>0) // the other ship leaves first
  await skipTo(t=>callAt('front',t).wait===0&&callAt('front',t+16).wait===0);await both(p=>label(p,'리스항구에 내리기'));await both(p=>p.click('#use'))
  await poses(p=>p.y<3&&p.z>130,'ashore together');await pages[0].waitForTimeout(1000);await shot('ashore')

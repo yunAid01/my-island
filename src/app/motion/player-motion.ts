@@ -81,7 +81,7 @@ export function playerMotion({players,walks,rides,convoy,flume,angler,studio,fun
    p.rotation.y+=wrapHeading(turn)*(1-Math.exp(-elapsed*26))
   }
   players.forEach((actor,i)=>{
-   const distance=walked[i]!+(i===active?moved:0)
+   const distance=walked[i]!+(i===active?moved+(ride?.stride()??0):0)
    const tool=live&&i!==active?(nearbyPeer?.fishing?'':peerAction==='fish'?'rod':nearbyPeer?.tool):i===active&&angler.casting()?'':tools[i]
    actor.animate(t+i*.46,distance>.001?1:0,live&&i!==active?!!peer?.wave:t<wave,distance,(live&&i!==active?nearbyPeer?.vehicle:rides.current(i))?'':tool,live&&i!==active?nearbyPeer?.relic:chosenRare(studio.state(),tool),live&&i!==active?nearbyPeer?.gear:angler.gear(),i===active?studio.equippedRelicRank(tool??''):1)
   })
