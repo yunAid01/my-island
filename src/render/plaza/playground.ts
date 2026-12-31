@@ -3,11 +3,14 @@ import {group,box,oval,batch} from '../pets/toys.ts'
 import {type Play} from '../../world/fair/play.ts'
 import type {HammerAct} from '../../world/monsters/toy-hammer.ts'
 import {hammerRig} from '../hammer-play/part.ts'
+import {restHip,restLift,type restPose} from '../people/rest-pose.ts'
 import {danceStep,isDance,type DanceStep} from '../../world/quests/dance.ts'
 
 const wood=0xa95c35,honey=0xeaa85b,cream=0xfff4ce,berry=0xf14b57,mint=0x23aa9b,gold=0xffc633
+// Far enough apart for a big head between them.
+const ropes=.78
 export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group[],park:boolean,
- poseFeet?:(step:DanceStep)=>void){
+ rest:ReturnType<typeof restPose>,poseFeet?:(step:DanceStep)=>void){
  const color=park?berry:mint
  const props=group(root)
  const mat=group(props),chair=group(props),swing=group(props),sled=group(props),bounce=group(props)
@@ -24,10 +27,10 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
   box(mat,wood,-.57+i*.22,.4,.42,.045,.32,.06)
   for(const s of [-1,1])box(chair,wood,i*.42,.27,0,.075,.65,.075).rotation.x=s*.73
   box(chair,honey,i*.46,.68,0,.085,.075,.67)
-  box(swing,wood,i*.79,1.47,0,.13,2.94,.16)
-  box(swing,honey,i*.79,.08,0,.19,.16,1.52)
-  box(pivot,cream,i*.55,-1.2,0,.042,2.41,.042)
-  oval(pivot,gold,i*.55,0,0,.095)
+  box(swing,wood,i*1.02,1.47,0,.13,2.94,.16)
+  box(swing,honey,i*1.02,.08,0,.19,.16,1.52)
+  box(pivot,cream,i*ropes,-1.2,0,.042,2.41,.042)
+  oval(pivot,gold,i*ropes,0,0,.095)
   box(sled,berry,i*.39,.085,0,.082,.12,1.6)
   box(sled,berry,i*.39,.18,.79,.085,.33,.105).rotation.x=.59
   box(sled,wood,i*.39,.16,0,.075,.14,1.22)
@@ -38,8 +41,8 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
  box(chair,color,0,.49,0,.96,.13,.79)
  box(chair,color,0,.87,-.395,.96,.85,.11).rotation.x=-.16
  for(let i=-2;i<=2;i++)box(chair,cream,i*.18,.88,-.34,.07,.77,.022).rotation.x=-.16
- box(swing,honey,0,2.91,0,1.95,.18,.22)
- box(pivot,honey,0,-2.42,0,1.26,.14,.66)
+ box(swing,honey,0,2.91,0,2.42,.18,.22)
+ box(pivot,honey,0,-2.42,0,1.72,.14,.66)
  for(let i=-2;i<=2;i++)box(sled,i%2?honey:cream,i*.184,.264,0,.172,.105,1.43)
  oval(bounce,color,0,.17,0,.91,.17,.91)
  oval(bounce,0x344565,0,.25,0,.78,.112,.78)
@@ -65,13 +68,15 @@ export function playground(root:T.Group,body:T.Group,arms:T.Group[],legs:T.Group
   if(game==='chair'||game==='picnic'||game==='swing'||game==='sled'){
    const a=game==='swing'?.51*Math.sin(t*2.15):0
    pivot.rotation.x=a
-   body.position.z=-2.42*Math.sin(a)
-   body.position.y=(game==='picnic'?-.22:game==='sled'?.037:.27)+2.42*(1-Math.cos(a))
-   legs.forEach(l=>l.rotation.x=-1.36+a*.47)
-   arms.forEach((arm,i)=>{
-    arm.rotation.x=game==='swing'?-2.58:game==='picnic'?-1.44-.84*Math.sin(t*3+i):-.89
-    arm.rotation.z=(i?1:-1)*(game==='swing'?.55:.27)
-   })
+   // Tops of the mat, the canvas seat, the swing's board and the sled's slats.
+   const top={picnic:.06,chair:.555,swing:.55,sled:.317}[game]
+   rest(t,game==='swing'?ropes:game==='picnic'?'floor':game==='sled'?'sled':'lap',top-restHip+restLift)
+   if(game==='swing'){
+    body.rotation.x+=a
+    const rope=2.9-top+restHip-restLift
+    body.position.z-=rope*Math.sin(a)
+    body.position.y+=rope*(1-Math.cos(a))
+   }
   }
   if(isDance(game)){
    const d=danceStep(game,t,seat)
