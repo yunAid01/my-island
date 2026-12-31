@@ -6,8 +6,10 @@ import {carve} from '../parts/carvings.ts'
 import {themeStart} from '../../world/homes/theme-furniture.ts'
 import {themeUses} from '../homes/theme-furniture.ts'
 import {group,oval} from '../pets/toys.ts'
+import type {restPose} from '../people/rest-pose.ts'
 import {roomSound} from './room-sound.ts'
 
+type Rest=ReturnType<typeof restPose>
 type Extras={
  extraLabel(index:number,on:boolean):string
  useExtra(index:number,on:boolean):void
@@ -22,7 +24,7 @@ function sit(p:RoomPiece,actor:T.Group,desk:number){
  const origin=actor.position.clone(),yaw=actor.rotation.y
  const place=themed(index)?.seat
  const angle=p.turn*Math.PI/2,bench=index===6||index===7||!!place?.back
- const forward=place?place.forward:bench?.984:index===0?.29:index===9?.11:.149
+ const forward=place?place.forward:bench?.984:index===0?.37:index===9?.21:.18
  const y=place?place.y-(place.pose==='run'?0:.31):(index===0?.73:index===3?.88:index===9?.64:.665)-.31
  const target=new T.Vector3(p.x+forward*Math.sin(angle),y,p.z+forward*Math.cos(angle))
  return {index,desk,actor,body,arms,legs,origin,yaw,shade,shaded:shade?.visible??false,
@@ -130,13 +132,9 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras,evening:()=
    return
   }
   const typing=index===7||index===6&&(desk===0||desk===1&&switches.has(seat.key))
-  body.rotation.x=(typing?.143:-.132)*f
-  for(const leg of legs){
-   leg.rotation.x=-1.235*f
-   const boot=leg.getObjectByName('stride-boot')
-   if(boot)boot.rotation.x=.87*f
-  }
-  arms.forEach((arm,i)=>arm.rotation.set((typing?-1.6+.154*Math.sin(time*13+i*Math.PI):-.589)*f,0,(i?1:-1)*.24))
+  // Still on the way up: legs fold once the hop is over the seat. The seat
+  // heights above already hold the thighs clear of the cushion.
+  if(f>.35)(seat.actor.userData.rest as Rest)(time,typing?'keys':'lap',0,0)
  }
  function draw(models:Map<number,T.Group>,t:number,dt:number,desk:number,customBed:boolean|number=false){
   time=clock=t
