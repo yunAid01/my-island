@@ -82,23 +82,30 @@ export function sharedGarden(profile:Profile,token:string){
   if(!response.ok)throw Error('garden offline')
   return response.json()
  })
- let busy=false,next=0
+ let busy=false,next=0,read=0
  async function refresh(){
   if(busy)return
   busy=true
-  try{await garden.refresh();next=Date.now()+(profile.ready()?15000:4000)}
+  try{await garden.refresh();read=Date.now();next=Date.now()+(profile.ready()?15000:4000)}
   catch{next=Date.now()+4000}
   finally{busy=false}
  }
  let lastHint=0
- function tick(hint:number){
+ /** `hint` is the newest revision a friend knows of; `together` means somebody else may be at work here right now. */
+ function tick(hint:number,together=false){
   if(document.hidden||busy||profile.locked())return
   const due=Date.now()
   if(hint>garden.revision()&&due-lastHint>1200){lastHint=due;void refresh()}
-  else if(due>=next)void refresh()
+  else if(due>=next||together&&due>=read+5000&&due>=lastHint+5000){lastHint=due;void refresh()}
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()})
  addEventListener('online',refresh)
  void refresh()
- return {...garden,tick}
+ // A refusal means the beds are not as drawn: look again at once instead of repeating it.
+ async function apply(action:Action){
+  const done=await garden.apply(action)
+  if(!done)void refresh()
+  return done
+ }
+ return {...garden,apply,tick}
 }

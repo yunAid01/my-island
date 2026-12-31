@@ -64,7 +64,7 @@ export async function localMain(parent:HTMLElement,ticket:AccountEntryTicket,rel
  const get=(i:number)=>{const p=current().find(v=>v.role===i);return p?pose(p):null}
  // Suppress all legacy pose, visitor mail, chat and save transmissions.
  const live:MainPort['live']={get,partner:()=>get(role^1),others:()=>current().map(pose),stop,
-  listen:()=>{},visits:()=>{},visit:()=>false,chat:()=>false,ready,farmHints:()=>[],update:()=>{}}
+  listen:()=>{},visits:()=>{},visit:()=>false,chat:()=>false,ready,bedsHint:()=>0,farmHints:()=>[],update:()=>{}}
  const drawn:MainPort['drawn']=(actors,badge)=>{
   const found=current().filter(p=>{
    const a=actors[p.role]?.root,b=p.body
