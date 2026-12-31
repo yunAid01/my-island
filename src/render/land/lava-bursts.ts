@@ -53,13 +53,35 @@ export function lavaClots(seed:number,lots:readonly Footing[]=[]):Clot[]{
  return out
 }
 
-export function lavaBursts(parent:T.Object3D,seed:number,lots:readonly Footing[]=[]){
- const clots=lavaClots(seed,lots),ball=new T.SphereGeometry(1,10,6),geo=new T.InstancedBufferGeometry()
- geo.setIndex(ball.index);for(const n of ['position','normal'] as const)geo.setAttribute(n,ball.attributes[n]!)
+// Clots of one side of the mountain are drawn together, the crater by itself.
+export function quarters(all:readonly Clot[]){
+ const sides:Clot[][]=Array.from({length:7},()=>[])
+ for(const c of all){
+  const x=c.from[0]!,z=c.from[2]!+2*span
+  sides[Math.hypot(x,z)<1.6*span?6:Math.min(5,Math.floor((Math.atan2(z,x)/Math.PI+1)*3))]!.push(c)
+ }
+ return sides.filter(side=>side.length)
+}
+/** A ball round everything these clots ever reach, on their whole way. */
+export function burstBounds(clots:readonly Clot[]){
+ const box=new T.Box3(),at=new T.Vector3()
+ for(const {from,go,size,life,kind} of clots)for(let i=0;i<=12;i++){
+  const t=life*i/12,r=size*(kind===2?1.7:1.8)+.3
+  at.set(from[0]!+go[0]!*t+(kind===2?.09*t*t:0),from[1]!+go[1]!*t-(kind===0?g/2*t*t:0),from[2]!+go[2]!*t)
+  box.expandByPoint(at.clone().addScalar(r)).expandByPoint(at.clone().addScalar(-r))
+ }
+ return box.getBoundingSphere(new T.Sphere())
+}
+function burst(ball:T.BufferGeometry,clots:readonly Clot[]){
+ const geo=new T.InstancedBufferGeometry()
+ geo.setIndex(ball.index!.clone());for(const n of ['position','normal'] as const)geo.setAttribute(n,ball.attributes[n]!.clone())
  const add=(name:string,size:number,pick:(c:Clot)=>readonly number[])=>geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(clots.flatMap(pick)),size))
  add('from',3,c=>c.from);add('go',4,c=>[...c.go,c.size]);add('beat',4,c=>[c.every,c.phase,c.wait,c.life]);add('kind',1,c=>[c.kind])
- geo.instanceCount=clots.length
- geo.boundingSphere=new T.Sphere(new T.Vector3(0,10,-2*span),12*span)
+ geo.instanceCount=clots.length;geo.boundingSphere=burstBounds(clots)
+ return geo
+}
+
+export function lavaBursts(parent:T.Object3D,seed:number,lots:readonly Footing[]=[]){
  const time={value:0},mat=new T.MeshStandardMaterial({roughness:.8})
  mat.customProgramCacheKey=()=>'lava-bursts'
  mat.onBeforeCompile=shader=>{
@@ -100,7 +122,8 @@ export function lavaBursts(parent:T.Object3D,seed:number,lots:readonly Footing[]
    totalEmissiveRadiance+=ash?vec3(.75,.2,.05)*(1.+vHeat)*smoothstep(.4,-.8,vUnder):blaze*hot*(.62+.3*(1.-vUnder))*(1.-.85*skin);
   `)
  }
- const mesh=new T.Mesh(geo,mat)
- mesh.name='lava-bursts';mesh.scale.set(1/span,1/rise,1/span);parent.add(mesh)
+ const ball=new T.SphereGeometry(1,10,6),root=new T.Group()
+ root.name='lava-bursts';root.scale.set(1/span,1/rise,1/span);parent.add(root)
+ for(const clots of quarters(lavaClots(seed,lots)))root.add(new T.Mesh(burst(ball,clots),mat))
  return (t:number)=>{time.value=t}
 }
