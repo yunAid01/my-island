@@ -55,7 +55,7 @@ export function busRide(home:T.Object3D,notice:(text:string)=>void,folk:Folk=()=
   actor.root.position.set(q.x,q.y-hip*sizes.fit(actor.root),q.z);actor.root.rotation.set(0,q.yaw,0)
  }
  function board(i:number){on=i;entering=true;told=false;party=[];leaving=undefined;pass.clear();pets.clear();say(hellos[hello++%hellos.length]!)}
- function stop(){if(on!==undefined)buses[on]!.release();on=leaving=undefined;party=[];pass.clear();pets.clear()}
+ function stop(){if(on!==undefined)buses[on]!.release();on=leaving=undefined;entering=false;party=[];pass.clear();pets.clear()}
  // Trips from a bay start at once, or where a friend's bus of that line still stands.
  const start=(trip:Trip,before:()=>void)=>{before();const i=trip.course.line,b=buses[i]!;b.depart(trip.course,trip.d,0);board(i)}
  const call=(trip:Trip,where:string,before:()=>void)=>{before();const b=buses[trip.course.line]!;b.come(trip);say(where+'(으)로 갈게. '+lines[trip.course.line]!.num+'번을 기다려 줘!')}
