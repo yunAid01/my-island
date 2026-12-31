@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {aimTill,before,lawnSpots,standsOn} from '../../../../src/world/farming/till-aim.ts'
+import {aimTill,before,lawnSpots,standsOn,underTap} from '../../../../src/world/farming/till-aim.ts'
 const lawn=(taken=[])=>{const l=[];for(let x=-6;x<=6;x+=3)for(let z=-6;z<=6;z+=3)if(!taken.some(b=>b.x===x&&b.z===z))l.push({x,z});return l}
 const at=c=>c&&[c.x,c.z]
 test('the square before the player is meant, wherever between squares they stand',()=>{
@@ -36,4 +36,12 @@ test('near a bed the row goes on neatly, further away the feet decide again',()=
  assert.deepEqual(first(1,.34),[1,-4],'after digging, the next in the row')
  assert.deepEqual(first(6.8,1),[7,-1])
  for(const c of lawnSpots(before({x:3,z:1,yaw:Math.PI}),{x:3,z:1},[bed]))assert.ok(Math.abs(c.x-1)>=2.5||Math.abs(c.z+1)>=2.5)
+})
+
+test('a tap on the farm takes the square under the finger, not the row beyond',()=>{
+ const rows=[{x:0,z:14.3},{x:0,z:17.15}]
+ assert.equal(underTap(rows,{x:.2,z:15}),rows[0])
+ assert.equal(underTap(rows,{x:.2,z:15.6}),rows[0])
+ assert.equal(underTap(rows,{x:0,z:16.5}),rows[1])
+ assert.equal(underTap(rows,{x:0,z:12}),undefined)
 })
