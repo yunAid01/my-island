@@ -1,5 +1,4 @@
 import type * as T from 'three'
-import type {watercraftRide} from '../../render/boats/watercraft-ride.ts'
 import type {cityVisit} from '../city-visit.ts'
 import type {themePark} from '../../render/theme-park/theme-park.ts'
 import type {connect} from '../../render/online/live.ts'
@@ -16,7 +15,7 @@ import type {islandChat} from '../../render/talk/chat.ts'
 import type {movementInput} from '../movement-input.ts'
 type TravelContext={
  renderer:T.WebGLRenderer,role:number,players:readonly [{root:T.Object3D},{root:T.Object3D}],
- boats:ReturnType<typeof watercraftRide>,city:ReturnType<typeof cityVisit>,fair:ReturnType<typeof themePark>,
+ city:ReturnType<typeof cityVisit>,fair:ReturnType<typeof themePark>,
  live:ReturnType<typeof connect>|null,choices:ReturnType<typeof avatarChoices>,hairs:ReturnType<typeof haircuts>,tailor:ReturnType<typeof tailorMenu>,
  companions:ReturnType<typeof petTeams>,school:ReturnType<typeof yardVisitors>,roster:ReturnType<typeof crew>|null,
  convoy:ReturnType<typeof carpool>,tables:ReturnType<typeof fairTable>,angler:ReturnType<typeof fishing>,
@@ -24,7 +23,7 @@ type TravelContext={
 }
 
 // A visited scene owns the frame; preserve each zone's distinct pose and pet packet.
-export function travelFrame({renderer,role,players,boats,city,fair,live,choices,hairs,tailor,companions,school,roster,convoy,tables,angler,chat,movement,farAway,farRide}:TravelContext){
+export function travelFrame({renderer,role,players,city,fair,live,choices,hairs,tailor,companions,school,roster,convoy,tables,angler,chat,movement,farAway,farRide}:TravelContext){
  return function frame(active:0|1,dt:number,t:number,elapsed:number,sharedSeconds:number){
   // The island's own frame draws itself; only the train ride is drawn here. Publish an ordinary away
   // pose so other players never see a frozen avatar or stale work at the station.
@@ -33,11 +32,6 @@ export function travelFrame({renderer,role,players,boats,city,fair,live,choices,
    const p=players[active].root
    if(live)live.update({role,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,x:p.position.x,y:p.position.y,z:p.position.z,yaw:p.rotation.y,action:'',age:0,wave:false,...companions.packet(active),...school.packet(active)})
    return true
-  }
-  if(boats.inside()){
-   const input=movement.axes(),p=players[active].root
-   if(live)live.update({role,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),zone:'travel',seed:0,x:p.position.x,y:p.position.y,z:p.position.z,yaw:p.rotation.y,action:'',age:0,wave:false,...companions.packet(active),...school.packet(active)})
-   boats.frame(renderer,input.x,input.z,dt,t);chat.draw();return true
   }
   // Local-only campus preview never publishes a city pose or a home save.
   if(city.campusOpen()){city.campusFrame(renderer,dt,sharedSeconds);return true}

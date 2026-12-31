@@ -70,6 +70,3 @@ export const isLocalLand=(id:unknown):id is LandVariant=>isLand(id)
 export const isLocalWater=(id:unknown):id is WaterVariant=>isWater(id)
 
 export function parkedVariant(home:Wallet,role:number):LandVariant|undefined{const d=cache.get(home);if(!d||!seat(role))return;const id=owner(d,role).parked??'city-bike';return ownsVariant(home,role,id)&&ownsVehicle(home,landVariants[id])?id:undefined}
-
-/** Offset pilot craft along the fixed club berth, keeping stern clear of the deck and mooring lines attached. */
-export const variantDockShift=(look:PersonalCraft)=>look==='kayak'?.55:look==='skiff'?.36:look==='pedal'?-.36:look==='sailboat'?-.65:0

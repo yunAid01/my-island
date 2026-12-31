@@ -11,8 +11,3 @@ export function ownsWatercraft(home:Wallet,id:unknown):boolean
 export function canBuyWatercraft(home:Wallet,id:unknown):boolean
 export function buyWatercraft(home:Wallet,id:unknown):boolean
 export function equipWatercraft(home:Wallet,id:unknown):boolean
-export type WaterState={x:number,z:number,yaw:number,speed:number}
-export const waterBounds:{x:number,z:number}
-export function watercraftStart():WaterState
-export function watercraftSwell(x:number,z:number,t:number):number
-export function steerWatercraft(state:WaterState,id:Watercraft,dx:number,dz:number,dt:number):WaterState

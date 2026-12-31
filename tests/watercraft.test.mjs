@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {watercraft,craftOrder,validWatercraft,ownsWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft,watercraftStart,steerWatercraft,waterBounds} from '../src/world/boats/watercraft.js'
-import {watercraftSite,nearWatercraft} from '../src/world/boats/watercraft-site.ts'
+import {watercraft,craftOrder,validWatercraft,ownsWatercraft,buyWatercraft,equipWatercraft,equippedWatercraft} from '../src/world/boats/watercraft.js'
+import {watercraftSite,nearBoatClubDoor} from '../src/world/boats/watercraft-site.ts'
 import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
 import {walkingGround} from '../src/world/travel/journey.ts'
@@ -37,27 +37,8 @@ test('reject unowned, unaffordable, invalid, sparse and reordered records withou
  }
  assert.equal(equipWatercraft(home,'banana'),false)
 })
-test('every tier has meaningful speed/turning and remains inside the buoys including hull clearance',()=>{
- let previous=0
- for(const id of craftOrder){
-  const craft=watercraft[id];assert.ok(craft.speed>previous);previous=craft.speed
-  let state=watercraftStart()
-  for(let step=0;step<900;step++){
-   const a=step<150?0:step/120
-   state=steerWatercraft(state,id,Math.sin(a),Math.cos(a),1/30)
-   assert.ok(state.speed>=0&&state.speed<=craft.speed)
-   assert.ok(Math.abs(state.x)<=waterBounds.x-craft.clearance+.0001)
-   assert.ok(Math.abs(state.z)<=waterBounds.z-craft.clearance+.0001)
-  }
-  const trapped=steerWatercraft({x:Infinity,z:NaN,speed:Infinity,yaw:NaN},id,NaN,Infinity,Infinity)
-  assert.ok(Object.values(trapped).every(Number.isFinite))
- }
- const start=watercraftStart(),raft=steerWatercraft(start,'raft',0,1,.08),fast=steerWatercraft(start,'yacht',0,1,.08)
- assert.ok(fast.z>raft.z)
- const slow=steerWatercraft({...start,speed:2},'raft',0,0,.08);assert.ok(slow.speed<2)
-})
 test('launch marker is on an existing walkable harbour lookout, not the ocean',()=>{
- assert.ok(nearWatercraft(watercraftSite.x,watercraftSite.z))
+ assert.ok(nearBoatClubDoor(watercraftSite.x,watercraftSite.z))
  assert.notEqual(walkingGround('home',0,watercraftSite.x,watercraftSite.z),null)
- assert.equal(nearWatercraft(watercraftSite.x+3,watercraftSite.z),false)
+ assert.equal(nearBoatClubDoor(watercraftSite.x+3,watercraftSite.z),false)
 })
