@@ -6,6 +6,7 @@ import {capeAt} from '../../world/homestead/capes.ts'
 import {yardView} from './yard-view.ts'
 import type {isleRoom} from '../build/room.ts'
 import type {Wire} from '../build/share.ts'
+import type {Spot as PetSpot} from '../../world/pet-home/spot.ts'
 
 type Options={home:T.Scene,book:YardBook,active:()=>number,stock:()=>Settlement,people:()=>readonly {x:number,z:number}[],player:()=>{x:number,y:number,z:number},onHome:()=>boolean,
  locked:()=>boolean,reset:()=>void,save:()=>boolean,notice:(text:string)=>void,beds:(x:number,z:number)=>boolean}
@@ -16,13 +17,14 @@ export function yardStudio(ctx:Options){
  let room:ReturnType<typeof laterRoom<ReturnType<typeof isleRoom>>>|undefined
  return {
   focus,
-  link(world:{obstacles:(x:number,z:number)=>boolean,live:Wire|null}){room=laterRoom(()=>import('../build/room.ts').then(m=>m.isleRoom({...ctx,...world})),ctx.notice)},
+  link(world:{obstacles:(x:number,z:number)=>boolean,live:Wire|null,petSpot:(role:number)=>PetSpot|undefined}){room=laterRoom(()=>import('../build/room.ts').then(m=>m.isleRoom({...ctx,...world})),ctx.notice)},
   show:()=>room?.use(r=>r.show()),
   open:()=>!!room?.ready()?.open(),
   nearby:(x:number,z:number)=>room?.ready()?.nearby(x,z),
   blocked:(x:number,z:number)=>!!room?.ready()?.blocked(x,z),
   // Until the free pieces have arrived nobody can tell what stands on an islet.
   covers(x:number,z:number){const r=room?.ready();return r?r.covers(x,z):!!room&&capeAt(x,z)>=0},
+  petHouse(role:number){const r=room?.ready();return r?r.petHouse(role):null},
   refresh:()=>room?.ready()?.refresh(),
   draw(t:number){
    view.draw(t)

@@ -1,6 +1,6 @@
 import {recipes,type Yard} from '../homes/yard.ts'
 import type {Decor} from '../plaza/village-decor.ts'
-import {kindOf,propCodeOf,slotCode} from './kinds.ts'
+import {kindOf,petHouseCode,propCodeOf,slotCode} from './kinds.ts'
 import {yardCell} from '../homes/yard.ts'
 import {toWorld} from '../homestead/isle-frame.ts'
 import {grid,type Piece} from './pieces.ts'
@@ -14,7 +14,7 @@ const bagLimit=120 // as many as a save holds, so clearing a shared islet always
 const isProp=(code:number)=>kindOf(code)?.slot===undefined&&kindOf(code)?.prop!==undefined
 const inHand=(yard:Yard,pieces:readonly Piece[],i:number)=>yard[i]==='bag'&&!pieces.some(p=>p.code===slotCode+i)
 export function stock(s:Purse,yard:Yard,pieces:readonly Piece[]):Stocked[]{
- const out:Stocked[]=[]
+ const out:Stocked[]=[{code:petHouseCode,name:kindOf(petHouseCode)!.name,count:placed(pieces,petHouseCode)?0:1}]
  const bag=new Map<number,number>()
  for(const item of s.decor??[])if(item.length===1){const code=propCodeOf(item[0]);if(code>=0)bag.set(code,(bag.get(code)??0)+1)}
  for(const [code,count] of bag)out.push({code,name:kindOf(code)!.name,count})
@@ -28,6 +28,7 @@ export const inStore=(s:Purse,pieces:readonly Piece[]):Stocked[]=>works.map((w,i
 export function inStock(s:Purse,yard:Yard,pieces:readonly Piece[],code:number){
  if(isWork(code))return owned(s,code)>placed(pieces,code)
  const kind=kindOf(code)
+ if(kind?.pet)return !placed(pieces,code)
  if(!kind?.prop)return true
  return kind.slot!==undefined?inHand(yard,pieces,kind.slot):!!s.decor?.some(d=>d.length===1&&propCodeOf(d[0])===code)
 }
@@ -43,6 +44,7 @@ export function buySlot(s:Purse,yard:Yard,i:number){
 // Nothing changes unless every one of them can be accounted for.
 export function exchange(s:Purse,before:readonly Piece[],after:readonly Piece[]){
  for(const code of new Set(after.map(p=>p.code)))if(isWork(code)&&placed(after,code)>Math.max(owned(s,code),placed(before,code)))return '남은 게 없어. 꾸익 건설에서 더 주문해 줘.'
+ if(placed(after,petHouseCode)>1)return '펫 집은 하나뿐이야.'
  const change=new Map<number,number>()
  for(const p of after)if(isProp(p.code))change.set(p.code,(change.get(p.code)??0)-1)
  for(const p of before)if(isProp(p.code))change.set(p.code,(change.get(p.code)??0)+1)
