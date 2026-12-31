@@ -5,6 +5,7 @@ import {guestInk} from '../../people/guest-ink.ts'
 import * as T from 'three'
 import {roundPosterior} from '../../people/posterior-head.ts'
 import {mainRole,type Neighbor} from '../../../world/residents/roster/neighbors.ts'
+import {plush} from '../../people/idle-life.ts'
 import {registerTaste} from '../../people/expression.ts'
 import {group} from '../../pets/toys.ts'
 import {drawPortrait} from './neighbor-ink.ts'
@@ -36,7 +37,7 @@ function expression(spec:Neighbor,closed:boolean,talking=false){
  map.colorSpace=T.SRGBColorSpace
  map.anisotropy=4
  const mat=new T.MeshStandardMaterial({map,roughness:.91})
- faces.set(key,mat)
+ faces.set(key,plush(mat,'cloth'))
  return mat
 }
 
