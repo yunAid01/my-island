@@ -1,3 +1,4 @@
+import {viewHeight,viewWidth} from '../draw/view-size.ts'
 import * as T from 'three'
 import type {Site,Standing} from '../../world/build/site.ts'
 import {local,place} from '../../world/build/shape.ts'
@@ -14,11 +15,11 @@ export function buildView(ground:(x:number,z:number)=>number|null,home:{x:number
   focus.x=T.MathUtils.clamp(focus.x,home.x-62,home.x+62);focus.z=T.MathUtils.clamp(focus.z,home.z-62,home.z+62)
   camera.position.set(focus.x+48*Math.sin(shown),62,focus.z+48*Math.cos(shown));camera.lookAt(focus)
   const y=(top+bottom)/2
-  Object.assign(camera,{left:-innerWidth/(2*scale),right:innerWidth/(2*scale),top:y/scale,bottom:(y-innerHeight)/scale})
+  Object.assign(camera,{left:-viewWidth()/(2*scale),right:viewWidth()/(2*scale),top:y/scale,bottom:(y-viewHeight())/scale})
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
   return camera
  }
- function aim(px:number,py:number){ray.setFromCamera(point.set(px/innerWidth*2-1,1-py/innerHeight*2),camera);return ray.ray}
+ function aim(px:number,py:number){ray.setFromCamera(point.set(px/viewWidth()*2-1,1-py/viewHeight()*2),camera);return ray.ray}
  // Where the line of sight crosses one level.
  function level(px:number,py:number,y:number){
   const {origin:o,direction:d}=aim(px,py),k=(y-o.y)/d.y

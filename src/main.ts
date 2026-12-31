@@ -2,6 +2,7 @@ import { noticeTimer } from './app/notice-timer.ts'
 import { equipmentPanel } from './app/equipment-panel.ts'
 import { officeDesk } from './app/office-desk.ts'
 import { viewControls } from './view-controls.ts'
+import { viewHeight,viewWidth } from './render/draw/view-size.ts'
 import { syncNativeWearable } from './render/gear-dungeon/native-wearable.ts'
 import { nativeEquippedSpecialty } from './app/local-specialty.ts'
 import type { homeGarages } from './render/homes/home-garage.ts'
@@ -649,7 +650,7 @@ function drawFrame(){
   else{
    if(bbq.opened()){
     const cast=[...(visitors?.ordered??players),...teams.flatMap(team=>team.pets)]
-    park.draw(innerWidth,innerHeight,bbq.controls(),cast.map(a=>a.root),drawWorld)
+    park.draw(viewWidth(),viewHeight(),bbq.controls(),cast.map(a=>a.root),drawWorld)
    }else drawWorld(yardCamera??lens)
    if(account&&visitors)account.drawn(visitors.ordered,badge)
    slowDraw=!!software
@@ -657,7 +658,8 @@ function drawFrame(){
   chat.draw(lens)
  })
 }
-bugButton({token,where:()=>[el('place').textContent?.trim(),Math.round(players[active].root.position.x)+', '+Math.round(players[active].root.position.z)].filter(Boolean).join(' '),reset,notice});islandHud();milesPurse(studio.state)
+bugButton({token,where:()=>[el('place').textContent?.trim(),Math.round(players[active].root.position.x)+', '+Math.round(players[active].root.position.z)].filter(Boolean).join(' '),reset,notice})
+islandHud();milesPurse(studio.state)
 void import('./app/island-audio.ts').then(m=>m.islandAudio({now:islandNow,seconds:()=>worldTime,purse:studio.state,position:()=>players[active].root.position,seed:tour.trip.seed,away:()=>tour.visible()||tour.trip.busy(),place:()=>fair.open()?'park':city.open()?'city':tour.trip.where(),indoors:()=>gearShop.inside()||room.inside()||residents.cottage.inside()})).catch(()=>{})
 workJournal()
 notice(guest?worldNames[role]+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&presents.found()?'다시 왔구나! 선물 '+presents.found()+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')
