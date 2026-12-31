@@ -8,6 +8,7 @@ import {skylineSite,skylineReserved} from '../../world/sky/skyline.ts'
 import {waterfall} from '../sea/waterfall.ts'
 import {skyFor} from './daylight.ts'
 import * as T from 'three'
+import {finish,type Slow} from '../../world/slow-work.ts'
 import {peaks,rim} from '../../world/sky/sky.ts'
 import {skyExpandedRadius} from '../../world/travel/expedition-expansion.ts'
 import {retreatSites,retreatReserved} from '../../world/travel/retreat-sites.ts'
@@ -15,7 +16,9 @@ import {mesa} from '../land/mesa.ts'
 import {batch,box,group,oval,shape} from '../pets/toys.ts'
 import {boulderGeometry} from '../land/island-monuments.ts'
 
-export function skyGarden(parent:T.Object3D,seed:number){
+export const skyGarden=(parent:T.Object3D,seed:number)=>finish(gardening(parent,seed))
+/** The same garden in small steps, for an island that is built between frames. */
+export function* gardening(parent:T.Object3D,seed:number):Slow<(t:number)=>void>{
  const span=spanFor('sky')
  const time={value:0}
  const forge=forgeSite('sky',seed)
@@ -28,6 +31,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
  const hoop=new T.TorusGeometry(1,.085,8,48)
  const rand=sown(seed+123)
  for(const [x,z,r,h] of peaks){
+  yield
   const phase=seed*2.4+x+z
   mesa(group(parent,x,h,z),r,phase,mask,{cx:x,cz:z,seed})
   const g=group(props,x,h,z)
@@ -109,6 +113,7 @@ export function skyGarden(parent:T.Object3D,seed:number){
    }
   }
  }
+ yield
  batch(props)
  for(const obj of props.children)if(obj instanceof T.InstancedMesh)
   obj.userData.ownGeometry=obj.geometry===hoop||obj.geometry===trunk
