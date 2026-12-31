@@ -113,7 +113,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
    waterparkFrame(t,(visitors?.ordered??players).map(a=>({x:a.root.position.x,y:a.root.position.y,z:a.root.position.z,visible:a.root.visible})),sharedSeconds)
   }
   players.forEach((a,i)=>{a.root.userData.dizzy=i===active?ride&&daze!.on():nearbyPeer?.dizzy});daze?.draw((visitors?.ordered??players).map(a=>a.root),t)
-  newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t})
+  newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t,x,z})
   return {key,partner,joy}
  }
 }

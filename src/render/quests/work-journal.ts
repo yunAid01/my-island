@@ -1,5 +1,6 @@
 import {inventoryPaper} from '../hud/inventory-paper.ts'
 import {toolMenuStyle} from '../hud/tool-menu.ts'
+import {fetchSheet} from '../icons/sheets.ts'
 export function workJournal():void{
  if(document.getElementById('work-journal'))return
  const style=document.createElement('style')
@@ -75,6 +76,6 @@ export function workJournal():void{
  #fishBook nav button{padding-block:6px}
 }
 `
- style.textContent+=inventoryPaper+toolMenuStyle
+ style.textContent+=inventoryPaper+toolMenuStyle;fetchSheet('bag');fetchSheet('tools')
  document.head.append(style)
 }

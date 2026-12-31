@@ -2,7 +2,7 @@ import * as T from 'three'
 import {box,group,batch} from '../pets/toys.ts'
 import {span,rise} from '../../world/harbor/harbor.ts'
 import {swimWake} from '../sea/swim-wake.ts'
-import {waterparkDeck as deck,waterparkGate as gate,waterparkPools as pools,waterparkClubGate,waterparkProps,waterparkPoolFloor} from '../../world/waterpark/waterpark.ts'
+import {waterparkDeck as deck,waterparkGate as gate,waterparkPools as pools,waterparkProps,waterparkPoolFloor} from '../../world/waterpark/waterpark.ts'
 import {inRiver,lazyRiver,splashIsland} from '../../world/waterpark/waterpark-west.ts'
 import {aqua,coral,cream,lifering,lounger,navy,poolClock,rail,slab,teal,umbrella,waterMaterial,wood} from './parts.ts'
 import {cabin,gateSign,slide} from './main-pool.ts'
@@ -31,8 +31,7 @@ export function waterparkView(parent:T.Object3D){
  rail(dry,deck.right-.04,deck.back,deck.right-.04,gate.back)
  rail(dry,deck.right-.04,gate.front,deck.right-.04,deck.front)
  rail(dry,deck.left,deck.back,deck.right,deck.back)
- rail(dry,deck.left,deck.front,waterparkClubGate.left,deck.front)
- rail(dry,waterparkClubGate.right,deck.front,deck.right,deck.front)
+ rail(dry,deck.left,deck.front,deck.right,deck.front)
  rail(dry,deck.left,deck.back,deck.left,lazyRiver.back)
  rail(dry,deck.left,lazyRiver.front,deck.left,deck.front)
  rail(dry,deck.left,lazyRiver.back,deck.left,lazyRiver.front,true)

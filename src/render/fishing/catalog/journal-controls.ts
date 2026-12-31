@@ -1,9 +1,9 @@
-import { bagAtlas } from '../../icons/bag-atlas.ts'
+import { fetchSheet,sheet } from '../../icons/sheets.ts'
 import { toolShortcut } from '../../../world/wardrobe/bag.ts'
 import type { Settlement } from '../../../world/land/settlement.ts'
 export function journalControls(modal:HTMLDialogElement,study:{opened:()=>boolean},ocean:{opened:()=>boolean},inventory:()=>Settlement,bagKeys:()=>boolean){
  modal.setAttribute('aria-labelledby','bagOwner')
- modal.style.setProperty('--bag-sprites','url("'+bagAtlas+'")')
+ fetchSheet('bag');modal.style.setProperty('--bag-sprites',sheet('bag'))
  modal.onpointerdown=e=>{
   if(e.target!==modal)return
   const r=modal.getBoundingClientRect()

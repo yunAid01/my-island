@@ -13,7 +13,7 @@ import {friend} from './friends.ts'
 import {inSlidePose,inSwimPose,waterparkPools} from '../../world/waterpark/waterpark.ts'
 import {mount} from '../wildlife/mount.ts'
 import {guestStyle} from './guest-style.ts'
-import {seatPassenger} from '../island-wide/passengers.ts'
+import {afloat,seatPassenger} from '../island-wide/passengers.ts'
 import {outfit} from '../wardrobe/outfit.ts'
 import {dressPlayer} from '../player-clothes.ts'
 import {contactShade} from '../sky/daylight.ts'
@@ -75,6 +75,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
    root.userData.dizzy=p.dizzy
    if(zone==='home'&&!p.vehicle)restAtSea(actor,t+slot*.46)
    if(p.rail)seatPassenger(actor,p.role,world,t+slot*.46)
+   if(p.boat?.on)afloat.seat?.(p.role,p.boat,actor,t+slot*.46)
    const lift=peerLift(p,since)
    if(lift)root.getObjectByName('portrait-body')!.position.y+=lift
    shadow(lift)

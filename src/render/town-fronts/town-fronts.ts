@@ -1,5 +1,6 @@
 import {glasshouse} from '../plaza-gardens/glasshouse.ts'
 import {ladybirdHouse} from '../plaza-gardens/ladybird-house.ts'
+import {cameraHouse} from '../photo-house/front.ts'
 import * as T from 'three'
 import {ground,rise,span} from '../../world/travel/journey.ts'
 import {town,type TownKey} from '../../world/plaza/new-town.ts'
@@ -125,7 +126,7 @@ function mineshop(g:T.Group){
  glass(g,.82,1.55,1.12,.96,.84);const lamp=shape(g,disc,0xffcb55,-1.72,2.16,1.62,.085,.2,.085);litGlass(lamp,0xffcb55,.12,1.3)
  wallSign(g,'곡괭이 상회',1.9,.44,.55,2.42,2.14,['#e9c48c','#7b4a33','#4b3029'])
 }
-const builders:Record<TownKey,(g:T.Group)=>void>={exchange,pets,mineshop,mine,aquarium:aquariumFront,garden:glasshouse,insectarium:ladybirdHouse,hammers:hammerFront}
+const builders:Record<TownKey,(g:T.Group)=>void>={exchange,pets,mineshop,mine,aquarium:aquariumFront,garden:glasshouse,insectarium:ladybirdHouse,studio:cameraHouse,hammers:hammerFront}
 export function townFront(home:T.Object3D,key:TownKey){
  const s=town[key],root=group(home,s.x/span,(ground('home',0,s.x,s.z+s.d+.4)??0)/rise,s.z/span)
  root.scale.set(1/span,1/rise,1/span);root.name='town-'+key

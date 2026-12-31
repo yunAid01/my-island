@@ -31,12 +31,12 @@ export function laneSlabs(k:Joiner,ground:number|((x:number,z:number)=>number),l
   lean(first,t);lean(next,w.l-t)
   return [w.a+w.dx*t,w.b+w.dz*t,nx,nz]
  }
- const quad=(color:number,p:ReturnType<typeof at>,q:ReturnType<typeof at>,s0:number,s1:number,top:number)=>{
+ const quad=(color:number,p:ReturnType<typeof at>,q:ReturnType<typeof at>,s0:number,s1:number,top:number,sides=true)=>{
   const [a,b,c,d]=[[p,s0],[p,s1],[q,s1],[q,s0]].map(([o,s])=>{const v=o as ReturnType<typeof at>;return [v[0]+v[2]*(s as number),v[1]+v[3]*(s as number)] as const}) as [Point,Point,Point,Point]
   const points:number[]=[],ring=[a,b,c,d],[A,B,C,D]=ring.map(([x,z])=>y(x,z)) as [number,number,number,number],high=[A,B,C,D]
   const tri=(...v:number[][])=>{for(const e of v)points.push(...e)}
   tri([a[0],A+top,a[1]],[c[0],C+top,c[1]],[b[0],B+top,b[1]],[a[0],A+top,a[1]],[d[0],D+top,d[1]],[c[0],C+top,c[1]])
-  ring.forEach((e,i)=>{const f=ring[(i+1)%4]!,h=high[i]!,o=high[(i+1)%4]!;tri([e[0],h-.05,e[1]],[f[0],o+top,f[1]],[f[0],o-.05,f[1]],[e[0],h-.05,e[1]],[e[0],h+top,e[1]],[f[0],o+top,f[1]])})
+  if(sides)ring.forEach((e,i)=>{const f=ring[(i+1)%4]!,h=high[i]!,o=high[(i+1)%4]!;tri([e[0],h-.05,e[1]],[f[0],o+top,f[1]],[f[0],o-.05,f[1]],[e[0],h-.05,e[1]],[e[0],h+top,e[1]],[f[0],o+top,f[1]])})
   const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();k.put(g,color,0,0,0,undefined,.025);g.dispose()
  }
  let row=0
@@ -51,7 +51,7 @@ export function laneSlabs(k:Joiner,ground:number|((x:number,z:number)=>number),l
    const wide=half*2/look.across,shift=look.across>3&&row%2?wide/2:0
    for(let s=shift?-1:0;s<look.across;s++){
     const a=Math.max(-half,s*wide+shift-half),b=Math.min(half,(s+1)*wide+shift-half),c=look.colors
-    quad(c[look.across>3?(row*7+s*5+(row*s)%3+20)%c.length:(row+s+3)%2]!,at(i,j*step+.018),at(i,(j+1)*step-.018),a+.018,b-.018,.05)
+    quad(c[look.across>3?(row*7+s*5+(row*s)%3+20)%c.length:(row+s+3)%2]!,at(i,j*step+.018),at(i,(j+1)*step-.018),a+.018,b-.018,.05,false)
    }
   }
  })
@@ -66,8 +66,6 @@ function frame(k:Joiner,y:number,x:number,z:number,w:number,d:number,high:number
 }
 export function paving(k:Joiner,y:number){
  const {x,z,r}=parkFountain
- walk(k,y,-6.5,-111,24.12,-Math.PI/2)
- walk(k,y,-24,-109.68,7.48,0)
  walk(k,y,-24,z+parkCourt+.08,-112.32-(z+parkCourt+.08),0)
  // The fountain stands in a square court of larger slabs.
  k.box(joint,x,y-.012,z,parkCourt*2+.1,.09,parkCourt*2+.1,undefined,0)
