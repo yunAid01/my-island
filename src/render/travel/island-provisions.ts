@@ -7,7 +7,7 @@ import {tackle,equippedTackle,ownsTackle,changeTackle,type TackleSlot} from '../
 import {fruits,type FruitKind} from '../../world/plaza/snack.ts'
 import {visitShop} from '../people/shop-crew.ts'
 import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../../world/shops/provisions.ts'
-import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../../world/fishing/gear/bait.ts'
+import {isleBaitShelf} from '../fishing/market/isle-bait-row.ts';import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../../world/fishing/gear/bait.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 type Shop={
  localLava?:()=>boolean,home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
@@ -23,7 +23,7 @@ export function provisions(ctx:Shop){
  #baitShop section{display:flex;align-items:center;gap:6px;padding:8px 1px;border-bottom:1px dashed #dcc49d}
  #baitShop strong{font-size:15px;flex:1}#baitShop small{display:block;margin-top:3px;font-weight:600}
  #baitShop section{flex-wrap:wrap}#baitShop strong{min-width:100px}
- #baitShop [data-select-bait][aria-pressed=true]{background:#ffdc87;color:#704529}
+ #baitShop :is([data-select-bait],[data-isle-bait])[aria-pressed=true]{background:#ffdc87;color:#704529}
  #baitShop .title{position:sticky;top:0;z-index:2;background:#fff7de;box-shadow:0 5px 7px #fff7de;border-bottom:1px solid #d8bf91;font-size:19px;color:#246550}
  #baitShop button,#fishBook #suppliesBtn{background:#197567;color:white;border-radius:13px;font-weight:800;padding:10px 12px;font-size:13px;min-height:40px;box-shadow:0 2px #144e4255}
  #baitShop [data-eat],#baitShop [data-close]{color:#704529;background:#ffdc87}
@@ -100,7 +100,7 @@ export function provisions(ctx:Shop){
    },locked||home.miles<kind.price)
    equipBait(item,i)
   }
-  const explanation=document.createElement('p')
+  isleBaitShelf(home,row,button,locked,said=>{ctx.save();paint(said)});const explanation=document.createElement('p')
   explanation.textContent='희귀 확률은 물고기를 실제로 낚았을 때 기준이야. 던질 때 선택한 미끼 하나가 소모돼.'
   explanation.style.cssText='font-size:12px;line-height:1.5;color:#83552d'
   menu.append(explanation)
