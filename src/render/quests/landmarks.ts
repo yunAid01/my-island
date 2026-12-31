@@ -72,7 +72,6 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const g=at(x,z)
    for(let j=-1;j<=1;j++)basalt(g,j*.42,height(id,x+j*.42,z,seed)-g.position.y,.1*(j%2),.4,.62+rnd()*.98,i*3+j)
   }
-  oval(root,0xffb326,0,4.91,-2,1.4,1.16,1.4)
  }
  if(id==='desert'){
   for(const [x,z,w] of [[-5,-4,4],[4,-5,3.4],[7,-1,2]] as const){
