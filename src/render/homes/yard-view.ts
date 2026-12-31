@@ -8,6 +8,8 @@ import {hasYard,recipes,yardCell,yardLevel} from '../../world/homes/yard.ts'
 import {contactShade} from '../sky/daylight.ts'
 import {turnYardProp,yardProp} from './yard-props.ts'
 import {group} from '../pets/toys.ts'
+import {layLoose} from '../../world/build/places.ts'
+import {looseSeats} from '../../world/build/lay.ts'
 import type {YardBook} from './yard-book.ts'
 
 export function yardView(home:T.Scene,book:YardBook){
@@ -22,7 +24,16 @@ export function yardView(home:T.Scene,book:YardBook){
   contactShade(pivot,1.98)()
   return {pivot,model}
  }
+ let laid=''
+ // Benches still on the old squares can be sat on as well.
+ function seats(){
+  const benches=[0,1].filter(hasYard).flatMap(owner=>book.get(owner).flatMap((slot,i)=>Array.isArray(slot)&&recipes[i]!.kind==='bench'?[[owner,...slot]]:[])),now=benches.join(' ')
+  if(now===laid)return
+  laid=now
+  layLoose('yard',benches.flatMap(([owner,col,row,turn])=>{const {x,z}=yardCell(owner!,col!,row!);return looseSeats('bench',x,.012+yardLevel(owner!),z,-turn!*90)}))
+ }
  function draw(t:number){
+  seats()
   for(let owner=0;owner<2;owner++){
    if(!hasYard(owner))continue
    const yard=book.get(owner)

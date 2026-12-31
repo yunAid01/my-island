@@ -6,29 +6,22 @@ import {carve} from '../parts/carvings.ts'
 import {themeStart} from '../../world/homes/theme-furniture.ts'
 import {themeUses} from '../homes/theme-furniture.ts'
 import {group,oval} from '../pets/toys.ts'
-import type {restPose} from '../people/rest-pose.ts'
 import {roomSound} from './room-sound.ts'
+import {seatsOf,type RoomSeat} from '../../world/homes/room-seats.ts'
+import {sitPose,sitRig} from './sit-pose.ts'
 
-type Rest=ReturnType<typeof restPose>
+const nobody:ReadonlySet<number>=new Set()
 type Extras={
  extraLabel(index:number,on:boolean):string
  useExtra(index:number,on:boolean):void
  extraPlay(model:T.Group,index:number,on:boolean,t:number,dt:number):void
 }
 const themed=(index:number)=>themeUses[index-themeStart]
-function sit(p:RoomPiece,actor:T.Group,desk:number){
- const {index}=p,body=actor.getObjectByName('portrait-body')!
- const shade=actor.getObjectByName('contact-shade')
- const arms=body.children.filter(o=>Math.abs(o.position.x)===.377)
- const legs=body.children.filter(o=>o.children.some(k=>k.name==='stride-boot'))
- const origin=actor.position.clone(),yaw=actor.rotation.y
- const place=themed(index)?.seat
- const angle=p.turn*Math.PI/2,bench=index===6||index===7||!!place?.back
- const forward=place?place.forward:bench?.984:index===0?.37:index===9?.21:.18
- const y=place?place.y-(place.pose==='run'?0:.31):(index===0?.73:index===3?.88:index===9?.64:.665)-.31
- const target=new T.Vector3(p.x+forward*Math.sin(angle),y,p.z+forward*Math.cos(angle))
- return {index,desk,actor,body,arms,legs,origin,yaw,shade,shaded:shade?.visible??false,
-  mode:place?.pose,target,spin:wrapHeading(angle+(bench?Math.PI:0)-yaw),phase:0,time:0,rising:false}
+export const themedSeat=(index:number)=>themed(index)?.seat
+function sit(at:RoomSeat,actor:T.Group,desk:number){
+ const shade=actor.getObjectByName('contact-shade'),yaw=actor.rotation.y
+ return {at,index:at.index,desk,actor,rig:sitRig(actor),origin:actor.position.clone(),yaw,shade,shaded:shade?.visible??false,
+  target:new T.Vector3(at.x,at.y,at.z),spin:wrapHeading(at.yaw-yaw),phase:0,time:0,rising:false}
 }
 
 function effect(parent:T.Group,index:number){
@@ -50,7 +43,7 @@ function effect(parent:T.Group,index:number){
 }
 
 export function indoorPlay(notice:(text:string)=>void,extras?:Extras,evening:()=>boolean=()=>false){
- let seat:(ReturnType<typeof sit>&{key:number})|undefined,beat=-1,time=0,clock=0
+ let seat:(ReturnType<typeof sit>&{key:number})|undefined,beat=-1,time=0,clock=0,deskItem=1,told:(pour?:number)=>void=()=>{}
  const switches=new Set<number>(),until=new Map<number,number>(),effects=new WeakMap<T.Group,T.Group>()
  const tune=[392,494,587,659,784,659,587,494,440,523,659,587,523,440,392,330]
  // Lamps come on by themselves after dark; the switch then turns them off.
@@ -64,37 +57,38 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras,evening:()=
    on?'음악 멈추기':'축음기 돌리기',desk===1?'컴퓨터 사용하기':desk===2?'꽃향기 맡기':'편지 쓰기',
    '피아노 연주하기','침대에 눕기','의자에 앉기'][index]!
  }
+ const flip=(key:number)=>{const on=toggle(key);told();return on}
  function toggle(index:number){
   if(switches.has(index))switches.delete(index)
   else switches.add(index)
   return switches.has(index)
  }
- function use(piece:RoomPiece,actor:T.Group,desk:number,key=piece.index){
+ const typing=(s:RoomSeat)=>s.index===7||s.index===6&&(deskItem===0||deskItem===1&&switches.has(s.key))
+ function use(piece:RoomPiece,actor:T.Group,desk:number,key=piece.index,at=seatsOf(piece,key,themedSeat)[0]){
   const {index}=piece
   if(seat)return
   roomSound([440,659])
   const own=themed(index)
-  if([0,3,6,7,9].includes(index)||own?.seat){
-   seat={...sit(piece,actor,desk),key}
-   if(index===6&&desk===1)switches.add(key)
-   if(own){switches.add(key);notice(own.say)}
+  if(at){
+   seat={...sit(at,actor,desk),key};deskItem=desk
+   if(index===6&&desk===1){switches.add(key);told()}
+   if(own)notice(own.say)
    else if(index===6)notice(['친구에게 오늘의 이야기를 써 볼까?','컴퓨터가 켜졌어.','꽃향기가 솔솔 나네.'][desk]!)
    else if(index===7)notice('오늘의 연주곡은 별빛 산책이야.')
    else notice('앉아서 다리를 쭉 뻗으니 편안해.')
    return
   }
-  if(own){toggle(key);notice(lit(index,key)?own.say:'이만하면 충분해.')}
+  if(own){flip(key);notice(lit(index,key)?own.say:'이만하면 충분해.')}
   else if(index===1||index===4){
-   until.set(key,time+3.4)
+   until.set(key,time+3.4);told(key)
    notice(index===1?'잎사귀가 물을 마시고 반짝여!':'물고기들이 밥 먹으러 모여들어.')
-  }else if(index===2){toggle(key);notice(lit(index,key)?'달토끼가 환하게 빛나.':'달토끼도 잘 시간이야.')}
-  else if(index===5)notice(toggle(key)?'단풍잎처럼 사뿐한 선율이 흘러나와.':'바늘을 들어 올렸어.')
-  else if(index>=10)extras?.useExtra(index,toggle(key))
+  }else if(index===2){flip(key);notice(lit(index,key)?'달토끼가 환하게 빛나.':'달토끼도 잘 시간이야.')}
+  else if(index===5)notice(flip(key)?'단풍잎처럼 사뿐한 선율이 흘러나와.':'바늘을 들어 올렸어.')
+  else if(index>=10)extras?.useExtra(index,flip(key))
  }
  function finish(){
   if(!seat)return
   const {actor,yaw,origin,shade,shaded}=seat
-  if(themed(seat.index))switches.delete(seat.key)
   actor.position.copy(origin)
   actor.rotation.y=yaw
   if(shade)shade.visible=shaded
@@ -107,6 +101,7 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras,evening:()=
   s.phase=T.MathUtils.clamp(s.phase+(s.rising?-1:1)*dt/.52,0,1)
   if(s.rising&&!s.phase){finish();return}
   const u=T.MathUtils.smoothstep(s.phase,0,1)
+  s.target.x=T.MathUtils.damp(s.target.x,s.at.x,9,dt);s.target.z=T.MathUtils.damp(s.target.z,s.at.z,9,dt)
   s.actor.position.lerpVectors(s.origin,s.target,u)
   s.actor.position.y+=.297*Math.sin(u*Math.PI)
   s.actor.rotation.y=s.yaw+s.spin*u
@@ -115,34 +110,16 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras,evening:()=
  }
  function pose(){
   if(!seat)return
-  const {phase,index,body,arms,legs,time,desk,mode}=seat,f=T.MathUtils.smoothstep(phase,.14,1)
-  if(mode==='run'){
-   // Knees and elbows swing against each other, with a small lift per stride.
-   const beat=time*9.4
-   body.rotation.x=.12*f;body.position.y+=.05*f*Math.abs(Math.sin(beat))
-   legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(beat+i*Math.PI)*.82*f})
-   arms.forEach((arm,i)=>arm.rotation.set((-.75+Math.sin(beat+(1-i)*Math.PI)*.62)*f,0,(i?1:-1)*.16))
-   return
-  }
-  if(mode==='lift'||mode==='soak'){
-   const press=.5-.5*Math.cos(clock*2.1)
-   body.rotation.x=(mode==='soak'?-.22:-.05)*f
-   for(const leg of legs){leg.rotation.x=(mode==='soak'?-1.5:-1.12)*f;const boot=leg.getObjectByName('stride-boot');if(boot)boot.rotation.x=(mode==='soak'?.2:.95)*f}
-   arms.forEach((arm,i)=>arm.rotation.set((mode==='lift'?-1.12-.95*press:-.35)*f,0,(i?1:-1)*(mode==='lift'?-.12:.62)*f))
-   return
-  }
-  const typing=index===7||index===6&&(desk===0||desk===1&&switches.has(seat.key))
-  // Still on the way up: legs fold once the hop is over the seat. The seat
-  // heights above already hold the thighs clear of the cushion.
-  if(f>.35)(seat.actor.userData.rest as Rest)(time,typing?'keys':'lap',0,0)
+  const {phase,at,rig,time}=seat
+  sitPose(rig,at.pose,T.MathUtils.smoothstep(phase,.14,1),time,clock,typing(at),at.lean)
  }
- function draw(models:Map<number,T.Group>,t:number,dt:number,desk:number,customBed:boolean|number=false){
-  time=clock=t
+ function draw(models:Map<number,T.Group>,t:number,dt:number,desk:number,customBed:boolean|number=false,others:ReadonlySet<number>=nobody){
+  time=clock=t;deskItem=desk
   for(const [key,model] of models){
    const i=key%furnishings.length
    if(!model.visible)continue
-   const on=i===8?(typeof customBed==='number'?customBed===key:customBed):i===9?seat?.key===key&&seat.phase>.6:i===7?seat?.key===key:
-    i===1||i===4?(until.get(key)??0)>t:lit(i,key)
+   const mine=seat?.key===key,on=i!==6&&others.has(key)||(i===8?(typeof customBed==='number'?customBed===key:customBed):i===9?mine&&seat!.phase>.6:i===7||themedSeat(i)?mine:
+    i===1||i===4?(until.get(key)??0)>t:lit(i,key))
    if(i>=8){
     if(extras&&!themed(i))extras.extraPlay(model,i,on,t,dt)
     else animateAppliance(model,i,on,t,dt)
@@ -175,9 +152,15 @@ export function indoorPlay(notice:(text:string)=>void,extras?:Extras,evening:()=
  }
  function secondary(){
   if(!secondLabel())return
-  roomSound(toggle(seat!.key)?[494,659,988]:[659,494])
+  roomSound(flip(seat!.key)?[494,659,988]:[659,494])
  }
  function clear(){finish();switches.clear();until.clear()}
- return {label,use,draw,pose,update,finish,clear,secondLabel,secondary,
+ return {typing,seat:()=>seat?.at,
+  // Along the same piece, when a friend took this place in the same moment.
+  slide(at:RoomSeat){if(seat)seat.at=at},
+  switched:()=>[...switches],onSwitch(next:typeof told){told=next},
+  // What a friend in this room switched on or off.
+  adopt(on:readonly number[],pour?:number){switches.clear();for(const key of on)switches.add(key);if(pour!==undefined)until.set(pour,time+3.4)},
+  label,use,draw,pose,update,finish,clear,secondLabel,secondary,
   setExtras(next:Extras){extras=next},seated:()=>!!seat,rise:()=>{if(seat)seat.rising=true},active:()=>seat?.index}
 }
