@@ -18,6 +18,9 @@ export async function soloWork(page,width){
   await page.click('[data-job="axe0"]')
   assert.equal(await page.isDisabled('[data-job="axe0"]'),true)
   await page.click('[data-job="tab0"]')
+  // The page opens on one's own half; bed 0 is in the other one.
+  await page.click('[data-job="area1"]')
+  await page.click('[data-job="cell0"]')
   await page.click('[data-job="dig0"]')
   await page.waitForFunction(()=>!document.querySelector('#game').matches('.working,.walking'))
   await page.keyboard.press('KeyT')
