@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {bagOf,breakVein,buyLamp,buyPick,emptyBag,holdPick,ores,picks,ruby,sellOre,veinCount,veinReady,veinRest,weights} from '../src/world/forge/mine.ts'
 import {oreKinds,pickKinds,validMine} from '../src/world/plaza/new-town-save.js'
+import {availableTool} from '../src/world/forge/equipment.ts'
+import {settlement} from '../src/world/land/settlement.ts'
+import {toolGuide} from '../src/render/forge/equip-menu.ts'
 import {interiors} from '../src/world/shops/shop-interiors.ts'
 import {strikesBy,swingTime} from '../src/render/forge/mining.ts'
 const now=1766640000000
@@ -38,4 +41,8 @@ test('each swing lands once, at the moment of contact',()=>{
  let before=0,last=0
  for(let age=0;age<6;age+=1/60){const t=swingTime(age),n=strikesBy(age);assert.ok(t>=.14&&t<1.5);if(n>before){assert.equal(n,before+1);assert.ok(t>=.9-1e-9&&t<.94,'strike at '+t)}before=n;last=t}
  assert.ok(before>=6);assert.ok(last>0)
+})
+test('everybody has the wooden pickaxe in the bag, an old save included, and it cannot be lost',()=>{
+ const old=settlement(null);assert.equal(old.mine,undefined);assert.equal(availableTool('pick',old),'pick');assert.equal(toolGuide('pick',old).label,picks[0].name);assert.equal(toolGuide('pick',old).disabled,false)
+ const s={miles:9000};buyPick(s,1);assert.ok(s.mine.picks.includes(0));assert.equal(toolGuide('pick',{...old,mine:s.mine}).label,picks[1].name);assert.ok(holdPick(s,0))
 })

@@ -8,6 +8,7 @@ import {hammerShop} from './hammer-shop.ts'
 import type {TownKey} from '../plaza/new-town.ts'
 import {bar,stand,type Interior,type Stand} from './shop-stand.ts'
 import {saunaRoom} from '../bathhouse/room.ts'
+import {studioRoom} from '../photos/studio.ts'
 import {harbourHall} from '../homestead/harbour-hall.ts'
 import {aquariumHall} from '../harbor-town/aquarium-hall.ts'
 import {gardenRoom,insectRoom} from '../plaza/plaza-gardens.ts'
@@ -74,8 +75,7 @@ export const interiors={
   ...([[-3.9,-1.7],[-3.9,-.35],[-3.9,1],[3.9,-1.7]] as const).map(([x,z],i)=>stand('pick'+(i+1),'곡괭이 고르기',x,z,.5,.42)),
   stand('lamp','헬멧 등불 고르기',3.9,-.35,.5,.42),stand('ore',undefined,3.9,1.05,.55,.55)]},
  hammers:hammerShop,harbour:harbourHall,
- aquarium:aquariumHall,
- sauna:saunaRoom,garden:gardenRoom,insectarium:insectRoom,
+ aquarium:aquariumHall,garden:gardenRoom,insectarium:insectRoom,studio:studioRoom,sauna:saunaRoom,
  mine:{name:'반짝이 광산',keeper:'',x:9.4,z:6.6,stands:veins.map(([x,z],i)=>stand('vein'+i,'곡괭이로 캐기',x,z,.62,.55)).concat(
   stand('cart',undefined,2.6,.2,.62,.95),stand('prop',undefined,-3.1,-1.1,.22,.22),stand('prop',undefined,3.1,-3.6,.22,.22))}
 } as const satisfies Record<string,Interior>
