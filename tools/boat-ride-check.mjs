@@ -7,10 +7,12 @@ import {resolve} from 'node:path'
 import {boardingPlace,berthOf} from '../src/world/boats/moorings.ts'
 import {watercraftSite} from '../src/world/boats/watercraft-site.ts'
 import {waterparkDeck} from '../src/world/waterpark/waterpark.ts'
+import {farOut,farWater} from '../src/world/boats/far-water.ts'
 import {onFloor} from '../src/world/pet-home/spot.ts'
 // Your own boat on the sea of 꾸익섬, in the real game: step aboard at a home
 // mooring, steer, step off, come back. Run `npm run build` first.
-// `node tools/boat-ride-check.mjs 1280|390 [seats, e.g. 0,4] [craft|garage|shop]`
+// `node tools/boat-ride-check.mjs 1280|390 [seats, e.g. 0,4] [craft|garage|shop|far]`
+// `far` (best with seat 4) holds the keys out to sea until the boat turns round by itself.
 // With `garage` (VEHICLE=car|tank) it looks at the garage and wardrobe beside each home instead.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('nobody can stand at '+x+','+z);a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
@@ -29,7 +31,7 @@ const server=createServer((req,res)=>{
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
 const base='http://127.0.0.1:'+server.address().port
 await mkdir('.local-only/boats',{recursive:true})
-const width=Number(process.argv[2]??1280),height=width<600?844:800,seats=(process.argv[3]??'0').split(',').map(Number),part=process.argv[4],craft=part==='garage'||part==='shop'?undefined:part
+const width=Number(process.argv[2]??1280),height=width<600?844:800,seats=(process.argv[3]??'0').split(',').map(Number),part=process.argv[4],craft=part==='garage'||part==='shop'?undefined:part==='far'?'yacht':part
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
 let lastShot
 try{
@@ -73,6 +75,19 @@ try{
   await page.keyboard.press('Space');await page.waitForFunction(()=>window.review.boat()?.on);await page.waitForTimeout(1200);await shot('aboard')
   assert.ok((await at())[1]<0,'sits in a boat on the sea')
   await label('내 선착장에 내리기')
+  if(part==='far'){
+   const out=async()=>{const p=await at();return farOut(p[0],p[2]).out};let most=-99,last=-99,home=false
+   await page.keyboard.down('ArrowUp')
+   for(let i=0;i<300&&!home;i++){
+    // The channel under the hill leans east; after it, straight north.
+    const [x,,z]=await at(),east=z>-222&&x<20+Math.min(40,Math.max(0,-172-z))*.3
+    await page.keyboard[east?'down':'up']('ArrowRight');await page.waitForTimeout(250);last=await out();if(last>most)most=last
+    if(i%40===0)console.log('at',x.toFixed(1),z.toFixed(1),last.toFixed(1))
+    if(most>farWater.turn&&last<most-1.5){await shot('far-turning');home=true}
+   }
+   await shot(home?'far-turned':'far-failed');console.log(seat,'furthest',most.toFixed(1),'now',last.toFixed(1),(await at()).map(n=>n.toFixed(1)).join(' '))
+   assert.ok(home&&most<farWater.end,'comes back by itself');await page.waitForTimeout(2500);await shot('far-home');await page.keyboard.up('ArrowUp');continue
+  }
   // Straight out to sea, then a turn.
   const yaw=berthOf(seat,'raft').yaw,keys=[...(Math.sin(yaw)>.38?['ArrowRight']:Math.sin(yaw)<-.38?['ArrowLeft']:[]),...(Math.cos(yaw)>.38?['ArrowDown']:Math.cos(yaw)<-.38?['ArrowUp']:[])]
   const from=await at();for(const k of keys)await page.keyboard.down(k);await page.waitForTimeout(craft&&craft!=='banana'?5000:9000);await shot('sailing')
