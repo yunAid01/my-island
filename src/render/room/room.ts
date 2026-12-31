@@ -275,6 +275,6 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  return {enter,visit,refreshVisit,visitor:()=>guest?.owner,exit,use,update,room,camera,notice,taste,setExtras:play.setExtras,setCloset:(open:()=>void)=>{openCloset=open},busy:()=>!!snack||act.busy()||play.seated(),snack:()=>snack??act.sip(),pose:()=>{act.pose();play.pose()},sleeping:act.sleeping,
   switches:switches.shared,
-  viewFor:(role:number)=>({company:company.view,key:(me=role,here()),scene:room,camera,actor:actor!,clear,snack:snack??act.sip(),focus:!!snack||act.busy()||play.seated()||editor.editing()}),
+  viewFor:(role:number)=>({company:company.view,key:(me=role,here()),scene:room,camera,actor:actor!,clear,snack:snack??act.sip()}),
   photoWall:()=>actor&&!guest&&home<2?{width:layout.plan.width,depth:layout.plan.depth}:undefined,inside:()=>!!actor,editing:editor.editing}
 }
