@@ -10,7 +10,6 @@ import {openProfile} from '../src/render/online/profile.ts'
 import {savedIn} from '../src/world/homestead/isle-frame.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
 import {canTill} from '../src/world/farming/free-farm.ts'
-import {mileageShopDoor} from '../src/world/shops/mileage-shop.ts'
 import {bedSites} from '../src/world/farming/meadow.ts'
 import {settlement} from '../src/world/land/settlement.ts'
 const part=process.argv[2]??'farm',role=2,h=homeSites[role],bare=settlement(null)
@@ -20,7 +19,7 @@ for(let r=6;r<60&&!bed;r+=2)for(let a=0;a<6.28&&!bed;a+=.3){
  const x=Math.round((h.x+r*Math.cos(a))/3)*3,z=Math.round((h.z+r*Math.sin(a))/3)*3,p=savedIn('home',{x,z})
  if(p&&canTill(bare,'home',0,p)&&[3,6].every(d=>{const q=savedIn('home',{x,z:z+d});return q&&canTill(bare,'home',0,q)}))bed={x,z,saved:p}
 }
-const at={farm:{x:bed.x,z:bed.z+1.4},field:{x:bedSites[5].x,z:bedSites[5].z+1.4},shop:{x:mileageShopDoor.x,z:mileageShopDoor.z}}[part]
+const at={farm:{x:bed.x,z:bed.z+1.4},field:{x:bedSites[5].x,z:bedSites[5].z+1.4},shop:{x:8,z:34.4}}[part]
 assert.ok(at,'farm, field or shop')
 const {open,rows,errors,close}=await import('./seats-harness.mjs')
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms))
