@@ -115,7 +115,7 @@ export function* gardening(parent:T.Object3D,seed:number):Slow<(t:number)=>void>
  const hedges=new T.Group();parent.add(hedges)
  leafClumps(hedges,hedge,'sky-hedges')
  yield
- skyBridges(parent)
+ yield* skyBridges(parent)
  yield
  batch(props)
  for(const obj of props.children)if(obj instanceof T.InstancedMesh)

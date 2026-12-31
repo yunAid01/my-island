@@ -1,7 +1,7 @@
 import {trailTexture} from './island-roads.ts'
 import {surface} from '../parts/surface.ts'
 import {reef} from '../sea/reef.ts'
-import {clouds} from '../sky/clouds.ts'
+import {gathering} from '../sky/clouds.ts'
 import {sea} from '../sea/sea.ts'
 import {skyFor} from '../sky/daylight.ts'
 import {homeCascade} from '../sea/home-cascade.ts'
@@ -42,7 +42,7 @@ export const landscape=(parent:T.Object3D,id:Region,seed:number)=>finish(landsca
 export function* landscaping(parent:T.Object3D,id:Region,seed:number):Slow<(t:number)=>void>{
  const colors=palettes[id].map(c=>new T.Color(c))
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
- if(id==='sky')return clouds(parent,seed)
+ if(id==='sky')return yield* gathering(parent,seed)
  // Keep the original triangle spacing under the paths and extend the ocean rim.
  const segments=id==='home'?384:id==='amazon'?270:expeditionGrid.segments,wide=id==='home'?546:segments
  const size=id==='home'?segments*(52/284):expeditionGrid.size

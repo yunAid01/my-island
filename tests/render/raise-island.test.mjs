@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
+import {lavaClots,quarters,burstBounds} from '../../src/render/land/lava-bursts.ts'
+import {islandPaths} from '../../src/world/land/island-paths.ts'
 import {landscape,landscaping} from '../../src/render/land/land.ts'
 const grids=root=>root.children.filter(m=>m.geometry?.index?.count>30000)
 test('an island built between frames is the island built at once',()=>{
@@ -28,5 +30,18 @@ test('only faces that sea or land hides for good are left out',()=>{
    }
   }
   assert.ok(gone>side*side*.5,id+' leaves out '+gone)
+ }
+})
+test('lava is drawn side by side, with every clot kept inside the ball it is culled by',()=>{
+ const all=lavaClots(0,islandPaths('lava',0).lots),sides=quarters(all)
+ assert.equal(sides.flat().length,all.length);assert.equal(new Set(sides.flat()).size,all.length)
+ assert.ok(sides.length>=4)
+ for(const side of sides){
+  const {center,radius}=burstBounds(side)
+  assert.ok(radius<80)
+  for(const {from,go,size,life,kind} of side)for(let i=0;i<=50;i++){
+   const t=life*i/50,at=[from[0]+go[0]*t+(kind===2?.09*t*t:0),from[1]+go[1]*t-(kind===0?4.9*t*t:0),from[2]+go[2]*t]
+   assert.ok(Math.hypot(at[0]-center.x,at[1]-center.y,at[2]-center.z)+size<=radius)
+  }
  }
 })
