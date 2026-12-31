@@ -1,11 +1,11 @@
 import {hide} from '../../../monsters/monster-hide.ts'
 import {vane} from '../../../monsters/monster-vane.ts'
-import {gold,ink,ivory,sides,white} from '../../../monsters/monster-species.ts'
-import type {Sculpture,Stroke} from '../../../monsters/monster-sculpt.ts'
+import {gold,ink,sides,white} from '../../../monsters/monster-species.ts'
+import type {Stroke} from '../../../monsters/monster-sculpt.ts'
 import {brows,curl,ears,eyes,legs,pair,skull,smile,solo,stilts,upright,type Plan} from '../kit.ts'
 
 const {sin,cos,PI}=Math
-const coral=0xff7f7a,tan=0xd9a05e,blue=0x2f6fb0
+const coral=0xff7f7a,blue=0x2f6fb0
 export const depths={
  seahorse:{y:0,air:true,rate:3.2,sway:.06,
   torso:p=>{

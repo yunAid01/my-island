@@ -64,7 +64,7 @@ if(only)console.log(JSON.stringify(await choose(only)))
 else if(process.argv[1].endsWith('roaming-spots.mjs')){
  const text=[],list=[],islands=ids.slice(1),found={},next=[...islands]
  // Four islands at a time: each needs its whole scenery built and looked at from above.
- await Promise.all(Array.from({length:4},async()=>{for(let id;id=next.shift();)found[id]=JSON.parse((await promisify(execFile)(process.execPath,[...process.execArgv,process.argv[1],'--one='+id],{maxBuffer:1e7})).stdout)}))
+ await Promise.all(Array.from({length:4},async()=>{while(next.length){const id=next.shift();found[id]=JSON.parse((await promisify(execFile)(process.execPath,[...process.execArgv,process.argv[1],'--one='+id],{maxBuffer:1e7})).stdout)}}))
  for(const id of islands){
   const rows=found[id],all=rows.flat()
   console.log(id,all.length,'places, fewest',Math.min(...rows.map(r=>r.length)),'standing still',all.filter(p=>!p.patrol).length,'widest',Math.round(Math.max(...all.map(p=>Math.hypot(p.x,p.z)))))

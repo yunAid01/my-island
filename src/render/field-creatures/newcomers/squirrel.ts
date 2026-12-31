@@ -4,7 +4,7 @@ import {ink,ivory,sides,white} from '../../monsters/monster-species.ts'
 import type {Sculpture} from '../../monsters/monster-sculpt.ts'
 import {ears,eyes,legs,pair,skull,smile,solo,upright,type Plan} from './kit.ts'
 
-const {sin,cos,PI}=Math,maple=0xe2602f,amber=0xf2a33c
+const {sin,cos}=Math,maple=0xe2602f,amber=0xf2a33c
 const leafAt=(p:Sculpture,c:number,x:number,y:number,z:number,k:number)=>{for(let i=0;i<5;i++){const a=(i-2)*.72;vane(p,c,amber,[x,y,z],[x+k*sin(a)*(i%4?1:.7),y+k*.25,z-k*cos(a)*(i%4?1:.7)],k*.24,k*.1,true)}p.stroke(0x8a4a26,[[x,y,z,.014],[x,y+.03,z+k*.4,.01]],0x8a4a26,5)}
 const acorn=(p:Sculpture,x:number,y:number,z:number,k:number)=>{upright(p,[[y-k,0,0,z],[y-k*.8,k*.3,k*.3,z],[y-k*.3,k*.62,k*.62,z],[y+.1*k,k*.66,k*.66,z]].map(r=>r as [number,number,number,number]),0xc98242,0xc98242);p.part('cheeks',0x7a4a2c,x,y+k*.18,z,k*.78,k*.4,k*.78);p.stroke(0x7a4a2c,[[x,y+k*.5,z,k*.1],[x+k*.1,y+k*.85,z,k*.07]],0x7a4a2c,5)}
 export const squirrel={

@@ -1,8 +1,8 @@
 import {hide} from '../../../monsters/monster-hide.ts'
 import {vane} from '../../../monsters/monster-vane.ts'
 import {gold,ink,ivory,sides,white} from '../../../monsters/monster-species.ts'
-import type {Sculpture,Stroke} from '../../../monsters/monster-sculpt.ts'
-import {brows,curl,ears,eyes,legs,pair,skull,smile,solo,stilts,upright,type Plan} from '../kit.ts'
+import type {Stroke} from '../../../monsters/monster-sculpt.ts'
+import {brows,ears,eyes,legs,pair,skull,smile,solo,upright,type Plan} from '../kit.ts'
 
 const {sin,cos,PI}=Math
 
