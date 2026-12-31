@@ -54,8 +54,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
   if(animal&&!visibleWildlife(ordinal))continue
   if(id==='home'&&(homeReserved(x,z)||(i===3||i===5)&&!homeFind(slot)))continue
   if(!animal&&!habitatPlacement(id,seed,x,z))continue
-  if(monument&&skylineReserved(monument,x,z,.3))continue
-  if(forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96)||id==='lava'&&!animal&&lavaFlow(seed,x,z,roads!.lots)>-.16)continue
+  if(monument&&skylineReserved(monument,x,z,.3)||forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96)||id==='lava'&&!animal&&lavaFlow(seed,x,z,roads!.lots)>-.16)continue
   if(animal)wildlifeCount++
   if(retreat&&i>=3&&!(id==='deep'&&i===5)&&retreatReserved(retreat,x,z))continue
   const tint=colors[id][i]!
