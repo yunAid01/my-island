@@ -26,6 +26,7 @@ import { carpool } from './render/vehicles/carpool.ts'
 import { villagePost } from './render/plaza/village-post.ts'
 import { fairTables } from './app/fair-tables.ts'
 import { cityVisit } from './app/city-visit.ts'
+import { bugButton } from './app/bug-box/button.ts'
 import { curtain } from './render/draw/curtain.ts'
 import { stationActions } from './app/station-actions.ts'
 import { travelDestination,canFollowDestination } from './world/travel/travel-companion.ts'
@@ -653,7 +654,7 @@ function drawFrame(){
   chat.draw(lens)
  })
 }
-islandHud();milesPurse(studio.state)
+bugButton({token,where:()=>[el('place').textContent?.trim(),Math.round(players[active].root.position.x)+', '+Math.round(players[active].root.position.z)].filter(Boolean).join(' '),reset,notice});islandHud();milesPurse(studio.state)
 void import('./app/island-audio.ts').then(m=>m.islandAudio({now:islandNow,seconds:()=>worldTime,purse:studio.state,position:()=>players[active].root.position,seed:tour.trip.seed,away:()=>tour.visible()||tour.trip.busy(),place:()=>fair.open()?'park':city.open()?'city':tour.trip.where(),indoors:()=>gearShop.inside()||room.inside()||residents.cottage.inside()})).catch(()=>{})
 workJournal()
 notice(guest?worldNames[role]+'님, 어서 와! 친구 메뉴에서 다른 사람을 찾아봐.':profile&&presents.found()?'다시 왔구나! 선물 '+presents.found()+'개를 찾았어.':'섬 안 지도를 열고 가고 싶은 곳을 누르면 그 앞까지 걸어가요!')

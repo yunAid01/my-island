@@ -1,6 +1,6 @@
 // The instrument panel: two dials, warning lamps and the car in the middle.
 const lampArt={ship:'M12 3v8M6.5 6.5a8 8 0 1 0 11 0',check:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M8 12.5l3 3 5.5-6.5',site:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',store:'M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0',
- live:'M5 9c4-4 10-4 14 0M8 13c2-2 6-2 8 0M12 17.500v.1',error:'M12 4L2.500 20h19zM12 10v4.500M12 17v.1',save:'M12 4v10M8 10.500l4 4 4-4M4 16v4h16v-4'}
+ live:'M5 9c4-4 10-4 14 0M8 13c2-2 6-2 8 0M12 17.500v.1',error:'M12 4L2.500 20h19zM12 10v4.500M12 17v.1',bug:'M8 10a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM9.500 6.500L8 4M14.500 6.500L16 4M8 13H4M20 13h-4M8 9L5 7M16 9l3-2M8 16l-3 3M16 16l3 3',save:'M12 4v10M8 10.500l4 4 4-4M4 16v4h16v-4'}
 const svg=(tag,attrs,text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n}
 const from=-125,span=250,mid=184
 const point=(a,r)=>{const t=a*Math.PI/180;return (200+r*Math.sin(t)).toFixed(1)+' '+(mid-r*Math.cos(t)).toFixed(1)}
@@ -41,10 +41,10 @@ const kstDay=value=>new Date(+new Date(value)+9*3600000).toISOString().slice(0,1
 function showCockpit(data,doors,now){
  const {level,why,ship}=judge(data,doors,now,release),ready=data.storage==='ok',open=ready?data.errors.filter(isOpen).length:0,last=ready&&data.backups[0]
  const lamp=(art,name,tone,note)=>{const icon=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});icon.append(svg('path',{d:lampArt[art]}));return el('li',{className:tone,title:note},icon,el('span',{},name+(note?' '+note:'')))}
- const checks=release?.checks.map(c=>c.level)??[],flag=ok=>ok===true?'good':ok===false?'bad':''
- $('lamps').replaceChildren(lamp('ship','배포',ship.level==='unknown'?'':ship.level,''),lamp('check','검사',checks.includes('bad')?'bad':checks.includes('warn')?'warn':checks.length?'good':'',''),
+ const checks=release?.checks.map(c=>levelNow(release,c.level))??[],flag=ok=>ok===true?'good':ok===false?'bad':''
+ $('lamps').replaceChildren(lamp('ship','배포',ship.level==='unknown'?'':ship.level,''),lamp('check','검사',checks.includes('bad')?'bad':checks.includes('warn')?'warn':checks.includes('good')?'good':'',''),
   lamp('site','사이트',flag(doors.length?doors.every(d=>d.ok):undefined),''),lamp('store','저장소',data.storage==='down'?'bad':data.ms>2500?'warn':'good',''),lamp('live','실시간',flag(data.realtime),''),
-  lamp('error','오류',!ready?'':open?'warn':'good',ready?String(open):''),lamp('save','백업',!ready?'':last?'good':'warn',last?ago(last.at,now):''))
+  lamp('error','오류',!ready?'':open?'warn':'good',ready?String(open):''),lamp('bug','신고',!data.reports?'':bugsNew(data)?'warn':'good',data.reports?String(bugsNew(data)):''),lamp('save','백업',!ready?'':last?'good':'warn',last?ago(last.at,now):''))
  const here=ready?[...new Set(data.people.filter(p=>p.online).map(p=>p.account))]:[],today=ready?new Set(data.people.filter(p=>[p.seen,p.saved].some(t=>t&&kstDay(t)===kstDay(now))).map(p=>p.account)).size:0
  dial('dialPeople',{value:here.length,max:9,major:1,minor:.5,label:'지금 접속',shown:ready?here.length:'–',sub:{text:`오늘 들어온 사람 ${today}/9`,value:today,max:9,color:'#4fd08a'},foot:here.map(a=>people[a]).slice(0,4).join(', ')+(here.length>4?' …':'')||(ready?'지금은 조용해요':'아직 볼 수 없어요')})
  dial('dialSpeed',{value:data.ms??0,max:3000,major:500,minor:100,unit:100,label:'응답 ms',shown:data.ms??'–',limit:2500,sub:{text:ready?`저장 공간 ${Math.round(data.database/1048576)}/500MB`:'저장 공간',value:ready?data.database:0,max:room,color:ready&&data.database>room*.8?'#ffb52e':'#4fd08a'},foot:'눈금 ×100 · 노란 데부터 느려요'})

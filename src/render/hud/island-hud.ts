@@ -6,7 +6,7 @@ import {hudTray} from './hud-tray.ts'
 export const hudPhotos:Record<string,MenuPhoto>={
  tools:'tools',satchel:'satchel',fish:'rod',wave:'wave',leave:'leave',play:'play',mapBtn:'mapBtn',zoom:'zoom',openAtlas:'openAtlas',
  residents:'residents',chatToggle:'chatToggle',switch:'switch',score:'score',place:'openAtlas',quick:'quick',use:'use',toyHammer:'mallet',
- openPost:'openPost',openIsleMap:'openIsleMap',portGuide:'portGuide',quests:'help',crew:'friends',graphicsQuality:'graphicsQuality'
+ openPost:'openPost',openIsleMap:'openIsleMap',portGuide:'portGuide',quests:'help',crew:'friends',graphicsQuality:'graphicsQuality',bugReport:'bug0'
 }
 export function islandHud(){
  const style=document.createElement('style')

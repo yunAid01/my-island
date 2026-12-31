@@ -31,12 +31,20 @@ create table if not exists island_admin.backup_docs(
  backup bigint not null references island_admin.backups(id) on delete cascade,id text not null,revision bigint not null,
  state jsonb not null,primary key(backup,id)
 );
+create table if not exists island_admin.reports(
+ id bigint generated always as identity primary key,scope text not null,at timestamptz not null default now(),
+ account text not null,world text not null,part text not null check(length(part)<=12),message text not null check(length(message) between 2 and 500),
+ place text not null default '',build text not null default '',device text not null default '',
+ state text not null default 'new' check(state in ('new','looking','fixed')),state_at timestamptz
+);
+create index if not exists reports_recent on island_admin.reports(scope,account,at desc);
 alter table island_admin.presence enable row level security;
 alter table island_admin.events enable row level security;
 alter table island_admin.errors enable row level security;
 alter table island_admin.quota enable row level security;
 alter table island_admin.backups enable row level security;
 alter table island_admin.backup_docs enable row level security;
+alter table island_admin.reports enable row level security;
 revoke all on all tables in schema island_admin from public,anon,authenticated;
 
 create or replace function island_admin.log(env text,what text,who text,place text,more text) returns void language plpgsql set search_path='' as $$
@@ -113,6 +121,8 @@ begin
    (select * from island_admin.errors e where e.scope=env order by e.last_at desc limit 60) x),
   'events',(select coalesce(jsonb_agg(to_jsonb(x)-'scope' order by x.id desc),'[]') from
    (select * from island_admin.events e where e.scope=env order by e.id desc limit 80) x),
+  'reports',(select coalesce(jsonb_agg(to_jsonb(x)-'scope' order by x.state='fixed',x.id desc),'[]') from
+   (select * from island_admin.reports r where r.scope=env order by r.state='fixed',r.id desc limit 60) x),
   'backups',(select coalesce(jsonb_agg(to_jsonb(b)-'scope' order by b.id desc),'[]') from island_admin.backups b where b.scope=env));
 end $$;
 
@@ -162,5 +172,5 @@ grant execute on function public.island_admin_note_v1(text,jsonb),public.island_
  public.island_admin_backup_docs_v1(text,bigint,text,text,text),public.island_admin_act_v1(text,text,jsonb) to anon;
 notify pgrst,'reload schema';
 commit;
--- 정상이면 결과가 6 으로 나온다.
+-- 정상이면 결과가 7 로 나온다.
 select count(*) as tables from information_schema.tables where table_schema='island_admin';

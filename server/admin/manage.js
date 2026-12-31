@@ -4,7 +4,7 @@ import {validProfile} from '../profile-state.js'
 import {fourWorlds,isFourWorld,memberNames} from '../../src/world/accounts/four-worlds.js'
 import {adminRpc} from './store.js'
 export const shelves=['docs','history','members','sessions','attempts','photos','presence','events','errors','backups','changes','old']
-export const logKinds=['enter','denied','error','admin-login','admin-denied','backup','backup-failed','restore','edit','reset','undo','kick','unlock']
+export const logKinds=['enter','denied','error','admin-login','admin-denied','backup','backup-failed','restore','edit','reset','undo','kick','unlock','bug','bug-state']
 const text=(v,most)=>typeof v==='string'&&v.length<=most,number=v=>Number.isSafeInteger(v)&&v>=0,isPerson=v=>typeof v==='string'&&Object.hasOwn(memberNames,v)
 const ok=data=>({code:200,data}),refused={code:400}
 export function ownerOf(id){

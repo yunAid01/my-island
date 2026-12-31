@@ -114,5 +114,5 @@ grant execute on function public.island_admin_tables_v1(text),public.island_admi
  public.island_admin_log_v1(text,jsonb,text,text,text,bigint),public.island_admin_change_v1(text,text,jsonb) to anon;
 notify pgrst,'reload schema';
 commit;
--- 정상이면 결과가 7 로 나온다.
+-- 정상이면 결과가 8 로 나온다.
 select count(*) as tables from information_schema.tables where table_schema='island_admin';
