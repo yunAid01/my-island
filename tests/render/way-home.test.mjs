@@ -8,7 +8,7 @@ test('a player shut in on a travel island boards at once, while a blocked walk a
  try{
   for(const region of ['squirrel','home']){
    const actor=()=>({visible:true,position:{x:0,y:0,z:0},rotation:{y:0}}),notes=[]
-   const route=autoWalk([actor(),actor()],[],()=>0,()=>{},text=>notes.push(text),()=>region,()=>0,()=>true,true,false,()=>true)
+   const route=autoWalk([actor(),actor()],()=>0,()=>{},text=>notes.push(text),()=>region,()=>0,()=>true,true,false,()=>true)
    let boarded=0
    route.dock(()=>{boarded++},true)
    assert.equal(route.busy(),false)

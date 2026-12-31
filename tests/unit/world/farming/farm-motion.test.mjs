@@ -43,7 +43,7 @@ test('the online partner can stay in front of a bed during handoff to the second
   for(const online of [true,false]){
    const actor=(x,z)=>({visible:true,position:{x,y:0,z,set(x,y,z){Object.assign(this,{x,y,z})}},rotation:{y:0}})
    const x=-17.5,z=12.94,farmer=actor(x+4,z),partner=actor(x,z)
-   const route=autoWalk([farmer,partner],[],()=>0,()=>{},assert.fail,()=>'home',()=>0,()=>false,online)
+   const route=autoWalk([farmer,partner],()=>0,()=>{},assert.fail,()=>'home',()=>0,()=>false,online)
    let arrived=false
    route.walk(x,z,()=>{arrived=true})
    for(let frame=0;frame<300&&route.busy();frame++)route.step(.05)
