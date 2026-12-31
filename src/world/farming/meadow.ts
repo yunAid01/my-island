@@ -1,11 +1,11 @@
 import {perform,type Settlement} from '../land/settlement.ts'
+import {eastAt,farmFields,farmPitch,mineAt} from './fields.ts'
 
 type Soil={crop:number,watered:number,dug:boolean}
 type Point={x:number,z:number}
 export type Meadow={beds:(Soil|null)[],rails:number[]}
 export type Task='dig'|'restore'|'plant'|'water'|'harvest'
 export const seedPrices=[5,8,10,12] as const
-export const meadows=[{name:'서쪽 들판',x:-11,z:42.65},{name:'동쪽 들판',x:11,z:42.65}] as const
 export const expansionCost=350
 // Already tended eastern beds and rails predate the paid expansion.
 export function eastOpen(s:Settlement){
@@ -17,15 +17,16 @@ export function expandFarm(s:Settlement){
  s.eastFarm=true
  return true
 }
-export const nearMeadow=(x:number,z:number)=>meadows.some(m=>Math.abs(m.x-x)<7.3&&Math.abs(m.z-z)<6.9)
-export const bedSites=meadows.flatMap(m=>Array.from({length:12},(_,i)=>({
- x:m.x+(i%4-1.5)*3.2,z:m.z+(Math.floor(i/4)-1)*4
-})))
-// Three north rails and four south rails. Leave a gate on the village side.
-export const railSites=meadows.flatMap(m=>[
- ...[0,2,3].map(col=>({x:m.x+(col-1.5)*3.2,z:m.z-6,vertical:false})),
- ...[0,1,2,3].map(col=>({x:m.x+(col-1.5)*3.2,z:m.z+6,vertical:false})),
- ...[-1,1].flatMap(side=>[-1,0,1].map(row=>({x:m.x+side*6.4,z:m.z+row*4,vertical:true})))
+// Beside the village beds in the west, behind the shared row in the east.
+export const bedSites=[
+ ...Array.from({length:12},(_,i)=>mineAt(2+i%3,Math.floor(i/3))),
+ ...Array.from({length:12},(_,i)=>eastAt(i%4,1+Math.floor(i/4)))
+].map(([x,z])=>({x,z}))
+// Three north rails and four south rails. Leave a gate on the orchard's side.
+export const railSites=farmFields.flatMap(({x,z,half})=>[
+ ...[0,2,3].map(col=>({x:x+(col-1.5)*half/2,z:z-6,vertical:false,length:half/2})),
+ ...[0,1,2,3].map(col=>({x:x+(col-1.5)*half/2,z:z+6,vertical:false,length:half/2})),
+ ...[-1,1].flatMap(side=>[-1,0,1].map(row=>({x:x+side*half,z:z+row*4,vertical:true,length:4})))
 ])
 export function validMeadow(v:Meadow|undefined):v is Meadow{
  return !!v&&Object.keys(v).length===2&&Array.isArray(v.beds)&&v.beds.length===bedSites.length&&
@@ -36,7 +37,7 @@ export function validMeadow(v:Meadow|undefined):v is Meadow{
 const open=(s:Settlement)=>s.meadow??={beds:bedSites.map(()=>null),rails:[]}
 function crosses(i:number,x:number,z:number){
  const r=railSites[i]!
- return Math.abs(x-r.x)<(r.vertical?.41:1.86)&&Math.abs(z-r.z)<(r.vertical?2.26:.41)
+ return Math.abs(x-r.x)<(r.vertical?.41:r.length/2+.26)&&Math.abs(z-r.z)<(r.vertical?2.26:.41)
 }
 export const railBlocks=(v:Meadow|undefined,x:number,z:number)=>!!v?.rails.some(i=>crosses(i,x,z))
 export function turnRail(s:Settlement,i:number,people:readonly Point[]){
@@ -58,6 +59,8 @@ export function buySeeds(s:Settlement,crop:number){
  s.seeds[crop]=(s.seeds[crop]??0)+1
  return true
 }
+/** A seed from the bag, or one paid for on the spot. */
+export const haveSeed=(s:Settlement,crop:number)=>!!s.seeds?.[crop]||buySeeds(s,crop)
 export function tend(s:Settlement,type:Task,i:number,crop:number,now:number){
  if(!Number.isInteger(i)||!bedSites[i]||i>=12&&!eastOpen(s))return false
  const p=s.meadow?.beds[i]

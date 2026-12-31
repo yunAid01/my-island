@@ -13,20 +13,22 @@ const css=`
 #seedTalk .seedRow small{font-size:14px;font-weight:750;opacity:.82}
 #seedTalk .seedRow kbd{position:absolute;left:8px;top:6px;font:inherit;font-size:12px;opacity:.55}
 @media(pointer:coarse){#seedTalk .seedRow kbd{display:none}}
-#seedTalk .seedMore{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:11px}
-#seedTalk .seedMore button{background:#f3ead0;color:#5f4636;min-height:42px;padding:8px 16px;font-size:14px}
+#seedTalk .seedRow button:disabled{opacity:.45}
+#seedTalk .seedClose{position:absolute;right:12px;top:12px;width:40px;height:40px;padding:0;border-radius:50%;background:#f3ead0;color:#5f4636;font-size:22px;line-height:1}
 @media(max-width:560px){#seedTalk .seedRow{gap:6px}#seedTalk .seedRow button{font-size:15px}#seedTalk .seedRow :is(.menuPhoto,.shopCropPhoto){width:48px;height:48px}}
 `
-export type SeedAsk={list:readonly SeedChoice[],last:number,sow:(crop:number)=>void,more:readonly {key:string,text:string,run:()=>void}[]}
-// One small talk box over the bed: the seeds at hand, each with its picture and count.
+export type SeedAsk={list:readonly SeedChoice[],last:number,miles?:number,sow:(crop:number)=>void}
+// One small talk box over the bed and nothing else: every seed with its picture,
+// how many are in the bag, or what one costs right here.
 export function seedPicker(reset:()=>void){
  const dialog=document.createElement('dialog')
  dialog.id='seedTalk';dialog.setAttribute('aria-labelledby','seedName')
- dialog.innerHTML='<style>'+css+'</style><div><b id="seedName">텃밭</b></div><p></p><div class="seedRow"></div><div class="seedMore"></div>'
+ dialog.innerHTML='<style>'+css+'</style><div><b id="seedName">씨앗</b></div><p></p><div class="seedRow"></div><button type="button" class="seedClose" aria-label="닫기">×</button>'
  document.body.append(dialog)
- const row=dialog.querySelector<HTMLElement>('.seedRow')!,more=dialog.querySelector<HTMLElement>('.seedMore')!
+ const row=dialog.querySelector<HTMLElement>('.seedRow')!
  const cards=()=>[...row.querySelectorAll('button')]
  const press=(run?:()=>void)=>()=>{dialog.close();reset();run?.()}
+ dialog.querySelector<HTMLElement>('.seedClose')!.onclick=press()
  dialog.addEventListener('keydown',e=>{
   e.stopPropagation()
   // The press that opened the box, still held down, must not choose for the player.
@@ -42,24 +44,20 @@ export function seedPicker(reset:()=>void){
  dialog.addEventListener('cancel',reset)
  return {
   open:()=>dialog.open,
-  show({list,last,sow,more:links}:SeedAsk){
+  show({list,last,miles,sow}:SeedAsk){
    if(dialog.open)return
    reset()
-   speakLine(dialog.querySelector('p')!,list.length?'어떤 씨앗을 심을까?':'가진 씨앗이 없어. 마일 상점에서 살 수 있어!')
-   row.replaceChildren(...list.map(({crop,name,count,pond},i)=>{
+   speakLine(dialog.querySelector('p')!,'씨앗 뭐 심을까?')
+   dialog.querySelector('#seedName')!.textContent=miles===undefined?'씨앗':'내 마일 '+miles.toLocaleString('ko-KR')
+   row.replaceChildren(...list.map(({crop,name,count,price,short},i)=>{
     const b=document.createElement('button')
-    b.type='button';b.dataset.seed=String(crop)
-    b.innerHTML='<kbd aria-hidden="true">'+(i+1)+'</kbd>'+shopPhoto(cropPhotos[crop]!)+'<span>'+name+'</span><small>'+(pond?'내 연못밭에서':count===undefined?'무료':count+'개')+'</small>'
+    b.type='button';b.dataset.seed=String(crop);b.disabled=!!short
+    b.innerHTML='<kbd aria-hidden="true">'+(i+1)+'</kbd>'+shopPhoto(cropPhotos[crop]!)+'<span>'+name+'</span><small>'+(count===undefined?'무료':price?price+'마일':count+'개')+'</small>'
     b.onclick=press(()=>sow(crop))
     return b
    }))
-   more.replaceChildren(...[...links,{key:'leave',text:'그냥 둘래',run:undefined}].map(({key,text,run})=>{
-    const b=document.createElement('button')
-    b.type='button';b.dataset.seed=key;b.textContent=text;b.onclick=press(run)
-    return b
-   }))
    dialog.showModal()
-   ;(cards()[firstChoice(list,last)]??more.querySelector('button'))?.focus()
+   ;cards()[firstChoice(list,last)]?.focus()
   }
  }
 }

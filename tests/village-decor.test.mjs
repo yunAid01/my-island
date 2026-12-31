@@ -12,21 +12,21 @@ test('buy duplicate village pieces, move, rotate, stow, reload without affecting
  assert.equal(buyDecor(s,0),'')
  assert.equal(s.miles,130-2*decorShop[0].price)
  assert.deepEqual(s.decor,[['bench'],['bench']])
- assert.equal(changeDecor(s,0,[-12,24,0]),'')
- assert.equal(blocksDecor(s.decor,-11,24),true)
- assert.ok(changeDecor(s,1,[-12,24,0]))
- assert.ok(changeDecor(s,1,[-13,23,0]))
- assert.ok(changeDecor(s,1,[-12,21,0],[['mill',-12,21,0]]))
- assert.ok(changeDecor(s,1,[-12,21,0],[],[{x:-12,z:21}]))
- assert.equal(changeDecor(s,0,[-12,24,1]),'')
- assert.equal(blocksDecor(s.decor,-11,24),false)
- assert.equal(changeDecor(s,1,[-12,21,2]),'')
+ assert.equal(changeDecor(s,0,[-12,44,0]),'')
+ assert.equal(blocksDecor(s.decor,-11,44),true)
+ assert.ok(changeDecor(s,1,[-12,44,0]))
+ assert.ok(changeDecor(s,1,[-13,43,0]))
+ assert.ok(changeDecor(s,1,[-12,41,0],[['mill',-12,41,0]]))
+ assert.ok(changeDecor(s,1,[-12,41,0],[],[{x:-12,z:41}]))
+ assert.equal(changeDecor(s,0,[-12,44,1]),'')
+ assert.equal(blocksDecor(s.decor,-11,44),false)
+ assert.equal(changeDecor(s,1,[-12,41,2]),'')
  assert.equal(changeDecor(s,0,'bag'),'')
- assert.deepEqual(settlement(JSON.stringify(s)).decor,[['bench'],['bench',-12,21,2]])
- assert.equal(blocksDecor(s.decor,-12,24),false)
+ assert.deepEqual(settlement(JSON.stringify(s)).decor,[['bench'],['bench',-12,41,2]])
+ assert.equal(blocksDecor(s.decor,-12,44),false)
 })
 test('village placement spans all quadrants and excludes water, crops, houses and venues',()=>{
- for(const [x,z] of [[28,1],[15,21],[-32,6],[-16,13],[-11,42],[11,42],[15,69],[-19,58],[-38,29],[14,30],[-11,70],[-6,30],[8,13],[-9.5,-49],[11,55],[-8,-3],[0,0],[10,7],[26,37],[140,140]])assert.equal(freeGround(x,z),false)
+ for(const [x,z] of [[28,1],[15,21],[-32,6],[-16,13],[-28,18],[-16,20],[15,69],[-19,58],[-38,29],[14,30],[-11,70],[-6,30],[8,13],[-9.5,-49],[11,55],[-8,-3],[0,0],[10,7],[26,37],[140,140]])assert.equal(freeGround(x,z),false)
  for(const sx of [-1,1])for(const sz of [-1,1]){
   let allowed=0
   for(let i=5;i<=55;i+=5)for(let j=5;j<=55;j+=5)if(freeGround(sx*i,sz*j))allowed++
@@ -56,7 +56,7 @@ test('profile saves every style, friends see placements only, guests receive no 
  s.miles=4000
  assert.equal(decorShop.length,27)
  for(let i=0;i<decorShop.length;i++)assert.equal(buyDecor(s,i),'')
- changeDecor(s,0,[-12,24,0])
+ changeDecor(s,0,[-12,44,0])
  assert.ok(validProfile(p.state,1))
  p.change()
  const restored=await openProfile(1,null,store,()=>{})
@@ -70,5 +70,5 @@ test('profile saves every style, friends see placements only, guests receive no 
 test('one barrel of each kind per person, never shared through the live pose',()=>{
  const s=settlement(null),tub=decorShop.findIndex(o=>o.kind==='fishtub');s.miles=1000
  assert.equal(buyDecor(s,tub),'');assert.ok(buyDecor(s,tub));assert.equal(s.miles,1000-decorShop[tub].price);assert.equal(s.decor.length,1)
- assert.equal(changeDecor(s,0,[-12,24,0]),'');assert.equal(blocksDecor(s.decor,-12,24),true)
+ assert.equal(changeDecor(s,0,[-12,44,0]),'');assert.equal(blocksDecor(s.decor,-12,44),true)
 })

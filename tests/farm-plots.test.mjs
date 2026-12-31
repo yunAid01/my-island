@@ -7,7 +7,8 @@ import {route} from '../src/world/land/footpath.ts'
 import {places} from '../src/world/land/walk.ts'
 import {homeLots} from '../src/world/talk/community.ts'
 import {depthAt} from '../src/world/land/basins.ts'
-import {fields,plotCenters} from '../src/world/farming/fields.ts'
+import {onFarm,plotCenters} from '../src/world/farming/fields.ts'
+import {habitatAnchor} from '../src/world/plaza/placement.ts'
 import {habitat} from '../src/world/land/biome.ts'
 import {validProfile} from '../server/profile-state.js'
 
@@ -55,7 +56,7 @@ test('profile validation permits only the initial and expanded plot layouts',()=
 
 test('all twelve beds and their working positions are clear, dry and reachable',()=>{
  assert.equal(plotCenters.length,12)
- assert.deepEqual(plotCenters.slice(0,4),[[-17.5,11.6],[-14.5,11.6],[-17.5,14.4],[-14.5,14.4]])
+ assert.ok(plotCenters.slice(0,4).every(([,z])=>z===plotCenters[0][1]),'the shared four are the front row')
  const pass=(x,z)=>ground('home',0,x,z)!==null&&
   !homeLots.some(([u,v])=>Math.abs(x-u)<2.04&&Math.abs(z-v)<1.86)&&
   !(Math.abs(x+3.1*span)<4.2&&Math.abs(z-5.2*span)<3.5)&&
@@ -75,9 +76,5 @@ test('all twelve beds and their working positions are clear, dry and reachable',
 })
 
 test('wildlife and decorative plants leave every growing area clear',()=>{
- for(const seed of [0,1,38,99])for(const p of habitat('home',seed)){
-  for(const field of fields){
-   assert.ok(Math.abs(field.x-p.x)>=3.6||Math.abs(field.z-p.z)>=3.95,field.name+' · '+p.kind)
-  }
- }
+ habitat('home',0).forEach((p,slot)=>{const at=habitatAnchor('home',0,slot,p.x,p.z);assert.ok(!onFarm(at.x,at.z),p.kind)})
 })

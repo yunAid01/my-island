@@ -70,11 +70,11 @@ try{
  const tap=job=>p.locator('#studio [data-job="'+job+'"]').first().click({timeout:30000})
  const tools=async()=>{await p.keyboard.press('Escape');await wait(300);await p.keyboard.press('KeyT');await p.locator('#studio[open]').waitFor()}
  if(part==='farm'){
-  await p.keyboard.press('Space');await p.locator('#seedTalk[open]').waitFor({timeout:20000});await p.locator('#seedTalk [data-seed=care]').click()
+  await tools();await tap('freeopen')
   await p.locator('[data-job=freeplant]').waitFor();await look('free')
-  await tools();await look('tools');await tap('tab0');await look('field-shared');await tap('patch1');await look('field-own')
+  await tools();await look('tools');await tap('tab0');await look('field-shared');await tap('area1');await look('field-east')
  }else if(part==='field'){
-  await tools();await tap('tab0');await tap('meadow');await look('meadow');await tap('area1');await look('meadow-east')
+  await tools();await tap('tab0');await look('farm');await tap('area1');await look('farm-east')
   await tools();await tap('tab1');await look('wood');await tap('orchard-open');await look('orchard');await tap('orchard-create');await look('orchard-own')
  }else{
   await tools();await tap('tab2');await look('build');await tap('bench');await look('bench')

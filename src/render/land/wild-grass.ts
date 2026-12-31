@@ -12,10 +12,9 @@ import {nearStage} from '../../world/plaza/concert.ts'
 import {nurseryReserved} from '../../world/homes/boksul-yard.ts'
 import {tailorReserved} from '../../world/shops/tailor-shop.ts'
 import {barbecueReserved} from '../../world/plaza/barbecue.ts'
-import {fields} from '../../world/farming/fields.ts'
+import {onFarm} from '../../world/farming/fields.ts'
 import {span,rise} from '../../world/harbor/harbor.ts'
 import {bridge,coastGap,groves} from '../../world/homes/home.ts'
-import {nearMeadow} from '../../world/farming/meadow.ts'
 import {nearOrchard} from '../../world/farming/orchard.ts'
 import {height} from '../../world/land/terrain.ts'
 import {nearPond} from '../../world/waterpark/waters.ts'
@@ -112,11 +111,11 @@ function free(u:number,v:number){
  if(groves.some(([p,q])=>Math.hypot(p*span-x,q*span-z)<1.4)||Math.hypot(x-5.35*span,z+4*span)<6)return false
  if(fishingStoreReserved(x,z,1)||Math.abs(x-10)<5&&Math.abs(z-7.4)<6)return false
  if(homeLots.some(([px,pz])=>Math.abs(x-px)<4&&Math.abs(z-pz-1.2)<5.2)||nearGardenLane(x,z,2.05))return false
- if(fields.some(f=>Math.abs(x-f.x)<4.6&&Math.abs(z-f.z)<4.95)||!habitatPlacement('home',0,x,z))return false
+ if(onFarm(x,z,1)||!habitatPlacement('home',0,x,z))return false
  // Include the canopy at maximum wind displacement, not just its root.
  for(const dx of [-.94,.94])for(const dz of [-.94,.94]){
   const p=x+dx,q=z+dz
-  if(homeReserved(p,q)||nearStage(p,q)||nearMeadow(p,q)||nearOrchard(p,q)||nearYard(p,q))return false
+  if(homeReserved(p,q)||nearStage(p,q)||nearOrchard(p,q)||nearYard(p,q))return false
  }
  return true
 }
