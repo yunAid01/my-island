@@ -208,8 +208,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  // portrait phones where the controls sit below the scene.
  function frame(){
   if(width===viewWidth()&&height===viewHeight()&&editing===editor.editing())return
-  width=viewWidth();height=viewHeight();editing=editor.editing()
-  let w=width,h=height
+  let w=width=viewWidth(),h=height=viewHeight();editing=editor.editing()
   if(editing){
    stopSnack();act.finish();play.finish()
    const panel=editor.panel.getBoundingClientRect()

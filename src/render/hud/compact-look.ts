@@ -29,3 +29,5 @@ export const compactLook=`
  #encounter{bottom:max(20%,66px)}
 }
 `
+const query=typeof matchMedia==='function'?matchMedia(small):undefined
+export const compact=()=>!!query?.matches

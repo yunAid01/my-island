@@ -1,4 +1,4 @@
-import {viewRatio} from '../draw/view-size.ts'
+import {shapeLens,viewRatio} from '../draw/view-size.ts'
 import * as T from 'three'
 import {canBoardCity,cityClear,cityEntry} from '../../world/city/city.ts'
 import {barber,cityStory,CityTour,districtAt,nearBarber,stopNear,type StopId} from '../../world/city/city-district.ts'
@@ -144,8 +144,7 @@ export function cityTour(ctx:CityOptions){
   hud.show(play,flight,point,up||car?undefined:chair?'이발소 · 머리 하기 · E':near&&withPartner(near.who.split(' ').pop()!))
   if(!talkBox.hidden&&(elapsed>sayUntil||Math.hypot(point.x-said.x,point.z-said.z)>6))talkBox.hidden=true
   hud.title.innerHTML=up?'구름 관광 비행<small>방향키 / 조이스틱 · L 착륙</small>':'미래도시 · '+districtAt(point.x,point.z)+'<small>'+tour.goal()+'</small>'
-  // Portrait phones get a wider lens so the street around the player stays in view.
-  camera.aspect=viewRatio();camera.fov=camera.aspect<1?58:43;camera.updateProjectionMatrix();world.draw(renderer,point.x,point.z)
+  shapeLens(camera,58,43);world.draw(renderer,point.x,point.z)
  }
  return {enter,open,walking,frame,chatView:()=>world?.camera,speaker:(role:number)=>world?.actors.get(role)?.root,point:()=>world?.flight.active?{x:cityHelipad.x,y:.12,z:cityHelipad.z,yaw}:{x:point.x,y:.12,z:point.z,yaw}}
 }

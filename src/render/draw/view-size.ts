@@ -10,3 +10,10 @@ export function measureView(box?:Element|null){
  wide=w;tall=h
  return changed
 }
+type Lens={aspect:number,fov:number,updateProjectionMatrix():void}
+/** Fits a lens to the picture. Upright phones get a wider one so the street around the player stays in view. */
+export function shapeLens(lens:Lens,tall=lens.fov,wide=lens.fov,turn=1){
+ const ratio=lens.aspect=viewRatio()
+ lens.fov=ratio<turn?tall:wide;lens.updateProjectionMatrix()
+ return ratio
+}

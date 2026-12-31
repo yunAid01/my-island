@@ -1,4 +1,4 @@
-import {viewRatio} from '../draw/view-size.ts'
+import {shapeLens} from '../draw/view-size.ts'
 import * as T from 'three'
 import {group,oval,shape} from '../pets/toys.ts'
 import {hauntedSite,hauntView,hauntDuration} from '../../world/park/park-haunt.ts'
@@ -249,8 +249,7 @@ export function hauntedInterior(){
   })
   bats.forEach(({b,wings},i)=>{b.position.y=3.08+.15*Math.sin(t*1.3+i);wings.forEach((w,j)=>w.rotation.z=(j?1:-1)*.52*Math.sin(t*8+i))})
   camera.position.set(x,y,z);camera.lookAt(x+.12*Math.sin(t*.6),y-.13,z-4.3)
-  camera.aspect=viewRatio();camera.fov=camera.aspect<.7?74:67
-  camera.updateProjectionMatrix();renderer.render(scene,camera)
+  shapeLens(camera,74,67,.7);renderer.render(scene,camera)
   return t>=hauntDuration
  }
  return {tick,scene,camera}
