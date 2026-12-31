@@ -104,11 +104,9 @@ export async function run(gameText){
  const beds=Array.from({length:4},()=>({dug:false,crop:-1,watered:-1})),farm=(t,b)=>call('garden',b,{token:t.token}).then(r=>{assert.equal(r.code,200);return r.json()})
  await Promise.all(five.map(t=>farm(t,{op:'seed',plots:beds})))
  const dug=await Promise.all(five.map(t=>farm(t,{op:'dig',index:2,crop:0,expected:beds[2]})))
- assert.equal(dug.filter(r=>r.changed).length,1)
- assert.equal((await farm(five[4],{op:'read'})).plots[2].dug,true)
+ assert.equal(dug.filter(r=>r.changed).length,1);assert.equal((await farm(five[4],{op:'read'})).plots[2].dug,true)
  const other=await join('healing','jinju')
- assert.equal((await farm(other,{op:'read'})).plots,null)
- await sharedFarm(call,five,other)
+ assert.equal((await farm(other,{op:'read'})).plots,null);await sharedFarm(call,five,other)
 
  // Own fields are visible to neighbours in the same world only.
  const fields=await call('personal-farm',{op:'personal'},{token:five[4].token})
