@@ -24,7 +24,7 @@ const gate=[-8,-3,0].map(s=>{const {x,z}=spot(crossings[0]!,s);return [x,z] as c
 export const highlandLanes=[
  [[22.4,-40.6],[22.4,-48.9]],
  [[22.4,-64.4],[22.4,-70.9],forecourt],
- [forecourt,[38,-70.9],[39.4,-72.8],[49,-77.5],[53,-83],[53,-119],[55.2,-123.4],...gate]
+ [forecourt,[38,-70.9],[39.4,-72.8],[49,-77.5],[53,-83],[53,-122.8],[55.6,-126],...gate]
 ] as const
 // A cliff falls from the lawn to a strip of sand. Heights are in terrain units.
 export function highlandShape(x:number,z:number,h:number,level:number){

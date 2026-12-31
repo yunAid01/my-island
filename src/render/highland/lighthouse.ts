@@ -11,6 +11,7 @@ import {whole} from '../people/walker-window.ts'
 import {footBody,footSteps} from './lighthouse-foot.ts'
 import {lighthouseLantern} from './lighthouse-lantern.ts'
 import {lighthouseShaft} from './lighthouse-masonry.ts'
+export {towerView} from './tower-view.ts'
 
 const white=0xfffaf0,coral=0xd8332f,stone=0xe6dcc8,oak=0xb9814f,brass=0xeab54c,navy=0x33475c,H=tower.height-tower.base
 const ring=(a:number,r:number):[number,number]=>[r*Math.sin(a),r*Math.cos(a)]

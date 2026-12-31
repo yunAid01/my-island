@@ -16,7 +16,7 @@ export function outward({x,y,z}:Spot){
 // always out over the sea, so the tower never stands between them. The keys turn
 // with it: whoever holds "right" climbs all the way up.
 export function towerView(){
- let turn=0,last=0,aim=0,square=0
+ let turn=0,last=0,aim=0,square=0,walker:Spot={x:0,y:0,z:0}
  const eye=new T.Vector3(),up=new T.Vector3(0,1,0),q=new T.Quaternion()
  return {
   turned:()=>turn,
@@ -24,7 +24,7 @@ export function towerView(){
   // rock they follow the picture, and the round of the stairs, exactly.
   steer:(x:number,z:number)=>aim?{x:x*Math.cos(aim)+z*Math.sin(aim),z:z*Math.cos(aim)-x*Math.sin(aim)}:{x,z},
   follow(p:Spot,t:number){
-   const dt=Math.min(.1,Math.max(0,t-last));last=t
+   const dt=Math.min(.1,Math.max(0,t-last));last=t;walker=p
    const goal=outward(p)
    if(goal===undefined)return
    turn=wrap(turn+wrap(goal-turn)*(1-Math.exp(-dt*(goal?4.5:3))))
@@ -32,9 +32,9 @@ export function towerView(){
    square+=((goal?1:0)-square)*(1-Math.exp(-dt*5));if(!goal&&square<.002)square=0
    aim=(goal&&Math.abs(wrap(goal-turn))<.4?goal:turn)+viewYaw*square
   },
-  frame(lens:T.Camera,p:Spot){
+  frame(lens:T.Camera){
    if(!turn)return
-   q.setFromAxisAngle(up,turn);eye.set(p.x,p.y,p.z)
+   q.setFromAxisAngle(up,turn);eye.set(walker.x,walker.y,walker.z)
    lens.position.sub(eye).applyQuaternion(q).add(eye);lens.quaternion.premultiply(q)
   }
  }
