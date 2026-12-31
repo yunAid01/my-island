@@ -6,6 +6,7 @@ import {group,box,oval,shape} from '../pets/toys.ts'
 import {carve} from '../parts/carvings.ts'
 import {joiner,slope,type Joiner,type Tile} from '../parts/house-kit.ts'
 import {litGlass} from '../parts/window-glow.ts'
+import {homeStallDeck} from './stall-deck.ts'
 import {priceTag} from './retail-display.ts'
 
 const pearl=0xfff6da,gold=0xffbd40,wood=0x8f4a35,red=0xd9563f,brass=0xe0a745
@@ -90,15 +91,7 @@ export function portStall(port:T.Group,id:Region,seed:number){
  const deck=group(port,3.42,0,p.z-dock.start)
  deck.name='port-shop-'+id
  const k=joiner(id.charCodeAt(0)+id.length)
- // Other islands lay this floor themselves, in the timber of their pier.
- if(id==='home'){
-  const d=joiner(17)
-  for(let i=-3;i<=3;i++)d.box(0xd5a066,0,-.14,i*.49,3.48,.27,.47,undefined,.08)
-  for(const x of [-1.32,1.32])for(const z of [-1.33,1.33]){
-   d.pole(wood,x,-1.95,z,.13,4.4);d.box(accent,x,.16,z,.27,.1,.27);d.pole(0xd9c08c,x,.02,z,.15,.09)
-  }
-  deck.add(d.bake('stall-deck'))
- }
+ if(id==='home')deck.add(homeStallDeck(accent))
  const g=group(deck)
  g.rotation.y=-1.06
  // Counter with a boarded front, a lipped top and braced posts.
