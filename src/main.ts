@@ -544,7 +544,7 @@ function drawFrame(){
  const hits=hammer.tick()
  if(live){
   if(tour.visible()||sailing)visitors?.hide()
-  else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits,hammer.directions(),hammer.pressures())
+  else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits,hammer.directions(),hammer.pressures(),angler.peer)
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
   live.update({role,rail:newTown.ready()?.aboard()||undefined,deck:newTown.ready()?.deck(),boat:id==='home'&&!sailing?newTown.ready()?.boat():undefined,tubes:id==='home'&&!sailing&&tubes.afloat(active)||undefined,dizzy:newTown.ready()?.ride.daze.on()||undefined,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:typeof task.crop==='number'?task.crop:undefined,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),gear:sailing||!fishing&&!isTackle(tools[active])?undefined:angler.gear(),tool:sailing?'':fishing?fishing.net?fishing.insect===undefined?'net':'bugnet':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
