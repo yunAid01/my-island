@@ -17,11 +17,11 @@ export const toolTiles=(notes:ToolNotes)=>'<div class="toolTiles">'+
 // The same warm paper, raised cards and drawn stamps as the island menu.
 export const toolMenuStyle=shopIconLook+`
 #studio#studio#studio{width:min(94vw,470px);padding:18px 20px 20px;background:#fffaea;border:0}
-#studio#studio section{display:flex;align-items:center;gap:8px;padding:0 0 12px;background:none;border:0;box-shadow:none;border-radius:0}
-#studio#studio section b{flex:1;min-width:0;padding-left:6px;color:#1c6a58;font-size:19px;letter-spacing:-.05em;word-break:keep-all}
-#studio#studio section button{flex:none;min-width:44px;min-height:44px;padding:6px 13px;border-radius:13px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138;font-size:14px;font-weight:800}
-#studio#studio section [data-job=close]{background:#f1e6c9;color:#624831;border-radius:50%;padding:0;font-size:24px;box-shadow:none}
-#studio#studio section [data-job=tools]{padding:0 0 4px;font-size:25px;line-height:1}
+#studio#studio>section{display:flex;align-items:center;gap:8px;padding:0 0 12px;background:none;border:0;box-shadow:none;border-radius:0}
+#studio#studio>section b{flex:1;min-width:0;padding-left:6px;color:#1c6a58;font-size:19px;letter-spacing:-.05em;word-break:keep-all}
+#studio#studio>section button{flex:none;min-width:44px;min-height:44px;padding:6px 13px;border-radius:13px;background:#f1e5c8;box-shadow:0 2px 0 #d9c49c;color:#6d5138;font-size:14px;font-weight:800}
+#studio#studio>section [data-job=close]{background:#f1e6c9;color:#624831;border-radius:50%;padding:0;font-size:24px;box-shadow:none}
+#studio#studio>section [data-job=tools]{padding:0 0 4px;font-size:25px;line-height:1}
 #studio .purse{display:flex;gap:6px;flex:none}
 #studio .purse i{display:flex;align-items:center;gap:3px;height:32px;padding:0 9px 0 5px;border-radius:11px;background:#fff0c4;color:#6d5138;font-style:normal;font-weight:800;font-size:14px;white-space:nowrap}
 #studio .purse i::before{content:"";width:22px;height:22px;background:center/contain no-repeat}
@@ -46,10 +46,15 @@ export const toolMenuStyle=shopIconLook+`
 #studio#studio article button:disabled{box-shadow:0 2px 0 #5f463640}
 #studio#studio article>div:not(.seeds,.farmGrid){border:0;margin:0 0 8px;padding:9px 11px 9px 18px;border-radius:26px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
 #studio#studio article>p{padding:0 8px;color:#6d5c49}
+#studio#studio article>.widen{margin:14px 0 10px;padding:4px 14px 12px;border-radius:26px;background:#fffdf4;box-shadow:inset 0 0 0 3px #f3e6c5}
+#studio .widen h3{margin:10px 4px 0;color:#1c6a58;font-size:17px}
+#studio .widen p{margin:4px 4px 8px}
+#studio .widen .seeds{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0 0 10px}
+#studio .widen .seeds button{line-height:1.35;word-break:keep-all}
 @media(max-width:480px){
  #studio#studio#studio{padding:14px 13px 15px}
- #studio#studio section{flex-wrap:wrap;gap:6px 8px}
- #studio#studio section b{font-size:18px}
+ #studio#studio>section{flex-wrap:wrap;gap:6px 8px}
+ #studio#studio>section b{font-size:18px}
  #studio .purse{order:3;width:100%}
  #studio .purse i{flex:1;justify-content:center}
  #studio .toolTiles{gap:6px 0;padding:14px 6px 10px}
@@ -59,7 +64,7 @@ export const toolMenuStyle=shopIconLook+`
 }
 @media(max-height:460px){
  #studio#studio#studio{width:min(94vw,560px);padding:10px 14px}
- #studio#studio section{flex-wrap:nowrap;padding-bottom:7px}
+ #studio#studio>section{flex-wrap:nowrap;padding-bottom:7px}
  #studio .purse{order:0;width:auto}
  #studio#studio .toolTiles button{display:grid;grid-template-columns:44px 1fr;align-content:center;justify-items:start;column-gap:6px;min-height:62px;padding:6px 9px}
  #studio .toolTiles span{grid-row:1/3;width:44px;height:44px;margin:0}

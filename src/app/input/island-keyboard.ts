@@ -26,7 +26,7 @@ import type {walkCamera} from '../../render/hud/walk-camera.ts'
 import type {movementInput} from '../movement-input.ts'
 
 /** `swing` marks what the weapon in hand does. F is for what is in the hand, Space for whoever or whatever stands nearby. */
-export type InteractionAction={label:string,run:()=>void,swing?:boolean}
+export type InteractionAction={label:string,run:()=>void,swing?:boolean,hold?:boolean}
 type KeyboardContext={
  quality:Pick<ReturnType<typeof graphicsQuality>,'open'>,
  firPortrait:boolean,setFir:(show:boolean)=>void,
@@ -101,7 +101,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
   }
   if(!angler.busy()&&e.code==='KeyF'&&shortcut){
    e.preventDefault()
-   if(!e.repeat)shortcut.run()
+   if(!e.repeat||shortcut.hold)shortcut.run()
    return
   }
   if(angler.key(e)||e.repeat)return
