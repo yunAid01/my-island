@@ -11,11 +11,11 @@ function storage(){
  const data=new Map()
  return {getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)}
 }
-test('one-device play keeps each pet separate, including the three white puppies',()=>{
+test('one-device play keeps each pet separate, including the white puppies',()=>{
  const store=storage()
  const yun=petCloset(0,null,store),park=petCloset(1,null,store)
  assert.equal(yun.current('boksul'),'sheep')
- assert.equal(yun.choose('plaza','bunny'),true)
+ assert.equal(yun.choose('plaza','bunny'),false)
  assert.equal(yun.choose('curl','sheep'),true)
  assert.equal(park.choose('wawa','bunny'),true)
  assert.equal(park.choose('dragon','sheep'),true)
@@ -25,10 +25,18 @@ test('one-device play keeps each pet separate, including the three white puppies
  assert.equal(yun.choose('tiger','bunny'),true)
  assert.equal(yun.choose('tiger','base'),true)
  const restored=petCloset(0,null,store),other=petCloset(1,null,store)
- assert.deepEqual(rosters[0].map(restored.current),['sheep','base','sheep','bunny','star'])
+ assert.deepEqual(rosters[0].map(restored.current),['sheep','base','sheep','star'])
  assert.deepEqual(rosters[1].map(other.current),['base','bunny','sheep'])
  assert.equal(other.current('wawa'),'bunny')
- assert.equal(petCloset(0,null,storage()).current('plaza'),'base')
+})
+test('saves and players that still name the plaza pup stay valid',async()=>{
+ const store=storage()
+ store.setItem('kkuik.pets.v1.0','{"plaza":"bunny","tiger":"star"}')
+ assert.equal(petCloset(0,null,store).current('tiger'),'star')
+ const profile=await openProfile(0,null,storage(),()=>{}),petOutfits={plaza:'bunny',curl:'sheep'}
+ assert.ok(validProfile({...profile.state,petOutfits},0))
+ assert.ok(readPose({...pose,role:0,petOutfits,daycare:['plaza'],companionWear:{plaza:0},companionJewels:{plaza:46}},1))
+ assert.equal(validOutfits({plaza:'bunny'},1),false)
 })
 test('old solo and account saves keep the chosen pajamas until changed',async()=>{
  const store=storage()

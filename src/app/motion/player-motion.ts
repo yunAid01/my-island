@@ -1,3 +1,4 @@
+import {carriedOn} from '../../world/combat/beat.ts'
 import * as T from 'three'
 import {drive} from '../../world/city/driving.ts'
 import {advance,walkingGround} from '../../world/travel/journey.ts'
@@ -17,7 +18,6 @@ import type {Vehicle} from '../../world/vehicles/garage.ts'
 import type {phenomenon} from '../../world/talk/community.ts'
 import type {friend} from '../../render/people/friends.ts'
 import type {petTeams} from '../../render/pets/pet-teams.ts'
-import type {yardVisitors} from '../../render/homes/yard-visitors.ts'
 import type {autoWalk} from '../../render/hud/autowalk.ts'
 import type {garage} from '../../render/vehicles/garage.ts'
 import type {carpool} from '../../render/vehicles/carpool.ts'
@@ -33,8 +33,8 @@ import type {newTown} from '../../render/plaza/new-town.ts'
 import {stepAside,trainBlocks} from '../../world/island-rail/footing.ts'
 import {raftCarry} from './raft-carry.ts'
 type Context={
- players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],pets:ReturnType<typeof petTeams>['pets'],
- school:ReturnType<typeof yardVisitors>,walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
+ players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],
+ walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
  convoy:ReturnType<typeof carpool>,flume:ReturnType<typeof waterparkRide>,angler:ReturnType<typeof fishing>,
  studio:ReturnType<typeof workshop>,fun:ReturnType<typeof playMenu>,hammer:ReturnType<typeof hammerControls>,
  residents:ReturnType<typeof neighbors>,mounts:ReturnType<typeof mount>[],footprints:ReturnType<typeof contactShade>[],
@@ -49,7 +49,7 @@ type Frame={
 }
 
 // Motion, collision, pose and water animation share one result for camera and pet systems.
-export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,bridgeFloor,live,role,newTown}:Context){
+export function playerMotion({players,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,bridgeFloor,live,role,newTown}:Context){
  const rafts=raftCarry()
  return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
   const ride=id==='home'?newTown.ready()?.ride:undefined,daze=ride?.daze
@@ -67,9 +67,8 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   }
   const other=players[active===0?1:0].root.position
   const key=id+'/'+seed
-  const petOverlap=id==='home'&&pets.some(({root})=>!school.staying(root)&&Math.hypot(root.position.x-next.x,root.position.z-next.z)<.93)
   // The walking step already uses the shared scenery predicate on both axes.
-  const blocked=petOverlap||!!vehicle&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
+  const blocked=!!vehicle&&scenery(next.x,next.z)&&!scenery(beforeX,beforeZ)
   if(!walks.busy()&&!blocked&&(live||convoy.driving()||solo>=0||Math.hypot(next.x-other.x,next.z-other.z)>1.16))p.position.set(next.x,next.y,next.z)
   const aside=ride&&!ride.riding()&&!daze!.toss(p.position,t)?stepAside(p.position.x,p.position.z,(a,b)=>!scenery(a,b)&&walkingGround(id,seed,a,b)!==null):undefined,safe=aside&&walkingGround(id,seed,aside.x,aside.z)
   if(aside&&typeof safe==='number'){if(aside.speed>1.2){walks.cancel();daze!.hit(p.position,aside,safe,t)}else p.position.set(aside.x,safe,aside.z)}
@@ -94,7 +93,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   partner.cast(nearbyPeer?.fishing,sampleAge)
   if(live)impact.friend?.(partner.root,nearbyPeer?.fight)
   if(strike)players[active].strike(strike,attack)
-  if(nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,remoteAge+sampleAge)
+  if(nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,carriedOn(remoteAge,sampleAge))
   if(id==='moon')players.forEach((actor,i)=>{
    const lift=i!==active&&nearbyPeer?peerLift(nearbyPeer,sampleAge):jumpHeight(t-jumps[i]!)
    const body=portraitBodies[i]!

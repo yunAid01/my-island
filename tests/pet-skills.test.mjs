@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {rosters} from '../src/world/pets/pet-looks.ts'
 import {skillFor,skillClock,skillSpot,performanceAt} from '../src/world/pets/pet-skills.ts'
 
-test('each of the eight companions has its own trick, including both dragons',()=>{
+test('each of the seven companions has its own trick, including both dragons',()=>{
  const names=new Set()
  rosters.forEach((roster,seat)=>roster.forEach(id=>{
   const skill=skillFor(seat,id)
@@ -16,7 +16,7 @@ test('each of the eight companions has its own trick, including both dragons',()
    for(const step of pose.limbs)assert.ok(Object.values(step).every(Number.isFinite))
   }
  }))
- assert.equal(names.size,8)
+ assert.equal(names.size,7)
  assert.equal(skillFor(1,'boksul'),undefined)
  assert.equal(skillFor(0,'wawa'),undefined)
  assert.equal(skillFor(1,'unknown'),undefined)

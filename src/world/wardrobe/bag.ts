@@ -8,11 +8,12 @@ import {isleBaits} from '../fishing/catalog/bait-fish.js'
 import {baitKinds,baitCount,selectedBait,validBait} from '../fishing/gear/bait.ts'
 
 export type Page='bag'|'catch'|'guide'|'tank'
-export const order=['rod','net','shovel','hammer','axe','can','sword','spear','pick'] as const
+export const order=['rod','net','shovel','hammer','axe','can','sword','spear','pick','bugnet'] as const
+// The number row, left to right: the key after 0 is for the tenth tool.
+export const toolKey=(i:number)=>'123456789-'[i]
 export function toolShortcut(key:string,home:Pick<Settlement,'axe'|'can'>):Tool|undefined{
  if(key==='0')return ''
- if(!/^[1-9]$/.test(key))return
- const id=order[Number(key)-1]
+ const id=order.find((_,i)=>toolKey(i)===key)
  return id&&availableTool(id,home)===id?id:undefined
 }
 const harvest=['carrot','tomato','pumpkin','rice'].map((id,i)=>{

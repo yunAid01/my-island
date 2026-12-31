@@ -2,7 +2,7 @@ import * as T from 'three'
 import {contact} from '../../world/monsters/toy-hammer.ts'
 import {topOf} from './crush.ts'
 import {hold,place,pose,reachOver,type Parts} from './grip.ts'
-import {headHalf} from './heads.ts'
+import {headHalf} from './forms.ts'
 import type {Style} from './styles.ts'
 import {strikeSize} from './whirl.ts'
 

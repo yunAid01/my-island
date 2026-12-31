@@ -12,7 +12,7 @@ test('only consenting empty-handed walkers next to an actual other follower may 
   assert.equal(caughtPet(me,[me,{...owner,...change}],[pet],now),undefined)
  for(const candidate of [{...pet,slot:15},{...pet,x:3},{...pet,y:1}])
   assert.equal(caughtPet(me,[me,owner],[candidate],now),undefined)
- for(const tool of ['rod','net','shovel','hammer','axe','can','sword','spear']){
+ for(const tool of ['rod','net','shovel','hammer','axe','can','sword','spear','bugnet']){
   const armed={...me,tool}
   assert.equal(caughtPet(armed,[armed,owner],[pet],now),undefined,tool)
  }

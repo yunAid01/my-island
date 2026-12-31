@@ -1,33 +1,28 @@
 import * as T from 'three'
 import {group} from '../../pets/toys.ts'
-import {atelierMesh} from '../../atelier/atelier.ts'
-import {rimGeometry} from '../gear/fishing-gear-look.ts'
+import {netParts,netSizes,type NetKind} from '../gear/net-models.ts'
+import {netAim} from './net-aim.ts'
 import type {castAction} from './cast-action.ts'
 
 type Sample=ReturnType<ReturnType<typeof castAction>>
 
-export function scoopNet(root:T.Group){
- const handle=group(root),pole=atelierMesh('handle'),hoop=group(handle)
- handle.name='net-handle'
- hoop.name='net-rim'
+function swungNet(root:T.Group,kind:NetKind,name:string){
+ const {length,radius}=netSizes[kind],{pole,rim,bag,size,tint}=netParts(kind)
+ const handle=group(root),hoop=group(handle)
+ handle.name=name+'-handle'
+ hoop.name=name+'-rim'
+ handle.visible=false
  handle.add(pole)
- const bag=atelierMesh('lace')
- bag.name='net-lace'
+ bag.name=name+'-lace'
  bag.matrixAutoUpdate=false
- const rim=atelierMesh('rim');hoop.add(rim,bag)
+ hoop.scale.setScalar(size)
+ hoop.add(rim,bag)
  const origin=new T.Vector3(),level=new T.Quaternion(),angles=new T.Euler()
  function swing(a:Sample,t:number,water:number,distance:number){
-  const {dip,sweep,pull,hand}=a
+  const {dip,sweep,hand}=a,{reach,tilt,pitch,yaw}=netAim(a,kind,water,distance)
   handle.position.copy(hand)
-  // Slide the hand on the rigid pole for near targets. The hoop tilts about
-  // the actual ferrule at its rim, so the handle never separates from it.
-  const reach=T.MathUtils.clamp(distance-hand.z+.065,1.24,1.58)
-  const radius=.438,tilt=.19-.21*dip-.28*pull
-  const wet=T.MathUtils.clamp((hand.y-water+.059-radius*Math.sin(tilt))/(reach-radius),-.63,.92)
-  const pitch=(-.22-.621*pull)*(1-dip)+Math.asin(wet)*dip
-  const yaw=Math.asin(T.MathUtils.clamp(-hand.x/reach,-.72,.72))-.41+.764*sweep
   handle.rotation.set(pitch,yaw,0,'YXZ')
-  pole.position.z=reach-1.58
+  pole.position.z=reach-length
   angles.set(tilt,yaw,.14-.28*sweep)
   hoop.quaternion.copy(handle.quaternion).invert().multiply(level.setFromEuler(angles))
   hoop.position.set(0,0,radius).applyQuaternion(hoop.quaternion)
@@ -39,5 +34,17 @@ export function scoopNet(root:T.Group){
   bag.matrixWorldNeedsUpdate=true
   return origin.copy(hoop.position).applyQuaternion(handle.quaternion).add(hand)
  }
- return {handle,swing,tint(index:number){rim.geometry=rimGeometry(index)}}
+ return {handle,swing,tint}
+}
+/** The big fish net and the light insect net; one stroke shows only its own. */
+export function castNets(root:T.Group){
+ const scoop=swungNet(root,'scoop','net'),bug=swungNet(root,'bug','bugnet')
+ return {
+  tint(i:number){scoop.tint(i);bug.tint(i)},
+  swing(kind:NetKind|undefined,a:Sample,t:number,water:number,distance:number){
+   scoop.handle.visible=kind==='scoop'&&t<.815
+   bug.handle.visible=kind==='bug'&&t<.815
+   return kind&&(kind==='bug'?bug:scoop).swing(a,t,water,distance)
+  }
+ }
 }

@@ -16,7 +16,7 @@
 | 온라인·오프라인 카드 | `src/world/cards/`, `src/render/cards/` | rules/deck/rooms, art/table/rooms; 공용 미니게임 fair-table 유지 |
 | 장기·체스 | `src/world/strategy/`, `src/render/strategy/` | 규칙·상대·두 기기 약속 / 판·말·움직임·로비; [설명](design/strategy-boards.md) |
 | 주민·보따·집 | `src/world/residents/`, `src/render/residents/` | roster/life/dialogue/home/botta, visual/life/dialogue/home/botta |
-| 지도 | `src/render/isle-map/` | background/guides/live-map/menu + 공유 타입·스타일 |
+| 지도 | `src/render/isle-map/` | background/guides/live-map/menu/trips(여행 섬 고르기) + 공유 타입·스타일; 본섬 복귀 버튼은 `src/render/atlas/home-button.ts`, 검사는 `tools/way-home-check.mjs` |
 | 언덕 위 길 (모두 붉은 벽돌) | `src/world/homestead/{hill-bus-lane,hill-park,highland}.ts`의 길 좌표, `harbour-walks.ts`(harbourWays: 만나는 길은 가장자리에서 끊어 겹치지 않게) | `src/render/hill-harbour/walks.ts`, `src/render/highland/park/paving.ts`(brickLane) | tests/cruise.test.mjs, tools/long-shore-preview.mjs hillAir |
 | 언덕 공원 | `src/world/homestead/park-plan.ts`(배치·충돌), `park-seats.ts`, `hill-park.ts`(바다 계단·부두), `src/render/highland/park/`, 광장 모닥불 `src/render/island-wide/campfire*.ts`, `src/world/homestead/rest-seats.ts` | 충돌·배치(첫 번들), 앉는 자리·그네 / 조형·분수·달리기 길·앉기(new-town과 함께 나중에 로드). 러닝트랙(`src/world/residents/club/group-run-route.ts`) 안쪽 잔디 밖으로 나가지 않고, 공원 나무는 `highlandTrees`에 넣지 않는다(달리기 깃발이 접힘) |
 | 꾸버랜드 | `src/render/theme-park/` | scene/boarding/ferry/party/visitors; 기존 controller는 단계적 분리 |
@@ -91,6 +91,8 @@ CLAUDE.md와 GEMINI.md는 AGENTS.md를 import만 한다. 공식 문법: [Claude 
 | 수산시장·요리 | src/world/fishing/market/ | src/render/fishing/market/ | tests/unit/world/fishing/fish-market-cooking.test.mjs, tools/fish-market-check.mjs |
 | 섬별 자유 농사 (내 섬은 48칸, home-beds.ts가 따로 센다; 가까운 12칸만 움직이고 나머지는 crop-batches.ts로 묶어 그림; 내 섬 건축물과는 build/rules.ts의 beds와 build/room.ts의 covers로 서로 피한다) | src/world/farming/{free-farm.ts,free-farm-save.js,home-beds.ts} | src/render/farming/{free-farm-view,crop-batches}.ts, src/render/workshop/free-plot-controls.ts | tests/{free-farm,farming/islet-beds}.test.mjs, tests/render/farming/crop-batches.test.mjs, tools/{free-farm-check,islet-farm-check}.mjs |
 | 심을 씨앗 고르기 (빈 밭은 어디서나 무엇을 심을지 묻는다: 내 텃밭·남쪽 들판은 가진 씨앗과 개수, 마을 밭은 무료, 공동 풍차밭의 벼는 연못밭으로) | src/world/farming/seed-choice.ts | src/render/workshop/{sowing,seed-picker}.ts (고르기 창은 시작 뒤에 받음) | tests/unit/world/farming/seed-choice.test.mjs, tools/seed-picker-check.mjs |
+| 밭 갈 자리 고르기 (삽을 들면 갈 수 있는 앞 칸이 땅에 표시되고 F가 늘 그 칸을 간다. 누르고 있으면 다음 칸으로, 땅을 누르면 그 칸으로. 갈 칸이 있으면 씨앗은 밭 위에 섰을 때만 묻는다) | src/world/farming/till-aim.ts | src/render/workshop/tilling.ts, src/render/farming/till-marker.ts (표시는 시작 뒤에 받음) | tests/unit/world/farming/till-aim.test.mjs, tools/till-check.mjs |
+| 도구 창 모양 검사 | src/render/hud/tool-menu.ts | src/render/workshop/panel-content.ts | tools/studio-layout-check.mjs |
 | 항구·날씨 | src/world/harbor/{harbor,harbor-terrace}.ts, src/world/sky/island-weather.ts | src/render/plaza/harbor-terrace.ts, src/render/atlas/route-weather.ts, src/render/sky/weather.ts | tests/{harbor-terrace,island-weather}.test.mjs, tools/harbor-terrace-check.mjs |
 | 고스톱 | src/world/cards/rules/gostop.ts | src/render/cards/rooms/flower-turn.ts | tests/unit/world/cards/gostop.test.mjs |
 | 카드 테이블 방 (9종, 펫·한 기기·온라인) | src/world/cards/rooms/online-cards.ts, api/cards.js, server/village-rows.js, server/online-cards-runtime.js (생성), tools/card-runtime.mjs, tools/card-stake-check.mjs | src/render/cards/rooms/online-card-room.ts | tests/{online-cards,village,server-runtime}.test.mjs, tools/online-card-check.mjs |

@@ -7,12 +7,12 @@ import {chosenRare,rarePlans,type RareRack} from '../../world/forge/rare-weapons
 import {bagOf,picks} from '../../world/forge/mine.ts'
 import type {MineBag} from '../../world/plaza/new-town-save.js'
 import {prices} from '../../world/land/settlement.ts'
-import {order} from '../../world/wardrobe/bag.ts'
+import {order,toolKey} from '../../world/wardrobe/bag.ts'
 import {availableTool,isWeapon,type Tool,type Weapon} from '../../world/forge/equipment.ts'
 
 const options:readonly (readonly [Tool,string])[]=[
  ['rod','낚싯대'],
- ['net','뜰채'],
+ ['net','양손 뜰채'],
  ['shovel','삽'],
  ['hammer','망치'],
  ['axe','도끼'],
@@ -20,11 +20,13 @@ const options:readonly (readonly [Tool,string])[]=[
  ['sword','별빛 검'],
  ['spear','파도 창'],
  ['pick',picks[0].name],
+ ['bugnet','잠자리채'],
  ['','맨손']
 ]
 const helpText:Record<Tool,string>={
  rod:'물가에서 F로 던지고 찌가 잠기면 ‘당기기’를 눌러요. 지렁이가 필요해요.',
- net:'꾸익 섬, 아마존섬, 사막섬의 얕은 물에서 물고기가 오면 F로 떠요.',
+ net:'두 손으로 들어요. 꾸익 섬, 아마존섬, 사막섬의 얕은 물에서 물고기가 오면 F로 떠요.',
+ bugnet:'한 손으로 가볍게 들어요. 날아다니는 곤충 가까이에서 F로 잡아요.',
  shovel:'꾸익 섬 밭에서 F로 땅을 파고 다시 눌러 씨앗을 심어요. 다 익으면 수확해요.',
  hammer:'꾸익 섬에서 F로 건축을 열어 집을 넓히거나 제작대를 써요.',
  axe:'꾸익 섬과 여행지에서 F로 가까운 나무를 베어 목재를 모아요.',
@@ -45,7 +47,7 @@ export function toolGuide(id:Tool,stock:Stock){
  const label=name+(enhanced?' +1':'')
  const desc=helpText[id]+(relic?' 희귀 무기 · 공격력 +1 · 던전에서 '+rarePlans[relic].perk+' '+(enhanced?'· 야외 강화 +1':''):disabled?' 마일 상점 '+price+'마일 · 건축 → 제작대에서도 만들 수 있어요.':
   enhanced?' 야외 공격력 +1, 던전은 기본이에요.':'')
- const key=String(id?order.indexOf(id)+1:0)
+ const key=id?toolKey(order.indexOf(id))!:'0'
  return {name,label,desc,key,disabled,price}
 }
 export function equipMenu(host:HTMLElement,stock:Stock,current:Tool,choose:(tool:Tool)=>void,guided=false,select?:EquipRare,rank:(id:IslandId)=>number=()=>1){
