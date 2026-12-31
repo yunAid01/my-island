@@ -5,7 +5,7 @@ import {botta} from './botta/botta.ts'
 import {stageNeighbors} from './life/stage-neighbors.ts'
 import {nearStage} from '../../world/plaza/concert.ts'
 import {islandStorage,seatRole} from '../online/island-storage.ts'
-import {cottageVisit} from './home/cottage-visit.ts'
+import {cottageDoor} from './home/cottage-door.ts'
 import {conversation,tasteLine,type Friendship,type Treat} from '../../world/residents/dialogue/conversation.ts'
 import {advanceSnack,type Snack} from '../../world/plaza/snack.ts'
 import {hostSip} from './dialogue/host-sip.ts'
@@ -116,7 +116,7 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
  }
  panel.id='neighborPanel'
  neighborStationery(panel)
- const cottage=cottageVisit(panel,wearing,avatar,friendship,()=>actor?.()??profile?.state.role)
+ const cottage=cottageDoor(panel,wearing,avatar,friendship,()=>actor?.()??profile?.state.role)
  panel.setAttribute('aria-labelledby','neighborName')
  const title=document.createElement('div'),heading=document.createElement('h2')
  title.className='neighborTitle';heading.id='neighborName'

@@ -1,4 +1,4 @@
-import { spaceLabel } from '../hud/key-label.ts'
+import { offer } from '../hud/key-label.ts'
 import {islandNow} from '../../island-time.ts'
 import {exitRunner} from '../draw/exit-runner.ts'
 import {tunnelCamera} from '../harbor-town/aquarium-reveal.ts'
@@ -39,10 +39,8 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const room=interior(key),p=actor.position
   leaving=atDoor(key,p.x,p.z)&&!scenes.get(key)?.holding?.()
   near=leaving?undefined:nearestStand(key,p.x,p.z,islandNow())
-  useButton.hidden=!!snack
   const floor=!leaving&&near?.id!=='keeper'?scenes.get(key)?.floorPrompt?.({x:p.x,z:p.z,yaw:actor.rotation.y}):undefined
-  const label=spaceLabel(floor??near?.label??'밖으로 나가기',atVein())
-  if(!useButton.hidden&&useButton.textContent!==label)useButton.textContent=label
+  offer(useButton,snack?'':leaving?'밖으로 나가기':floor??near?.label,atVein())
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
    key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':key==='harbour'?room.name+' · 탈 배를 골라 봐':isOwnRoom(key)?scenes.get(key)?.title?.()??room.name:near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
   if(hint.textContent!==text)hint.textContent=text
@@ -86,7 +84,8 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  function use(){
   if(!actor||!key||snack||talking())return
   if(!leaving&&near?.id!=='keeper'&&scenes.get(key)?.floorAction?.({x:actor.position.x,z:actor.position.z,yaw:actor.rotation.y}))return
-  if(leaving||!near){leave();return}
+  if(leaving){leave();return}
+  if(!near)return
   // Turn to what you are asking about before the shop answers.
   const p=actor.position,s=near
   actor.rotation.y=Math.atan2(s.x-p.x,T.MathUtils.clamp(p.z,s.z-s.d,s.z+s.d)-p.z||(s.z-p.z)*.01)

@@ -2,10 +2,14 @@ import {unit as clamp} from '../smooth.ts'
 // Public north lawn, independent of world membership and private house saves.
 // A future fifth lot is only a surveyed parcel; no fifth seat/door is activated.
 export const fifthHillLot={x:-24,z:-125,door:{x:-24,z:-120.09},bounds:{left:-34.8,right:-7,back:-134,front:-111}} as const
+// The spine to the sea stairs, the road past the park to the round crossing
+// before the station, the way to the park's east
+// gate, and the road between the courts to the way of the lighthouse.
 export const parkLanes=[
- [[39.4,-72.8],[34,-85],[27,-94],[16,-104],[16,-130],[16,-138]],
- [[16,-111],[-30,-111]],
- [[-24,-111],[-24,-107]]
+ [[16,-96],[16,-138]],
+ [[16,-111],[-24,-111],[-24,-100]],
+ [[16,-128.6],[9.6,-128.6]],
+ [[16,-104.5],[53,-104.5]]
 ] as const
 export const coastDescent={x:16,half:1.9,top:-138,end:-159.8,topY:6.9,bottomY:-.95} as const
 export const hillPier={left:11.2,right:21.2,back:coastDescent.end,front:-167.8,y:coastDescent.bottomY} as const

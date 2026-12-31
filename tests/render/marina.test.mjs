@@ -4,6 +4,7 @@ import {Scene,Box3,Group} from 'three'
 import {fleet} from '../../src/render/shops/fleet.ts'
 import {berths,draft,tideLine,heave} from '../../src/world/harbor/marina.ts'
 import {pier,setDepartureRail} from '../../src/render/sea/pier.ts'
+import {dock} from '../../src/render/sea/dock/index.ts'
 import {ids} from '../../src/world/land/terrain.ts'
 import {span,rise,harbor} from '../../src/world/harbor/harbor.ts'
 import {ground} from '../../src/world/travel/journey.ts'
@@ -44,7 +45,7 @@ test('each harbour has its own structure and stays clear at the landing',()=>{
  const sizes=new Set()
  for(const id of ids){
   const root=new Group()
-  pier(root,id,0)
+  pier(root,id,0,dock)
   const p=harbor(id,0),made=root.getObjectByName('dock-'+id)
   if(id==='home')assert.equal(made,undefined)
   else{
