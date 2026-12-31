@@ -12,12 +12,12 @@ const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.h
 const hook=`window.review={go(x,z,yaw=0){tour.resume({zone:'home',seed:0,x,z,yaw,route:2});players[active].root.rotation.y=yaw},hold:tool=>hold(tool),tool:()=>tools[active],home:()=>studio.state(),
 beside(){const now=checkNow(),c={region:'home',seed:0,now,weather:checkWeather()};for(let i=0;i<insects.length;i++){if(!bugAvailable(i,c)||bugAway(studio.state(),i,now))continue;const p=bugAt(i,clock.elapsedTime,c);if(p&&walkingGround('home',0,p.x,p.z+.8)!==null){players[active].root.position.set(p.x,walkingGround('home',0,p.x,p.z+.8),p.z+.8);reset();return insects[i].name}}}};
 islandHud();`
-assert.ok(src.includes('\nislandHud();'))
+assert.ok(src.includes(';islandHud();'))
 // Aliased, because main.ts may import some of these itself.
 const extra=`import {bugAvailable,bugAway,bugAt,insects} from './world/nature/insects.ts'
 import {islandNow as checkNow,islandWeather as checkWeather} from './island-time.ts'
 `
-const {outputFiles}=await build({stdin:{contents:extra+src.replace('\nislandHud();',()=>'\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+const {outputFiles}=await build({stdin:{contents:extra+src.replace(';islandHud();',()=>';\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){const choose=req.headers['x-island-role']==='choose';res.setHeader('Content-Type',choose?'application/json':'text/plain');res.end(choose?JSON.stringify({group:'owners'}):outputFiles[0].text)}
  else{res.setHeader('Content-Type','text/html');res.end(html)}

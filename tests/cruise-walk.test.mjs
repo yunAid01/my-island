@@ -45,7 +45,7 @@ test('a passenger on foot keeps the place on deck while the ship sails and turns
   const w=feet.place(0),q=onBoard(0,t,w);assert.ok(Math.hypot(q.x-x,q.z-z)<.25&&Math.abs(q.y-ship.deck)<.25,'only the swell')}
 })
 test('getting up, waiting on foot and walking aboard at both harbours',()=>{
- for(const port of ['hill','front'])for(const role of [0,1,2,3]){
+ for(const port of ['hill','front'])for(const role of [0,1,2,3,4]){
   let t=0;while(!(callAt(port,t).wait>5&&callAt(port,t+6).wait===0))t+=.25
   const now=()=>t,crowd=strollers(now),feet=onFoot(crowd,now),at=waitingSeat(port,role);let on=port,done
   feet.push(port==='hill'?-1:0,0);feet.tick(on,role,t);feet.push(0,1);for(let i=0;i<4;i++)feet.tick(on,role,t+=.05);feet.push(0,0)

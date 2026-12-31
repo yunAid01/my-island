@@ -64,7 +64,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   session=crypto.randomUUID?.()??crypto.getRandomValues(new Uint32Array(4)).join('-')
   const ws=socket=new WebSocket(url)
   pong=Date.now()
-  ws.onopen=()=>send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:locked},...(locked?{access_token:auth}:{})},'1')
+  ws.onopen=()=>{pong=Date.now();send('phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:locked},...(locked?{access_token:auth}:{})},'1')}
   ws.onmessage=e=>{
    if(closed||ws!==socket||typeof e.data!=='string'||e.data.length>longestLetter)return
    try{
@@ -140,7 +140,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   if(!next)return
   last=next.value;lastAction=next.action;sent=now;told=latest;const letter=mail.letter(latest),stand=decks.letter(latest)
   if(letter)send('broadcast',{type:'broadcast',event:'look',payload:{role,session,...letter}});if(stand)send('broadcast',{type:'broadcast',event:'deck',payload:{role,session,...stand}})
-  const scenery=house?.letter(!!current(role^1))
+  const scenery=house?.letter(roles.some(current))
   if(scenery)send('broadcast',{type:'broadcast',event:'house',payload:{role,session,scenery}})
   send('broadcast',{type:'broadcast',event:'pose',payload:{...decks.bare(mail.bare(latest)),...walk?.tell(latest,now,onFoot(latest)),session,revision:version,serial:++serial}})
  }

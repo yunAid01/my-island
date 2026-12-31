@@ -16,13 +16,14 @@ test('remote walkers stride smoothly between sparse packets, take the short turn
   assert.ok(Math.abs(Math.cos(p.yaw)+1)<.005)
   last=p.x
  }
- const rest=sample(b,.38)
+ for(let t=.25;t<1.3;t+=.016){const p=sample(b,t);assert.ok(p.x>=last&&p.x<=1.2,'never past the spot and back');last=p.x}
+ const rest=sample(b,1.32)
  assert.equal(rest.x,1.2)
  assert.equal(rest.step,0)
- assert.ok(Math.abs(rest.age-.26)<.001)
- const jump=sample({...b,x:17},.42)
+ assert.ok(Math.abs(rest.age-1.2)<.001)
+ const jump=sample({...b,x:17},1.36)
  assert.deepEqual([jump.x,jump.step],[17,0])
- const back=sample({...b,x:16},.45,true)
+ const back=sample({...b,x:16},1.39,true)
  assert.deepEqual([back.x,back.step],[16,0])
 })
 
@@ -70,7 +71,7 @@ test('idle heartbeats do not make the first move crawl; indoors use the confirme
  sample(p,0);sample({...p},4.5)
  const next={...p,x:2}
  let q=sample(next,4.55,false,{x:1.5,y:.04,z:0})
- for(let i=1;i<=35;i++)q=sample(next,4.55+i/60,false,{x:1.5,y:.04,z:0})
+ for(let i=1;i<=80;i++)q=sample(next,4.55+i/60,false,{x:1.5,y:.04,z:0})
  assert.equal(q.x,1.5);assert.equal(q.y,.04)
- assert.equal(sample(next,5.2,false,{x:1.5,y:.04,z:0}).step,0)
+ assert.equal(sample(next,5.9,false,{x:1.5,y:.04,z:0}).step,0)
 })

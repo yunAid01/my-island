@@ -4,6 +4,7 @@ import {hairColors,lookOf,validHair,type Hair,type readLook} from '../../world/w
 import {mainLook} from '../../world/residents/roster/neighbors.ts'
 import {islandStorage} from '../online/island-storage.ts'
 import {bareHead,drawnHair} from './hair-drawn.ts'
+import {dyed} from './idle-life.ts'
 import {hairPart} from '../residents/visual/neighbor-model.ts'
 
 // One remembered haircut for each character a seat has played, on this device,
@@ -35,7 +36,7 @@ function strands(head:T.Object3D){
 function dye(head:T.Object3D,color:number){
  for(const m of strands(head)){
   const ink=(m.userData.ink??=m.material) as T.MeshStandardMaterial
-  if(color&&!dyes.has(color)){const d=ink.clone();d.color.setHex(color);dyes.set(color,d)}
+  if(color&&!dyes.has(color))dyes.set(color,dyed(ink,color))
   m.material=color?dyes.get(color)!:ink
  }
 }

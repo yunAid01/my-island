@@ -1,3 +1,4 @@
+import {viewHeight,viewWidth} from '../draw/view-size.ts'
 import * as T from 'three'
 import {ground} from '../../world/travel/journey.ts'
 import {blocksDecor,buyDecor,canDecorate,changeDecor,decorShop,freeGround,isBarrel,validDecor,type Decor} from '../../world/plaza/village-decor.ts'
@@ -21,7 +22,8 @@ export function villageDecor(ctx:Options){
  const menu=villageMenu(run),view=villageView(ctx.home)
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,140),focus=new T.Vector3()
  const mine=()=>ctx.stock().decor??empty
- let peer:Decor=empty,live:Decor=empty,barrels:Decor=empty,observed:Decor|undefined,cached:Decor|undefined,visible:Decor=empty
+ let peer:Decor=empty,barrels:Decor=empty,cached:Decor|undefined,visible:Decor=empty
+ const towns=new Map<number,{observed:Decor,live:Decor}>()
  let selected=-1,x=0,z=0,turn=0,draft:Draft|undefined
  // Walls and fences set down freely on a home island take up their ground too.
  function refusal(at:Placement){
@@ -37,16 +39,16 @@ export function villageDecor(ctx:Options){
   }
   return visible
  }
- function observe(next?:Decor){
-  if(!next||next===observed||!validDecor(next))return
-  const previous=observed
-  observed=next
-  if(previous&&next.length===previous.length&&next.every((item,i)=>item.every((v,k)=>previous[i]?.[k]===v)))return
+ // Every friend's part of the town, by seat.
+ function observe(next?:Decor,from=0){
+  const previous=towns.get(from)?.observed
+  if(!next||next===previous||!validDecor(next))return
+  if(previous&&next.length===previous.length&&next.every((item,i)=>item.every((v,k)=>previous[i]?.[k]===v))){towns.get(from)!.observed=next;return}
   // Ignore out-of-bounds positions, even from friends on older builds.
-  live=next.filter(item=>item.length===4&&!isBarrel(item[0])&&dry(item[1],item[2]))
+  towns.set(from,{observed:next,live:next.filter(item=>item.length===4&&!isBarrel(item[0])&&dry(item[1],item[2]))})
   join()
  }
- function join(){peer=[...live,...barrels];if(menu.open())update()}
+ function join(){peer=[...[...towns.values()].flatMap(town=>town.live),...barrels];if(menu.open())update()}
  function share(others:Decor){barrels=others.filter(item=>item.length===4&&dry(item[1],item[2]));join()}
  function near(){
   const p=ctx.player(),a=Math.round(p.x),b=Math.round(p.z)
@@ -107,11 +109,11 @@ export function villageDecor(ctx:Options){
   view.draw(t,mine(),peer,menu.open()?draft:undefined)
   if(!menu.open())return
   const {top,bottom}=menu.bounds(),height=Math.max(1,bottom-top)
-  const px=Math.min(innerWidth/10,height/7)
+  const px=Math.min(viewWidth()/10,height/7)
   const y=(top+bottom)/2+height*.12
   camera.position.set(x,focus.y+28,z+28)
   camera.lookAt(focus)
-  Object.assign(camera,{left:-innerWidth/(2*px),right:innerWidth/(2*px),top:y/px,bottom:(y-innerHeight)/px})
+  Object.assign(camera,{left:-viewWidth()/(2*px),right:viewWidth()/(2*px),top:y/px,bottom:(y-viewHeight())/px})
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
   return camera

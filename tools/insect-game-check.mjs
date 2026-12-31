@@ -22,7 +22,8 @@ const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.h
 const hook=`window.review={clear:(x,z)=>[[0,0],[-.45,0],[.45,0],[0,1.6]].every(([a,b])=>!scenery(x+a,z+b)),go(zone,x,z){tour.resume({zone,seed:0,x,z,yaw:Math.PI/2,route:2})},hold:tool=>hold(tool),where:()=>tour.trip.where(),
 bug(name){const o=scene.getObjectByName(name);if(!o)return null;let shown=true;for(let p=o;p;p=p.parent)shown&&=p.visible;const p=o.position.clone().project(walkLens);return {shown,x:p.x,y:p.y}}};
 islandHud();`
-const {outputFiles}=await build({stdin:{contents:src.replace('\nislandHud();',()=>'\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+assert.ok(src.includes(';islandHud();'))
+const {outputFiles}=await build({stdin:{contents:src.replace(';islandHud();',()=>';\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){const choose=req.headers['x-island-role']==='choose'
   res.setHeader('Content-Type',choose?'application/json':'text/plain');res.end(choose?JSON.stringify({group:'owners'}):outputFiles[0].text)

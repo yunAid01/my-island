@@ -22,7 +22,7 @@ export function villageView(home:T.Scene){
  target.rotation.x=-Math.PI/2
  target.visible=false
  root.add(target)
- function batch(kind:DecorKind){
+ function batch(kind:DecorKind,room=120){
   const model=yardProp(kind),parts:{src:T.Mesh,mesh:T.InstancedMesh}[]=[]
   // Keep animated joints last in the yard model.
   const source=new T.Group()
@@ -30,7 +30,7 @@ export function villageView(home:T.Scene){
   contactShade(source,1.98)()
   source.traverse((node:T.Object3D)=>{
    if(!(node instanceof T.Mesh))return
-   const mesh=new T.InstancedMesh(node.geometry,node.material,120)
+   const mesh=new T.InstancedMesh(node.geometry,node.material,room)
    mesh.name='village-'+(parts.length?node.parent!.name||'shade':kind)
    mesh.receiveShadow=node.receiveShadow
    mesh.castShadow=node.castShadow
@@ -38,7 +38,7 @@ export function villageView(home:T.Scene){
    root.add(mesh)
    parts.push({src:node,mesh})
   })
-  return {model,source,parts,matrices:[] as T.Matrix4[]}
+  return {model,source,parts,room,matrices:[] as T.Matrix4[]}
  }
  const batches=new Map<DecorKind,ReturnType<typeof batch>>()
  const temp=new T.Matrix4()
@@ -70,7 +70,13 @@ export function villageView(home:T.Scene){
    for(const item of peer)if(item.length===4)saved(item)
    layLoose('village',seats)
   }
-  for(const [kind,b] of batches){
+  for(const [kind,full] of batches){
+   let b=full
+   // Five friends may own more of one sort than fits: a larger batch takes over.
+   if(b.matrices.length>b.room){
+    for(const {mesh} of b.parts){root.remove(mesh);mesh.dispose()}
+    b=batch(kind,b.matrices.length+60);b.matrices.push(...full.matrices);batches.set(kind,b)
+   }
    const animated=kind==='mill'||kind==='light'
    if(!dirty&&(!animated||!b.matrices.length))continue
    if(animated)turnYardProp(b.model,t)

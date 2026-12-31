@@ -1,24 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {tableSession,finish,jumps} from '../../../../src/world/fair/fair-table.ts'
+import {tableSession,finish,jumps} from '../../../../src/world/fair/fair-table.ts';import {selectGuestStorage} from '../../../../src/render/online/island-storage.ts'
 import {readPose,publicPose} from '../../../../src/world/talk/pair.ts'
 
-let time=0
+selectGuestStorage(0,'dkrc');let time=0
 const now=()=>time
 const session=role=>tableSession(role,now,()=>.999)
 const pose=(role,table)=>({role,zone:'travel',park:true,seed:0,x:5,y:0,z:4,yaw:0,action:'',age:0,wave:false,table})
 
 test('simultaneous hosts of the same online game gather at one table, different games need a choice',()=>{
- const group=[0,1,2,3].map(session)
+ const group=[0,1,2,3,4].map(session)
  function tick(){
   const peers=group.map((s,i)=>pose(i,s.packet())).reverse()
   group.forEach(s=>s.tick(peers))
  }
  for(const s of group)s.host('memory')
  tick();tick();tick()
- assert.deepEqual(group.map(s=>s.view().mode),['host','guest','guest','guest'])
+ assert.deepEqual(group.map(s=>s.view().mode),['host','guest','guest','guest','guest'])
  assert.ok(group[0].start());tick()
- for(const s of group)assert.deepEqual(s.view().players,[0,1,2,3])
+ for(const s of group)assert.deepEqual(s.view().players,[0,1,2,3,4])
  group.forEach(s=>s.leave());tick()
  group[0].host('race');group[1].host('memory');tick()
  assert.equal(group[1].view().mode,'host')
@@ -29,7 +29,7 @@ test('simultaneous hosts of the same online game gather at one table, different 
 
 test('memory hides misses, keeps matches and extra turns, and deals all eight pairs',()=>{
  const s=session(null),view=()=>s.view().board
- for(const count of [0,2.1,5])assert.equal(s.local('memory',count),false)
+ for(const count of [0,2.1,6])assert.equal(s.local('memory',count),false)
  assert.ok(s.local('memory',3))
  assert.equal(s.packet(),undefined)
  assert.ok(view().cards.every(c=>c===-1))

@@ -1,8 +1,8 @@
 import {walkingGround} from '../travel/journey.ts'
 import {pier} from './pier.ts'
-import {quay} from './quay.ts'
+import {quay,quayBenchWide,quayBenchX,quayBenchZ} from './quay.ts'
 import {boardingSpot,sunDeck} from './route.ts'
-import type {Port} from './timetable.ts'
+import {benchLong,type Port} from './timetable.ts'
 
 // Where feet may go while one waits for a ship or sails: the high pier of
 // 언덕항구, the end of the front pier with its waiting stage, and the open deck.
@@ -18,7 +18,7 @@ const free=(x:number,z:number,blocks:readonly Block[],posts:readonly Post[],own=
 // The pier, measured along the finger (a, westward) and across it (b, north).
 export const hillSite={x:-50,z:-100} as const
 const across=(z:number)=>hillSite.z-pier.head.u-z,along=(x:number)=>hillSite.x-x
-const seats:readonly Block[]=[[16.4,.2,.85,.3],[18.4,.2,.85,.3],[23.1,-1.47,.85,.3],[33.3,-1.47,.85,.3],[41.3,1.47,.85,.3],[19.48,-1.35,.88,.3],[25.48,.9,.38,.9]]
+const seats:readonly Block[]=[[16.4,.2,.85,.3],[18.4,.2,.85,.3],[14.4,.2,.85,.3],[23.1,-1.47,.85,.3],[33.3,-1.47,.85,.3],[41.3,1.47,.85,.3],[19.48,-1.35,.88,.3],[25.48,.9,.38,.9]]
 const things:readonly Post[]=[[20.3,1.55,.38],[31.3,1.55,.38],[39.3,-1.55,.38],[47.3,1.5,.38],
  ...[10.8,17.3,29.3,37.3,45.3].flatMap(a=>[-1,1].flatMap(s=>[[a,s*1.62,.23],[a+.55,s*1.58,.2]] as const)),
  ...[10.2,18.8,27.4,36,44.6].flatMap(a=>[-1,1].map(s=>[a,s*2.1,.2] as const))]
@@ -36,9 +36,9 @@ export const waitEnds=133.2
 function onQuay(x:number,z:number){
  if(z<waitEnds-.5)return false
  if(x>-1.9&&walkingGround('home',0,x,z)!==null)return true
- return x>quay.left+.5&&x<=.2&&z>quay.back+.4&&z<quay.front-.4&&free(x,z,[[-3.32,140.72,1.28,.36]],[[quay.left+.3,140.05,.24],[quay.right-.32,140.05,.24],[-2.17,142.1,.12]],.26)
+ return x>quay.left+.5&&x<=.2&&z>quay.back+.4&&z<quay.front-.4&&free(x,z,[[quayBenchX,quayBenchZ-.03,quayBenchWide/2,.36]],[[quay.left+.3,140.05,.24],[quay.right-.32,140.05,.24],[-2.17,142.1,.12]],.26)
 }
-const benches:readonly Block[]=[[1.16,-12.7,.46,1.45],[1.16,-8.9,.46,1.45]]
+const benches:readonly Block[]=[[1.16,-12.7,.46,benchLong[0]/2],[1.16,-8.7,.46,benchLong[1]/2]]
 export const planters=[[2.7,-14],[.9,-5.3],[2.85,-7],[-2.95,-7.4],[-2.7,-14.3]] as const
 const deckPosts:readonly Post[]=[[-1.75,-13,1.3],[-1.75,-9.4,1.3],[-1.3,-5.95,1.1],...planters.map(([x,z])=>[x,z,.36] as const),
  ...[-3.05,3.05].flatMap(x=>[-14.1,-8.4].map(z=>[x,z,.06] as const)),...[1.72,-1.72].flatMap(x=>[3.05,-1.75].map(z=>[x,z,.28] as const)),[0,-14.95,.08]]
@@ -66,8 +66,8 @@ export const crossing=(port:Port):readonly Rung[]=>port==='hill'?
  [{x:-72.1,y:7.26,z:-162.4},{x:-72.1,y:7.26,z:-164.05},{x:-72.1,y:6.96,z:-164.5}]:
  [{x:.1,y:-.44,z:142.7},{x:-.45,y:-.4,z:142.9},{x:-4.1,y:1.75,z:142.9},{x:-4.65,y:1.9,z:142.95}]
 /** Where each friend stops on the terrace, clear of the gate and of each other. */
-const insides:readonly Foot[]=[{x:0,z:-7.7},{x:1.4,z:-6.5},{x:0,z:-14.2},{x:-.1,z:-11.2}]
-export const inside=(role:number)=>insides[role&3]!
+const insides:readonly Foot[]=[{x:0,z:-7.7},{x:1.4,z:-6.5},{x:0,z:-14.2},{x:-.1,z:-11.2},{x:0,z:-9.5}]
+export const inside=(role:number)=>insides[role]??insides[4]!
 /** Where the gangway of 언덕항구 ends on the deck. */
 export const aboardAt={x:-164.5+167.2,z:boardingSpot}
 const cell=.2,near=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]] as const

@@ -25,7 +25,7 @@ export function boatRide(home:T.Object3D,{notice,boatLook:look,blocked,mail}:Con
  const root=new T.Group();root.name='island-boats';root.scale.set(1/span,1/rise,1/span);home.add(root)
  const fleet=boatFleet(root,mail),last=new T.Vector3(NaN),from=new T.Vector3(),seat=new T.Vector3()
  let role=-1,live=false,id:PersonalCraft='raft',at:Sailing|undefined,away=false,step:'on'|'sea'|'off'|undefined,since=0,then=0,dt=0,turn=0,actor:Passenger|undefined
- let shore:Shore|undefined,looked=-1,leash=0,pull=1,seconds=0
+ let shore:Shore|undefined,looked=-1,warned=-99,leash=0,pull=1,seconds=0
  const mooring=()=>{const b=berthOf(role,id);at=b&&{...b,speed:0};away=false}
  const atHome=(p:Place)=>{const b=berthOf(role,id);return !!b&&Math.hypot(b.x-p.x,b.z-p.z)<10}
  /** Off the boat for any other reason: never left standing on the water. */
@@ -71,7 +71,10 @@ export function boatRide(home:T.Object3D,{notice,boatLook:look,blocked,mail}:Con
    actor=next
    if(!step&&id!==look()){id=look();mooring()}
    if(!step&&away&&at&&Math.hypot(at.x-p.x,at.z-p.z)>lost)mooring()
-   if(step==='sea'&&at)at=giveWay(sail(at,id,x,z,dt,others()),id,ships())
+   if(step==='sea'&&at){
+    const was=at.back;at=giveWay(sail(at,id,x,z,dt,others()),id,ships())
+    if(at.back&&!was&&t-warned>12){warned=t;notice('여기부터는 먼바다야. 배가 섬 쪽으로 돌아갈게!')}
+   }
    else if(at)at.speed*=Math.exp(-3*dt)
    fleet.tick({role,own:at&&{...at,id,moored:!away&&!step},x:p.x,z:p.z,seconds,t,must:!!step})
    const boat=fleet.own(role)

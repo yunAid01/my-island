@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {benches} from '../../world/cruise/timetable.ts'
+import {benches,benchLong} from '../../world/cruise/timetable.ts'
 import {planters} from '../../world/cruise/stroll.ts'
 import {hullLines,sheet,yard,type V} from '../boats/boat-form.ts'
 import {raised,sun} from './decks.ts'
@@ -58,11 +58,11 @@ export function trimmings(y:Yard,panes:Yard,bulbs:Yard,lines:ReturnType<typeof h
 // Where passengers sit: benches facing the island, parasols, planters, a small
 // round pool and a striped awning toward the funnels.
 function terrace(y:Yard,panes:Yard,bulbs:Yard){
- for(const b of [benches.slice(0,2),benches.slice(2)]){
-  const z=(b[0]!.z+b[1]!.z)/2,x=b[0]!.x,seat=sun+.62
-  for(let i=0;i<4;i++)y.put(new T.BoxGeometry(.16,.09,2.9),i%2?0xe5b57d:0xd59d64,[x-.27+i*.18,seat-.05,z])
-  for(let i=0;i<3;i++)y.put(new T.BoxGeometry(.07,.16,2.9),i%2?0xe5b57d:0xd59d64,[x-.44-.03*i,seat+.22+i*.2,z])
-  for(const d of [-1.25,1.25]){y.tube(paint.navy,[[x+.3,sun,z+d],[x+.24,seat-.1,z+d],[x-.36,seat-.1,z+d],[x-.36,sun,z+d]],.045,6);y.tube(paint.navy,[[x-.34,seat-.1,z+d],[x-.55,seat+.75,z+d]],.045,6);y.tube(paint.gold,[[x-.42,seat+.3,z+d],[x+.1,seat+.32,z+d],[x+.28,seat-.08,z+d]],.035,6)}
+ for(const [n,b] of [benches.slice(0,2),benches.slice(2)].entries()){
+  const z=(b[0]!.z+b[1]!.z)/2,x=b[0]!.x,seat=sun+.62,long=benchLong[n]!
+  for(let i=0;i<4;i++)y.put(new T.BoxGeometry(.16,.09,long),i%2?0xe5b57d:0xd59d64,[x-.27+i*.18,seat-.05,z])
+  for(let i=0;i<3;i++)y.put(new T.BoxGeometry(.07,.16,long),i%2?0xe5b57d:0xd59d64,[x-.44-.03*i,seat+.22+i*.2,z])
+  for(const d of [.2-long/2,long/2-.2]){y.tube(paint.navy,[[x+.3,sun,z+d],[x+.24,seat-.1,z+d],[x-.36,seat-.1,z+d],[x-.36,sun,z+d]],.045,6);y.tube(paint.navy,[[x-.34,seat-.1,z+d],[x-.55,seat+.75,z+d]],.045,6);y.tube(paint.gold,[[x-.42,seat+.3,z+d],[x+.1,seat+.32,z+d],[x+.28,seat-.08,z+d]],.035,6)}
  }
  // Round table and parasol on the other side.
  for(const [z,c] of [[-13,paint.red],[-9.4,paint.teal]] as const){

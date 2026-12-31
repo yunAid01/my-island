@@ -1,3 +1,4 @@
+import {viewRatio} from '../draw/view-size.ts'
 import { atlasEnvironment } from './atlas-environment.ts'
 import { releaseRemote } from './atlas-resources.ts'
 import type { prepareRetreat } from '../travel/retreat-ahead.ts'
@@ -20,7 +21,7 @@ import { skylineSites } from '../../world/sky/skyline.ts'
 
 const descriptions=['본섬 · 우리 집과 등불 축제','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
 const el=(id:string)=>document.getElementById(id)!
-export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow=false,fares:Fares={offer:(_from,_to,go)=>go(),collect:()=>{}}){
+export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow:boolean|number=false,fares:Fares={offer:(_from,_to,go)=>go(),collect:()=>{}}){
  let dockView=false
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
  // The island on show, and the work on the next one while it is being built.
@@ -181,7 +182,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  return {go,forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>raised?.verge.clear(plots),ready,resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>raised?.visit(t,p)??'',updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');raised?.update(t)},render(t:number){
   raised?.update(t);raised?.visit(t)
-  const a=innerWidth/innerHeight,extent=35+4*Math.abs(Math.sin(2*yaw))
+  const a=viewRatio(),extent=35+4*Math.abs(Math.sin(2*yaw))
   const h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(30,extent/a):expeditionOverviewExtent(a))*scale*spanFor(ids[index]!)
   const distance=index?340:Math.max(340,h/Math.tan(pitch)+40)
   // Reserve the title strip above the northern horizon on the full view.

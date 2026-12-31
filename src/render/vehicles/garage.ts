@@ -7,7 +7,9 @@ import {buyVehicle,isVehicle,ownsVehicle,vehicles,type Vehicle} from '../../worl
 
 type Host={
  state:()=>{miles:number,garage?:Vehicle[]},save:()=>boolean|void,saveVariant?:()=>boolean,active:()=>number,locked:()=>boolean,
- notice:(message:string)=>void,reset:()=>void,canMount?:(id:Vehicle)=>boolean,leave?:()=>void
+ notice:(message:string)=>void,reset:()=>void,canMount?:(id:Vehicle)=>boolean,leave?:()=>void,
+ /** A flying mount comes down first: true while `off` has to wait for that. */
+ land?:(i:number,off:()=>void)=>boolean,drop?:(i:number)=>void
 }
 const miles=(n:number)=>n.toLocaleString('ko-KR')+'마일'
 const icon=(id:Vehicle)=>menuPhoto(id)
@@ -42,28 +44,28 @@ export function garage(ctx:Host){
  const panel=document.createElement('dialog')
  panel.id='garage'
  panel.setAttribute('aria-labelledby','garageTitle')
- panel.innerHTML=css
- document.body.append(panel)
+ panel.innerHTML=css;document.body.append(panel)
  const seats=new Map<number,Vehicle>(),last=new Map<number,Vehicle>()
  const off=document.createElement('button');off.id='dismountRide';off.hidden=true
  off.textContent='내리기';off.setAttribute('aria-keyshortcuts','V')
  document.querySelector('.fieldActions')!.append(off)
- off.onclick=()=>{if(!current())return;ctx.reset();dismount();ctx.notice('다시 걸어가자!')}
+ off.onclick=()=>{if(!current())return;ctx.reset();getOff()}
  let pending:Vehicle|undefined,welcome='',ownedOnly=false
- const refreshOff=()=>{const hidden=!seats.has(ctx.active());if(off.hidden!==hidden)off.hidden=hidden}
- const current=(i=ctx.active())=>{refreshOff();return seats.get(i)}
- const dismount=(i=ctx.active())=>{const removed=seats.delete(i);refreshOff();return removed}
+ const refreshOff=()=>{const hidden=!seats.has(ctx.active());if(off.hidden!==hidden)off.hidden=hidden},current=(i=ctx.active())=>{refreshOff();return seats.get(i)}
+ const dismount=(i=ctx.active())=>{const removed=seats.delete(i);if(removed)ctx.drop?.(i);refreshOff();return removed}
+ const getOff=(i=ctx.active())=>{const off=()=>{dismount(i);ctx.notice('다시 걸어가자!')};if(!ctx.land?.(i,off))off()}
  function mount(id:Vehicle,bought=false){
   ctx.leave?.()
   const i=ctx.active(),look=selectedLand(ctx.state(),i,id),name=look?landName(look):vehicles[id].name
   if(!ownsVehicle(ctx.state(),id))return
-  if(current()===id){dismount();ctx.notice('다시 걸어가자!');return}
+  if(current()===id){getOff();return}
   if(ctx.canMount&&!ctx.canMount(id)){
    ctx.notice((bought?name+' 구매 완료! ':'')+'조금 더 넓은 곳에서 타 줘.')
    return
   }
+  if(current())dismount()
   seats.set(i,id);last.set(i,id);refreshOff()
-  ctx.notice(name+(bought?' 구매 완료! 바로 출발해 보자.':' 탑승!'))
+  ctx.notice(name+(bought?' 구매 완료! 바로 출발해 보자.':' 탑승!')+(id==='dragon'&&look!=='king-bear'?' 움직이면 하늘로 날아올라.':''))
  }
  function toggle(){
   const id=last.get(ctx.active())??'bike'
@@ -119,7 +121,7 @@ export function garage(ctx:Host){
     m.vehicleArtShowcase(()=>{panel.close();ctx.notice('선택한 모델을 판매장 전시대에 두었어요.')},transportEnabled(s)?{
      allowed:id=>!!offer(id)?.allowed&&!ctx.locked(),choose:chooseLocal,
      label:id=>{const v=offer(id);return !v?'전시 전용':!v.eligible?'기본 탈것 먼저 구매':v.owned?'내 차고에서 선택':v.price.toLocaleString('ko-KR')+'마일 구매·선택'},
-     detail:id=>{const v=offer(id);return v?(v.id==='king-bear'?'개인 소유 · 실제 어깨 안장, 천천히 걸어요.':v.id==='king-dragon'?'보유 왕용용이의 무료 저고도 비행. 지형 안전 거리는 그대로예요.':v.id==='sport-car'?'개인 소유 · 오픈 웨지형 스포츠카, 기존 조향과 좌석 유지.':'개인 소유 · '+transportBaseName(v.id)+'의 안전 거리/속도 유지'):'아직 탑승 자세와 공간 검수가 남은 전시 모델입니다.'}
+     detail:id=>{const v=offer(id);return v?(v.id==='king-bear'?'개인 소유 · 실제 어깨 안장, 천천히 걸어요.':v.id==='king-dragon'?'보유 왕용용이의 무료 비행. 바다와 지붕 위까지 섬 전체를 날아다녀요.':v.id==='sport-car'?'개인 소유 · 오픈 웨지형 스포츠카, 기존 조향과 좌석 유지.':'개인 소유 · '+transportBaseName(v.id)+'의 안전 거리/속도 유지'):'아직 탑승 자세와 공간 검수가 남은 전시 모델입니다.'}
     }:undefined)
    })
    return

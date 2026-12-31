@@ -83,7 +83,7 @@ test('two together do not wake three far away, and a change of island or an acti
  assert.equal(count(4),1);assert.equal(people[0].get(4).zone,'home')
  w.stats.sent.length=0;people[3].update(pose(3,{zone:'desert',action:'chop'}));w.run(120);assert.equal(count(3),1)
 })
-test('every seat hears every seat by position, chat and housemate scenery',t=>{
+test('every seat hears every seat by position, chat and what stands in the town',t=>{
  selectGuestStorage(0,'dkrc')
  const w=island(t),people=zones.map((_,r)=>w.join(r)),heard=[]
  people.forEach((c,r)=>{c.listen(m=>heard.push(r+'<'+m.role),()=>{});c.update(pose(r,{decor:r===2?[['bench',1,2,0]]:undefined}))})
@@ -92,7 +92,7 @@ test('every seat hears every seat by position, chat and housemate scenery',t=>{
  assert.equal(people[4].partner(),null)
  assert.equal(people[4].chat({role:4,id:'wave',text:'다 같이 산책하자'}),true)
  assert.deepEqual(heard.sort(),['0<4','1<4','2<4','3<4'])
- assert.equal(people[0].get(2).decor,undefined)
+ for(const r of [0,1,3,4])assert.deepEqual(people[r].get(2).decor,[['bench',1,2,0]])
 })
 test('the room is a public topic with no key, renewed about every 20 seconds and never released',async t=>{
  selectGuestStorage(4,'dkrc')

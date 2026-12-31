@@ -14,6 +14,7 @@ const server=createServer((req,res)=>{
  else{res.statusCode=404;res.end()}
 })
 await new Promise(r=>server.listen(0,'127.0.0.1',r))
+const paper=view=>view.evaluate(d=>getComputedStyle(d).backgroundColor)
 const url='http://127.0.0.1:'+server.address().port
 const browser=pinMenu(await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}))
 try{
@@ -27,6 +28,7 @@ try{
   await page.click('#satchel')
   await page.click('#fishBook [data-view=tank]');await page.click('#oceanEnter')
   const view=page.locator('#fishBook.oceanView[open]');await view.waitFor()
+  assert.equal(await paper(view),'rgba(0, 0, 0, 0)','the tank shows through the dialog')
   assert.equal(await view.locator('[data-ocean]').count(),4)
   assert.match(await view.locator('[data-ocean=light]').textContent(),/햇살/)
   await page.waitForTimeout(300);await page.screenshot({path:'.local-only/aquarium-game-'+width+'-day.png'})
@@ -39,6 +41,10 @@ try{
   assert.match(await view.locator('[data-ocean=light]').textContent(),/달빛/)
   assert.match(await view.locator('[data-ocean=decor]').textContent(),/진주조개/)
   await view.locator('#oceanExit').click();await page.waitForSelector('#oceanEnter:visible')
+  await page.click('#fishBook [data-view=guide]');await page.locator('#fishBook article:not([hidden]) [data-study]').first().click()
+  const study=page.locator('#fishBook.fishStudy[open]');await study.waitFor()
+  assert.equal(await paper(study),'rgba(0, 0, 0, 0)','the studied fish shows through the dialog')
+  await page.waitForTimeout(300);await page.screenshot({path:'.local-only/fish-study-'+width+'.png'})
   assert.deepEqual(errors,[]);console.log('PASS actual game aquarium entry, three lighting choices, decor, saved view design and exit',width)
   await page.close()
  }

@@ -17,16 +17,17 @@ export function peerObservation({school,companions,studio,guest,live,badge}:Cont
    x:p?.x.toFixed(1)??'',z:p?.z.toFixed(1)??''}
   for(const [key,value] of Object.entries(details))if(badge.dataset[key]!==value)badge.dataset[key]=value
  }
- return function observe(peer:Pose|null|undefined,t:number,farmHint=false){
+ return function observe(peer:Pose|null|undefined,t:number,farmHint=false,friends:readonly Pose[]=[]){
   const sampled=peer!==lastPeer
   if(sampled){
    lastPeer=peer;sampleTime=t
    school.observe(peer)
    if(peer){
     const housemate=guest?{...peer,role:peer.role%2}:peer
-    companions.observe(housemate);studio.book.observe(housemate);studio.decor.observe(peer.decor)
+    companions.observe(housemate);studio.book.observe(housemate);studio.decor.observe(peer.decor,peer.role)
    }
   }
+  for(const p of friends)if(p.role!==peer?.role)studio.decor.observe(p.decor,p.role)
   const sampleAge=t-sampleTime
   const here=peer&&samePlace(peer,'home',0)?peer:null
   studio.observe(here,farmHint)

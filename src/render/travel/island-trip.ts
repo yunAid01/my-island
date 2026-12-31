@@ -1,3 +1,4 @@
+import {viewRatio} from '../draw/view-size.ts'
 import type * as T from 'three'
 import {homeward,mayLand} from '../../world/travel/island-ride.ts'
 import {stationLines,type IsleId} from '../../world/travel/station-lines.ts'
@@ -68,7 +69,7 @@ export function islandTrip(ticket:string,reset:()=>void,notice:(text:string)=>vo
    const back=stage==='home'
    if(back&&seconds>=homeward){finish();return}
    party.sit(ride.seat,clock,seconds<3&&!back)
-   const caption=ride.frame(seconds,back,clock,innerWidth/innerHeight)
+   const caption=ride.frame(seconds,back,clock,viewRatio())
    if(stage!=='land')hud.title(back?'꾸익역행 열차':name+'행 열차',caption)
    renderer.render(ride.scene,ride.camera)
    if(stage==='out'&&goods&&mayLand(seconds,true,hurried))land(goods)

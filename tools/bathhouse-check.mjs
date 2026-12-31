@@ -14,8 +14,8 @@ const hook=`window.review={place(x,z){const a=players[active].root,y=walkingGrou
 stand(x,z){players[active].root.position.set(x,0,z)},spot(){const p=players[active].root.position;return [p.x,p.z]},home:()=>studio.state(),ready:()=>!!home.getObjectByName('bath-garden')&&!!home.getObjectByName('town-sauna'),
 gown(){const g=players[active].root.getObjectByName('bath-gown');return !!g?.visible&&!!players[active].root.userData.gown?.kind&&players[active].root.userData.gown.kind},lying:()=>players[active].root.getObjectByName('portrait-body').rotation.x,calls:()=>renderer.info.render.calls};
 islandHud();`
-assert.ok(src.includes('\nislandHud();'))
-const {outputFiles}=await build({stdin:{contents:src.replace('\nislandHud();',()=>'\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
+assert.ok(src.includes(';islandHud();'))
+const {outputFiles}=await build({stdin:{contents:src.replace(';islandHud();',()=>';\n'+hook),resolveDir:resolve('src'),loader:'ts'},bundle:true,write:false,format:'esm'})
 const server=createServer((req,res)=>{
  if(req.url==='/api/game'){
   const choose=req.headers['x-island-role']==='choose'

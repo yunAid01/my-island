@@ -34,11 +34,11 @@ export function atMooring(role:number,x:number,z:number){
  const {u,v}=toward(j,x,z)
  return Math.abs(u)<=jettyHalf&&v>j.length-5.5&&v<=j.length
 }
-const over=(j:Jetty,x:number,z:number,side:number,ahead:number)=>{
+const over=(j:Jetty,x:number,z:number,side:number,ahead:number,end=side)=>{
  if(Math.abs(x-j.x)>28||Math.abs(z-j.z)>28)return false
- const {u,v}=toward(j,x,z);return Math.abs(u)<=jettyHalf+side&&v>=jettyBack-ahead&&v<=j.length+side
+ const {u,v}=toward(j,x,z);return Math.abs(u)<=jettyHalf+side&&v>=jettyBack-ahead&&v<=j.length+end
 }
-/** The boards under a foot, or undefined beside them. */
-export const jettyFloor=(x:number,z:number)=>jetties.some(j=>over(j,x,z,-.14,0))?deckY:undefined
+/** The boards under a foot, or undefined beside them. One stops a step short of the end, with both feet on the wood. */
+export const jettyFloor=(x:number,z:number)=>jetties.some(j=>over(j,x,z,-.24,0,-.7))?deckY:undefined
 /** The jetty and the beach in front of it, kept free of anything one builds. */
 export const jettyReserved=(x:number,z:number,margin=0)=>jetties.some(j=>over(j,x,z,.5+margin,2.4))

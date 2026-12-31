@@ -32,6 +32,23 @@ test('the casting camera stands behind the angler and keeps the float clear of t
  }
 })
 
+test('while the camera swings over, float, rings and angler never leave the picture, whichever way one faces',async()=>{
+ const {PerspectiveCamera,Vector3:V}=await import('three')
+ const {frameCast,watchCast}=await import('../../../src/render/fishing/angling/fishing-view.ts')
+ for(const aspect of [320/568,390/844,768/1024,844/390,16/9])for(let yaw=0;yaw<6.2;yaw+=Math.PI/6){
+  const lens=new PerspectiveCamera(43,aspect,.1,360),far=Math.max(15.6,12.6/aspect),walk=()=>{lens.position.set(.5*far,2.5+.55*far,.67*far);lens.lookAt(0,2.5,0)}
+  watchCast({x:0,y:1.4,z:0,yaw,water:0,distance:3.45})
+  for(let i=0;i<90;i++){
+   walk();frameCast(lens,1/60);lens.updateMatrixWorld()
+   const x=3.45*Math.sin(yaw),z=3.45*Math.cos(yaw)
+   for(const p of [[x+.8,0,z],[x-.8,0,z],[x,0,z+.8],[x,0,z-.8],[0,2.8,0],[0,1.4,0]]){
+    const on=new V(...p).project(lens);assert.ok(Math.abs(on.x)<.95&&Math.abs(on.y)<.95,[aspect,yaw,i,...on].join())
+   }
+  }
+  watchCast();for(let i=0;i<120;i++){walk();frameCast(lens,.05)}
+ }
+})
+
 test('the shot takes the shoulder nothing stands behind, and clips what is left',async()=>{
  const T=await import('three'),{clearestStance,frameCast,watchCast}=await import('../../../src/render/fishing/angling/fishing-view.ts')
  const lens=new T.PerspectiveCamera(43,16/9,.1,360),shot={x:0,y:0,z:0,yaw:0,water:0,distance:3.45}
