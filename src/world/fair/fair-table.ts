@@ -9,7 +9,7 @@ export type TableBoard={
  game:TableGame,turn:number,by:number,last:number,seq:number,wins:number[],scores:number[],
  cells:number[],line:number[],cards:number[],pair:number[],die:number,effect:number,gem?:GemState,joker?:JokerState
 }
-type Offer={host:number,game:TableGame,players:number[]}
+const limit=1024;type Offer={host:number,game:TableGame,players:number[]}
 // Only the host rolls and deals. The public log contains a column, a die,
 // or the position and face of a card that has actually been turned over.
 type Deal=Offer&{id:number,log:string|null,busy:boolean}
@@ -19,9 +19,7 @@ export type TableView=Offer&{
  mode:'idle'|'local'|'host'|'guest',offers:Offer[],board:TableBoard|null,
  mine:boolean,error:string,bot:number|null
 }
-const limit=1024
-/** Everybody of a world fits round one table. */
-export const mostSeats=5
+export const mostSeats=5 // everybody of a world
 const between=(v:number,a:number,b:number)=>Number.isInteger(v)&&v>=a&&v<=b
 const kind=(s:string)=>s==='memory'||s==='race'||s==='four'||s==='gems'||s==='joker'
 const blank=(n:number):number[]=>Array(n).fill(-1)

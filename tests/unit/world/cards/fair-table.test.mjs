@@ -1,12 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {tableSession,finish,jumps} from '../../../../src/world/fair/fair-table.ts'
+import {tableSession,finish,jumps} from '../../../../src/world/fair/fair-table.ts';import {selectGuestStorage} from '../../../../src/render/online/island-storage.ts'
 import {readPose,publicPose} from '../../../../src/world/talk/pair.ts'
-import {selectGuestStorage} from '../../../../src/render/online/island-storage.ts'
 
-// Five sit down here, as many as the largest world has.
-selectGuestStorage(0,'dkrc')
-let time=0
+selectGuestStorage(0,'dkrc');let time=0
 const now=()=>time
 const session=role=>tableSession(role,now,()=>.999)
 const pose=(role,table)=>({role,zone:'travel',park:true,seed:0,x:5,y:0,z:4,yaw:0,action:'',age:0,wave:false,table})

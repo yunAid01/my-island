@@ -112,8 +112,7 @@ function updateColumns(el:HTMLElement,b:TableBoard,mine:boolean,animate:boolean)
 
 function marker(index:number,seat:number,shared:boolean){
  const {x,y}=raceSpot(index)
- // Four in the corners of the square, the fifth in its middle.
- const corner=shared&&seat<4,dx=corner?(seat%2?4:-4):0,dy=corner?(seat>1?4:-4):0
+ const corner=shared&&seat<4,dx=corner?(seat%2?4:-4):0,dy=corner?(seat>1?4:-4):0 // the fifth in the middle
  return {top:y+dy+'%',left:x+dx+'%',width:shared?'9.6%':'12%'}
 }
 function updateTrack(el:HTMLElement,v:TableView,b:TableBoard,prev:number[],animate:boolean){
