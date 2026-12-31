@@ -1,6 +1,5 @@
 import {domeHouses,quays,quayGround} from './quay.ts'
-// The first domed house is a decorative shell ('돛 고치는 집') with no former action.
-// This one candidate reuses the existing footprint and dry west quay; all other houses remain.
+// The shop that sells boats, in the domed house beside the bus terminal.
 const home=domeHouses[0]
 const hall=home.w*.3,half=home.w*.68
 export const harborBoatShop={index:0,formerName:home.name,name:'꾸익 선박 구매점',x:home.x,z:home.z,

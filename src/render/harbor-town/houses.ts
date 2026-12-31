@@ -25,7 +25,7 @@ function doorway(k:Kit,x:number,z:number,c:number){
  })
 }
 // A squat white house with softened corners: a main hall under a dome and a
-// lower wing beside it, so that a row of them steps along the quay.
+// lower wing beside it, next to the terminal.
 function house(k:Kit,glow:Lamps,n:number){
  const s=domeHouses[n]!,side=n%2?1:-1,y=s.lift
  k.within(s.x,0,s.z,{},()=>{
@@ -52,12 +52,6 @@ function house(k:Kit,glow:Lamps,n:number){
 export function domeRow(parent:T.Object3D,glow:Lamps){
  const k=joiner(911)
  domeHouses.forEach((_,n)=>house(k,glow,n))
- // Washing lines and bunting link the houses above the gaps.
- const gaps=[-16.9,-23.5,-30]
- for(const [i,x] of gaps.entries()){
-  k.tube(rope,.02,[[x-1.1,2.75,92.4],[x,2.4,92.5],[x+1.1,2.75,92.4]],5)
-  for(let j=-2;j<=2;j++)k.box([blue.light,stone.white,0xe9745f,0xf3c04f][(j+2+i)%4]!,x+j*.4,2.4+.05*j*j-.17,92.5,.24,.3,.025,{rz:.04*j})
- }
  const {x,z,r}=belvedere
  k.within(x,0,z,{},()=>{
   turned(k,stone.white,0,-.02,0,[[r+.2,0],[r+.2,.16],[r,.18],[r,.32],[0,.32]],32)

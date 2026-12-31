@@ -25,6 +25,7 @@ import {retreatSites} from '../../world/travel/retreat-sites.ts'
 import {stops,stopPoint} from '../../world/island-rail/stops.ts'
 import type {StopId} from '../../world/island-rail/route.ts'
 import {frontPort,hillPort} from '../../world/shops/port-names.ts'
+import {hall as busHall} from '../../world/island-bus/lines/depot.ts'
 import {inks,type Point} from './shared.ts'
 
 import {mileageShopSite,mileageShopDoor} from '../../world/shops/mileage-shop.ts'
@@ -34,6 +35,7 @@ const places={
  exchange:{label:town.exchange.name,ink:'#1f7560'},pets:{label:town.pets.name,ink:'#b4527c'},aquarium:{label:town.aquarium.name,ink:'#23508a'},garden:{label:town.garden.name,ink:'#2f7a62'},insectarium:{label:town.insectarium.name,ink:'#b8452f'},sauna:{label:'온천 찜질방',ink:'#34507f'},studio:{label:town.studio.name,ink:'#2b5f9e'},hammers:{label:'망치 가게',ink:'#c23c46'},mineshop:{label:town.mineshop.name,ink:'#7a5a3a'},mine:{label:town.mine.name,ink:'#5d4f8a'},
  station:{label:canBoardCity()?hillPort:hillPort+'(공사중)',ink:canBoardCity()?'#367f82':'#a35e26'},
  frontPort:{label:frontPort,ink:'#2a6f9a'},
+ busTerminal:{label:'버스터미널',ink:'#9a6a12'},
  stage:{label:'공연장',ink:'#b63263'},
  market:{label:'시장',ink:'#2f7a86'},
  mileageShop:{label:'꾸익 상점',ink:'#367c6b'},
@@ -69,6 +71,7 @@ export function mapGuides(id:Region,seed:number):Guide[]{
  if(id==='home')return [
   {key:'station',...places.station,marker:station,goal:stationDoor},
   {key:'frontPort',...places.frontPort,marker:{x:0,z:132},goal:{x:0,z:139.6}},
+  {key:'busTerminal',...places.busTerminal,marker:busHall,goal:{x:busHall.x+2.2,z:busHall.z+3.6}},
   {key:'fishingStore',...places.fishingStore,marker:fishingStoreSite,goal:fishingStoreDoor},
   {key:'waterpark',...places.waterpark,marker:waterparkGoal,goal:waterparkGoal},
   {key:'boatclub',...places.boatclub,marker:watercraftSite,goal:watercraftSite},

@@ -63,8 +63,7 @@ import {clubHouses} from '../residents/club/houses.ts'
 import {marketSquare} from '../market-square/index.ts'
 import {harborTown} from '../harbor-town/index.ts'
 import {wideIsland} from '../island-wide/index.ts'
-import {busRide} from '../island-bus/ride.ts'
-import type {Folk} from '../island-bus/passersby.ts'
+import {busRide,type Folk} from '../island-bus/ride.ts'
 import {petClothes} from '../../world/pets/pet-clothes.ts'
 import {bathGarden,saunaDesk,saunaScene} from '../bathhouse/index.ts'
 import type {SnackKind} from '../../world/plaza/snack.ts'
@@ -104,7 +103,7 @@ export function newTown(ctx:Context){
   }
   return s
  }
- return {scene,clerk:(x:number,z:number,buy:Parameters<typeof clerks.nearby>[2],reset:()=>void)=>stands.nearby(x,z,(hall,hello)=>{reset();halls.show(hall,'shop',hello)})??clerks.nearby(x,z,buy,reset),ride,sail:sea.ride.embark,approach:entrance.begin,boat:boat.packet,sailing:boat.riding,aboard:()=>train.riding()||bus.riding()||sea.ride.riding(),open:()=>shares.open()||gear.open()||hammers.open()||rack.open()||halls.open(),
+ return {scene,clerk:(x:number,z:number,buy:Parameters<typeof clerks.nearby>[2],reset:()=>void)=>stands.nearby(x,z,(hall,hello)=>{reset();halls.show(hall,'shop',hello)})??clerks.nearby(x,z,buy,reset),ride,sail:sea.ride.embark,approach:entrance.begin,boat:boat.packet,sailing:boat.riding,aboard:()=>train.riding()||bus.riding()||sea.ride.riding(),open:()=>bus.choosing()||shares.open()||gear.open()||hammers.open()||rack.open()||halls.open(),
   desk:{
    exchange:(item:string)=>{if(item==='pig')return ['쓰담쓰담. 황금 꾸익이가 코를 찡긋했어. 오늘은 왠지 부자가 될 것 같아!','꾸익! 저금통 속 동전이 짤랑 소리를 냈어.','코를 만지면 수익률이 오른대. …소문이지만!'][Math.floor(t0++%3)];shares.show(item==='keeper'?hello('exchange'):undefined)},
    mineshop:(item:string)=>{if(item==='keeper')gear.show(1);else gear.show(0,item==='lamp'?'h0':'p'+item.slice(4))},

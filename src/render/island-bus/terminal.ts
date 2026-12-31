@@ -1,102 +1,83 @@
 import * as T from 'three'
 import type {Joiner} from '../parts/house-kit.ts'
-import {disc,hoop,panes,railJoiner,turned} from '../island-rail/parts.ts'
-import {busName,stationNames} from '../../world/island-bus/stand.ts'
-import {terminal,terminalBench,terminalLamps} from '../../world/island-bus/terminal.ts'
+import {disc,hoop,panes,railJoiner} from '../island-rail/parts.ts'
+import {archTrim,blue,brass,dome,stone,timber,turned} from '../harbor-town/masonry.ts'
+import {columns,hall,waitingBench} from '../../world/island-bus/lines/depot.ts'
 import {cover} from '../people/walker-window.ts'
-import {shell} from './model.ts'
 import {routeMap} from './route-map.ts'
 import {signFace} from './sign.ts'
 
-// The bus terminal wears the colours of the buses: a soft yellow roof like
-// theirs on cream walls, a booth with a counter and a nook to wait in.
-const yolk=0xffc83d,butter=0xffe08a,milk=0xfff6e0,cocoa=0x6b4a3a,oak=0xb98455,seat=0x4f9c93,blush=0xf59a7e,leaf=[0x7fa653,0x6b9548,0x94b863]
-const {wide:w,deep:d,booth:b}=terminal,wall=2.3,thick=.14,sill=.98,lintel=1.98
-function walls(k:Joiner){
- // Paved floor, flush with the forecourt, on a stone edge.
- k.box(0xcdbfa6,0,.0,.05,w*2+.5,.14,d*2+.5,undefined,0)
- for(let i=0;i<8;i++)for(let j=0;j<5;j++)k.box((i+j)%2?0xe9d9ba:0xdfcaa5,(i-3.5)*.77,.055,(j-2)*.72+.05,.74,.05,.69,undefined,.04)
+// The bus terminal of 리스항구: white walls, blue domes and an open arcade like
+// every house on this quay. A counter on the left, a room to wait in beside it.
+const {wide:w,deep:d,booth:b}=hall,wall=2.7,thick=.2,leaf=0x5c9a4c,flower=[0xe9688a,0xf6a6b8,0xf3c04f],cream=0xfff6df
+/** An open arch between two columns, with the wall above it. */
+function arcade(k:Joiner,from:number,to:number,z:number){
+ const l=to-from,open=l-.3,r=open/2,spring=wall-.32-r*.62,g=new T.Shape()
+ g.moveTo(-l/2,spring);g.lineTo(-r,spring);g.absellipse(0,spring,r,r*.62,Math.PI,0,true);g.lineTo(l/2,spring);g.lineTo(l/2,wall);g.lineTo(-l/2,wall);g.closePath()
+ const top=new T.ExtrudeGeometry(g,{depth:.26,bevelEnabled:false,curveSegments:14});k.put(top,stone.white,(from+to)/2,0,z-.13);top.dispose()
+ const n=Math.max(9,Math.round(r*8))|1
+ for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI,x=-Math.cos(a)*(r+.03),y=Math.sin(a)*(r*.62+.03);k.box(i===(n-1)/2?brass:blue.roof,(from+to)/2+x,spring+y,z+.14,.13,Math.PI*r*.82/n+.02,.07,{rz:Math.atan2(y,x*.62)+(0)},0)}
+}
+function shape(k:Joiner){
+ // Stone base with one step along the open front, tiles inside.
+ k.box(stone.shade,0,-.2,0,w*2+.3,.4,d*2+.3,undefined,.03);k.box(stone.white,(b+w)/2,-.215,d+.42,w-b+.3,.15,.6,undefined,.02)
+ for(let i=0;i<14;i++)for(let j=0;j<6;j++)k.box((i+j)%2?stone.warm:0xd9e6ee,(i-6.5)*.73,.01,(j-2.5)*.7,.71,.05,.68,undefined,.03)
  const side=(x:number,z:number,long:number,ry:number)=>k.within(x,0,z,{ry},()=>{
-  k.box(milk,0,wall/2+.05,0,long,wall,thick,undefined,.01)
-  // Boards below the waist and a yellow rail over them, inside and out.
-  for(const e of [-1,1]){const n=Math.round(long/.3);for(let i=0;i<n;i++)k.box(butter,((i+.5)/n-.5)*long,.5,e*(thick/2+.015),long/n-.02,.84,.04,undefined,.05)
-   k.box(cocoa,0,.13,e*(thick/2+.03),long,.12,.05,undefined,0);k.box(yolk,0,.95,e*(thick/2+.03),long,.08,.07,undefined,0)}
+  k.box(stone.white,0,wall/2,0,long,wall,thick,undefined,.01)
+  for(const e of [-1,1]){k.box(blue.roof,0,.92,e*(thick/2+.02),long,.09,.05,undefined,0);k.box(0xdfeaf0,0,.46,e*(thick/2+.012),long,.86,.03,undefined,.02)}
  })
- side(0,-d,w*2,0);side(-w,-.2,d*2-.4,Math.PI/2);side(w,-.2,d*2-.4,Math.PI/2);side(b,-.2,d*2-.4,Math.PI/2)
- // Front of the booth, open above the counter.
- const x=(b-w)/2,long=b+w,z=d-.4
+ side(0,-d,w*2,0);side(-w,0,d*2,Math.PI/2);side(b,-.2,d*2-.4,Math.PI/2);side(w-.06,-d+.35,.7,Math.PI/2)
+ for(const [x,z] of columns){k.box(stone.warm,x,.14,z,.44,.28,.44,undefined,.02);turned(k,stone.white,x,.26,z,[[.2,0],[.2,.06],[.15,.12],[.135,1.35],[.2,1.45],[.2,1.52],[0,1.52]],16)}
+ const at=columns.map(p=>p[0]);for(let i=0;i<3;i++)arcade(k,at[i]!,at[i+1]!,d)
+ k.within(w-.12,0,0,{ry:Math.PI/2},()=>{arcade(k,-d,.05,0);arcade(k,.05,d-.7,0)})
+}
+function booth(k:Joiner,lamps:ReturnType<typeof panes>){
+ // The counter looks out through a wide arch under a striped shade.
+ const x=(b-w)/2,long=b+w-.1,z=d-.35
  k.within(x,0,z,{},()=>{
-  k.box(milk,0,sill/2+.03,0,long,sill,thick);k.box(milk,0,(lintel+wall)/2+.05,0,long,wall-lintel+.1,thick)
-  for(const s of [-1,1])k.box(milk,s*(long/2-.17),1.5,0,.34,1.1,thick)
-  const n=7;for(let i=0;i<n;i++)k.box(butter,((i+.5)/n-.5)*long,.5,thick/2+.015,long/n-.02,.84,.04,undefined,.05)
-  k.box(cocoa,0,.13,thick/2+.03,long,.12,.05,undefined,0)
-  k.box(oak,0,sill+.03,.12,long-.44,.08,.5);for(const s of [-1,1])k.box(cocoa,s*.6,sill-.12,.2,.07,.22,.2)
-  for(const s of [-1,1])k.box(cocoa,s*(long/2-.33),1.5,.05,.07,1,.16);k.box(cocoa,0,lintel,.05,long-.58,.08,.16)
-  // Striped awning on two arms.
-  const n2=9;for(let i=0;i<n2;i++)k.box(i%2?milk:yolk,((i+.5)/n2-.5)*(long-.1),lintel+.13,.36,(long-.1)/n2,.045,.66,{rx:.42},0)
-  k.valance([yolk,milk],0,lintel-.01,.665,long-.1,n2,.13)
-  for(const s of [-1,1])k.tube(cocoa,.02,[[s*(long/2-.12),lintel-.25,.07],[s*(long/2-.12),lintel-.08,.4],[s*(long/2-.12),lintel+.02,.62]],5)
+  k.box(stone.white,0,.5,0,long,1,thick,undefined,.01);k.box(0xdfeaf0,0,.48,thick/2+.012,long-.1,.8,.03,undefined,.02)
+  for(const s of [-1,1])k.box(stone.white,s*(long/2-.3),1.6,0,.6,1.3,thick,undefined,.01);k.box(stone.white,0,2.42,0,long,.56,thick,undefined,.01)
+  k.within(0,1,0,{},()=>archTrim(k,blue.roof,long-1.2,1.16,.06,.1,.16))
+  k.box(timber,0,1.03,.14,long-.7,.08,.52)
+  const n=9;for(let i=0;i<n;i++)k.box(i%2?stone.white:blue.light,((i+.5)/n-.5)*(long-.3),2.36,.44,(long-.3)/n,.045,.74,{rx:.36},0)
+  k.valance([blue.light,stone.white],0,2.22,.79,long-.3,n,.15)
+  for(const s of [-1,1])k.tube(brass,.02,[[s*(long/2-.25),2,.1],[s*(long/2-.25),2.12,.5],[s*(long/2-.25),2.2,.74]],5)
  })
- for(const p of [w,b,-w]){k.box(0x9b8f7c,p,.12,d+.02,.3,.2,.3);k.box(oak,p,1.27,d+.02,.15,2.2,.15);k.box(cocoa,p,2.3,d+.02,.24,.12,.24)
-  k.tube(oak,.045,[[p,1.95,d-.02],[p,2.2,d-.18],[p,2.33,d-.42]],6)}
- k.box(cocoa,0,2.41,d+.02,w*2+.3,.14,.18)
+ lamps.add(new T.SphereGeometry(.11,12,8),x,2.2,.3);k.cone(blue.deep,x,2.32,.3,.18,.14)
+ k.box(timber,x,.2,d+.05,long-.5,.32,.3)
+ for(let i=0;i<12;i++){const u=x+((i+.5)/12-.5)*(long-.6);k.ball(leaf,u,.42,d+.05,.13,.12,.13);k.ball(flower[i%3]!,u,.53,d+.09,.065)}
 }
 function roof(k:Joiner){
- shell(k,milk,w+.42,d+.52,.62,2.44,2.62,.06);shell(k,yolk,w+.36,d+.46,.6,2.58,3.3,.42)
- shell(k,butter,w-.55,d-.45,.45,3.18,3.42,.12)
- // A board on the ridge with the round face of the bus over it.
- for(const s of [-1,1])k.box(cocoa,s*1.25,3.3,d-.25,.1,.6,.1)
- k.box(cocoa,0,3.62,d-.25,3.3,.66,.12)
- for(const s of [-1,1])k.box(yolk,s*1.7,3.62,d-.25,.12,.74,.17)
- disc(k,cocoa,0,4.18,d-.27,.4,.16);disc(k,milk,0,4.18,d-.24,.345,.16)
- for(let i=0;i<12;i++){const a=i*Math.PI/6;k.box(cocoa,Math.sin(a)*.28,4.18+Math.cos(a)*.28,d-.155,i%3?.018:.03,i%3?.04:.06,.012,{rz:-a},0)}
- k.box(cocoa,-.055,4.225,d-.15,.035,.15,.014,{rz:.87},0);k.box(cocoa,.07,4.25,d-.148,.026,.2,.014,{rz:-.78},0);disc(k,yolk,0,4.18,d-.15,.035,.03)
-}
-function planter(k:Joiner,x:number,z:number,long:number){
- k.box(oak,x,.2,z,long,.46,.34);k.box(cocoa,x,.44,z,long+.06,.05,.4)
- const n=Math.round(long/.17);for(let i=0;i<n;i++){
-  const u=x+((i+.5)/n-.5)*(long-.1),v=z+.07*Math.sin(i*2.4),h=.56+.07*Math.sin(i*1.7)
-  k.ball(leaf[i%3]!,u,h-.06,v,.12,.1,.12)
-  for(let j=0;j<5;j++)k.ball([blush,milk,yolk][i%3]!,u+.055*Math.sin(j*1.257),h+.055,v+.055*Math.cos(j*1.257),.036,.018,.036)
-  k.ball(i%3===2?milk:yolk,u,h+.068,v,.028,.02,.028)
- }
+ k.box(stone.white,0,wall+.09,0,w*2+.46,.2,d*2+.46,undefined,.01);k.box(blue.roof,0,wall-.03,d+.17,w*2+.3,.12,.08,undefined,0);k.box(blue.roof,w+.17,wall-.03,0,.08,.12,d*2+.3,undefined,0)
+ k.box(stone.warm,.9,wall+.33,-.1,5,.34,3.5,undefined,.01)
+ dome(k,.9,wall+.46,-.1,1.72,.3,.34,.92);dome(k,-3.35,wall+.16,-.1,1.15,.26,.3,.92);dome(k,4.1,wall+.16,-.1,.8,.22,.26,.92)
+ // The board over the arcade, with the clock of the quay.
+ k.box(blue.deep,.9,wall+.52,d+.02,4.7,.78,.12);for(const s of [-1,1])k.box(brass,.9+s*2.4,wall+.52,d+.02,.12,.88,.17)
+ const y=wall+1.12,z=d+.02
+ disc(k,blue.deep,.9,y,z,.38,.16);disc(k,cream,.9,y,z+.03,.33,.16)
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;k.box(blue.deep,.9+Math.sin(a)*.26,y+Math.cos(a)*.26,z+.115,i%3?.018:.03,i%3?.04:.06,.012,{rz:-a},0)}
+ k.box(blue.deep,.845,y+.045,z+.12,.035,.15,.014,{rz:.87},0);k.box(blue.deep,.97,y+.07,z+.122,.026,.2,.014,{rz:-.78},0);disc(k,brass,.9,y,z+.12,.035,.03)
 }
 function nook(k:Joiner){
- k.box(cocoa,terminalBench.x,1.68,-d+thick/2+.02,1.98,1.13,.05,undefined,0)
- // Slatted bench; the seat top is half a metre up, like every bench outside.
- const {x,z,half}=terminalBench
- for(const y of [-.16,0,.16])k.box(oak,x,.52,z+y,half*2,.06,.14,undefined,.06)
- for(const y of [.78,.98])k.box(oak,x,y,z-.3,half*2,.13,.05,{rx:-.1},.06)
- for(const s of [-1,0,1]){k.box(cocoa,x+s*(half-.15),.29,z,.08,.42,.44);k.box(cocoa,x+s*(half-.15),.72,z-.33,.07,.62,.06,{rx:-.1})}
- k.box(seat,x-half+.24,.66,z-.16,.36,.3,.12,{rx:-.3,rz:.12});k.box(blush,x+half-.24,.66,z-.16,.34,.29,.12,{rx:-.28,rz:-.1})
+ const {x,z,half}=waitingBench
+ k.box(blue.deep,x,1.82,-d+thick/2+.02,3.66,1.42,.05,undefined,0)
+ for(const y of [-.16,0,.16])k.box(timber,x,.5,z+y,half*2,.06,.14,undefined,.06)
+ for(const y of [.76,.94])k.box(timber,x,y,z-.3,half*2,.13,.05,{rx:-.1},.06)
+ for(let i=0;i<5;i++){const u=x+(i/4*2-1)*(half-.15);k.box(blue.deep,u,.26,z,.08,.42,.44);k.box(blue.deep,u,.7,z-.33,.07,.62,.06,{rx:-.1})}
  // Somebody's luggage waits by the wall.
- k.box(0xa5673f,2.42,.33,-.35,.26,.46,.62);for(const s of [-1,1])k.box(yolk,2.42,.33,-.35+s*.18,.275,.475,.06,undefined,0)
- k.tube(cocoa,.02,[[2.42,.56,-.46],[2.42,.65,-.42],[2.42,.65,-.28],[2.42,.56,-.24]],5)
- k.box(seat,2.4,.67,-.36,.22,.2,.4)
+ k.box(0xa5673f,w-.72,.27,-d+.55,.62,.46,.26);for(const s of [-1,1])k.box(brass,w-.72+s*.18,.27,-d+.55,.06,.475,.275,undefined,0);k.box(0x4f9c93,w-.72,.61,-d+.54,.42,.2,.22)
 }
-// Smooth like the roofs of the buses, without the grain of timber.
-const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.55})
 export function busTerminal(){
- const root=new T.Group(),k=railJoiner(733),lamps=panes();root.name='bus-terminal'
- walls(k);nook(k);planter(k,-(w-b)/2-.55,d-.12,1.9);k.within(w+.32,-.05,-.2,{ry:Math.PI/2},()=>planter(k,0,0,1.6))
- // Two lamps: one in the booth, one in the waiting room.
- for(const [x,z] of [[-.12,.4],[(b-w)/2,.25]] as const){k.pole(cocoa,x,2.34,z,.014,.34);k.cone(yolk,x,2.16,z,.2,.16);lamps.add(new T.SphereGeometry(.12,12,8),x,2.05,z)}
- for(const [x,z] of terminalLamps){
-  turned(k,cocoa,x,0,z,[[.2,0],[.2,.06],[.12,.14],[.055,.24],[.045,2.05],[0,2.05]],12);k.box(cocoa,x,2.08,z,.26,.05,.26)
-  lamps.box(x,2.27,z,.2,.32,.2);for(const s of [-1,1])for(const e of [-1,1])k.box(cocoa,x+s*.11,2.27,z+e*.11,.03,.34,.03);k.cone(yolk,x,2.53,z,.23,.18)
- }
- // Small bulbs on a wire along the front, for the evening.
- const front=d+.16,sag=(t:number)=>2.31-.13*Math.abs(Math.sin(t*Math.PI*3))
- k.tube(cocoa,.01,Array.from({length:25},(_,i)=>[(i/12-1)*w,sag(i/24),front]),4)
- for(let i=0;i<=18;i++)if(i%6)lamps.add(new T.SphereGeometry(.05,10,7),(i/9-1)*w,sag(i/18)-.05,front)
- const top=railJoiner(734);roof(top);hoop(top,cocoa,0,4.18,d-.155,.37,.025)
- const lid=top.bake('bus-terminal-roof');lid.material=paint;root.add(k.bake('bus-terminal-body'),lid);lamps.light(root,0xffdf9c,.25,1.6)
- const name=signFace('복슬 버스터미널',3.1,.5);name.position.set(0,3.62,d-.185);root.add(name)
- const lines=stationNames.map((from,i)=>[from,busName(i)] as const),board=routeMap(lines,1.9,1.05)
- board.position.set(terminalBench.x,1.68,-d+thick/2+.05);root.add(board)
+ const root=new T.Group(),k=railJoiner(733),top=railJoiner(734),lamps=panes();root.name='bus-terminal'
+ shape(k);nook(k);booth(k,lamps);roof(top);hoop(top,blue.deep,.9,wall+1.12,d+.13,.35,.025)
+ for(const x of [-.85,4.05]){const z=.4;k.pole(brass,x,2.5,z,.014,.4);k.cone(blue.deep,x,2.32,z,.2,.16);lamps.add(new T.SphereGeometry(.12,12,8),x,2.21,z)}
+ for(const [x,z] of [[b+.15,d+.75],[w+.02,d+.75]] as const)k.pot(0x4b8fc7,leaf,flower[x>0?0:2]!,x,z,1.2)
+ root.add(k.bake('bus-terminal-body'),top.bake('bus-terminal-roof'));lamps.light(root,0xffdf9c,.25,1.6)
+ const name=signFace('복슬 버스터미널',4.5,.66,'#fff6df','#23508a');name.position.set(.9,wall+.52,d+.085);root.add(name)
+ const board=routeMap(3.54,1.3);board.position.set(waitingBench.x,1.82,-d+thick/2+.05);root.add(board)
  // Whoever sits inside stays in sight from above.
  cover(root)
  return root
 }
 /** Where the clerk stands behind the counter. */
-export const clerkAt=[(b-w)/2,.24,.35] as const
+export const clerkAt=[(b-w)/2,.24,.6] as const
