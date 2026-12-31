@@ -11,6 +11,7 @@ import {cascadeBlocked} from './cascade-footprint.ts'
 import {crossing,crossingY,isletRise,nearCrossing,onIslet,onTower,towerGround,towerWall} from './lighthouse.ts'
 import {highlandOutside} from './hill-lawn.ts'
 import {northGuardBlocked} from './cliff-rim.ts'
+import {courtBlocked,courtReserved} from '../sports/courts.ts'
 export {highlandOutside} from './hill-lawn.ts'
 export {type CliffGuard,highlandCliffGuards,activeCliffGuards,northGuardConnectorPaths,northGuardBlocked} from './cliff-rim.ts'
 
@@ -65,5 +66,5 @@ const torrent=(x:number,z:number,margin=0)=>Math.abs(x)<15.5+margin&&z>-94-margi
 const nearHillTree=nearPoints(highlandTrees)
 // Two of the trees make way for the station in the west.
 const nearTrunk=[nearHillTree,nearPoints(highlandTrees.map(([a,b])=>expressTree(a,b)))] as const
-export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||parkBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||nearTrunk[westStationLayout()?1:0](x,z,.95))
-export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||nearCrossing(x,z,margin)||nearHillTree(x,z,1.9+margin))
+export const highlandBlocked=(x:number,z:number)=>z<-50&&(northGuardBlocked(x,z)||parkBlocked(x,z)||courtBlocked(x,z)||cascadeBlocked(x,z)||onTower(x,z)&&towerWall(x,z)||nearTrunk[westStationLayout()?1:0](x,z,.95))
+export const highlandReserved=(x:number,z:number,margin=0)=>z<-48&&(railStairNear(x,z,margin)||parkReserved(x,z,margin)||courtReserved(x,z,margin)||torrent(x,z,.6+margin)||Math.abs(x-stairs.x)<stairs.half+.9+margin&&z>stairs.top-1||onTower(x,z,1.2+margin)||nearCrossing(x,z,margin)||nearHillTree(x,z,1.9+margin))
