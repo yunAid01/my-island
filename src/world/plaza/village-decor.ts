@@ -6,7 +6,7 @@ import {westStationPlacementReserved} from '../homestead/west-station-geometry.j
 import {hillHamletMode} from '../residents/club/hill-hamlet.ts'
 import {storeBlocked,marketReserved,laneSign} from './high-street.ts'
 import {bottaReserved} from '../botta-village.ts'
-import {townReserved} from './new-town.ts'
+import {townTaken} from './new-town.ts'
 import {garageReserved} from '../vehicles/village-garage.ts'
 import {nurseryReserved} from '../homes/boksul-yard.ts'
 import {tailorReserved} from '../shops/tailor-shop.ts'
@@ -79,7 +79,7 @@ export function buyDecor(s:Stock,i:number){
 const points=[...[...places,...trees,...groves].map(([x,z])=>[x*span,z*span] as const),[laneSign.x,laneSign.z] as const]
 function reserved(x:number,z:number){
  const a=Math.abs(x)
- return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||onFarm(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townReserved(x,z,.9)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
+ return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||onFarm(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townTaken(x,z,.9)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
   bridge(x/span,z/span)||(a<1.95&&z>plazaTree.z)||Math.hypot(x-plazaTree.x,z-plazaTree.z)<2.85||(a<8&&z>92)||inPlaza(x,z,.6)||
   wideReserved(x,z,.6)||
   (Math.abs(x-10)<4&&Math.abs(z-7.4)<5)||Math.hypot(x+7.6,z-12.8)<2.4||

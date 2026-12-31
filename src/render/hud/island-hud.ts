@@ -65,13 +65,8 @@ const paper=`
 #game>footer :is(button,#hudTray){pointer-events:auto}
 #game:not(.fishing) .islandDock{display:grid;width:auto;grid-template-columns:repeat(3,var(--sz));gap:9px;padding:0;background:none}
 #game:is(.walking,.indoors) .islandDock{display:none}
-/* Some buttons bow out: no swapping when someone else plays the partner. */
-#game #hudTray :is(button[hidden],#switch.stamp:is(.solo *,.online *)){display:none}
-/* While fishing the drawer is only the reel button. */
-#game.fishing #hudTray{display:block;width:auto;padding:0;background:none;box-shadow:none}
-#game.fishing #hudTray>:not(#fish){display:none!important}
-#game.fishing>footer>#hudTray #fish.stamp{display:block;width:auto;height:auto;min-height:44px;background:var(--cream);box-shadow:var(--shade);padding:10px 20px;font-size:14px}
-#game.fishing .islandDock{display:none}
+#game #hudTray button[hidden]{display:none}
+#game.fishing :is(.islandDock,#hudTray){display:none}
 #game.railRide :is(#hudTray,#hudMore){display:none!important}
 #game:is(.walking,.working,.indoors,.fishing) #quests{display:none}
 #game #pad{left:var(--edge);bottom:max(30px,5vh);background:#3a2a181f;box-shadow:inset 0 0 0 2px #fffbe2a6}

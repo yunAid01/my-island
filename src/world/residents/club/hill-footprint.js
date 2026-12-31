@@ -22,10 +22,14 @@ function segmentDistance(x,z,a,b){
  const u=b[0]-a[0],v=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*u+(z-a[1])*v)/(u*u+v*v||1)))
  return Math.hypot(x-a[0]-u*t,z-a[1]-v*t)
 }
+/** The houses and the ways to their doors, without the yard. */
+export function hillHamletCore(x,z,margin=0){
+ return hillHamletSolid(x,z,margin+.65)||
+  hamletLanes.some(lane=>lane.slice(1).some((b,i)=>segmentDistance(x,z,lane[i],b)<1.2+margin))
+}
 export function hillHamletFootprint(x,z,margin=0){
  const {left,right,back,front}=hillYard
- return hillHamletSolid(x,z,margin+.65)||x>left-margin&&x<right+margin&&z>back-margin&&z<front+margin||
-  hamletLanes.some(lane=>lane.slice(1).some((b,i)=>segmentDistance(x,z,lane[i],b)<1.2+margin))
+ return x>left-margin&&x<right+margin&&z>back-margin&&z<front+margin||hillHamletCore(x,z,margin)
 }
 // Admission refuses a save with something on this ground, so it asks only where
 // the hamlet has stood from the start and still stands. Whatever lies on ground

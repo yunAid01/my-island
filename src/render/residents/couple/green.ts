@@ -52,7 +52,7 @@ export function friendsGreen(home:T.Object3D){
  })
  const board=group(root,32.3,3,84);board.rotation.y=-Math.PI/2-.12;wallSign(board,'항구 친구 동네',2.3,.5,0,0,.1,['#fff8ec','#b9814f','#7a4a2c'])
  const posts:[number,number,number][]=[]
- for(const [x,z] of [[41.8,84.9],[52.6,84.9],[63.4,84.9],[71.6,84.9],[48,101.5],[58.8,101.5],[74.4,101.5],[22.6,90],[28.4,88.1]] as const){const y=floor(x,z);k.pole(0x4c5a66,x,y+1.1,z,.045,2.2);k.ball(0x4c5a66,x,y+.06,z,.15,.09,.15);k.cone(0x33505e,x,y+2.56,z,.2,.18);posts.push([x,y+2.34,z])}
+ for(const [x,z] of [[41.8,84.9],[63.4,84.9],[71.6,84.9],[48,101.5],[58.8,101.5],[74.4,101.5],[22.6,90],[28.4,88.1]] as const){const y=floor(x,z);k.pole(0x4c5a66,x,y+1.1,z,.045,2.2);k.ball(0x4c5a66,x,y+.06,z,.15,.09,.15);k.cone(0x33505e,x,y+2.56,z,.2,.18);posts.push([x,y+2.34,z])}
  lamps(root,0xffe6ae,posts,.15,.5,2.6)
  for(const x of [53.4,64.2])k.within(x,0,101.6,{},()=>{for(const s of [-1,1])k.box(0x4c5a66,s*.6,.22,0,.09,.44,.4);k.box(oak,0,.47,0,1.6,.07,.46);k.box(oak,0,.8,-.24,1.6,.34,.06,{rx:-.15})})
  seaWall(k);pier(k,root)

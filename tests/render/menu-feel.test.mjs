@@ -7,6 +7,7 @@ import {nearest,neighbour} from '../../src/render/hud/arrow-pick.ts'
 import {namedKeys,walkKeys} from '../../src/render/hud/key-legend.ts'
 import {beltAngle,beltReach} from '../../src/render/forge/hand-tools.ts'
 import {trayOrder,pinnedMenu} from '../../src/render/hud/hud-tray.ts'
+import {playOrder} from '../../src/render/hud/play-bar.ts'
 import {arc,pocketSpaces,pocketRows} from '../../src/render/pocket/pocket.ts'
 import {propKinds,propPhoto,furniturePhoto} from '../../src/render/icons/prop-photo.ts'
 import {bagLook,bagMenus} from '../../src/render/hud/bag-look.ts'
@@ -55,11 +56,12 @@ test('a light bag leaves room for its shortcuts and every item stays reachable a
   assert.ok(pocketRows(count,columns)*columns>=count)
  }
 })
-test('every menu button in the drawer still exists in the page, once',()=>{
+test('every menu button in the drawer or beside the pet orders still exists in the page, once',()=>{
+ const all=[...trayOrder,...playOrder]
  const sources=['web/index.html','src/main.ts',...['graphics-quality','port-guide','isle-map','island-hud','life'].map(n=>'src/render/'+n+'.ts')]
   .map(f=>{try{return readFileSync(f,'utf8')}catch{return ''}}).join('\n')
- assert.equal(new Set(trayOrder).size,trayOrder.length)
- for(const id of ['residents','quests','fish','zoom','switch','leave'])assert.ok(trayOrder.includes(id)&&sources.includes(id),id)
+ assert.equal(new Set(all).size,all.length)
+ for(const id of ['residents','quests','fish','zoom','switch','leave'])assert.ok(all.includes(id)&&sources.includes(id),id)
 })
 test('blocked storage falls back to a folded menu with sound',()=>{
  const blocked=()=>{throw Error('denied')}

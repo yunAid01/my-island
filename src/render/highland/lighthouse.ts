@@ -1,18 +1,22 @@
 import * as T from 'three'
 import {highlandLevel} from '../../world/homestead/highland.ts'
-import {climb,onTower,seaSeats,seatAt,tower} from '../../world/homestead/lighthouse.ts'
+import {climbUpper as climb,seaSeats,seatAt,tower} from '../../world/homestead/lighthouse.ts'
 import {rise,span} from '../../world/harbor/harbor.ts'
 import {archWindow,lamps,lathe,warm} from '../grand-station/kit.ts'
 import {joiner,type Joiner} from '../parts/house-kit.ts'
 import {wallSign} from '../shops/shop-room.ts'
 import {group} from '../pets/toys.ts'
 import {seaBeam} from './beam.ts'
+import {whole} from '../people/walker-window.ts'
+import {footBody,footSteps} from './lighthouse-foot.ts'
 import {lighthouseLantern} from './lighthouse-lantern.ts'
 import {lighthouseShaft} from './lighthouse-masonry.ts'
+export {towerView} from './tower-view.ts'
 
-const white=0xfffaf0,coral=0xd8332f,stone=0xe6dcc8,oak=0xb9814f,brass=0xeab54c,navy=0x33475c,H=tower.height
+const white=0xfffaf0,coral=0xd8332f,stone=0xe6dcc8,oak=0xb9814f,brass=0xeab54c,navy=0x33475c,H=tower.height-tower.base
 const ring=(a:number,r:number):[number,number]=>[r*Math.sin(a),r*Math.cos(a)]
-// A red masonry light with cream belts, dressed corbels and roses round its door.
+// The slim upper tower: red masonry with cream belts and dressed corbels. It
+// is built from the gallery up.
 function body(k:Joiner,g:T.Group){
  lighthouseShaft(k)
  for(const [y,h] of [[-.1,.62],[2.5,.2],[5.0,.2],[8.45,.2]] as const)lathe(k,white,0,y,0,[[3.98,0],[4.06,.04],[4.06,h-.04],[3.96,h]],56)
@@ -20,12 +24,7 @@ function body(k:Joiner,g:T.Group){
   k.box(stone,x,H-.72,z,.55,.44,.16,{ry:a,rx:-.18});k.box(white,x,H-.46,z,.65,.18,.2,{ry:a})
  }
  lathe(k,white,0,H-.8,0,[[3.92,0],[4.1,.1],[4.1,.45],[3.9,.5]],56)
- k.within(0,0,0,{ry:-.1},()=>{
-  k.box(white,0,1.15,3.96,1.6,2.5,.2,undefined,.05);k.box(0x8a4f2e,0,1.08,4.02,1.2,2.2,.18);for(const x of [-.4,0,.4])k.box(0xa9683d,x,1.08,4.12,.34,2.1,.05)
-  k.pole(warm,0,1.62,4.16,.26,.05,{rx:Math.PI/2});k.ball(brass,.42,1.02,4.2,.07)
-  for(let i=0;i<30;i++){const t=i/29*Math.PI,x=1.08*Math.cos(t),y=.2+2.75*Math.sin(t)**.6;k.ball(i%2?0x4f9150:0x6cab5a,x,y,4.12,.24,.22,.16);k.ball([0xff8fab,0xfff4ea,0xffb3c4][i%3]!,x+.1*Math.sin(i*4),y+.1*Math.cos(i*3),4.28,.11)}
- })
- for(const [a,y] of [[0,3.2],[0,6.6],[2.2,6.3],[4.1,1.9]] as const){const side=group(g);side.rotation.y=a;k.within(0,0,0,{ry:a},()=>archWindow(k,side,0,y,3.94,.9,1.5,1,warm,0xe3c793))}
+ for(const [a,y] of [[0,6.4],[1.5,3.9],[3.1,7.1],[4.4,1.9]] as const){const side=group(g);side.rotation.y=a;k.within(0,0,0,{ry:a},()=>archWindow(k,side,0,y,3.94,.9,1.5,1,warm,0xe3c793))}
 }
 // The steps wind once round the tower on little arches, rail outside.
 function spiral(k:Joiner,posts:[number,number,number][]){
@@ -68,21 +67,19 @@ function deck(k:Joiner){
 }
 export function lighthouse(home:T.Object3D){
  const g=group(home,tower.x/span,highlandLevel/rise,tower.z/span);g.scale.set(1/span,1/rise,1/span);g.rotation.y=tower.face;g.name='sea-lighthouse'
- const core=group(g),posts:[number,number,number][]=[]
- const a=joiner(953),b=joiner(957),c=joiner(959)
- body(a,core);core.add(a.bake('tower-body'))
- lathe(b,0xd2c6b2,0,-.1,0,[[0,0],[6.5,0],[6.5,.2],[6.3,.27],[0,.27]],48)
- spiral(b,posts);deck(c);const lantern=lighthouseLantern(joiner(961));g.add(lantern);g.add(b.bake('tower-steps'),c.bake('tower-deck'));lamps(g,0xffe6ae,posts,.14,.5,2.6)
- const plate=group(core);plate.rotation.y=1.4;wallSign(plate,'바다 편지 등대',3,.68,0,5.35,4.12,['#fff8ec','#eab54c','#33475c'])
- const beam=seaBeam();beam.root.position.y=H+1.65;g.add(beam.root)
- // Seen from the south, the tower turns to glass while somebody climbs behind it.
- const skins:T.Material[]=[];const panes:T.Object3D[]=[];core.traverse(o=>{if(!(o instanceof T.Mesh))return;if((o.material as T.Material).name==='lit-glass'){panes.push(o);return}const m=(o.material as T.Material).clone();m.userData.solid=m.transparent;o.material=m;skins.push(m)})
- let clear=0
+ const top=group(g),posts:[number,number,number][]=[],low:[number,number,number][]=[];top.position.y=tower.base
+ const a=joiner(953),b=joiner(957),c=joiner(959),d=joiner(967),e=joiner(971)
+ body(a,top);top.add(a.bake('tower-body'))
+ spiral(b,posts);deck(c);top.add(b.bake('tower-steps'),c.bake('tower-deck'));lamps(top,0xffe6ae,posts,.14,.5,2.6)
+ footBody(d,g);footSteps(e,low);g.add(d.bake('tower-foot'),e.bake('tower-foot-steps'));lamps(g,0xffe6ae,low,.15,.5,2.6)
+ const lantern=lighthouseLantern(joiner(961));g.add(lantern)
+ const plate=group(g);plate.rotation.y=.62;wallSign(plate,'바다 편지 등대',3.6,.82,0,4.9,7.1,['#fff8ec','#eab54c','#33475c'])
+ const beam=seaBeam();beam.root.position.y=tower.height+1.65;g.add(beam.root)
+ // The tower is solid from every side. Whoever climbs behind it is kept in
+ // sight by the lens, which walks round with them (tower-view.ts).
+ whole(g)
  return (t:number,p:{x:number,y:number,z:number})=>{
   // The lantern steps out of the way of a friend resting on the deck.
   beam.turn(t);beam.root.visible=lantern.visible=!seatAt(p.x,p.z)
-  const behind=onTower(p.x,p.z,2)&&p.z<tower.z+2&&p.y<highlandLevel+H-.2
-  const next=T.MathUtils.lerp(clear,behind?1:0,.12);if(Math.abs(next-clear)<.0005)return
-  clear=next;for(const o of panes)o.visible=clear<.5;for(const m of skins){m.opacity=1-.82*clear;m.transparent=clear>.02||!!m.userData.solid;m.depthWrite=clear<.3}
  }
 }
