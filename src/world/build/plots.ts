@@ -13,7 +13,7 @@ export {hillLot}
 type Point={x:number,z:number}
 export const hillPlot=[
  {left:21.4,right:61.5,back:-150.4,front:-127.3},
- {left:38,right:61.5,back:-168,front:-150.4}
+ {left:36,right:61.5,back:-178,front:-150.4}
 ] as const
 export const plotHome=(role:number):Point|undefined=>homeSites[role]??(role===hillLot?hillLotSite:undefined)
 export function onPlot(role:number,x:number,z:number){
