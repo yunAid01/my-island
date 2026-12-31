@@ -1,6 +1,7 @@
 import {smooth} from '../smooth.ts'
 import {nearestSafe,type SafeGround} from '../land/safe-spot.ts'
 import {stillGround} from '../travel/journey.ts'
+import {worldReach} from '../homes/home-bounds.js'
 import {seaLimit} from '../boats/open-sea.ts'
 import {vehicles} from './garage.ts'
 import type {Region} from '../land/terrain.ts'
@@ -23,9 +24,11 @@ export function altitude(id:Region,x:number,z:number){
  const {cruise,peaks=[]}=skies[id]
  return peaks.reduce((y,[a,b,r,top])=>Math.max(y,cruise+(top+room-cruise)*smooth(r+slope,r,Math.hypot(x-a,z-b))),cruise)
 }
+// Friends are only told of places short of worldReach, however far the boats may go.
+const homeEdge={x:Math.min(seaLimit.x,worldReach-3),z:Math.min(seaLimit.z,worldReach-3)}
 /** The edge of the map, along which the flight slides. */
 export function insideSky(id:Region,x:number,z:number){
- if(id==='home')return {x:Math.max(-seaLimit.x,Math.min(seaLimit.x,x)),z:Math.max(-seaLimit.z,Math.min(seaLimit.z,z))}
+ if(id==='home')return {x:Math.max(-homeEdge.x,Math.min(homeEdge.x,x)),z:Math.max(-homeEdge.z,Math.min(homeEdge.z,z))}
  const {reach}=skies[id],k=Math.min(1,reach/Math.max(1,Math.hypot(x,z)))
  return {x:x*k,z:z*k}
 }

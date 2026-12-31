@@ -122,3 +122,17 @@ test('four passengers remain in the mobile crossing shot on a single boat or tra
   }
  }finally{delete globalThis.innerWidth;delete globalThis.innerHeight}
 })
+
+test('the fifth seat of a world rides as itself and leaves no friend out',()=>{
+ for(const id of ['ice','amazon','moon']){
+  const scene=new Scene(),actors=[new Group(),new Group()]
+  scene.add(...actors)
+  const party=voyageParty(scene,actors,2),craft=ride(scene,id)
+  party.board(id,craft,0,[0,1,2,3].map(role=>({role,avatar:'hyerin'})))
+  assert.equal(party.count(),5)
+  for(const role of [0,1,2,3])assert.ok(scene.getObjectByName('passenger-'+role)?.visible,id+role)
+  for(let t=0;t<=20;t+=.5)party.draw(craft,id,'home',0,t,.05,t)
+  const at=[actors[0],...[0,1,2,3].map(role=>scene.getObjectByName('passenger-'+role))].map(o=>o.position.clone())
+  at.forEach((p,i)=>at.slice(i+1).forEach(q=>assert.ok(p.distanceTo(q)>.8,id)))
+ }
+})

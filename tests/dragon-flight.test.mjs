@@ -3,6 +3,7 @@ import {test} from 'node:test'
 import {airOf,altitude,dragonFlight,heightOver,insideSky,landingSpot,roomy,skies} from '../src/world/vehicles/dragon-flight.ts'
 import {stillGround} from '../src/world/travel/journey.ts'
 import {tower} from '../src/world/homestead/lighthouse.ts'
+import {readPose} from '../src/world/talk/pair.ts'
 import {ids} from '../src/world/land/terrain.ts'
 
 const free=()=>false
@@ -31,6 +32,13 @@ test('the way climbs gently over every peak and never leaves the map',()=>{
    const y=altitude(id,x,z);assert.ok(y>=cruise);assert.ok(Math.abs(altitude(id,x+.5,z)-y)<.5)
   }
   const e=insideSky(id,900,900);assert.ok(Math.hypot(e.x,e.z)<420)
+ }
+})
+test('friends still receive a rider who slides along any edge of the map',()=>{
+ const pose={role:1,seed:0,yaw:0,wave:false,action:'',age:0,vehicle:'dragon'}
+ for(const zone of ids)for(let a=0;a<6.3;a+=.1){
+  const at=insideSky(zone,900*Math.sin(a),900*Math.cos(a))
+  assert.ok(readPose({...pose,zone,...at,y:altitude(zone,at.x,at.z)},0),zone+' '+JSON.stringify(at))
  }
 })
 test('it comes down on firm ground only, beside a roof or the shore',()=>{
