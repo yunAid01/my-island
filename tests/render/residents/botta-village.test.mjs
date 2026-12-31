@@ -22,7 +22,7 @@ test('four independent hosts occupy permanent cottages and greet visitors at the
   assert.notDeepEqual(head.getWorldPosition(new Vector3()).toArray(),center.toArray())
  }
  assert.equal(labels.size,4)
- assert.equal(village.tick(new Vector3(0,0,0),true),undefined)
+ assert.equal(village.tick(new Vector3(village.spot.x,0,village.spot.z+20),true),undefined)
  assert.ok(scene.getObjectByName('botta-village').visible)
  village.tick(new Vector3(0,0,0),false)
  assert.ok(!scene.getObjectByName('botta-village').visible)

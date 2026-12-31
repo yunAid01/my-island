@@ -22,4 +22,7 @@ export const squareRows=({stop,end,from,rows}:Square)=>{
  }
  return [strip(end*(s.half+1.45*platformScale),1.9*platformScale),strip(end*(s.half+.9),deckDepth-2),...Array.from({length:rows},(_,i)=>strip(end*(s.half-from-i*gap),deckDepth+1))]
 }
+// 깜깜끝역 has a wider one: a walk before its steps and four strips to the road.
+const [cx,cz,yaw]=[-65.97,-50.02,.602],turned=(x:number,z:number):Spot=>[cx+x*Math.cos(yaw)+z*Math.sin(yaw),cz-x*Math.sin(yaw)+z*Math.cos(yaw)]
+export const lanternSquare:readonly (readonly Spot[])[]=[[turned(-10,3.2),turned(-2.2,3.2)],...[[-9.1,3.2,7.4],[-6.8,3.2,8.6],[-4.55,-2.2,9.9],[-2.2,3.2,9.2]].map(([x,a,b])=>[turned(x!,a!),turned(x!,b!)])]
 export const stationSquares:readonly (readonly Spot[])[]=squares.flatMap(squareRows)

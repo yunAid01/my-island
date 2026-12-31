@@ -14,23 +14,39 @@ import type {SharedHunt} from '../monsters/hunt-sync.ts'
 import {braceMonster} from '../monsters/monster.ts'
 import {healthOf} from '../wildlife/wild-health.ts'
 import {impact} from './impact.ts'
+import {litter} from './litter.ts'
+import {rewardLabel} from './reward-label.ts'
 import {coinsFor,spoils} from './spoils.ts'
 
 const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일'],respawn=50
+type Spot={x:number,y:number,z:number}
 type Frame={id:Region,seed:number,t:number,actor:Object3D,tool:Tool}
 type Shop={state:()=>Settlement,spend:(type:'loot',i:number,miles:number)=>boolean}
 type Aim={npc:Local,tool:Weapon}|undefined
 /** The weapon in hand on 꾸익섬 and its travel islands: it swings whenever it is asked to, and whoever stands in reach is struck. */
 export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record:(id:Region,slot:number)=>boolean,hunt?:SharedHunt){
- const hidden=new Map<Group,number>(),here=new Vector3()
- let now:Frame|undefined,fallen:{x:number,y:number,z:number}|undefined
+ const hidden=new Map<Group,number>(),here=new Vector3(),label=rewardLabel(scene)
+ // Where each monster we struck was last seen on its feet, so that everyone leaves its coins at its own place.
+ const struck=new Map<string,{npc:Local,at:Spot}>()
+ let now:Frame|undefined
  const heap=spoils(scene,(x,z)=>now?ground(now.id,now.seed,x,z)??null:null)
- function leave(miles:number,kind:number,big:boolean){
-  const said=(big?'대박! ':'')+'+'+miles+'마일'+(kind<3?' · 펫 '+gear[kind]:'')
-  if(!fallen||!now){notice(said);return}
-  heap.drop(fallen,{coins:coinsFor(miles),gift:kind<3?kind:undefined},now.t,()=>notice(said))
+ /** What one monster paid: the amount over the place where it fell, and coins that hop out there. */
+ function leave(at:Spot|undefined,miles:number,kind:number,big=false){
+  if(!now)return
+  label.show('+'+miles+'마일',at??now.actor.position,now.t,big)
+  if(at)heap.drop(at,{coins:coinsFor(miles),gift:kind<3?kind:undefined},now.t)
  }
- if(hunt)hunt.earned=({miles,gear})=>{const kind=gear.findIndex(n=>n>0);leave(miles,kind<0?3:kind,false)}
+ const say=(miles:number,kinds:number[],big=false)=>notice((big?'대박! ':'')+'+'+miles+'마일'+kinds.map(k=>' · 펫 '+gear[k]).join(''))
+ if(hunt)hunt.earned=({miles,gear},from)=>{
+  const kinds=gear.flatMap((n,i)=>n>0?[i]:[]),n=Math.max(1,from.length),share=Math.floor(miles/n)
+  for(let i=0;i<n;i++){const id=from[i],place=id===undefined?undefined:struck.get(id);if(id!==undefined)struck.delete(id);leave(place?.at,i?share:miles-share*(n-1),kinds[i]??3)}
+  say(miles,kinds)
+ }
+ /** Knocked out over the edge of an island, it leaves its coins where it stood, or else beside the hunter. */
+ function mark(npc:Local,f:Frame){
+  npc.model.getWorldPosition(here)
+  for(const p of [here,npc,f.actor.position]){const y=ground(f.id,f.seed,p.x,p.z);if(y!==null&&Number.isFinite(y)){struck.set(f.id+'/'+npc.fieldSlot,{npc,at:{x:p.x,y,z:p.z}});return}}
+ }
  /** The wild monster beside us, when the weapon in hand can reach it. */
  function foe(){
   const npc=beast,f=now,health=npc&&healthOf(npc.model)
@@ -53,8 +69,7 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
   const f=now!,health=aim&&healthOf(aim.npc.model)
   if(!aim||!health?.hp||!aim.npc.model.visible||hidden.has(aim.npc.model)||f.tool!==aim.tool)return
   const {npc}=aim,{id,seed}=f,slot=npc.fieldSlot!,power=fieldPower(shop.state(),aim.tool),{x,z}=f.actor.position
-  // Knocked out over the edge of an island, it leaves its coins where it stood, or else beside the hunter.
-  const spot=()=>{npc.model.getWorldPosition(here);for(const p of [here,npc,f.actor.position]){const y=ground(id,seed,p.x,p.z);if(Number.isFinite(y)){fallen={x:p.x,y:y!,z:p.z};return}}}
+  const spot=()=>mark(npc,f)
   if(hunt){
    const place={x,z,yaw:f.actor.rotation.y},won=()=>{record(id,slot)}
    if(hunt.hit?.(id,seed,slot,health.maxHp,place,power,won)){spot();health.sync(hunt.entry(id,seed,slot,health.maxHp)?.hp??health.hp)}
@@ -69,7 +84,9 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
   const kind=Math.random()<.4?Math.floor(Math.random()*3):3,miles=monsterMileage(health.worth,Math.random()),more=shop.state().gear[2]?5:0
   const added=record(id,slot)
   tellNews({kind:'monster'},islandNow())
-  if(shop.spend('loot',kind,miles))leave(miles+more,kind,!!bonusMileage(monsterMileageRange(health.worth),miles))
+  const key=id+'/'+slot,big=!!bonusMileage(monsterMileageRange(health.worth),miles)
+  if(shop.spend('loot',kind,miles)){leave(struck.get(key)?.at,miles+more,kind,big);say(miles+more,kind<3?[kind]:[],big)}
+  struck.delete(key)
   if(added)notice('도감 등록 · '+npc.name+'!')
  })
  return {
@@ -80,8 +97,10 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
     else if(f.t>=until-respawn+.3&&!impact.fall?.(model))model.visible=false
    }
    if(isWeapon(f.tool))arm.tick(f.t);else arm.cancel()
-   const p=f.actor.position;heap.tick(f.t,p,shop.state().gear[0]?4:2.6)
+   // A friend may strike the last blow somewhere else: follow it for as long as it stands.
+   for(const {npc} of struck.values())if(npc.model.visible&&healthOf(npc.model)?.hp)mark(npc,f)
+   litter.magnet=!!shop.state().gear[0];heap.tick(f.t,f.actor.position);label.tick(f.t)
   },
-  leave(){heap.clear();fallen=undefined;arm.cancel();for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}hidden.clear()}
+  leave(){heap.clear();label.clear();struck.clear();arm.cancel();for(const model of hidden.keys()){model.visible=true;healthOf(model)?.restore()}hidden.clear()}
  }
 }

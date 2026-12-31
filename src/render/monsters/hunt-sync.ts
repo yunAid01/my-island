@@ -1,37 +1,28 @@
 import type {Profile} from '../online/profile.ts'
-import type {Settlement} from '../../world/land/settlement.ts'
-import {slotCount} from '../../world/monsters/roster.ts'
-import {ids,type Region} from '../../world/land/terrain.ts'
+import type {Region} from '../../world/land/terrain.ts'
 import {readSpot,routeVersion} from '../../world/talk/resume.ts'
 import {blowQueue,type Place} from './hunt-blows.ts'
-export type FieldHP={region:Region,slot:number,maxHp:number,hp:number,generation:number,deadUntil:number}
-type Reply={now:number,availableAt:number,revision:number,sequence:number,monsters:FieldHP[],pending:number[],profileRevision:number,home?:Settlement,changed?:boolean,replayed?:boolean,chain?:number}
+import {huntPay,type Earned} from './hunt-pay.ts'
+import {key,readRoster,type FieldHP,type Reply} from './hunt-snapshot.ts'
+export type {FieldHP} from './hunt-snapshot.ts'
 type Command={op:'read'|'redeem'}|{op:'attack',region:Region,slot:number,generation:number,sequence:number,hits?:number}
 /** `wait` means that the server asked for a moment more; nothing was struck. */
 type Send=(cmd:Command)=>Promise<Reply|'wait'|undefined>
 type Account=Pick<Profile,'locked'|'ready'|'transactHome'|'externalFarm'|'state'>
-export type Earned={miles:number,gear:number[]}
-const safe=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0
-const key=(region:Region,slot:number)=>region+'/'+slot
 const freshFor=12000
 export function huntSync(profile:Account|null,send:Send,notify:(message:string)=>void,clock=Date.now){
  let row:Reply|undefined,last=0,offset=0,busy=false,uncertain=false,due=0,wasNear=false,wasCombat=false,lastPoll=-Infinity,lastRegion:Region|undefined
  let roster=new Map<string,FieldHP>()
+ const pay=huntPay(id=>roster.get(id),(got,from)=>api.earned?api.earned(got,from):notify('공동 사냥 보상이 가방에 들어왔어요.'))
  const fresh=()=>!!row&&last+freshFor>=clock()
  function update(next:Reply){
-  if(!safe(next.now)||!safe(next.availableAt)||!safe(next.revision)||!safe(next.sequence)||!safe(next.profileRevision)||
-    !Array.isArray(next.monsters)||!next.monsters.length||next.monsters.length>8*slotCount||!Array.isArray(next.pending)||next.pending.length!==4||!next.pending.every(safe))throw Error('Invalid hunt snapshot')
-  const incoming=new Map<string,FieldHP>()
-  for(const m of next.monsters){
-   const id=key(m.region,m.slot)
-   if(m.region==='home'||!ids.includes(m.region)||!safe(m.slot)||m.slot>=slotCount||!safe(m.maxHp)||m.maxHp<3||m.maxHp>60||
-     !safe(m.hp)||m.hp>m.maxHp||!safe(m.generation)||!safe(m.deadUntil)||(m.hp===0)!==(m.deadUntil>0)||incoming.has(id))throw Error('Invalid field monster')
-   incoming.set(id,m)
-  }
-  if(row&&(next.revision<row.revision||next.now<row.now||next.sequence<row.sequence))return false
+  const incoming=readRoster(next)
+  // Two servers' clocks differ a little: a higher revision is newer whatever its clock says.
+  if(row&&(next.revision<row.revision||next.sequence<row.sequence||next.revision===row.revision&&next.now<row.now))return false
   // A spawn generation may advance on server read without a write revision.
   for(const [id,m] of incoming){const prior=roster.get(id);if(prior&&m.generation<prior.generation)return false}
   row=next;roster=incoming;last=clock();offset=next.now-last;uncertain=false
+  pay.owed(next.pending)
   return true
  }
  function can(region:Region,seed:number,slot:number,maxHp:number){
@@ -48,18 +39,17 @@ export function huntSync(profile:Account|null,send:Send,notify:(message:string)=
  async function credit(){
   if(!profile||!profile.ready()||profile.locked()||!row?.pending.some(Boolean))return
   try{
-   let before:Earned|undefined
-   const received=await profile.externalFarm(async()=>{
-    const {miles,gear}=profile.state.home;before={miles,gear:[...gear]}
-    const next=await send({op:'redeem'})
-    if(!next||next==='wait'||typeof next.changed!=='boolean'||!update(next))throw Error('Unconfirmed hunt credit')
+   await profile.externalFarm(async profileRevision=>{
+    const paid=pay.paying(profile.state.home),next=await send({op:'redeem'})
+    // Refused or too early: nothing was written, so the save stays open and it is asked for again.
+    if(!next||next==='wait')return {changed:false,profileRevision}
+    if(typeof next.changed!=='boolean')throw Error('Unconfirmed hunt credit')
+    update(next);if(next.changed&&next.home)paid(next.home)
     return {...next,changed:next.changed}
    })
-   if(!received.changed)return
-   // Safe in the bag already. What falls to the ground only shows it.
-   if(api.earned&&before&&received.home)api.earned({miles:received.home.miles-before.miles,gear:received.home.gear.map((n,i)=>n-(before!.gear[i]??0))})
-   else notify('공동 사냥 보상이 가방에 들어왔어요.')
-  }catch{notify('공동 사냥 보상 저장을 확인해 주세요.')}
+  }catch{if(profile.locked())notify('공동 사냥 보상 저장을 확인해 주세요.')}
+  // Not paid yet: once more in a second, not at the next slow read.
+  if(row.pending.some(Boolean))due=Math.min(due,clock()+1000)
  }
  async function refresh(){
   if(busy)return
@@ -74,6 +64,7 @@ export function huntSync(profile:Account|null,send:Send,notify:(message:string)=
   if(!profile||!fresh()||!m?.hp||!spot)return 'no'
   if(!free())return 'wait'
   const sequence=row!.sequence+1
+  pay.strike(key(region,slot),m.generation)
   busy=true
   let accepted=false,killed=false,asked=false,early=false
   try{
@@ -145,5 +136,5 @@ export type SharedHunt={
  attack:(region:Region,seed:number,slot:number,maxHp:number,position:Place,onDefeat?:()=>void)=>Promise<boolean>,
  hit?:(region:Region,seed:number,slot:number,maxHp:number,position:Place,power:number,onDefeat?:()=>void)=>boolean,
  refresh:()=>Promise<void>,tick:(region:Region,visible?:boolean,near?:boolean,combatHint?:boolean)=>void,fresh:()=>boolean,revision:()=>number,
- /** Told what a beaten monster left once the server has put it in the bag. */
- earned?:(got:Earned)=>void}
+ /** Told what beaten monsters left as soon as the server has written it down, and which ones (`region/slot`). */
+ earned?:(got:Earned,from:readonly string[])=>void}

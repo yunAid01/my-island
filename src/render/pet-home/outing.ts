@@ -2,7 +2,7 @@ import * as T from 'three'
 import {laneAt,type Place,type Way} from '../../world/island-bus/lane.ts'
 import {besideBus,schoolRoad,type SchoolRoad} from '../../world/pet-home/school-road.ts'
 import {again,busDuring,busOn,driveFrom,leave,runAt,schoolDay,type Drive} from '../../world/pet-home/school-run.ts'
-import {bridgeBusy,holdBridge} from '../../world/island-bus/stand.ts'
+import {bridgeBusy,holdBridge,setCoach} from '../../world/island-bus/lines/traffic.ts'
 import {driverSeat,inBus} from '../../world/island-bus/seats.ts'
 import {busDriver,driverHop,type BusDriver} from '../island-bus/driver.ts'
 import {islandBus,type IslandBus} from '../island-bus/model.ts'
@@ -66,17 +66,18 @@ export function schoolBuses(parent:T.Object3D,taken:(x:number,z:number)=>boolean
    }
    // Nobody sees a bus vanish: it stays until its last viewer has left.
    const wanted=since!==undefined||!!c.run&&c.seen
-   if(!wanted){c.on=false;c.run=undefined;draw(c,role,t,dt,eye);return}
+   if(!wanted){setCoach('school'+role);c.on=false;c.run=undefined;draw(c,role,t,dt,eye);return}
    c.on=true
    const e=u-c.lag,at=c.run?busDuring(c.run.out,c.run.back,e):{way:-1 as Way,d:0,driving:false}
    const setsOut=c.run&&(e>=leave&&e<leave+.3||e>=again+c.run.back.time*.42&&e<again+c.run.back.time*.42+.3)
    const held=at.driving&&(ahead(c.place,people)||!!setsOut&&bridgeBusy(role))
    c.lag=held?Math.min(9,c.lag+dt):Math.max(0,c.lag-dt*.4)
    c.way=at.way;c.driving=at.driving&&!(held&&c.lag<9);c.aboard=at.driving||!!c.run&&[leave,again].some(s=>e>s-1&&e<=s);c.d=at.d;c.place=busOn(c.road,at.way,at.d)
+   setCoach('school'+role,at.driving?c.place:undefined)
    draw(c,role,t,dt,eye)
    return c.run&&since!==undefined?{e,run:c.run,coach:c}:undefined
   },
-  rest(){for(const c of coaches.values()){c.on=false;for(const o of [c.bus?.root,c.driver?.root,c.sign])if(o)o.visible=false}},
+  rest(){for(const [role,c] of coaches){setCoach('school'+role);c.on=false;for(const o of [c.bus?.root,c.driver?.root,c.sign])if(o)o.visible=false}},
   blocked(x:number,z:number){
    for(const c of coaches.values()){
     if(!c.on)continue

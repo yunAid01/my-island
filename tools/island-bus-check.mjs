@@ -5,12 +5,12 @@ import {createServer} from 'node:http'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {setWestStationLayout} from '../src/world/city/city.ts'
-import {bayLeaving,busAt,roadPoint,tripLength} from '../src/world/island-bus/lane.ts'
-import {busRoads} from '../src/world/island-bus/road.ts'
-import {callPlace} from '../src/world/island-bus/call.ts'
-import {driverPlace,standPlace} from '../src/world/island-bus/stand.ts'
-// The minibuses in the real game: talk to 복슬이, ride over, ride back, walk.
-// `node tools/island-bus-check.mjs 1280|390 [bridge] [look|ride|walk|call]` (`call` is for line 4); run `npm run build` first.
+import {courseBy} from '../src/world/island-bus/lines/course.ts'
+import {ticketSpot} from '../src/world/island-bus/lines/depot.ts'
+import {lines,routes} from '../src/world/island-bus/lines/plan.ts'
+import {bayDoor,stopName,stopPosts} from '../src/world/island-bus/lines/stops.ts'
+// The buses in the real game: talk to 복슬이, pick a stop, ride there, call a bus back.
+// `node tools/island-bus-check.mjs 1280|390 [route 0-5] [look|ride|call]`; run `npm run build` first.
 const src=await readFile('src/main.ts','utf8'),html=await readFile('dist/index.html','utf8')
 const hook=`window.review={place(x,z,yaw=0){const a=players[active].root,y=walkingGround('home',0,x,z);if(y===null)throw Error('nobody can stand at '+x+','+z);a.position.set(x,y,z);a.rotation.y=yaw;target.copy(a.position);reset()},
 at:()=>players[active].root.position.toArray(),ready:()=>!!scene.getObjectByName('island-train')&&scene.getObjectByName('island-buses')?.children.length>=12,dazed:()=>!!newTown.ready()?.ride.daze.on(),riding:()=>!!newTown.ready()?.ride.riding(),
@@ -45,45 +45,24 @@ try{
  const above=async(name,...view)=>{const url=await page.evaluate(v=>window.review.aerial(...v),view);await writeFile(file(name),Buffer.from(url.split(',')[1],'base64'))}
  const place=(x,z,yaw)=>page.evaluate(v=>window.review.place(...v),[x,z,yaw]),at=()=>page.evaluate(()=>window.review.at())
  const label=text=>page.waitForFunction(text=>{const u=document.querySelector('#use');return !u.hidden&&u.textContent.includes(text)},text)
- assert.ok(busRoads()[i],'no such line')
- const b=busRoads()[i],byDriver=way=>{const d=driverPlace(i,way),s=way>0?12+3.6:b.length-15.6,p=roadPoint(b,s,way*bayLeaving(b,way)*.7);return {...p,yaw:Math.atan2(d.x-p.x,d.z-p.z)}}
- const far=(p,q)=>Math.hypot(p[0]-q.x,p[2]-q.z)
- for(const way of part==='walk'||part==='call'?[]:[-1,1]){
-  const p=byDriver(way),stand=standPlace(i,way),name=way>0?'main':'isle'
-  await place(0,10);await page.waitForTimeout(600);await place(p.x,p.z,p.yaw);await label('복슬 기사님');await page.waitForTimeout(700);await shot(name+'-stand')
-  const c=Math.cos(stand.yaw),s=Math.sin(stand.yaw)
-  await above(name+'-bay',stand.x+c*9+s*9,stand.y+6.5,stand.z-s*9+c*9,stand.x,stand.y+.8,stand.z)
-  if(way>0)console.log('at a stand',await page.evaluate(()=>window.review.info()))
-  if(part==='look')continue
-  await page.click('#use');await page.waitForFunction(()=>window.review.riding());await page.waitForTimeout(400);await shot(name+'-boarding')
-  if(b.call){
-   // Half way up the slope, from the green below and from the camera of the game.
-   await page.waitForFunction(()=>{const p=window.review.at();return p[1]>2.2&&p[1]<4.6},undefined,{timeout:120000});const [x,y,z]=await at();await above(name+'-slope',x+9,y+5.5,z+13,x,y,z);await shot(name+'-climb')
-  }
-  await page.waitForFunction(([x,z,n])=>{const p=window.review.at();return Math.hypot(p[0]-x,p[2]-z)>n},[stand.x,stand.z,b.length*(b.call?.1:.3)]);await shot(name+'-riding')
-  const [x,y,z]=await at();await above(name+'-road',x+7,y+4.2,z+8,x,y+1,z)
-  await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});await page.waitForTimeout(500);await shot(name+'-arrived')
-  assert.ok(far(await at(),standPlace(i,-way))<4,'set down beside the other stand')
-  await label('복슬 기사님')
+ const plan=routes[i],line=lines[plan.line],course=courseBy(i*2),door=bayDoor(plan.line),far=(p,q)=>Math.hypot(p[0]-q.x,p[2]-q.z)
+ const pick=async(id,name)=>{await page.click('#use');await page.waitForSelector('#busChoice[open]');await shot(name);await page.click(`#busChoice button[data-stop="${id}"]`)}
+ const ridden=()=>page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:400000})
+ const last={x:course.at.at(-3),z:course.at.at(-1)}
+ await place(0,10);await page.waitForTimeout(600)
+ if(!part||part==='look'){await place(ticketSpot.x,ticketSpot.z,Math.PI);await label('버스 노선 보기');await page.waitForTimeout(700);await shot('counter');await page.click('#use');await page.waitForSelector('#busChoice[open]');await shot('all-lines');await page.click('#busChoice .later')}
+ if(part!=='call'){
+  await place(door.x,door.z,door.yaw+Math.PI/2);await label(line.num+'번');await page.waitForTimeout(700);await shot('stand');console.log('at a stand',await page.evaluate(()=>window.review.info()))
  }
- if(part==='call')for(const way of [1,-1]){
-  // Called to the big station, ridden to the end, and back again as far as the station.
-  const p=callPlace(b,way),name='call-'+(way>0?'main':'isle'),end=standPlace(i,-way)
-  await place(0,10);await page.waitForTimeout(600);await place(p.x+way*.4,p.z+.9,p.yaw);await label('복슬 버스 부르기');await shot(name+'-sign');await page.click('#use')
-  await label('버스 타기');await page.waitForTimeout(500);await shot(name+'-open');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
-  await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});assert.ok(far(await at(),end)<4,'driven on to the end');await label('복슬 기사님');await page.click('#use')
-  await label('언덕항구에서 내리기');await page.click('#use');await page.waitForFunction(()=>window.review.riding())
-  await page.waitForFunction(()=>!window.review.riding(),undefined,{timeout:120000});await page.waitForTimeout(300);await shot(name+'-off')
-  assert.ok(far(await at(),p)<9,'set down at the big station')
+ if(!part||part==='ride'){
+  await pick(plan.end,'choice');await page.waitForFunction(()=>window.review.riding());await page.waitForTimeout(400);await shot('boarding')
+  for(const h of course.halts.slice(1,-1)){await page.waitForFunction(([x,z])=>{const p=window.review.at();return Math.hypot(p[0]-x,p[2]-z)<7},[course.at[h.d*6],course.at[h.d*6+2]],{timeout:300000});await shot('by-'+h.id);const [x,y,z]=await at();await above('road-'+h.id,x+7,y+4.2,z+8,x,y+1,z)}
+  await ridden();await page.waitForTimeout(500);await shot('arrived');assert.ok(far(await at(),last)<4,'set down at the last stop')
  }
- if(!part||part==='walk'){
-  // Walking past the middle brings the empty bus over; it never drives into you.
-  await place(b.line[30][0],b.line[30][1]);await page.waitForTimeout(400)
-  const q=roadPoint(b,b.length*.72,.6);await place(q.x,q.z,q.yaw);await page.waitForTimeout(2500);await shot('walk-behind')
-  const t0=Date.now();while(Date.now()-t0<9000)await page.waitForTimeout(500)
-  assert.ok(far(await at(),q)<.2,'nobody is pushed by an empty bus');await shot('walk-waiting')
-  const free=roadPoint(b,b.length*.72,-1.1);await place(free.x,free.z,free.yaw);await page.waitForTimeout(6000);await shot('walk-passing')
-  const p=byDriver(-1);await place(p.x,p.z,p.yaw);await label('복슬 기사님')
+ if(!part||part==='call'){
+  const post=stopPosts().find(p=>p.id===plan.end);await place(0,10);await page.waitForTimeout(600);for(const k of [0,1,2,3]){const a=post.yaw+k*Math.PI/2;if(await place(post.x+Math.sin(a)*.9,post.z+Math.cos(a)*.9,a+Math.PI).then(()=>true,()=>false))break};await label('복슬 버스 부르기')
+  await pick(line.base,'call');await label('번 타기');await page.waitForTimeout(500);await shot('called');await page.click('#use');await page.waitForFunction(()=>window.review.riding());await ridden();await page.waitForTimeout(400);await shot('home')
+  assert.ok(far(await at(),door)<1.5,'set down at '+stopName(line.base))
  }
- assert.deepEqual(errors,[]);console.log('ok',width,i,part??'all',tripLength(b.length).toFixed(0)+'m',busAt(i,1,0).y.toFixed(2))
-}finally{await browser.close();server.close()}
+ assert.deepEqual(errors,[]);console.log('ok',width,line.num,plan.end,part??'all')
+}catch(e){console.log(await browser.contexts()[0]?.pages()[0]?.evaluate(()=>[document.querySelector('#use')?.textContent,window.review.at()].join(' ')));await browser.contexts()[0]?.pages()[0]?.screenshot({path:'.local-only/bus/failed.png'});throw e}finally{await browser.close();server.close()}

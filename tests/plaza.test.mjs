@@ -17,12 +17,12 @@ test('the entire courtyard and side lanes stay clear of cottage footprints',()=>
  for(let x=-6;x<=6;x+=.25)for(let z=-3;z<=7;z+=.25){
   if((x/6)**2+((z-2.2)/5.15)**2<=1)assert.ok(clear(x,z),'courtyard obstruction')
  }
- // Three neighbours keep level terraces above the beach by the harbour.
- for(const p of people.slice(0,3)){
+ // One neighbour lives on the flat lawn, two on level terraces above the beach.
+ for(const [i,p] of people.slice(0,3).entries()){
   assert.ok(Math.abs(p.x)>7.3,'door too close to plaza')
   const floor=ground('home',0,p.x,p.z)
   for(const dx of [-2,0,2])for(const dz of [-1.6,0,1.6])assert.ok(Math.abs(ground('home',0,p.x+dx,p.z-1.45+dz)-floor)<.02)
-  assert.ok(Math.abs(floor+.28)<.05)
+  assert.ok(Math.abs(floor+(i?.28:0))<.05)
  }
  for(const side of [-1,1]){
   const route=gardenLane(side)

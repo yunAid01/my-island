@@ -55,7 +55,7 @@ try{
  for(const role of [0,1])if(!only||only===String(role)){
   const one=await enter(role),{page}=one,size=process.argv[3]??(role?'390':'1280')
   await page.waitForTimeout(2500);await one.shot('street-'+size)
-  await page.click('#hudMore');await page.click('#play');await page.waitForSelector('#setCamera');await one.shot('menu-'+size);await page.click('#setCamera')
+  if(!await page.isVisible('#play'))await page.click('#playOrders .title');await page.click('#play');await page.waitForSelector('#setCamera');await one.shot('menu-'+size);await page.click('#setCamera')
   await page.waitForSelector('#photoBar:visible');await page.waitForTimeout(1500);await one.shot('finder-'+size)
   await page.click('#photoShoot');await page.waitForTimeout(700);await one.shot('count-'+size)
   await page.waitForFunction(()=>document.querySelector('#note').textContent.includes('사진첩에 담았어'))

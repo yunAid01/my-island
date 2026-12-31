@@ -66,7 +66,7 @@ export function productPhotos(){
  return {attach,reset}
 }
 export function productInspector(){
- const dialog=document.createElement('dialog');dialog.id='marketInspect'
+ const dialog=document.createElement('dialog');dialog.id='marketInspect';dialog.dataset.arrows='own';dialog.dataset.keys='방향키 돌려 보기|Esc 닫기'
  dialog.setAttribute('aria-labelledby','marketInspectTitle')
  dialog.innerHTML='<header><h2 id="marketInspectTitle"></h2><button aria-label="3D 관찰 닫기">×</button></header><div class="marketInspectPlate" tabindex="0" role="group" aria-label="상품 3D 모형 · 방향키로 돌리기"></div><div class="marketRotate"><button aria-label="왼쪽으로 돌리기">‹</button><span>드래그해서 돌려 보기</span><button aria-label="오른쪽으로 돌리기">›</button></div>'
  document.body.append(dialog)

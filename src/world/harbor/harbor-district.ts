@@ -3,8 +3,9 @@ import {parkLanes} from '../homestead/hill-park.ts'
 import {gateLanes} from '../homestead/gate-lanes.ts'
 import {slopeWay} from '../homestead/hill-slope.ts'
 import {slopeFootLanes,slopeTopLane} from '../homestead/hill-bus-lane.ts'
-import {stationSquares} from '../island-bus/station-squares.ts'
-import {squareLanes} from '../island-bus/terminal.ts'
+import {lanternSquare,stationSquares} from '../island-bus/station-squares.ts'
+import {wideLanes} from '../island-bus/lines/verges.ts'
+import {lawnWalk} from '../homestead/hamlet.ts'
 import {bayLanes,hillBays} from '../island-bus/station-bay.ts'
 import {platformScale} from '../island-rail/size.ts'
 import {stops,stopPoint} from '../island-rail/stops.ts'
@@ -39,7 +40,10 @@ function steps(i:number,side:1|-1){
 export const marketSquare={x:11.6,z:69.4} as const
 // The tackle shop, on the lane west of the orchard market.
 export const tackleSite={x:-11,z:69.2} as const
-export const bottaSite={x:10.9,z:55} as const
+// 보따 하우스 stands on the friends' lawn, behind 지원's and 예진's homes. Its first
+// lot by the market lane stays level, and is lawn again.
+export const bottaSite={x:52.5,z:80.3} as const
+const firstBotta={x:10.9,z:55} as const
 export const districtPlots=[
  {p:concertSite,w:6,d0:-4,d1:4.2},
  {p:nurserySite,w:9.6,d0:-8.4,d1:5.8},
@@ -47,6 +51,7 @@ export const districtPlots=[
  {p:firstExchange,w:10,d0:-4.6,d1:7.8},
  {p:marketSquare,w:10.2,d0:-4.8,d1:5},
  {p:tackleSite,w:5,d0:-4.7,d1:5.5},
+ {p:firstBotta,w:9.5,d0:-5.5,d1:5.5},
  {p:bottaSite,w:9.5,d0:-5.5,d1:5.5}
 ] as const
 // The southern spine continues from the original promenade; branches meet public
@@ -65,13 +70,14 @@ export const districtLanes=[
  [[exchangeSite.x-3.4,-24.5],[exchangeSite.x+3.4,-24.5]],
  // Out to the four level crossings, passing the end steps of each platform.
  // Beside each platform lies the stop of a minibus.
- ...gateLanes,...bayLanes,...squareLanes,
+ ...gateLanes,...bayLanes,...wideLanes,
  [[-19,62.5],[-22,64.2],[-23.4,66.6]],
  // Round the neighbours' terraces above the beach, and to the harbour station.
  [[-27,72.4],[-25.8,77.5],[-25.8,86]], [[-39,77.2],[-35,81],[-30.6,83.6],[-25.8,86],[-21,88]], [[1.2,86.2],[5,85.7],steps(4,1)],
- // Doorsteps of the shops that line the high road, and Botta's market front.
- [[3.4,15.2],[9.4,15.2]], [[petSite.x,34.35],[petSite.x,petSite.z+2.85]], [[1,61.2],[20,61.2]],
- [[-90,-30.6],steps(2,1)],...stationSquares,
+ lawnWalk,
+ // Doorsteps of the shops that line the high road.
+ [[3.4,15.2],[9.4,15.2]], [[petSite.x,34.35],[petSite.x,petSite.z+2.85]],
+ [[-90,-30.6],steps(2,1)],...stationSquares,...lanternSquare,
  // Over the causeway to the friends' houses on the new lawn.
  ...greenLanes,
  // Up the stairs to the terminal on the hill, and on to the lighthouse.

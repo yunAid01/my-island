@@ -46,4 +46,6 @@ const strip=(line:readonly Spot[],side:number,out:number):Spot[]=>[standAt+7,sta
 export const bayLanes:readonly (readonly Spot[])[]=[...stations.flatMap(({side},i)=>bay(stationRoads[i]!,side)),...bay(hillWay,hillSides.side)]
 /** The same lay-by as one strip of paving beside the kerb of the road. */
 export const hillBayWay:readonly Spot[]=strip(hillWay,hillSides.far,2.72)
-export const hillBays:readonly (readonly Spot[])[]=bay(hillWay,hillSides.far,true)
+/** Where 59 waits, beside the road from the slope to the round crossing. */
+export const harbourBay:readonly Spot[]=[[-21.34,-85.2],[-21.34,-96]]
+export const hillBays:readonly (readonly Spot[])[]=[...bay(hillWay,hillSides.far,true),harbourBay]

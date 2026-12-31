@@ -47,6 +47,21 @@ try{
    assert.ok(clear,'pocket map covers a field action above the open tray')
    await page.setViewportSize({width,height})
   }
+  await page.keyboard.press('Escape')
+  if(!await page.isVisible('#play'))await press('#playOrders .title')
+  assert.deepEqual(await page.locator('#playOrders .plays button:visible').evaluateAll(l=>l.map(b=>b.id)),['play','wave','fish','switch'])
+  assert.equal(await page.locator('#hudTray :is(#play,#wave,#fish,#crew,#switch)').count(),0)
+  await page.waitForSelector('#petOrders:visible')
+  if(width===390){
+   // One panel at a time, and the row keeps clear of the hand tool.
+   await press('#petOrders .title')
+   assert.equal(await page.getAttribute('#playOrders','data-open'),'false')
+   const [row,hand]=await Promise.all(['#orderRow','#handTools'].map(s=>page.locator(s).boundingBox()))
+   assert.ok(!hand||row.x>=hand.x+hand.width||row.y>=hand.y+hand.height||row.y+row.height<=hand.y,'orders cover the hand tool')
+   await page.screenshot({path:out+'/orders-390.jpg'})
+   await press('#playOrders .title')
+   assert.equal(await page.getAttribute('#petOrders','data-open'),'false')
+  }
   await press('#play')
   await snap('play','#playMenu')
   assert.equal(await page.locator('#playMenu section button:visible').count(),7)

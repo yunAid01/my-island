@@ -123,7 +123,7 @@ export function fishStudy(modal:HTMLDialogElement){
    pitch=T.MathUtils.clamp(pitch+dy,-Math.PI/2,Math.PI/2)
    select(-1)
   }
-  glass.onkeydown=e=>{
+  glass.dataset.arrows='own';glass.onkeydown=e=>{
    if(e.key.startsWith('Arrow')){
     e.preventDefault()
     turn(e.key==='ArrowRight'?.18:e.key==='ArrowLeft'?-.18:0,e.key==='ArrowDown'?.18:e.key==='ArrowUp'?-.18:0)

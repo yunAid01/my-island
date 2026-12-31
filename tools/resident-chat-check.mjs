@@ -51,8 +51,8 @@ try{
    const [g]=await page.evaluate(()=>window.groups(290));await page.evaluate(g=>{window.at(290,g.x+1.6,g.z+3.4);window.act();window.step(12);window.shoot()},g);await page.waitForTimeout(1500)
    await page.evaluate(()=>{window.step(6);window.shoot()});await shot('listen')
    for(const part of ['#earName','#earTalk p','.back','.away','.on']){const b=await page.locator(part.startsWith('#')?part:'#earTalk '+part).boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width&&b.y+b.height<=height,part)}
-   await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');assert.match(await page.innerText('#earTalk .turn'),/^2 \//)
-   await page.keyboard.press('ArrowLeft');assert.match(await page.innerText('#earTalk .turn'),/^1 \//)
+   await page.keyboard.press('Space');await page.keyboard.press('Space');assert.match(await page.innerText('#earTalk .turn'),/^2 \//)
+   await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowLeft');await page.keyboard.press('Space');assert.match(await page.innerText('#earTalk .turn'),/^1 \//)
    const q=await page.evaluate(()=>{document.getElementById('earTalk').close();window.step(4);const q=window.where(4,190);return window.at(190,q.x+1.2,q.z+1.6)});assert.match(q,/혜린/)
    await page.evaluate(()=>{window.act();window.step(12);window.shoot()});await page.waitForTimeout(1200);await shot('greet')
    assert.deepEqual(errors,[]);console.log('PASS '+width+'x'+height+' landscape talk fits and turns by keyboard');await page.close();return

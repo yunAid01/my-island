@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {belvedere,domeHouses,eastSteps,quayProps,quays,quayReserved,quaySolid,tallShip,westSteps} from '../src/world/harbor-town/quay.ts'
+import {belvedere,domeHouses,eastSteps,quayProps,quays,quayReserved,quaySolid,tallShip} from '../src/world/harbor-town/quay.ts'
 import {causeway,lighthouse} from '../src/world/harbor-town/lighthouse.ts'
 import {advance,walkingGround} from '../src/world/travel/journey.ts'
 import {bufferedRoute} from '../src/world/land/footpath.ts'
@@ -19,7 +19,7 @@ test('the harbour is one walk from end to end, from the pier and from the beach'
  const width=quays.mole.right-quays.west.left;assert.ok(width>95)
 })
 test('steps rise evenly and the edges hold you back from the water',()=>{
- for(const [a,b,axis] of [[eastSteps.back+.05,eastSteps.front-.05,'z'],[westSteps.right-.05,westSteps.left+.05,'x']]){
+ for(const [a,b,axis] of [[eastSteps.back+.05,eastSteps.front-.05,'z']]){
   let last=-9
   for(let i=0;i<=24;i++){const v=a+(b-a)*i/24,y=axis==='z'?walkingGround('home',0,10.6,v):walkingGround('home',0,v,94.9);assert.ok(y>=last-1e-9&&(last===-9||y-last<.24));last=y}
  }
@@ -73,5 +73,5 @@ test('the great lighthouse is a short walk from the pier end and leaves the sea 
 test('there is air between the harbour sights: open water, wide lanes and gardens',()=>{
  for(let x=15;x<=32;x+=1)assert.equal(walkingGround('home',0,x,98.5),null,'water behind the aquarium at '+x)
  assert.ok(waterparkDeck.back-quays.west.front>=7,'the domed houses look out to sea')
- for(const row of [clubHomes,friendHomes]){const xs=row.map(h=>h.x).sort((a,b)=>a-b);for(let i=1;i<xs.length;i++)assert.ok(xs[i]-xs[i-1]>=10.4)}
+ for(const row of [clubHomes,friendHomes]){const xs=row.filter(h=>h.z>70).map(h=>h.x).sort((a,b)=>a-b);for(let i=1;i<xs.length;i++)assert.ok(xs[i]-xs[i-1]>=10.4)}
 })

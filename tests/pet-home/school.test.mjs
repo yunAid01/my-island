@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {nurseryBlocked,yardCenter} from '../../src/world/homes/boksul-yard.ts'
 import {homeSolid} from '../../src/world/homestead/sites.ts'
 import {selectWestStation} from '../../src/world/homestead/station-layout.ts'
-import {standPlace} from '../../src/world/island-bus/stand.ts'
+import {busOn as lineBusOn,courseBy,courseCount} from '../../src/world/island-bus/lines/course.ts'
 import {tripLength} from '../../src/world/island-bus/lane.ts'
 import {walkingGround} from '../../src/world/travel/journey.ts'
 import {selectHillHamlet} from '../../src/world/residents/club/hill-hamlet.ts'
@@ -21,7 +21,7 @@ test('the school road reaches every home without a wall or a step, the one on th
   for(const at of [-2,0,2]){const p=besideBus(r,-1,at,0);assert.notEqual(walkingGround('home',0,p.x,p.z),null)}
  }
  // The hill's own minibus stands at the end of its road, beyond the school bus.
- const mine=besideBus(schoolRoad(4),-1,0,0),other=standPlace(4,-1);assert.ok(Math.hypot(mine.x-other.x,mine.z-other.z)>6)
+ const mine=besideBus(schoolRoad(4),-1,0,0),other=(c=>lineBusOn(c,c.total))(Array.from({length:courseCount},(_,k)=>courseBy(k)).find(c=>c.halts.at(-1).id==='hill'));assert.ok(Math.hypot(mine.x-other.x,mine.z-other.z)>6)
 })
 test('every drive is done in time for class and before the next family arrives',()=>{
  for(const i of homes)for(let k=0;k<30;k++){
