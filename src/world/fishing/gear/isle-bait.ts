@@ -9,10 +9,11 @@ export const isleBait=(id:string)=>isleBaits.find(b=>b.id===id)
 export const baitsOf=(region:Region)=>isleBaits.filter(b=>b.region===region)
 export const isleBaitCount=(home:Home,id:string)=>home.isleBait?.stock[id]??0
 export const isleBaitOn=(home:Home,id:string)=>!!home.isleBait?.on.includes(id)
-const works=(b:IsleBait,region:Region,water:string)=>b.region===region&&water!=='lava'&&water!=='net'&&
+/** Whether a bait works in this water at all. */
+export const suitsWater=(b:IsleBait,region:Region,water:string)=>b.region===region&&water!=='lava'&&water!=='net'&&
  (b.water==='any'||b.water===(water==='sea'?'sea':'fresh'))
 /** The bait in use that suits this water. Elsewhere it stays in the box, unspent. */
-export const readyIsleBait=(home:Home,region:Region,water:string)=>isleBaits.find(b=>isleBaitOn(home,b.id)&&works(b,region,water))
+export const readyIsleBait=(home:Home,region:Region,water:string)=>isleBaits.find(b=>isleBaitOn(home,b.id)&&suitsWater(b,region,water))
 // Two baits for the same water take turns; the others are left alone.
 const rivals=(b:IsleBait)=>new Set(isleBaits.filter(o=>o!==b&&o.region===b.region&&o.water===b.water).map(o=>o.id))
 export function useIsleBait(home:Home,id:string,on:boolean){
