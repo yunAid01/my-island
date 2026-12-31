@@ -7,7 +7,8 @@ const items='button,a[href],input:not([type=hidden]),select,textarea,summary,[ta
 const owners='[data-arrows=own],[role=application],#office,#retreat.route-walk,#villageEditor,#isleBuild:has(.bHand:not([hidden])),#roomDecor.arranging:has([data-move]:not(:disabled))'
 // Rows of things to choose from, inside windows where the arrows move something else.
 export const rows='#villageEditor .vStrip,#isleBuild .bStrip'
-const drawer='#hudTray'
+// The drawer and the button groups beside it (pet orders and the like) are one place.
+const drawer='#hudTray',buttons='#game>footer'
 let byKey=false
 const kept=new WeakMap<Element,Box>(),steered=new WeakSet<Element>()
 
@@ -34,18 +35,17 @@ export function ownArrows(dialog:HTMLElement){
  const at=document.activeElement
  return owned(at&&at!==dialog&&dialog.contains(at)?at:undefined,dialog)
 }
-/** The menu drawer, while the arrows walk through it instead of the island. */
+/** The menu buttons, while the arrows walk through them instead of the island. */
 export function openDrawer(){
- const tray=document.querySelector<HTMLElement>(drawer),at=document.activeElement
- if(!tray?.checkVisibility())return
- return byKey&&tray.contains(at)||at?.id==='hudMore'&&tray.closest('.trayOpen')?tray:undefined
+ const all=document.querySelector<HTMLElement>(buttons),at=document.activeElement
+ return all?.contains(at)&&(byKey||at?.id==='hudMore'&&all.closest('.trayOpen'))?all:undefined
 }
 // K goes to the menu buttons, and away again; the arrows walk the island otherwise.
 function menuKey(e:KeyboardEvent){
  if(e.repeat||frontWindow()||e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable=true]'))return
  const tray=document.querySelector<HTMLElement>(drawer),more=document.getElementById('hudMore')
  if(!tray)return
- if(openDrawer()&&tray.contains(document.activeElement)){leaveDrawer();return}
+ if(openDrawer()){leaveDrawer();return}
  if(!tray.checkVisibility())more?.click()
  const to=choices(tray,undefined).find(b=>b.id!=='pinTray')
  if(to){byKey=true;pick(to);e.preventDefault();e.stopImmediatePropagation()}
@@ -102,7 +102,13 @@ export function arrowKey(e:KeyboardEvent){
   if(!e.repeat){
    // Someone still talking is heard out first.
    ;(scope.querySelector<HTMLElement>('[data-skip]:not([hidden])')??at).click()
-   if(!dialog){byKey=false;if(document.activeElement===at)at.blur()}
+   if(!dialog){
+    // A group just folded out is there to be walked into.
+    const out=at.getAttribute('aria-expanded')==='true'
+    byKey=out
+    if(!out){if(document.activeElement===at)at.blur()}
+    else if(!scope.contains(document.activeElement))pick(at)
+   }
    requestAnimationFrame(()=>{
     // A page drawn anew takes its button along; the place is kept.
     if(frontWindow()!==scope||scope.contains(document.activeElement)&&document.activeElement!==scope)return
@@ -118,7 +124,7 @@ export function arrowKey(e:KeyboardEvent){
 }
 export function arrowNav(){
  document.addEventListener('focusin',e=>{
-  const at=e.target as Element,scope=at.closest('dialog,'+drawer)
+  const at=e.target as Element,scope=at.closest('dialog,'+buttons)
   if(scope&&at!==scope)kept.set(scope,at.getBoundingClientRect())
  })
  // A window opened again starts afresh.

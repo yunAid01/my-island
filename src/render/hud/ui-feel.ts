@@ -79,7 +79,7 @@ export function uiFeel(){
  const rest=()=>{under=null;finger.hidden=true}
  document.addEventListener('focusin',e=>{
   const b=button(e)
-  if(!b||!b.matches(':focus-visible')||!b.closest('dialog,#hudTray')){rest();return}
+  if(!b||!b.matches(':focus-visible')||!b.closest('dialog,#game>footer')){rest();return}
   under=b
   ;(b.closest('dialog')??document.body).append(finger)
   point();finger.hidden=false

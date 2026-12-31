@@ -73,6 +73,17 @@ try{
   assert.ok(strip.s.height>10);assert.deepEqual(strip.hit,[],'the key strip covers nothing');assert.ok(strip.s.left>=0&&strip.s.right<=1280)
   await page.keyboard.press('KeyK');assert.equal(await page.evaluate(()=>document.activeElement.id),'openIsleMap')
   await page.keyboard.press('ArrowRight');assert.notEqual(await page.evaluate(()=>document.activeElement.id),'openIsleMap');await shot('drawer')
+  // The button groups beside the drawer are reached from it, and a group folded out keeps the place.
+  const lone=await page.evaluate(()=>{
+   const all=[...document.querySelectorAll('#game>footer button')].filter(b=>b.checkVisibility()&&!b.disabled),seen=new Set([document.activeElement]),queue=[document.activeElement]
+   while(queue.length){const from=queue.shift()
+    for(const key of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']){from.focus();from.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));const to=document.activeElement;if(!seen.has(to)){seen.add(to);queue.push(to)}}}
+   return {count:all.length,lost:all.filter(b=>!seen.has(b)).map(b=>b.id||b.textContent)}
+  });console.log('footer',JSON.stringify(lone));assert.deepEqual(lone.lost,[])
+  const title=()=>page.evaluate(()=>{const b=document.querySelector('#petOrders .title');return {open:b.getAttribute('aria-expanded'),here:document.activeElement===b}})
+  await page.evaluate(()=>document.querySelector('#petOrders .title').focus());const was=(await title()).open
+  await page.keyboard.press('Enter');if(was==='true'){await page.keyboard.press('KeyK');await page.evaluate(()=>document.querySelector('#petOrders .title').focus());await page.keyboard.press('Enter')}
+  assert.deepEqual(await title(),{open:'true',here:true});await shot('pets')
   await page.keyboard.press('KeyK')
   // Back on the island the arrows walk again.
   const from=await page.evaluate(()=>window.review.at());await page.keyboard.down('ArrowDown');await page.waitForTimeout(900);await page.keyboard.up('ArrowDown')
