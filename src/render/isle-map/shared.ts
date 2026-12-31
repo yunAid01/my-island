@@ -7,7 +7,7 @@ import type {Walk} from '../hud/autowalk.ts'
 export type Point={x:number,z:number}
 export type Actor={position:Point,visible:boolean}
 export type Options={hidden?:(role:number)=>boolean,viewFir?:()=>void,players:readonly {root:Actor}[],active:()=>number,region:()=>Region,seed:()=>number,
- peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk,calendar?:()=>void}
+ peer?:()=>Pose|null|undefined,role?:number,others?:()=>readonly Pose[],reset:()=>void,walk?:Walk,depart?:(index:number,alone:boolean)=>void,calendar?:()=>void}
 export const title=(id:Region)=>names[ids.indexOf(id)]!
 export const namesOf=worldNames
 export const inks=['#006481','#c3345c','#aa3c81','#3c6d2b','#8a4d10']

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {parkBeds,parkFountain,parkTrees,parkTopiary} from '../../../world/homestead/hill-park.ts'
+import {parkBeds,parkFountain,parkTopiaries,parkTrees} from '../../../world/homestead/park-plan.ts'
 import {lathe} from '../../grand-station/kit.ts'
 import type {Joiner} from '../../parts/house-kit.ts'
 import {group} from '../../pets/toys.ts'
@@ -7,17 +7,23 @@ import {waterMaterial} from '../../waterpark/parts.ts'
 
 const {PI,cos,sin}=Math
 const pale=0xf1e8d8,leaf=[0x82b863,0x78ae5b,0x93c873],petal=[0xff8fab,0xfff6e6,0xffd061]
+// Light on triangles: a hundred of them stand in the beds.
+const bloom=new T.SphereGeometry(1,6,4),blade=new T.OctahedronGeometry(1),stem=new T.CylinderGeometry(1,1,1,4,1,true)
+const scaled=(g:T.BufferGeometry,w:number,h:number,d:number)=>g.clone().scale(w,h,d)
+const parts=[scaled(stem,.018,.36,.018),scaled(bloom,.085,.115,.085),scaled(blade,.035,.17,.06)] as const
 function tulip(k:Joiner,x:number,y:number,z:number,c:number){
- k.pole(0x5f9347,x,y+.17,z,.018,.36);k.ball(c,x,y+.4,z,.085,.115,.085);for(const s of [-1,1])k.ball(0x6da553,x+s*.07,y+.13,z,.03,.15,.055,{rz:-s*.45})
+ k.put(parts[0],0x5f9347,x,y+.17,z);k.put(parts[1],c,x,y+.4,z);for(const s of [-1,1])k.put(parts[2],0x6da553,x+s*.07,y+.13,z,{rz:-s*.45})
 }
 // Tulips in even rows, one colour to a row.
 export function flowerBeds(k:Joiner,y:number){
- for(const [x,z,w,d] of parkBeds)for(const [j,v] of [-.22,.22].entries())for(let i=0;i<9;i++)tulip(k,x+(i-4)*(w-.3)/4.2,y+.12,z+v*d*2,petal[(j+(x<-24?0:2))%3]!)
+ for(const [b,[x,z,w,d]] of parkBeds.entries())for(const [j,v] of [-.22,.22].entries())for(let i=0;i<9;i++)tulip(k,x+(i-4)*(w-.3)/4.2,y+.12,z+v*d*2,petal[(j+b)%3]!)
 }
-// The village's big round puppy, clipped from a bush, waiting at the end of the lane.
-export function topiary(k:Joiner,stoneWork:Joiner,green:Joiner,y:number){
- const {x,z,half}=parkTopiary,turn=PI/2
- const at=(q:Joiner,build:()=>void)=>q.within(x,y,z,{ry:turn},build)
+// The village's big round puppy, clipped from a bush, with two small ones at
+// its sides: they wait at the end of the west walk.
+export function topiaries(k:Joiner,stoneWork:Joiner,green:Joiner,y:number){for(const [x,z,half] of parkTopiaries)puppy(k,stoneWork,green,x,y,z,half)}
+function puppy(k:Joiner,stoneWork:Joiner,green:Joiner,x:number,y:number,z:number,wide:number){
+ const half=1.35,size=wide/half
+ const at=(q:Joiner,build:()=>void)=>q.within(x,y,z,{ry:PI/2},build,size)
  at(stoneWork,()=>{
   for(const s of [-1,1]){stoneWork.box(pale,0,.1,s*(half-.1),half*2,.28,.2,undefined,.02);stoneWork.box(pale,s*(half-.1),.1,0,.2,.28,half*2-.4,undefined,.02)}
   stoneWork.box(0x7d5a40,0,.05,0,half*2-.3,.2,half*2-.3,undefined,0)
@@ -52,7 +58,7 @@ export function fountainStone(k:Joiner,green:Joiner,y:number){
  lathe(k,pale,x,y,z,[[0,.06],[.52,.06],[.5,.2],[.24,.34],[.17,.8],[.26,.98],[.98,1.2],[1.05,1.28],[.98,1.3],[.3,1.14],[.13,1.16],[.11,1.62],[.2,1.7],[.42,1.78],[.42,1.84],[0,1.8]],32)
  k.ball(pale,x,y+1.93,z,.13)
  // Four lily pads, one to each side, clear of the falling water.
- for(let i=0;i<4;i++){const a=(i+.5)*PI/2;green.pole(leaf[i%2]!,x+1.75*cos(a),y+.355,z+1.75*sin(a),.2,.02)}
+ for(let i=0;i<4;i++){const a=(i+.5)*PI/2;green.pole(leaf[i%2]!,x+(r-.6)*cos(a),y+.355,z+(r-.6)*sin(a),.2,.02)}
 }
 // Water falls from the bowl's lip: every drop follows a plain throw.
 export function fountainWater(root:T.Object3D,y:number){

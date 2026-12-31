@@ -4,6 +4,7 @@ import {applianceModel} from '../homes/appliances.ts'
 import type {YardKind} from '../../world/homes/yard.ts'
 import {isBarrel,type DecorKind} from '../../world/plaza/village-decor.ts'
 import {isFlower,type FlowerKind} from '../../world/nature/flower-decor.ts'
+import {fireRing} from '../homes/fire-ring.ts'
 import {flowerModel} from '../flowers/flower-models.ts'
 import {barrelPhoto,photograph} from '../gifts/barrel-photo.ts'
 import {latePicture} from './late-picture.ts'
@@ -34,5 +35,5 @@ export function livePhoto(key:string,model:()=>T.Object3D){
  return '<svg viewBox="0 0 48 48" aria-hidden="true" data-photo="'+key+'"'+(photo?' style="background:url('+photo+') center/contain no-repeat"':'')+'></svg>'
 }
 const flowerPhoto=(kind:FlowerKind)=>livePhoto(kind,()=>flowerModel(kind))
-export const propPhoto=(kind:DecorKind)=>isBarrel(kind)?barrelPhoto(kind):isFlower(kind)?flowerPhoto(kind):frame(propKinds.indexOf(kind))
+export const propPhoto=(kind:DecorKind)=>isBarrel(kind)?barrelPhoto(kind):isFlower(kind)?flowerPhoto(kind):kind==='brazier'?livePhoto(kind,()=>new T.Group().add(fireRing())):frame(propKinds.indexOf(kind))
 export const furniturePhoto=(index:number)=>index<setsStart?frame(propKinds.length+index):livePhoto('furniture-'+index,()=>applianceModel(new T.Group(),index))

@@ -8,7 +8,7 @@ export const shopCrew={
  furniture:{name:'또각',animal:'beaver',shop:'나뭇결 가구점',x:shops[1].x-2.22,z:shops[1].z+1.2,y:.25,greetings:['가구의 크기부터 꼼꼼하게 살펴봐.','이 서랍장, 못 하나 없이 짜 맞춘 거야.','연필이 어디 갔더라… 아, 귀 뒤에 있었네.']},
  tailor:{name:'바늘이',animal:'hedgehog',shop:'바늘꽃 옷집',x:tailorCenter.x+2.12,z:tailorCenter.z+1.93,y:.12,greetings:['오늘은 어떤 옷을 입어 볼까?','너에게 어울리는 색을 찾았어!','바늘 걱정은 마. 내 가시만큼 잘 챙기니까.']},
  supplies:{name:'도토',animal:'squirrel',shop:'섬 매점',x:port.x+5.55,z:port.start+13.46,y:port.y+.04,greetings:['볼에 든 건 도토리야. 파는 거 아니고!','싱싱한 열매가 들어왔어. 천천히 골라 봐.','겨울 준비는 미리미리 하는 게 좋아.']},
- garage:{name:'고글',animal:'mole',shop:'탈것 차고',x:garageCenter.x+2.97,z:garageCenter.z+2.43,y:.13,greetings:['차근차근 안전하게 출발하자!','자전거부터 타 봐도 좋아.','땅속 길도, 땅 위 길도 내가 잘 알지.']}
+ garage:{name:'고글',animal:'mole',shop:'탈것 판매장',x:garageCenter.x+2.97,z:garageCenter.z+2.43,y:.13,greetings:['차근차근 안전하게 출발하자!','자전거부터 타 봐도 좋아.','땅속 길도, 땅 위 길도 내가 잘 알지.']}
 } as const
 export type ShopCrewKey=keyof typeof shopCrew
 export function shopGreeting(key:ShopCrewKey,visit:number){

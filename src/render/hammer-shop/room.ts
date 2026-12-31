@@ -11,7 +11,7 @@ import {malletModel} from '../hammer-play/models.ts'
 
 const red=0xd8434f,cream=0xfff1d2,wood=0x8d5a38,oak=0xb77f4c,gold=0xe6b04a
 const look:RoomLook={floor:'board',floorColors:[0xd9ab74,0xcf9f68,0xe0b580],wall:0xfff0d6,stripe:0xffdccb,panel:0xe0705f,trim:0xfff6e4,rug:[red,cream,0],back:0x4a3440}
-/** 뿅뿅 망치 가게: a pedestal for each island's hammer, four down either side. */
+/** 뿅뿅 망치 가게: a pedestal for each hammer, the special ones on white and gold. */
 export function hammerShopRoom():ShopScene{
  const {x,z,stands}=interior('hammers'),{scene,light}=shopRoom(271,look,x,z),root=group(scene),k=joiner(277)
  const front=-2,top=counter(k,0,front,1.25,red,cream)
@@ -22,9 +22,10 @@ export function hammerShopRoom():ShopScene{
  const shown=stands.filter(s=>s.id.startsWith('hammer')),lifted:{head:ReturnType<typeof malletModel>['head'],x:number,z:number}[]=[]
  for(const s of shown){
   const kind=Number(s.id.slice(6)),c=looks[kind]!
-  k.pole(wood,s.x,.05,s.z,.52,.1);k.pole(cream,s.x,.26,s.z,.42,.36);k.pole(c.caps[0],s.x,.3,s.z,.435,.09);k.pole(c.pole,s.x,.47,s.z,.5,.08);k.pole(c.caps[2],s.x,.525,s.z,.42,.04)
+  const fine=kind>8
+  k.pole(fine?gold:wood,s.x,.05,s.z,.52,.1);k.pole(fine?0xffffff:cream,s.x,.26,s.z,.42,.36);k.pole(c.caps[0],s.x,.3,s.z,.435,.09);k.pole(c.pole,s.x,.47,s.z,.5,.08);k.pole(c.caps[2],s.x,.525,s.z,.42,.04)
   // The knob sits down in a collar, so the handle stands by itself.
-  k.pole(wood,s.x,.59,s.z,.13,.12)
+  k.pole(fine?gold:wood,s.x,.59,s.z,.13,.12)
   const m=malletModel(root,kind);m.mallet.position.set(s.x,.64,s.z);m.mallet.rotation.y=-Math.sign(s.x)*.85;lifted.push({head:m.head,x:s.x,z:s.z})
  }
  // The free hammer rests over the counter on two iron pegs.

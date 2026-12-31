@@ -4,6 +4,7 @@ import type {IslandId} from '../../land/islands.ts'
 import type {Region} from '../../land/terrain.ts'
 import {islandTrees} from '../../land/island-trees.ts'
 import {spanFor} from '../../land/scale.ts'
+import {places,surveying} from '../../land/surveyed-paths.ts'
 import {forgeReserved,forgeSite} from '../../forge/forge-site.ts'
 import {harbor} from '../../harbor/harbor.ts'
 import {raftLandings} from '../../expedition/raft.ts'
@@ -93,15 +94,15 @@ function survey(id:IslandId,seed:number){
   if(!best||chosen.some(q=>gap(q,best!)<14))break
   chosen.push(best)
  }
- return {chosen,first}
+ return chosen
 }
 // Everybody keeps to their own side of the island as far as that is possible.
 const orders=[0,1,2,3].flatMap(a=>[0,1,2,3].flatMap(b=>[0,1,2,3].flatMap(c=>new Set([a,b,c]).size===3?[[a,b,c,6-a-b-c]]:[])))
 const cache=new Map<string,readonly IsleHome[]>()
 export function isleHomes(id:IslandId,seed:number):readonly IsleHome[]{
  const key=id+'/'+seed,known=cache.get(key)
- if(known)return known
- const {chosen,first}=survey(id,seed),old=first.residents
+ if(known&&!surveying())return known
+ const chosen=places(id,seed,'homes',()=>survey(id,seed)),old=settle(id,seed).residents
  let homes:readonly IsleHome[]=old
  if(chosen.length===4){
   const far=(o:number[])=>o.reduce((sum,at,i)=>sum+Math.hypot(chosen[at]!.x-old[i]!.x,chosen[at]!.z-old[i]!.z),0)

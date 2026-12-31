@@ -62,8 +62,8 @@ export function joiner(seed:number){
    source.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
    const g=source.toNonIndexed();g.applyMatrix4(frames[frames.length-1]!);parts.push(g)
   },
-  within(x:number,y:number,z:number,r:Turn,build:()=>void){
-   frames.push(matrix(x,y,z,r).clone().premultiply(frames[frames.length-1]!))
+  within(x:number,y:number,z:number,r:Turn,build:()=>void,size=1){
+   frames.push(matrix(x,y,z,r,size,size,size).clone().premultiply(frames[frames.length-1]!))
    build();frames.pop()
   },
   box(c:number,x:number,y:number,z:number,w:number,h:number,d:number,r?:Turn,vary?:number){

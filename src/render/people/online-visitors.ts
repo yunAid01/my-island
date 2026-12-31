@@ -2,6 +2,7 @@ import {restAtSea} from '../highland/rest.ts'
 import {applyAvatar} from './player-avatar.ts'
 import {lookOf} from '../../world/wardrobe/hair.ts'
 import {workDuration} from '../../world/farming/farm-motion.ts'
+import {carriedOn} from '../../world/combat/beat.ts'
 import {advanceSnack} from '../../world/plaza/snack.ts'
 import * as T from 'three'
 import {samePlace,peerLift,type Pose} from '../../world/talk/pair.ts'
@@ -64,7 +65,7 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
    const task=!isPlay(move)&&!isWeapon(move)&&move!=='fish'&&age<workDuration(move)?move:''
    actor.work(task,age,zone==='home'?p.crop:zone)
    actor.cast(p.fishing,since)
-   if(isWeapon(move))actor.strike(move,age)
+   if(isWeapon(move))actor.strike(move,carriedOn(p.age,since))
    const swing=move==='hammer'?swingOf(p,t):age
    actor.play(isPlay(move)&&swing!==undefined?move:'',world,swing??0,hit,undefined,away,act)
    ride(p.vehicle,t,step)

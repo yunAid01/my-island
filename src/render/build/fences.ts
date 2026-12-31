@@ -1,94 +1,114 @@
 import * as T from 'three'
 import {railJoiner,turned,cut} from '../island-rail/parts.ts'
+import {firedStone} from '../parts/material-grain.ts'
+import {bead,loop,pebble,rock} from '../parts/soft-shapes.ts'
 import type {Joiner} from '../parts/house-kit.ts'
+import {hedge,planter,steppingStone,topiary} from './pieces/garden.ts'
 
 // Low pieces for the home islands. Every post runs on below the lawn, so a
 // fence down a bank still stands in the earth.
-const deep=-.5,white=0xfff8ea,wood=0xd9a56e,bark=0xb98352,leaf=0x7fb558,stone=0xe9e1d2
-// Leaves and petals this small read the same with a handful of faces.
-const bead=(k:Joiner,c:number,x:number,y:number,z:number,w:number,h=w,d=w,fine=0)=>{const g=new T.IcosahedronGeometry(1,fine);g.scale(w,h,d);k.put(g,c,x,y,z);g.dispose()}
-const post=(k:Joiner,c:number,x:number,h:number,r:number)=>turned(k,c,x,0,0,[[r,deep],[r,h-.1],[r*1.35,h-.07],[r*1.35,h-.02],[r*.6,h+.05],[0,h+.07]],8)
+const deep=-.5,white=0xfff8ea,cream=0xf1e4cb,wood=0xd9a56e,honey=0xe6bb86,bark=0xa9744a,sawn=0xf0cd97,rope=0xe9d6a6
+const {sin,cos,PI}=Math,flat={rz:PI/2}
+function post(k:Joiner,c:number,x:number,h:number,r:number){
+ turned(k,c,x,0,0,[[r,deep],[r*1.28,.02],[r*1.28,.09],[r,.13],[r,h-.12],[r*1.42,h-.09],[r*1.42,h-.045],[r*.7,h-.02]],10)
+ bead(k,c,x,h+.035,0,r*1.12,r*1.05,r*1.12,2)
+}
+// Rounded pales, taller towards the posts, so the top runs in soft waves.
+function pale(k:Joiner,c:number,x:number,h:number,w:number,z:number,foot=-.12){
+ const s=new T.Shape();s.moveTo(-w,foot);s.lineTo(w,foot);s.lineTo(w,h-.13);s.quadraticCurveTo(w*.95,h-.045,0,h);s.quadraticCurveTo(-w*.95,h-.045,-w,h-.13);s.closePath()
+ k.within(x,0,0,{},()=>cut(k,c,s,z,.045,.03,3))
+}
 function picket(k:Joiner){
- const s=new T.Shape([[-.085,-.12],[.085,-.12],[.085,.62],[0,.74],[-.085,.62]].map(([x,y])=>new T.Vector2(x,y)))
- for(const x of [-.8,.8])post(k,white,x,.86,.07)
- for(const y of [.2,.5])k.box(0xf1e6d0,0,y,-.035,1.6,.075,.04)
- for(let i=0;i<6;i++)k.within(-.625+i*.25,0,0,{},()=>cut(k,white,s,-.015,.04,.03))
+ for(const x of [-.8,.8])post(k,white,x,.82,.066)
+ for(const y of [.2,.49])k.box(cream,0,y,-.035,1.56,.08,.045)
+ for(let i=0;i<6;i++){const x=-.6+i*.24;pale(k,white,x,.66+.34*x*x,.085,-.012);for(const y of [.2,.49])bead(k,0xd8c4a0,x,y,.036,.014,.014,.01,0)}
 }
 function logs(k:Joiner){
- for(const x of [-.8,.8])turned(k,bark,x,0,0,[[.1,deep],[.095,.82],[.075,.88],[0,.89]],9)
- for(const [y,r] of [[.3,.055],[.62,.06]] as const)k.pole(wood,0,y,0,r,1.6,{rz:Math.PI/2},.05)
-}
-function dryStone(k:Joiner){
- k.box(0xbdb3a4,0,.02,0,1.56,1.05,.36)
- for(let j=0;j<3;j++)for(let i=0;i<4;i++){
-  const w=.4,x=-.6+i*w+(j%2?.06:-.05)*(i%2?1:-1)
-  k.box([stone,0xd9cfbd,0xf1eadc][(i*2+j)%3]!,x,.1+j*.2,0,w-.03,.185,.47+.03*k.roll(),{ry:(k.roll()-.5)*.06},.05)
+ for(const x of [-.8,.8]){
+  turned(k,bark,x,0,0,[[.115,deep],[.12,.02],[.1,.12],[.095,.8],[.08,.84]],9);turned(k,sawn,x,0,0,[[.083,.835],[.075,.86],[0,.865]],9)
+  loop(k,0xc98f58,x,.863,0,.045,.007,{rx:PI/2})
+  for(const y of [.3,.63])for(const d of [-.022,.022])turned(k,rope,x,y+d,0,[[.099,-.02],[.117,0],[.099,.02]],9)
  }
- k.box(0xf4eee2,0,.655,0,1.62,.09,.5)
- k.box(stone,0,-.25,0,1.6,.5,.42)
+ for(const [y,r,b] of [[.3,.055,-.018],[.63,.058,.02]] as const)k.tube(wood,r,[[-.8,y,0],[-.3,y+b,.012],[.3,y-b*.6,-.012],[.8,y,0]],7)
 }
-function hedge(k:Joiner){
- k.box(0x8a5f3c,0,-.15,0,1.4,.5,.3)
- k.box(leaf,0,.5,0,1.58,.78,.44,undefined,.03)
- for(let i=0;i<5;i++)for(const s of [-1,1])bead(k,i%2?0x8cc163:0x74aa50,-.66+i*.33,.55+.12*Math.sin(i*2.4+s),s*.14,.24,.32,.18,1)
- for(let i=0;i<4;i++)bead(k,0x92c86a,-.55+i*.37,.87,0,.25,.11,.22)
- for(const [x,y,s] of [[-.5,.62,1],[.1,.42,1],[.55,.7,1],[-.2,.66,-1],[.4,.45,-1]] as const)bead(k,0xfff0f3,x,y,s*.31,.05)
+// Field stones set right through the wall, small ones packed under a capping.
+function dryStone(k:Joiner){
+ k.box(0x8f8779,0,.04,0,1.5,1.08,.3);k.box(0xcfc7b8,0,-.25,0,1.6,.5,.4)
+ const tones=[0xe6dfd1,0xd2cabc,0xf1ebdf,0xc9c6bd]
+ const courses=[[.05,.23,[.46,.34,.48,.32]],[.27,.2,[.3,.5,.36,.44]],[.455,.18,[.42,.3,.5,.38]]] as const
+ courses.forEach(([y,h,widths],j)=>{let x=-.8;widths.forEach((w,i)=>{rock(k,tones[(i*3+j)%4]!,x+w/2,y+h/2-.03,0,w-.008,h+.012,.46+.035*sin(i*2.3+j),{power:4.5,rough:.05});x+=w})})
+ let x=-.8;for(const [i,w] of [.56,.48,.56].entries()){k.box([0xf4eee2,0xeae2d3,0xf1e9db][i]!,x+w/2,.655,0,w-.012,.09,.52,undefined,.02);x+=w}
+ for(const [x,z] of [[-.45,.235],[.38,-.235],[.1,.24]] as const)bead(k,0x9dbd6a,x,.6,z,.1,.025,.03,1)
 }
 function iron(k:Joiner){
- const c=0x6b7680
- for(const x of [-.8,.8]){k.box(c,x,.25,0,.09,1.55,.09);k.ball(0xe2b257,x,1.07,0,.07)}
- for(const y of [.14,.82])k.box(c,0,y,0,1.6,.05,.045)
- for(let i=1;i<8;i++){k.box(c,-.8+i*.2,.5,0,.03,.8,.03);k.cone(0xe2b257,-.8+i*.2,.95,0,.035,.12)}
+ const c=0x4b5a64,gold=0xe8b650
+ for(const x of [-.8,.8]){k.box(c,x,.23,0,.075,1.5,.075);k.box(c,x,.04,0,.12,.12,.12);k.box(c,x,.97,0,.11,.04,.11);bead(k,gold,x,1.045,0,.06,.06,.06,2)}
+ for(const y of [.13,.6,.8])k.box(c,0,y,0,1.56,.04,.035)
+ for(let i=1;i<8;i++){
+  const x=-.8+i*.2,h=i%2?.93:.86
+  k.pole(c,x,(h+.02)/2,0,.014,h-.02);k.cone(gold,x,h+.055,0,.032,.12);bead(k,gold,x,h,0,.026,.02,.026,0)
+  loop(k,i%2?gold:c,x-.1,.7,0,.07,.011)
+ }
+ loop(k,c,.7,.7,0,.07,.011)
 }
 function bamboo(k:Joiner){
- for(let i=0;i<9;i++){const h=1+.07*Math.sin(i*2.1);k.pole(i%2?0xd8cf83:0xc9c46f,-.8+i*.2,(h+deep)/2,0,.05,h-deep,undefined,.05);k.pole(0xb0a656,-.8+i*.2,.55,0,.055,.03)}
- for(const y of [.28,.8])k.pole(0xb98b52,0,y,.065,.03,1.6,{rz:Math.PI/2})
+ for(let i=0;i<9;i++){
+  const x=-.8+i*.2,h=.98+.09*cos(i*PI/4),c=i%2?0xcdca78:0xb9c464,r=.052
+  turned(k,c,x,0,0,[[r,deep],[r,.22],[r*1.16,.235],[r,.25],[r*1.12,.6],[r*.93,h]],8)
+  turned(k,0xf3e9b4,x,0,0,[[r*.94,h-.002],[r*.6,h+.006],[r*.55,h-.05],[0,h-.05]],8)
+ }
+ for(const y of [.36,.8]){
+  for(const s of [-1,1])k.pole(0xc79a5c,0,y,s*.066,.024,1.6,flat)
+  for(let i=0;i<9;i+=2)for(const s of [-1,1])k.box(0x5b4634,-.8+i*.2,y,s*.092,.022,.085,.016,{rz:s*.75})
+ }
 }
 // The two leaves stand open, clear of the way through.
 function gate(k:Joiner){
  for(const x of [-1.38,1.38]){
-  turned(k,white,x,0,0,[[.11,deep],[.11,1.02],[.15,1.05],[.15,1.12],[.07,1.17],[.1,1.24],[0,1.32]],10)
-  k.within(x,0,0,{ry:Math.sign(x)*(Math.PI/2-.12)},()=>{
+  turned(k,white,x,0,0,[[.12,deep],[.16,.02],[.16,.12],[.115,.17],[.105,.96],[.165,1],[.165,1.07],[.09,1.11]],12);bead(k,white,x,1.2,0,.115,.11,.115,2)
+  k.within(x,0,0,{ry:Math.sign(x)*(PI/2-.12)},()=>{
    const s=-Math.sign(x)
-   for(const y of [.2,.72])k.box(white,s*.5,y,.02,.8,.07,.04)
-   for(let i=0;i<4;i++)k.box(wood,s*(.2+i*.2),.5,0,.13,.72,.035)
+   for(const y of [.2,.62]){k.box(cream,s*.5,y,.03,.8,.075,.04);k.box(0x59636a,s*.2,y,.056,.22,.03,.012)}
+   k.box(cream,s*.5,.41,.03,.8,.06,.035,{rz:s*.47})
+   for(let i=0;i<5;i++)pale(k,i%2?honey:wood,s*(.16+i*.17),.96-.05*i,.074,-.03,.07)
+   bead(k,0xe8b650,s*.84,.5,.06,.03,.03,.03,1)
   })
  }
- k.box(0xd9c7a4,0,-.02,0,2.5,.06,.18)
+ for(const [i,x] of [-.5,0,.5].entries())pebble(k,[0xe6dfd1,0xf1ebdf,0xd9d1c3][i]!,x,.03*(i%2?-1:1),.46,.4,.03,12)
 }
-function slab(k:Joiner,planks:boolean){
- if(planks){for(let i=0;i<4;i++)k.box([wood,0xe2b27c,0xcf9a63][i%3]!,0,-.01,-.45+i*.3,1.19,.1,.285,undefined,.04);return}
- k.box(0xc9bfae,0,-.03,0,1.19,.12,1.19)
- for(let i=0;i<2;i++)for(let j=0;j<2;j++)k.box([stone,0xf3ecdf][(i+j)%2]!,-.295+i*.59,.005,-.295+j*.59,.57,.09,.57,undefined,.03)
+// Flags of different size, fitted into one square that meets its neighbours.
+function paving(k:Joiner){
+ k.box(0xb5ad9c,0,-.05,0,1.2,.11,1.2)
+ for(const [i,[x,z,w,d]] of ([[-.34,-.38,.5,.42],[.25,-.38,.68,.42],[-.4,.12,.38,.56],[.02,.02,.44,.36],[.42,.05,.34,.42],[.21,.41,.76,.36],[-.4,.5,.38,.18]] as const).entries())k.box([0xe9e3d6,0xd9d2c4,0xf3eee3,0xcfcbc1][i%4]!,x,-.02,z,w-.03,.13,d-.03,undefined,.03)
 }
-function planter(k:Joiner){
- k.box(wood,0,.18,0,1.2,.4,.46);k.box(0xe6bb86,0,.37,0,1.24,.05,.5);k.box(0x7a5237,0,.385,0,1.1,.04,.36)
- for(let i=0;i<7;i++){
-  const x=-.48+i*.16,z=i%2?.09:-.08,y=.52+.05*(i%3)
-  k.pole(0x6fa24b,x,.45,z,.014,.2);bead(k,[0xf58a9b,0xffd062,0xfff2e2][i%3]!,x,y,z,.085,.07,.085);bead(k,leaf,x+.05,.43,z,.09,.05,.07)
+function boards(k:Joiner){
+ for(const z of [-.42,.42])k.box(0x8c5f3b,0,-.05,z,1.18,.08,.09)
+ for(let i=0;i<4;i++){
+  const z=-.45+i*.3
+  k.box([wood,0xe2b27c,0xcf9a63,0xdcaa73][i]!,0,.002,z,1.192,.085,.282,undefined,.04)
+  for(const x of [-.5,.5])for(const d of [-.07,.07])bead(k,0x8c6a4a,x,.045,z+d,.014,.008,.014,0)
  }
 }
-function topiary(k:Joiner){
- turned(k,0xe7a67e,0,0,0,[[0,-.05],[.21,-.05],[.27,.3],[.3,.31],[.3,.38],[.24,.38],[0,.36]],12)
- k.pole(bark,0,.5,0,.045,.4)
- const g=new T.IcosahedronGeometry(.42,2);k.put(g,leaf,0,1,0,undefined,.02,p=>.92+.08*Math.sin(p.x*9)*Math.cos(p.z*8+p.y*5));g.dispose()
-}
 function crate(k:Joiner){
- k.box(0xc48f5a,0,.32,0,.64,.62,.64)
- for(const y of [.05,.6])for(const [x,z,w,d] of [[0,.32,.7,.07],[0,-.32,.7,.07],[.32,0,.07,.58],[-.32,0,.07,.58]] as const)k.box(0xe6bb86,x,y,z,w,.11,d)
- for(const x of [-.31,.31])for(const z of [-.31,.31])k.box(0xe6bb86,x,.33,z,.09,.6,.09)
+ k.box(0x6d482d,0,.31,0,.56,.58,.56)
+ for(let a=0;a<4;a++)k.within(0,0,0,{ry:a*PI/2},()=>{
+  for(let j=0;j<3;j++)k.box([0xc9935c,0xd6a26a,0xbf8850][(j+a)%3]!,0,.135+j*.19,.29,.6,.172,.04,undefined,.05)
+  k.box(honey,0,.32,.316,.72,.075,.025,{rz:a%2?-.69:.69})
+  for(const y of [.05,.6])k.box(honey,0,y,.322,.7,.1,.05)
+  k.box(honey,.318,.325,.318,.085,.65,.085)
+  for(const y of [.05,.6])for(const x of [-.27,.27])bead(k,0x59636a,x,y,.348,.018,.018,.01,0)
+ })
+ for(let i=0;i<4;i++)k.box([0xd6a26a,0xc9935c][i%2]!,-.225+i*.15,.635,0,.14,.05,.56,undefined,.05)
+ for(const s of [-1,1])k.tube(rope,.018,[[s*.35,.47,-.12],[s*.39,.38,-.06],[s*.39,.38,.06],[s*.35,.47,.12]],5)
 }
-function lamp(k:Joiner){
- k.box(stone,0,.02,0,.44,.2,.44);turned(k,0xf1eadc,0,.1,0,[[.12,0],[.09,.08],[.09,.36],[.17,.42],[0,.42]],8)
- k.box(0xffe3a0,0,.6,0,.2,.2,.2)
- for(const x of [-.13,.13])for(const z of [-.13,.13])k.box(stone,x,.6,z,.055,.22,.055)
- turned(k,0xd9cfbd,0,.7,0,[[.27,0],[.25,.05],[.08,.19],[.07,.23],[0,.26]],8)
-}
-const round=(k:Joiner)=>{turned(k,stone,0,0,0,[[.38,-.1],[.4,.01],[.36,.045],[0,.05]],11);k.ball(0xf6f0e4,.1,.03,.08,.12,.025,.09)}
-const makers:Record<number,(k:Joiner)=>void>={0:picket,1:logs,2:dryStone,3:hedge,4:iron,5:bamboo,6:gate,17:lamp,18:k=>slab(k,false),19:k=>slab(k,true),20:round,21:planter,22:topiary,23:crate}
+const makers:Record<number,(k:Joiner)=>void>={0:picket,1:logs,2:dryStone,3:hedge,4:iron,5:bamboo,6:gate,18:paving,19:boards,20:steppingStone,21:planter,22:topiary,23:crate}
+// Stone, clay and leaves take the pored finish; the other one draws wood fibres.
+const mineral=new Set([2,3,18,20,22])
 export function lowPiece(code:number){
  const make=makers[code]
  if(!make)return
  const k=railJoiner(701+code);make(k)
- return k.bake('isle-build-'+code)
+ const mesh=k.bake('isle-build-'+code)
+ if(mineral.has(code))mesh.material=firedStone
+ return mesh
 }

@@ -42,7 +42,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   const floor=!leaving&&near?.id!=='keeper'?scenes.get(key)?.floorPrompt?.({x:p.x,z:p.z,yaw:actor.rotation.y}):undefined
   offer(useButton,snack?'':leaving?'밖으로 나가기':floor??near?.label,atVein())
   const text=clock<saidUntil?said:near&&near.id!=='keeper'&&near.cost?room.name+' · '+near.cost.toLocaleString('ko')+'마일':
-   key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':key==='harbour'?room.name+' · 탈 배를 골라 봐':isOwnRoom(key)?scenes.get(key)?.title?.()??room.name:near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
+   key==='mine'?near?'가만히 서 있으면 끝까지 캐.':room.name+' · 반짝이는 바위를 찾아봐':key==='harbour'?room.name+' · 탈 배를 골라 봐':key==='sauna'?room.name+' · 뜨끈한 방에 앉아 봐':isOwnRoom(key)?scenes.get(key)?.title?.()??room.name:near?'어서 와! 천천히 둘러봐.':room.name+' · 물건 앞으로 가 봐'
   if(hint.textContent!==text)hint.textContent=text
  }
  function say(text:string){said=text;saidUntil=clock+3.2;prompts()}
@@ -60,7 +60,7 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
   key=next;snack=undefined;saidUntil=0;lit=-1
   place.scene.add(root);root.position.set(at.x,0,at.z);root.rotation.y=at.yaw
   camera.userData.aspect=0;camera.fov=38
-  hud.dataset.shop=next;exitButton.textContent=next==='mine'?'광산 나가기':next==='harbour'?'밖으로 나가기':next==='greenhouse'?'식물원으로':next==='bughouse'?'곤충원으로':'매장 나가기';prompts()
+  hud.dataset.shop=next;exitButton.textContent=next==='mine'?'광산 나가기':next==='harbour'||next==='sauna'?'밖으로 나가기':next==='greenhouse'?'식물원으로':next==='bughouse'?'곤충원으로':'매장 나가기';prompts()
  }
  function enter(next:InteriorKey,root:T.Group){
   if(actor)return
@@ -83,7 +83,10 @@ export function walkInShops(outsideScene:T.Scene,reset:()=>void,desk:ShopDesk,st
  exitButton.onclick=leave
  function use(){
   if(!actor||!key||snack||talking())return
-  if(!leaving&&near?.id!=='keeper'&&scenes.get(key)?.floorAction?.({x:actor.position.x,z:actor.position.z,yaw:actor.rotation.y}))return
+  const done=!leaving&&near?.id!=='keeper'&&scenes.get(key)?.floorAction?.({x:actor.position.x,z:actor.position.z,yaw:actor.rotation.y})
+  // A room may show you to a place of your own on its floor.
+  if(typeof done==='object'){reset();actor.position.set(done.x,0,done.z);actor.rotation.y=done.yaw;prompts();return}
+  if(done)return
   if(leaving){leave();return}
   if(!near)return
   // Turn to what you are asking about before the shop answers.

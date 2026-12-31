@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fancyStyles} from './fancy-styles.ts'
 
 // How each island swings: a pose of the whole body for any moment of the hold,
 // and the shape of the last leap. Every slam lands at the same shared moment.
@@ -63,5 +64,6 @@ export const styles:readonly Style[]=[
    const a=held*1.75,hop=abs(sin(a))
    return {y:(.4+.55*level)*hop*ease,lean:-.12*ease,yaw:turn*.4,roll:.1*cos(a)*ease,pitch:.14,tilt:.22*cos(a)*ease,spin:0,
     legs:[[.55*hop,.16],[-.45*hop,.16]]}},
-  slam:{leap:1.7,turns:1,hops:1,side:0,back:.35},burst:{puff:1.05,bits:1.4,spike:1.1,up:1.3}}
+  slam:{leap:1.7,turns:1,hops:1,side:0,back:.35},burst:{puff:1.05,bits:1.4,spike:1.1,up:1.3}},
+ ...fancyStyles
 ]

@@ -19,7 +19,7 @@ export function treeSale(s:Settlement){
 }
 export function orchardPage(s:Settlement,kind:number,now:number){
  const orchard=s.orchard
- if(!orchard)return '<p>서쪽 들판 여섯 자리에 사과, 귤, 복숭아, 배, 체리, 감, 레몬, 자두나무를 심어 봐. 한 번 심으면 열매가 계속 열려.</p>'+
+ if(!orchard)return '<p>과수원 여섯 자리에 사과, 귤, 복숭아, 배, 체리, 감, 레몬, 자두나무를 심어 봐. 한 번 심으면 열매가 계속 열려.</p>'+
   button('create','내 과수원 만들기 · 무료')+' '+button('shop','씨앗 사러 가기')
  const count=orchard.trees.length
  const upgrade=count===orchardStart?

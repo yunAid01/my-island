@@ -22,7 +22,7 @@ import {commandStage,type Actor} from './stage.ts'
 
 type Live={get:(role:number)=>Pose|null,visit:(to:number,mail:object)=>boolean,visits:(hear:(from:number,mail:unknown)=>void)=>void}
 type Context={
- scene:T.Object3D,resting:readonly {root:T.Object3D}[],lens:T.PerspectiveCamera,actors:readonly Thrower[],role:()=>number,live:Live|null,
+ scene:T.Object3D,lens:T.PerspectiveCamera,actors:readonly Thrower[],role:()=>number,live:Live|null,
  companions:Pick<ReturnType<typeof petTeams>,'model'>,followers:Pick<ReturnType<typeof travelPetFollowers>,'model'>,
  staying:(root:T.Group)=>boolean,dash:()=>Game|undefined,hidden:(role:number)=>boolean,now:()=>number,notice:(text:string)=>void
 }
@@ -34,7 +34,8 @@ export function petOrders(ctx:Context){
  let clock=0,last=-Infinity,allowed=false,turn=Math.floor(Math.random()*5),ground:Floor=()=>null
  function model(slot:number):Actor|undefined{
   const id=petAt(slot),owner=ownerOf(slot)
-  if(!id)return
+  // Those of somebody at play watch from beside the court.
+  if(!id||ctx.actors[owner]?.root.userData.sideline)return
   const actor:Actor|undefined=id==='siru'||(owner>>1)!==(ctx.role()>>1)?ctx.followers.model(slot):ctx.companions.model(owner%2 as 0|1,id)
   return actor?.root.visible&&!ctx.staying(actor.root)?actor:undefined
  }
@@ -105,7 +106,7 @@ export function petOrders(ctx:Context){
    if(game?.kind==='dash')carried.add(game.slot)
   }
   const people=ctx.actors.map(({root:{position:{x,z},rotation}})=>({x,z,yaw:rotation.y})),around=people.filter((_,i)=>ctx.actors[i]!.root.visible)
-  const company=(role:number)=>[...people.flatMap((p,i)=>i!==role&&ctx.actors[i]!.root.visible?[{...p,role:i}]:[]),...ctx.resting.filter(p=>p.root.visible).map(p=>p.root.position)]
+  const company=(role:number)=>people.flatMap((p,i)=>i!==role&&ctx.actors[i]!.root.visible?[{...p,role:i}]:[])
   for(const role of roles){
    const own=role===ctx.role(),peer=own?undefined:live?.get(role),root=ctx.actors[role]?.root
    if(!root||live&&!own&&!peer){for(const i of places)stage.giveBack(role*5+i);games[role]!.stop();idle[role]!.stop();fights[role]!.stop();continue}

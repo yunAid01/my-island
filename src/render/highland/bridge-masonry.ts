@@ -1,10 +1,11 @@
 import * as T from 'three'
-import {archY,crossing} from '../../world/homestead/lighthouse.ts'
+import {archY,type Crossing} from '../../world/homestead/lighthouse.ts'
 import {highlandLevel} from '../../world/homestead/highland.ts'
 import {tideLine} from '../../world/harbor/marina.ts'
 import type {Joiner} from '../parts/house-kit.ts'
-const {from,to,half,z}=crossing,long=to-from,wide=half+.42
-const feet=-9,bays=3,bay=long/bays,r=bay/2-1.15,spring=.6,tall=4.7
+// Everything here lies along x from the start of a bridge; bridge.ts turns it.
+const feet=-9,spring=.6
+const measure=(b:Crossing)=>{const bay=b.long/b.bays;return {long:b.long,bays:b.bays,bay,wide:b.half+.42,r:bay/2-1.15,tall:(i:number)=>4.7+.8*(archY(b,(i+.5)*bay)-.6)}}
 export const masonrySize={width:512,height:256} as const
 const clamp=(n:number)=>Math.max(0,Math.min(255,Math.round(n)))
 const mod=(n:number,d:number)=>(n%d+d)%d
@@ -51,37 +52,40 @@ export function bridgeStoneMaterial(){
  }
  return m
 }
-// Exact original arched support silhouette and bed, now kept as one textured
-// mesh. The walkway, collision, lights and saved coordinates are unchanged.
-export function bridgeBody(parent:T.Object3D){
+// The arched support and its bed as one textured mesh. The arches grow with
+// the rise of the walk, so the middle ones let every boat through.
+export function bridgeBody(parent:T.Object3D,b:Crossing,stone=bridgeStoneMaterial()){
+ const {long,bays,bay,wide,r,tall}=measure(b)
  const side=new T.Shape();side.moveTo(0,feet);side.lineTo(0,highlandLevel-.18)
- for(let i=1;i<=30;i++)side.lineTo(long*i/30,highlandLevel+archY(from+long*i/30)-.18)
+ for(let i=1;i<=30;i++)side.lineTo(long*i/30,highlandLevel+archY(b,long*i/30)-.18)
  side.lineTo(long,feet)
- for(let i=bays-1;i>=0;i--){const c=(i+.5)*bay;side.lineTo(c+r,feet);side.lineTo(c+r,spring);side.absellipse(c,spring,r,tall,0,Math.PI,false,0);side.lineTo(c-r,feet)}
+ for(let i=bays-1;i>=0;i--){const c=(i+.5)*bay;side.lineTo(c+r,feet);side.lineTo(c+r,spring);side.absellipse(c,spring,r,tall(i),0,Math.PI,false,0);side.lineTo(c-r,feet)}
  side.closePath()
  const g=new T.ExtrudeGeometry(side,{depth:wide*2,bevelEnabled:false,curveSegments:22})
- const body=new T.Mesh(g,bridgeStoneMaterial());body.name='bridge-stone'
- body.position.set(from,0,z-wide);body.castShadow=body.receiveShadow=true;parent.add(body);return body
+ const body=new T.Mesh(g,stone);body.name='bridge-stone'
+ body.position.set(0,0,-wide);body.castShadow=body.receiveShadow=true;parent.add(body);return body
 }
 // Actual radial voussoir wedges, not disconnected rectangular blocks.
-export function bridgeArchTrim(k:Joiner){
+export function bridgeArchTrim(k:Joiner,b:Crossing){
+ const {long,bays,bay,wide,r,tall}=measure(b)
  const tones=[0xe3d6bc,0xf0e3cb,0xd0c0a3,0xd9cbb2]
  for(let i=0;i<bays;i++){
-  const c=from+(i+.5)*bay
+  const c=(i+.5)*bay,high=tall(i)
   for(const s of [-1,1])for(let j=0;j<17;j++){
-   const key=j===8,out=key?.62:.43,a=j/17*Math.PI+.008,b=(j+1)/17*Math.PI-.008
-   const point=(t:number,d:number)=>new T.Vector2((r+d)*Math.cos(t),(tall+d)*Math.sin(t))
-   const wedge=new T.Shape([point(a,.035),point(b,.035),point(b,out),point(a,out)])
+   const key=j===8,out=key?.62:.43,a=j/17*Math.PI+.008,e=(j+1)/17*Math.PI-.008
+   const point=(t:number,d:number)=>new T.Vector2((r+d)*Math.cos(t),(high+d)*Math.sin(t))
+   const wedge=new T.Shape([point(a,.035),point(e,.035),point(e,out),point(a,out)])
    const g=new T.ExtrudeGeometry(wedge,{depth:.15,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:1,steps:1})
-   k.put(g,key?0xf1dfb9:tones[(i+j*3)%4]!,c,spring,z+s*wide+(s<0?-.15:0),undefined,.045);g.dispose()
+   k.put(g,key?0xf1dfb9:tones[(i+j*3)%4]!,c,spring,s*wide+(s<0?-.15:0),undefined,.045);g.dispose()
   }
  }
  // A dressed stringcourse traces the path crown and gives a real shadow line
  // below the parapet while retaining its original dimensions.
- for(const s of [-1,1])for(let i=0;i<22;i++){
-  const run=long/22,x=from+(i+.5)*run,y=highlandLevel+archY(x)
-  const tilt=Math.atan2(archY(x+.2)-archY(x-.2),.4)
-  k.box(0xc7b89e,x,y-.54,z+s*(wide+.045),run-.018,.18,.12,{rz:tilt},.035)
-  k.box(0xe8dcc5,x,y-.36,z+s*(wide+.065),run-.018,.17,.16,{rz:tilt},.035)
+ const n=Math.round(long/1.5),run=long/n
+ for(const s of [-1,1])for(let i=0;i<n;i++){
+  const x=(i+.5)*run,y=highlandLevel+archY(b,x)
+  const tilt=Math.atan2(archY(b,x+.2)-archY(b,x-.2),.4)
+  k.box(0xc7b89e,x,y-.54,s*(wide+.045),run-.018,.18,.12,{rz:tilt},.035)
+  k.box(0xe8dcc5,x,y-.36,s*(wide+.065),run-.018,.17,.16,{rz:tilt},.035)
  }
 }

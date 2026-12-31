@@ -2,6 +2,7 @@ import * as T from 'three'
 import {grillFishModel} from '../fishing/market/fish-grill.ts'
 import {fruitModel} from './snack-fruit.ts'
 import {isFruit,type FruitKind,type SnackKind} from '../../world/plaza/snack.ts'
+import {eggSnack,sikhyeSnack} from './snack-sauna.ts'
 import {box,group,shape,batch} from '../pets/toys.ts'
 import {atelierGeometry,atelierMesh} from '../atelier/atelier.ts'
 
@@ -90,7 +91,7 @@ function popcorn(root:T.Group){
   piece.scale.setScalar(1-ease(t,1.48,1.61))
  }
 }
-function skewer(root:T.Group,kind:Exclude<SnackKind,'popcorn'|'tea'|'cookie'|FruitKind>){
+function skewer(root:T.Group,kind:Exclude<SnackKind,'popcorn'|'tea'|'cookie'|'sikhye'|'egg'|FruitKind>){
  if(kind==='fish'){
   const item=grillFishModel(root);item.scale.setScalar(.7)
   return (t:number)=>{item.scale.setScalar(.7*(1-ease(t,1.46,1.61)));item.visible=t<1.61}
@@ -118,6 +119,6 @@ function skewer(root:T.Group,kind:Exclude<SnackKind,'popcorn'|'tea'|'cookie'|Fru
 }
 export function snackModel(kind:SnackKind){
  const root=new T.Group()
- const update=kind==='popcorn'?popcorn(root):kind==='tea'?tea(root):kind==='cookie'?cookie(root):isFruit(kind)?fruitModel(root,kind):skewer(root,kind)
+ const update=kind==='popcorn'?popcorn(root):kind==='tea'?tea(root):kind==='cookie'?cookie(root):isFruit(kind)?fruitModel(root,kind):kind==='sikhye'?sikhyeSnack(root):kind==='egg'?eggSnack(root):skewer(root,kind)
  return {root,update}
 }

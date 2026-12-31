@@ -15,7 +15,7 @@ import {nearFishMarket} from '../../world/fishing/market/fish-market.ts'
 import {nearFlowerShop} from '../../world/shops/flower-shop.ts'
 import {nearSupplies} from '../../world/shops/shop-crew.ts'
 import {plazaTree} from '../../world/land/walk.ts'
-import {isWeapon,type Tool} from '../../world/forge/equipment.ts'
+import {isTackle,isWeapon,type Tool} from '../../world/forge/equipment.ts'
 import type {Region} from '../../world/land/terrain.ts'
 import type {workshop} from '../../render/workshop/workshop.ts'
 import type {fishing} from '../../render/fishing/angling/fishing.ts'
@@ -68,7 +68,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
   }
   const onWaterpark=id==='home'&&waterparkReserved(p.position.x,p.position.z)
   const ride=id==='home'?newTown.ready()?.ride:undefined,riding=!!ride?.riding()
-  let shortcut:InteractionAction|undefined=unavailable||onWaterpark||riding?undefined:equipped==='rod'||equipped==='net'?angler.quick(equipped):studio.quick(equipped)
+  let shortcut:InteractionAction|undefined=unavailable||onWaterpark||riding?undefined:isTackle(equipped)?angler.quick(equipped):studio.quick(equipped)
   const siteAction=away.nearby(p.position.x,p.position.z,!unavailable&&!sailing&&!tourVisible)
   const inYard=id==='home'&&nearNursery(p.position.x,p.position.z)
   const watching=school.focus(t,inYard&&!walks.busy()&&Math.hypot(x,z)<.1)
@@ -76,7 +76,7 @@ export function nearbyActions({tubes,aquariums,studio,angler,away,school,walks,r
    reset();rides.dismount()
    school.open(active,now,()=>{greet();daycare.call(now())})
   }}:undefined
-  const garageAction=id==='home'&&nearGarage(p.position.x,p.position.z)?{label:'탈것 구매점 들어가기',run:()=>{
+  const garageAction=id==='home'&&nearGarage(p.position.x,p.position.z)?{label:'탈것 판매장 들어가기',run:()=>{
    reset()
    if(Math.hypot(p.position.x-garageSpot.x,p.position.z-garageSpot.z)<.35||rides.current())enterShop('garage')
    else walk(garageSpot.x,garageSpot.z,()=>enterShop('garage'))

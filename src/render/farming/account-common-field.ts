@@ -9,7 +9,7 @@ import type {Settlement} from '../../world/land/settlement.ts'
 export function accountCommonField(scene:Scene){
  const root=new Group();root.name='account-common-field';scene.add(root)
  const cells=plotCenters.slice(0,4).map(([x,z],i)=>({x,z,y:walkingGround('home',0,x,z)??0,tag:i}))
- const soil=group(root);joinedField(soil,cells,{pitchX:3,pitchZ:2.8,width:plotSize,depth:plotSize})
+ const soil=group(root);joinedField(soil,cells,{pitchX:2.5,pitchZ:2.85,width:plotSize,depth:plotSize})
  const plots=cells.map(({x,y,z},i)=>{
   const holder=group(root,x,y,z),furrows=group(holder);furrows.name='account-dug-'+i;dugRows(furrows);batch(furrows);furrows.visible=false
   return {draw:bed(holder,0,0,i),furrows}

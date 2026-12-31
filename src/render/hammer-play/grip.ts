@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {headHalf} from './heads.ts'
+import {headHalf} from './forms.ts'
 import type {malletModel,pangEffects} from './models.ts'
 
 export type Tool=ReturnType<typeof malletModel>

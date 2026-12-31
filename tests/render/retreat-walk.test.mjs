@@ -35,7 +35,7 @@ test('auto-walk goes around the villa and a visit still ends at its front door',
  const previous=globalThis.document
  globalThis.document={getElementById:()=>({classList:{add:noop,remove:noop}})}
  try{
-  const walks=autoWalk([actor,other],[],()=>0,noop,noop,()=>id,()=>seed,()=>false,true)
+  const walks=autoWalk([actor,other],()=>0,noop,noop,()=>id,()=>seed,()=>false,true)
   let arrived=false
   walks.walk(x,z+2.6,()=>{arrived=true})
   for(let i=0;i<300&&walks.busy();i++){

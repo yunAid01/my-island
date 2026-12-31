@@ -7,6 +7,7 @@ import {bonusMileage,monsterMileage,monsterMileageRange} from '../../world/shops
 import {tellNews} from '../../world/residents/dialogue/island-news.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 import type {Region} from '../../world/land/terrain.ts'
+import {chosenRare} from '../../world/forge/rare-weapons.ts'
 import {fieldPower} from '../../world/forge/workbench.ts'
 import {beast,type Local} from '../talk/community.ts'
 import type {SharedHunt} from '../monsters/hunt-sync.ts'
@@ -57,6 +58,7 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
  }
  const arm=weaponArm<Aim>(()=>{
   const f=now!,near=foe(),p=f.actor.position
+  if(isWeapon(f.tool))impact.begin?.(f.actor,f.tool,chosenRare(shop.state(),f.tool))
   // It may be reeling or in the middle of a pounce: turn to the body, not to the place it walks around.
   if(near){near.npc.model.getWorldPosition(here);f.actor.rotation.y=Math.atan2(here.x-p.x,here.z-p.z)}
   const sure=near?.close&&near.linked?near.npc:undefined

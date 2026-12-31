@@ -3,8 +3,7 @@ import assert from 'node:assert/strict'
 import {settlement,perform} from '../src/world/land/settlement.ts'
 import {tackle,changeTackle,equippedTackle,validFishingKit} from '../src/world/fishing/gear/fishing-kit.js'
 import {buyRod,equipRod,rodWindow,rods} from '../src/world/fishing/gear/fishing-rods.ts'
-import {Cast} from '../src/world/fishing/catalog/fishing.ts'
-import {FishingChallenge} from '../src/world/fishing/encounter/fishing-challenge.ts'
+import {castGear,Nibbles} from '../src/world/fishing/encounter/nibbles.ts'
 import {validProfile} from '../server/profile-state.js'
 const profile=home=>({version:1,role:0,home,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1,yaw:0}})
 test('old profiles start with free gear; new gear purchases are independent, one-time and persistent',()=>{
@@ -22,13 +21,18 @@ test('old profiles start with free gear; new gear purchases are independent, one
  assert.ok(changeTackle(home,'float','basic',false));assert.ok(equipRod(home,'river'));assert.equal(rodWindow(home),.18)
  assert.equal(equippedTackle(home,'reel').id,'master');assert.ok(validProfile(profile(home),0))
 })
-test('gear bonuses extend different stages and do not create bait or bypass missed hits',()=>{
- const base=new Cast(0,0),better=new Cast(0,0,.72+.45)
- assert.equal(base.strike(4.4),'miss');assert.equal(better.strike(4.4),'caught')
- const clamped=new Cast(0,0,100);assert.equal(clamped.strike(4.8),'miss')
- const reel=new FishingChallenge(0,true,.2,.72,6)
- assert.equal(reel.duration,24);assert.equal(reel.snapshot(18).remaining,6);assert.equal(reel.snapshot(24).status,'lost')
- assert.equal(new FishingChallenge(0,true,0,0,100).duration,24)
+test('each piece of tackle helps its own part of the wait and none creates bait or lands a missed fish',()=>{
+ const none={window:0,precision:0},wait=(rod,float,reel,line,temper='rare',roll=.2)=>new Nibbles(0,roll,temper,castGear(rod,float,reel,line))
+ const plain=wait(none,0,0,0,'plain'),better=wait({window:.72,precision:.014},.45,0,0,'plain')
+ assert.equal(better.bite,plain.bite);assert.equal(plain.strike(plain.bite+1.1),'late');assert.equal(better.strike(better.bite+1.1),'caught')
+ for(let i=0;i<60;i++){
+  const base=wait(none,0,0,0,'rare',i/60),reel=wait(none,0,6,0,'rare',i/60),line=wait(none,0,0,.12,'rare',i/60),wild=wait({window:99,precision:99},99,99,99,'rare',i/60)
+  assert.ok(reel.bite<base.bite);assert.equal(reel.taps.length,base.taps.length);assert.equal(reel.window,base.window)
+  assert.ok(line.taps.length<=base.taps.length&&line.bite<=base.bite);assert.equal(line.window,base.window)
+  assert.ok(wild.window<1.25&&wild.bite>1,'broken numbers stay bounded')
+ }
+ const taps=line=>Array.from({length:200},(_,i)=>wait(none,0,0,line,'rare',i/200).taps.length).reduce((a,b)=>a+b)
+ assert.ok(taps(.04)<taps(0)&&taps(.08)<taps(.04)&&taps(.12)<taps(.08)&&taps(.12)>0)
  const home=settlement(null);home.worms=1;home.miles=500
  assert.ok(changeTackle(home,'float','leaf',true));assert.ok(changeTackle(home,'reel','bronze',true))
  assert.ok(perform(home,{type:'cast',i:0},0));assert.equal(home.worms,0);assert.equal(perform(home,{type:'cast',i:0},1),false)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {fireSeats,fireSite,fireYaw} from '../../world/homestead/campfire.ts'
+import {fireSeats,fireSite} from '../../world/homestead/campfire.ts'
 import {cushionAt,cushionTop} from '../../world/homestead/rest-seats.ts'
 import {boxed,parkPaint} from '../highland/park/materials.ts'
 import {joiner,type Joiner} from '../parts/house-kit.ts'
@@ -30,11 +30,12 @@ function hearth(stone:Joiner,bark:Joiner,wood:Joiner){
  for(let i=0;i<3;i++){const a=i*PI/3+.3;log(bark,wood,new T.Vector3(-.68*cos(a),.17+i*.035,-.68*sin(a)),new T.Vector3(.68*cos(a),.17+i*.035,.68*sin(a)),.085,barkTone,true)}
  for(let i=0;i<5;i++){const a=i*PI*.4+.15,b=a+.5;log(bark,wood,new T.Vector3(.72*cos(a),.12,.72*sin(a)),new T.Vector3(-.12*cos(b),1.08+.05*sin(i*3),-.12*sin(b)),.088,barkTone,true)}
 }
-function benches(bark:Joiner,wood:Joiner){
+type Point={x:number,z:number}
+function benches(bark:Joiner,wood:Joiner,site:Point,seats:readonly Point[]){
  const half=new T.CylinderGeometry(.33,.33,1.9,18,6,true,PI,PI).rotateX(PI).rotateZ(PI/2)
  const face=new T.CircleGeometry(.33,18,PI,PI)
- for(const [i,p] of fireSeats.entries()){
-  const at=(k:Joiner,build:()=>void)=>k.within(p.x-fireSite.x,0,p.z-fireSite.z,{ry:fireYaw(p)},build)
+ for(const [i,p] of seats.entries()){
+  const at=(k:Joiner,build:()=>void)=>k.within(p.x-site.x,0,p.z-site.z,{ry:Math.atan2(site.x-p.x,site.z-p.z)},build)
   at(bark,()=>{bark.put(half,barkTone,0,.41,0,undefined,.05);for(const s of [-1,1])for(const e of [-1,1])bark.pole(0x7a5236,s*.62,.1,e*.17,.085,.24,{rx:e*.28})})
   at(wood,()=>{
    for(const s of [-1,1])wood.put(face.clone().rotateY(s*PI/2),0xe3bd8b,s*.951,.41,0,undefined,0,q=>.86+.14*cos(Math.hypot(q.y,q.z)*58))
@@ -49,13 +50,18 @@ function benches(bark:Joiner,wood:Joiner){
  }
  half.dispose();face.dispose()
 }
-export function campfire(parent:T.Object3D,preview=false){
- const root=new T.Group(),stone=joiner(401),bark=joiner(409),wood=joiner(419);root.name='north-campfire';root.position.set(fireSite.x,lift,fireSite.z);parent.add(root)
- hearth(stone,bark,wood);benches(bark,wood)
+/** A burning hearth with log seats round it. All fires share one clock. */
+export function fireCircle(parent:T.Object3D,name:string,site:Point&{y:number},seats:readonly Point[]){
+ const root=new T.Group(),stone=joiner(401),bark=joiner(409),wood=joiner(419);root.name=name;root.position.set(site.x,site.y+lift,site.z);parent.add(root)
+ hearth(stone,bark,wood);benches(bark,wood,site,seats)
  const paint=parkPaint(),lit=(k:Joiner,name:string,m:T.MeshStandardMaterial,size:number)=>{const mesh=k.bake(name,true);boxed(mesh.geometry,size);mesh.material=fireLit(m,name);root.add(mesh)}
  lit(stone,'campfire-stone',paint.stone.clone(),.8);lit(bark,'campfire-bark',paint.bark.clone(),.62)
  lit(wood,'campfire-wood',textured(new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),'timber'),1)
  const burning=[glow(),flames(),embers()];root.add(...burning)
+ return burning
+}
+export function campfire(parent:T.Object3D,preview=false){
+ const burning=fireCircle(parent,'north-campfire',{...fireSite,y:0},fireSeats)
  const show=(active:boolean)=>{for(const m of burning)m.visible=active}
  show(!preview)
  return (t:number,active=!preview)=>{burn(t,active);show(active)}

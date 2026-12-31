@@ -77,27 +77,6 @@ export function donate(book:Journal,name:string){
  book[name]!.donated=true
  return true
 }
-export class Cast{
- readonly start:number
- readonly bite:number
- private finished=false
- private readonly bonusSeconds:number
- constructor(start:number,roll:number,bonusSeconds=0){
-  this.bonusSeconds=bonusSeconds
-  this.start=start
-  this.bite=start+2.1+roll*2.8
- }
- phase(now:number){
-  if(now<this.start+.7)return 'cast'
-  if(now<this.bite)return 'wait'
-  return now<this.bite+1.4+Math.max(0,Math.min(1.17,Number.isFinite(this.bonusSeconds)?this.bonusSeconds:0))?'bite':'miss'
- }
- strike(now:number){
-  if(this.finished)return 'idle'
-  this.finished=true
-  return this.phase(now)==='bite'?'caught':'miss'
- }
-}
 export type Journal=Record<string,{count:number,total:number,best:number,donated?:boolean}>
 export function record(book:Journal,name:string,cm:number){
  const entry=book[name]??={count:0,total:0,best:0}

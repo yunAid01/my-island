@@ -48,7 +48,7 @@ test('every selected face receives its own hat fit, including the same hat on sw
 
 test('shop garments lift their collar near the shoulders but do not drag on the ground, for every pet',()=>{
  openSewingRoom(sewPetSuit)
- for(const id of ['boksul','park','plaza','curl','tiger','wawa','dragon','siru']){
+ for(const id of ['boksul','park','curl','tiger','wawa','dragon','siru']){
   const actor=id==='siru'?siruModel(new Scene()):petModel(new Scene(),id)
   const body=id==='siru'?actor.root.getObjectByName('siru-belly').parent:actor.rig.body
   for(let i=0;i<petClothes.length;i++){
@@ -83,15 +83,15 @@ test('the fur hood stays off beneath replacement hats but is restored on switchi
  assert.ok(hair.visible&&!underlay.visible)
 })
 
-test('the seven pups share cuts without losing their individual body/head shape in classic and shop looks',()=>{
- const ids=['boksul','park','plaza','curl','tiger','wawa','dragon']
+test('the six pups share cuts without losing their individual body/head shape in classic and shop looks',()=>{
+ const ids=['boksul','park','curl','tiger','wawa','dragon']
  const models=ids.map(id=>petModel(new Scene(),id))
  for(const look of ['sheep','bunny','acorn','star']){
   for(const m of models){m.dress(look);m.move(.45,.045,.03)}
   const hoodName=look==='sheep'?'wool-hood':look+'-hood'
   const base=models[0].root.getObjectByName(hoodName)
-  const curl=models[3].root.getObjectByName(hoodName)
-  const wawa=models[5].root.getObjectByName(hoodName)
+  const curl=models[2].root.getObjectByName(hoodName)
+  const wawa=models[4].root.getObjectByName(hoodName)
   assert.equal(curl.geometry,base.geometry)
   assert.ok(curl.scale.y>base.scale.y)
   assert.ok(wawa.scale.y<base.scale.y)

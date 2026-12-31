@@ -5,6 +5,8 @@ import {toolPhoto} from '../icons/tool-photo.ts'
 import {menuPhoto} from '../icons/menu-photo.ts'
 import {equipMenu,toolGuide,type EquipRare} from './equip-menu.ts'
 
+/** How far the circles sit from the middle, in circle widths: ten of them still keep apart. */
+export const beltReach=2.05
 const styleText=`
 .equip .relicShelf{margin:10px 0;padding:9px 12px;background:#f7e5b2;border-radius:16px;text-align:left;grid-column:1/-1}
 .equip .relicShelf h4{margin:0;color:#70452b;font-size:14px;padding:4px;font-weight:800}
@@ -31,7 +33,7 @@ const styleText=`
 #toolBelt button{color:#593f32;box-shadow:none;border:0;cursor:pointer}
 #toolBelt .beltHead h2,#toolBelt .beltHead span,#toolBelt .shelfTitle h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #toolBelt .toolSlots{position:absolute;left:50%;top:44%;width:0;height:0}
-#toolBelt .toolSlots button{position:absolute;left:calc(var(--x)*var(--b)*1.88 - var(--b)/2);top:calc(var(--y)*var(--b)*1.88 - var(--b)/2);width:var(--b);height:var(--b);min-height:0;padding:0;border-radius:50%;background:#fffbea;box-shadow:0 0 0 4px #fffbea80,0 6px 14px #3b261c4d;display:grid;place-items:center;overflow:visible;animation:beltOpen .26s cubic-bezier(.2,1.5,.45,1) backwards;animation-delay:calc(var(--i)*16ms)}
+#toolBelt .toolSlots button{position:absolute;left:calc(var(--x)*var(--b)*${beltReach} - var(--b)/2);top:calc(var(--y)*var(--b)*${beltReach} - var(--b)/2);width:var(--b);height:var(--b);min-height:0;padding:0;border-radius:50%;background:#fffbea;box-shadow:0 0 0 4px #fffbea80,0 6px 14px #3b261c4d;display:grid;place-items:center;overflow:visible;animation:beltOpen .26s cubic-bezier(.2,1.5,.45,1) backwards;animation-delay:calc(var(--i)*16ms)}
 @keyframes beltOpen{from{translate:calc(var(--x)*var(--b)*-1.6) calc(var(--y)*var(--b)*-1.6);opacity:0}}
 #toolBelt .toolSlots .toolSprite{width:72%;height:72%;filter:drop-shadow(0 2px 1px #6b45303d);pointer-events:none}
 #toolBelt .toolSlots small{display:none}
@@ -93,7 +95,7 @@ export function handTools(stock:Settlement,equipped:()=>Tool,choose:(tool:Tool)=
  panel.id='toolBelt'
  panel.setAttribute('aria-labelledby','toolHeading')
  panel.innerHTML=`<div class="beltHead"><div><h2 id="toolHeading">도구 바꾸기</h2><span>손에 든 도구는 F로 써요. 칼과 창도 어디서든 F로 휘둘러요. 말 걸기와 들어가기는 Space예요.</span></div><button type="button">닫기</button></div>
- <div class="gear"></div><div class="purchase"><span>도끼와 물뿌리개는 마일 상점이나 제작대에서 구해요.</span><button type="button">상점 가기</button></div>`
+ <div class="gear"></div><div class="purchase"><span>도끼와 물뿌리개는 마일 상점이나 제작대에서 구해요.</span><button type="button">상점 열기</button></div>`
  document.body.append(panel)
  const gear=panel.querySelector<HTMLElement>('.gear')!
  const purchase=panel.querySelector<HTMLElement>('.purchase')!

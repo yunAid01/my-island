@@ -5,7 +5,7 @@ import {mainHomes} from '../src/world/homes/main-homes.ts'
 import {clubHomes,currentClubHomes,clubBlocked,nearClubHome} from '../src/world/residents/club/homes.ts'
 import {clubAt,clubStay} from '../src/world/residents/club/days.ts'
 import {cottageKey} from '../src/world/homes/indoor-presence.ts'
-import {townBlocked} from '../src/world/plaza/new-town.ts'
+import {clearTownGround,townBlocked} from '../src/world/plaza/new-town.ts'
 import {walkingGround} from '../src/world/travel/journey.ts'
 import {wanderPass} from '../src/world/residents/life/resident-ground.ts'
 import {residentCanRest} from '../src/world/residents/life/resident-rail.ts'
@@ -22,7 +22,7 @@ test('local solo layout flag isolates save storage, existing player houses and N
   globalThis.location={hostname:'127.0.0.1',search:'?hillHamlet=5'}
   selectGuestStorage(0);assert.equal(hillHamletMode(),0);assert.equal(storageKey('save'),'save')
   selectGuestStorage(-1);assert.equal(hillHamletMode(),5);assert.equal(storageKey('save'),'kkuik.pilot.hill-hamlet.5.save')
-  assert.equal(nearClubHome(40,-123.09),undefined,'not an authenticated fifth player door')
+  assert.equal(nearClubHome(40,-131.69),undefined,'not an authenticated fifth player door')
   assert.equal(hillResidentVisible('taeyoung',5),false)
   assert.equal(hillResidentVisible('taeyoung',4),true)
   assert.equal(hillResidentVisible('beomjin',5,['beomjin']),false,'later trusted presence may suppress duplicates')
@@ -69,9 +69,17 @@ test('annotated northeast and south-central homes are dry, reached through actua
  }finally{selectHillHamlet(0)}
 })
 test('future activation preflight reports exact owned items and crops without modifying anything',()=>{
- const fixture={decor:[[0],[1,40,-128,0],[2,-119,54.6,0]],freePlots:[{region:'home',x:32,z:-136,crop:1,watered:3},{region:'sky',x:32,z:-136,crop:2},{region:'home',x:0,z:-100,crop:1}]}
+ const fixture={decor:[[0],[1,40,-136,0],[2,-119,54.6,0]],freePlots:[{region:'home',x:32,z:-135,crop:1,watered:3},{region:'sky',x:32,z:-136,crop:2},{region:'home',x:0,z:-100,crop:1}]}
  const before=structuredClone(fixture),conflict=hillHamletConflicts(fixture)
  assert.deepEqual(conflict,{ok:false,decor:[1],freePlots:[0,2]})
  assert.deepEqual(fixture,before)
  assert.deepEqual(hillHamletConflicts({decor:[[1,-119,54.6,0]],freePlots:[]}),{ok:true,decor:[],freePlots:[]})
+})
+test('ground the moved yard took later never locks a save out; its things go back to the bag',()=>{
+ const s={decor:[['fishtub',45,-146,0],['fishtub',22,-129,0],['fishtub',-30,-126,0]],freePlots:[{region:'home',seed:0,x:36,z:-147,crop:1}],seeds:[0,0,0]}
+ assert.ok(hillHamletConflicts(s).ok)
+ // The vacated front of the yard is open land again and must not be refused either.
+ assert.ok(hillHamletConflicts({decor:[['fishtub',45,-123,0]],freePlots:[]}).ok)
+ selectHillHamlet(4)
+ try{assert.equal(clearTownGround(s),4,'the new park clears its lawn too');assert.deepEqual([s.decor,s.freePlots,s.seeds],[[['fishtub'],['fishtub'],['fishtub']],[],[0,1,0]])}finally{selectHillHamlet(0)}
 })
