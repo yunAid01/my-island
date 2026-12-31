@@ -29,7 +29,7 @@ const species=new Set([
 ].join(' ').split(' '))
 for(const name of [...extraFish.map(f=>f.name),...lavaNames])species.add(name)
 const regions=['home','lava','sky','ice','amazon','deep','desert','squirrel','moon']
-const tools=['','rod','net','shovel','hammer','axe','can','sword','spear']
+const tools=['','rod','net','shovel','hammer','axe','can','sword','spear','pick']
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const fields=(v,keys)=>record(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 const natural=n=>Number.isSafeInteger(n)&&n>=0

@@ -18,7 +18,7 @@ test('bag items reflect gameplay, local market prices and the most valuable real
 test('numeric hotkeys cannot equip an unowned tool and zero reliably stows it',()=>{
  const home=settlement(null)
  assert.deepEqual(['1','2','3','4','5','6','7','8','9','0',' '].map(key=>toolShortcut(key,home)),
-  ['rod','net','shovel','hammer',undefined,undefined,'sword','spear',undefined,'',undefined])
+  ['rod','net','shovel','hammer',undefined,undefined,'sword','spear','pick','',undefined])
  home.can=true
  assert.equal(toolShortcut('6',home),'can')
  assert.equal(toolShortcut('5',home),undefined)

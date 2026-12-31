@@ -6,10 +6,10 @@ import {stores} from '../shops/port-shops.ts'
 import {baitKinds,baitCount,selectedBait,validBait} from '../fishing/gear/bait.ts'
 
 export type Page='bag'|'catch'|'guide'|'tank'
-export const order=['rod','net','shovel','hammer','axe','can','sword','spear'] as const
+export const order=['rod','net','shovel','hammer','axe','can','sword','spear','pick'] as const
 export function toolShortcut(key:string,home:Pick<Settlement,'axe'|'can'>):Tool|undefined{
  if(key==='0')return ''
- if(!/^[1-8]$/.test(key))return
+ if(!/^[1-9]$/.test(key))return
  const id=order[Number(key)-1]
  return id&&availableTool(id,home)===id?id:undefined
 }
