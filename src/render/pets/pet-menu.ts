@@ -9,6 +9,7 @@ import {showPetCharm} from './pet-charm.ts'
 import {companionModel} from '../travel/travel-pet-follow.ts'
 import {studioLight,type petPictures} from './pet-pictures.ts'
 import {petSparkles} from './pet-sparkle.ts'
+import {dragScroll} from '../hud/drag-scroll.ts'
 import {previewStage} from '../draw/preview-stage.ts'
 import {style} from '../pet-menu/style.ts'
 
@@ -28,6 +29,7 @@ export function petMenu(ctx:Context,pictures:ReturnType<typeof petPictures>){
  <div class="deal"><div role="status"><b></b><p></p><div class="cost"></div></div><button data-deal></button></div>`
  document.body.append(panel)
  const get=<E extends HTMLElement>(s:string)=>panel.querySelector<E>(s)!,shelf=get('.shelf'),friends=get('.friends'),deal=get<HTMLButtonElement>('[data-deal]')
+ dragScroll(shelf)
  let tab=0,pick:Pick|undefined,pet:DressId='boksul',visits=0,message='',frame=0,drawn=-1
  // ---- the mirror: one turntable with the chosen friend
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,20),table=new T.Group(),models=new Map<DressId,ReturnType<typeof companionModel>>();scene.add(table)
