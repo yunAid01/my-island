@@ -11,7 +11,8 @@ export async function checkYard(page,width){
  const [x,y]=width<700?[120,360]:[420,330],began=await count()
  await table.locator('[data-tab=prop]').click()
  const items=await table.locator('.bStrip button').count()
- await table.locator('.bStrip button').first().click()
+ // The pet house comes first, but it needs a large clear plot and never leaves the list.
+ await table.locator('.bStrip button:not([data-code="448"])').first().click()
  await page.mouse.click(x,y)
  assert.equal(await count(),began+1)
  assert.equal(await table.locator('.bStrip button').count(),items-1,'a placed ornament leaves the bag')

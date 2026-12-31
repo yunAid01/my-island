@@ -1,7 +1,6 @@
 import type * as T from 'three'
 import {harbor} from '../../world/harbor/harbor.ts'
 import type {graphicsQuality} from '../../render/draw/graphics-quality.ts'
-import type {watercraftRide} from '../../render/boats/watercraft-ride.ts'
 import type {islandChat} from '../../render/talk/chat.ts'
 import type {WalkInShops} from '../../render/shops/walk-in-shops.ts'
 import type {interior} from '../../render/room/room.ts'
@@ -9,7 +8,7 @@ import type {errands} from '../../render/talk/errands.ts'
 import type {neighbors} from '../../render/residents/neighbors.ts'
 import type {crew} from '../../render/people/crew.ts'
 import type {postOffice} from '../../render/shops/post-office.ts'
-import type {retreatPanel} from '../../render/travel/retreat-panel.ts'
+import type {Retreats} from '../../render/travel/retreat-late.ts'
 import type {isleMap} from '../../render/isle-map.ts'
 import type {lifeCalendar} from '../../render/quests/life-calendar.ts'
 import type {harborGuide} from '../../render/talk/harbor-guide.ts'
@@ -31,7 +30,7 @@ export type InteractionAction={label:string,run:()=>void,swing?:boolean}
 type KeyboardContext={
  quality:Pick<ReturnType<typeof graphicsQuality>,'open'>,
  firPortrait:boolean,setFir:(show:boolean)=>void,
- boats:Pick<ReturnType<typeof watercraftRide>,'inside'|'exit'>,
+ riding:()=>boolean,
  chat:Pick<ReturnType<typeof islandChat>,'key'>,
  movement:Pick<ReturnType<typeof movementInput>,'press'>,
  gearShop:Pick<WalkInShops,'inside'|'exit'|'use'|'dig'>,
@@ -39,7 +38,7 @@ type KeyboardContext={
  jobs:Pick<ReturnType<typeof errands>,'reading'>,specialMenu:()=>boolean,
  residents:Pick<ReturnType<typeof neighbors>,'open'|'cottage'>,
  roster:Pick<ReturnType<typeof crew>,'open'>|null,
- post:ReturnType<typeof postOffice>,away:Pick<ReturnType<typeof retreatPanel>,'open'>,
+ post:ReturnType<typeof postOffice>,away:Pick<Retreats,'open'>,
  localMap:Pick<ReturnType<typeof isleMap>,'opened'|'show'>,
  calendar:Pick<ReturnType<typeof lifeCalendar>,'isOpen'>,guide:Pick<ReturnType<typeof harborGuide>,'open'|'find'>,
  studio:Pick<ReturnType<typeof workshop>,'yard'|'decor'|'open'|'working'|'show'>,
@@ -47,7 +46,7 @@ type KeyboardContext={
  pair:Pick<ReturnType<typeof together>,'blocked'>|null,fun:Pick<ReturnType<typeof playMenu>,'key'|'packet'>,
  walks:Pick<ReturnType<typeof autoWalk>,'busy'|'cancel'>,
  tour:Pick<ReturnType<typeof atlas>,'trip'|'chart'|'visible'>,
- hammer:Pick<ReturnType<typeof hammerControls>,'key'>,angler:Pick<ReturnType<typeof fishing>,'busy'|'key'>,
+ hammer:Pick<ReturnType<typeof hammerControls>,'key'>,games:{key:(e:KeyboardEvent)=>boolean},angler:Pick<ReturnType<typeof fishing>,'busy'|'key'>,
  shortcut:InteractionAction|undefined,convoy:Pick<ReturnType<typeof carpool>,'riding'|'leave'>,
  clock:Pick<T.Clock,'elapsedTime'>,belt:Pick<ReturnType<typeof handTools>,'show'>,el:(id:string)=>HTMLElement,
  orbit:Pick<ReturnType<typeof walkCamera>,'reset'>,players:readonly [{root:T.Object3D},{root:T.Object3D}],
@@ -60,16 +59,11 @@ const indoorInput=(e:KeyboardEvent)=>e.defaultPrevented||e.isComposing||
 // Read current state only at the key event. Preserve modal priority and repeat handling.
 export function islandKeyboard(read:()=>KeyboardContext){
  return (e:KeyboardEvent)=>{
-  const {quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,guide,studio,rides,pair,fun,walks,tour,hammer,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap}=read()
+  const {quality,firPortrait,setFir,riding,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,guide,studio,rides,pair,fun,walks,tour,hammer,games,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap}=read()
   if(quality.open())return
   if(firPortrait){
    setFir(false)
    if(e.code==='Escape'||e.code==='Space'){e.preventDefault();return}
-  }
-  if(boats.inside()){
-   if(chat.key(e))return
-   if(e.code==='Escape'){e.preventDefault();if(!e.repeat)boats.exit()}else movement.press(e.code)
-   return
   }
   if(gearShop.inside()){
    if(indoorInput(e)||chat.key(e))return
@@ -97,7 +91,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
    return
   }
   if(studio.open()||studio.working())return
-  if(hammer.key(e))return
+  if(hammer.key(e)||!angler.busy()&&games.key(e))return
   const swing=[action,shortcut].find(a=>a?.swing)
   if(swing&&!angler.busy()&&e.code==='KeyF'){
    e.preventDefault()
@@ -114,7 +108,7 @@ export function islandKeyboard(read:()=>KeyboardContext){
   // On a ship round the island V changes the view; nobody drives there.
   const view=e.code==='KeyV'&&document.getElementById('cruiseView');if(view&&!view.hidden){view.click();return}
   if(e.code==='KeyV'&&convoy.riding()){convoy.leave();return}
-  if(e.code==='KeyV'&&!angler.busy()&&!fun.packet(clock.elapsedTime).action){rides.toggle();return}
+  if(e.code==='KeyV'&&!riding()&&!angler.busy()&&!fun.packet(clock.elapsedTime).action){rides.toggle();return}
   if(e.code==='KeyG'){belt.show();return}
   if(e.code==='KeyJ'){el('quests').click();return}
   if(e.code==='KeyM'){localMap.show();return}

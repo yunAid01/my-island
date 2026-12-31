@@ -1,4 +1,4 @@
-import {spaceLabel} from '../../hud/key-label.ts'
+import {offer} from '../../hud/key-label.ts'
 import {siruModel} from '../visual/siru.ts'
 import {applyAvatar} from '../../people/player-avatar.ts'
 import * as T from 'three'
@@ -12,7 +12,7 @@ import {friend} from '../../people/friends.ts'
 import {guestStyle} from '../../people/guest-style.ts'
 import {seatRole} from '../../online/island-storage.ts'
 import type {neighborModel} from '../visual/neighbor-model.ts'
-import {moveVisitor,nearby} from '../../../world/residents/home/cottage-plan.ts'
+import {atCottageDoor,moveVisitor,nearby} from '../../../world/residents/home/cottage-plan.ts'
 import {walkingAxes} from '../../../world/land/view.ts'
 import {cottageShell} from './cottage-shell.ts'
 import {residentHome} from './resident-home.ts'
@@ -182,11 +182,10 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
   const view=document.createElement('section')
   layer=view;view.tabIndex=-1;view.className='cottageView'
   view.innerHTML='<style>'+style+'</style><div><section><h2 id="cottageTitle"></h2><strong></strong></section><button class="leaveHouse">집 나가기</button></div>'+
-   '<div><div class="stick"><i></i></div><span class="hint">걸어가거나 별을 눌러 봐</span><button class="useSpot">'+spaceLabel('집 나가기')+'</button></div>'
+   '<div><div class="stick"><i></i></div><span class="hint">걸어가거나 별을 눌러 봐</span><button class="useSpot" hidden></button></div>'
   view.querySelector('h2')!.textContent=name+'의 집'
   const exit=view.querySelector('button')!,use=view.querySelector<HTMLButtonElement>('.useSpot')!
-  const angle=document.createElement('button')
-  angle.className='cottageAngle'
+  const angle=document.createElement('button');angle.className='cottageAngle'
   let perspective=window.innerWidth<window.innerHeight?3:0
   const angles=['왼쪽에서','오른쪽에서','가까이','전체 보기']
   angle.textContent=angles[perspective]!
@@ -194,7 +193,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
   exit.before(angle)
   const hint=view.querySelector<HTMLElement>('.hint')!
   const stick=view.querySelector<HTMLElement>('.stick')!,knob=stick.querySelector('i')!
-  exit.onclick=leave
+  exit.onclick=leave;use.onclick=()=>act()
   function steer(e:PointerEvent){
    if(!stick.hasPointerCapture(e.pointerId))return
    const r=stick.getBoundingClientRect()
@@ -213,7 +212,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    panel.append(card);view.inert=true;view.style.visibility='hidden'
    card.querySelector<HTMLButtonElement>('button[data-choice],button[data-finish]')?.focus({preventScroll:true})
   }
-  use.onclick=()=>{if(current)interact(current);else leave()}
+  const act=()=>{if(current)interact(current);else if(room&&atCottageDoor(room.actor.position))leave()}
   panel.onkeydown=e=>{
    e.stopPropagation()
    if(e.code==='Escape'){
@@ -224,7 +223,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    if(card)return
    if(e.code==='Space'&&e.target!==angle&&e.target!==exit){
     e.preventDefault()
-    if(!e.repeat){if(current)interact(current);else leave()}
+    if(!e.repeat)act()
    }else if(/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code)){
     keys.add(e.code);e.preventDefault()
    }
@@ -270,10 +269,11 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    const {x,z}=walkingAxes(keys,dx,dz)
    const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height,card?activity:undefined,Number(card?.dataset.step)||0,perspective,card?.dataset.tasting as Treat|undefined)
    sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
-   if(spot!==current){
-    current=spot;hint.hidden=!!spot
-    use.textContent=spaceLabel(spot?villager&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label:'집 나가기')
-   }
+   if(spot!==current){current=spot;hint.hidden=!!spot}
+   const held=document.activeElement===use
+   offer(use,spot?villager&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label:atCottageDoor(room.actor.position)?'밖으로 나가기':'')
+   // A hidden button drops the focus, and the walking keys with it.
+   if(held&&use.hidden)view.focus()
    if(!card){
     const placed:{x:number,y:number}[]=[]
     for(const marker of markers){

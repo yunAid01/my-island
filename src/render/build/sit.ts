@@ -7,18 +7,20 @@ import {keepTime,push,ridden,swayAngle,timeNow} from './sway.ts'
 type Spot={x:number,y?:number,z:number}
 type Trip={players:readonly Actor[],active:number,free:boolean,seconds:number,t:number}
 const upright=new T.Quaternion(),{bar}=swingShape
+// How far out the ropes of a built swing hang.
+const ropes=.42
 // How near one has to come to the middle of each ride.
 const reach={wheel:4.4,round:4.1,seesaw:3.2,bounce:3.4} as const
 const same=(a:BuiltSeat,b:BuiltSeat)=>Math.hypot(a.x-b.x,a.z-b.z)<.05&&Math.abs(a.y-b.y)<.05
 // Sitting on what 꾸익 건설 built: swings, the hot spring and the tower's look-out.
 export function builtRest(friends:()=>readonly Spot[]){
  let seat:BuiltSeat|undefined,leaving=false,last=0,began=0,mix=0
- const from=new T.Vector3(),eye=new T.Vector3(),aim=new T.Vector3(),turn=new T.Quaternion(),posed=new Set<Actor>()
+ const from=new T.Vector3(),eye=new T.Vector3(),aim=new T.Vector3(),turn=new T.Quaternion(),posed=new Set<Actor>(),leans=new WeakMap<Actor,number>()
  function ride(actor:Actor,s:BuiltSeat,t:number){
   const q=seatNow(s,timeNow(),ridden(s.ride!))
   actor.root.position.set(q.x,q.y,q.z);actor.root.rotation.set(q.rx,q.yaw,0,'YXZ');posed.add(actor)
   // Arms up on the trampoline, everybody else sits.
-  if(s.ride!.id==='bounce')actor.cheer?.(t,.1,.9);else actor.ridePose(t,upright)
+  if(s.ride!.id==='bounce')actor.cheer?.(t,.1,.9);else if(s.ride!.id==='wheel')actor.restPose(t);else actor.ridePose(t,upright)
  }
  // The build closest by, and on a ride its best free place: the lowest car, the nearest horse.
  function choose(x:number,z:number){
@@ -30,13 +32,19 @@ export function builtRest(friends:()=>readonly Spot[]){
    return d<(s.ride?1.5:s.view?4.2:s.swing===undefined?2:1.45)?[{s,d,rank:s.ride?.id==='wheel'?q.y:Math.hypot(x-q.x,z-q.z)}]:[]
   }).sort((a,b)=>Math.abs(a.d-b.d)>1e-6?a.d-b.d:a.rank-b.rank)[0]?.s
  }
- function place(actor:Actor,s:BuiltSeat,t:number){
+ // Big heads need room: two on one bench lean a little away from each other.
+ function lean(actor:Actor,s:BuiltSeat,on:readonly BuiltSeat[]){
+  const mate=s.swing===undefined&&!s.view&&on.find(o=>o!==s&&!o.ride&&Math.hypot(o.x-s.x,o.z-s.z)<1.05&&Math.cos(o.yaw-s.yaw)>.9)
+  const side=mate?Math.sign((mate.x-s.x)*Math.cos(s.yaw)-(mate.z-s.z)*Math.sin(s.yaw)):0,now=T.MathUtils.lerp(leans.get(actor)??0,side*.09,.12)
+  leans.set(actor,now);return now
+ }
+ function place(actor:Actor,s:BuiltSeat,t:number,on:readonly BuiltSeat[]){
   if(s.ride)return ride(actor,s,t)
   const p=actor.root.position,angle=s.swing===undefined?0:swayAngle(s),back=-bar*Math.sin(angle)
   p.set(s.x+back*Math.sin(s.yaw),s.swing===undefined?s.y:s.floor+bar*(1-Math.cos(angle)),s.z+back*Math.cos(s.yaw))
   // Standing at the rail needs no pose of its own.
-  if(!s.view)actor.ridePose(t,upright)
-  actor.root.rotation.set(angle,s.yaw,0,'YXZ');posed.add(actor)
+  if(!s.view)actor.restPose(t,s.lawn?'floor':s.swing===undefined?'lap':ropes)
+  actor.root.rotation.set(angle,s.yaw,lean(actor,s,on),'YXZ');posed.add(actor)
  }
  return {
   sitting:()=>!!seat,
@@ -65,7 +73,7 @@ export function builtRest(friends:()=>readonly Spot[]){
     if(s.ride&&!s.ride.i)push(s.ride,on.some(o=>o.ride?.x===s.ride!.x&&o.ride.z===s.ride!.z),dt)
    }
    for(const a of posed)if(!held.has(a)){a.root.rotation.set(0,a.root.rotation.y,0,'XYZ');posed.delete(a)}
-   held.forEach((s,a)=>place(a,s,t))
+   held.forEach((s,a)=>place(a,s,t,on))
    mix=seat?.view?T.MathUtils.smoothstep(t-began,0,1.4):0
   },
   // From the look-out: past the shoulder, over the island and out to the sea.

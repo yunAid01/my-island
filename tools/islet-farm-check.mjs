@@ -74,12 +74,12 @@ try{
   const until=async(ok,what)=>{for(let i=0;i<60;i++){if(ok())return;await wait(500)}throw Error('not saved: '+what+' '+JSON.stringify(plots()))}
   await shot('lawn')
   await press('#quick','새 밭 일구기');await until(()=>plots().length===1,'dig');await wait(1500);await shot('dug')
-  await press('#use','내 밭 돌보기');await p.locator('[data-job=freeseed0]').click();await shot('page')
-  await p.locator('[data-job=freeplant]').click();await until(()=>plots()[0].crop===0,'plant');await wait(1500)
+  await press('#use','씨앗 심기');await wait(1000);await shot('choose')
+  await p.locator('#seedTalk [data-seed="0"]').click();await until(()=>plots()[0].crop===0,'plant');await wait(1500)
   await press('#use','내 밭 물 주기');await until(()=>plots()[0].watered>0,'water');await wait(1500);await shot('watered')
   await wait(46000)
   await shot('ripe');await press('#use','당근 수확');await until(()=>plots()[0].crop===-1&&saved().stock[0]===1,'harvest');await wait(1500)
-  await press('#use','당근 심기');await until(()=>plots()[0].crop===0,'sow again')
+  await press('#use','씨앗 심기');await p.locator('#seedTalk[open]').waitFor();await p.keyboard.press('Space');await until(()=>plots()[0].crop===0,'sow again')
   await shot('again')
  }
  assert.deepEqual(errors,[]);console.log('PASS islet farm',part)

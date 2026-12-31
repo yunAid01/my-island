@@ -9,6 +9,8 @@ export const groupRunSpacing=4.55
 export type GroupRunPhase='gather'|'run'|'pause'|'return'
 export type GroupRunAt={x:number,z:number,yaw:number,stop:number,kind:'run'|'walk'|'observe'|'stretch',speed:number,groupRun:GroupRunPhase}
 const pace=1.8,runPace=3,walkRamp=.12,exerciseSeconds=240
+// One long lap: two would not fit the outing.
+const laps=1
 const wrap=(u:number)=>((u%1)+1)%1
 const point=(loop:Path,length:number)=>along(loop,wrap(length/loop.total),false)
 function* plan(staying:number){
@@ -24,7 +26,7 @@ function* plan(staying:number){
   if(!path)return
   const time=path.total/(pace*(1-walkRamp));legs.push({path,start:clock,time});clock+=time+1.4
  }
- const run=clock+4,runTime=loop.total*2/(runPace*(1-walkRamp)),rest=run+runTime,back=rest+14
+ const run=clock+4,runTime=loop.total*laps/(runPace*(1-walkRamp)),rest=run+runTime,back=rest+14
  const total=legs.reduce((s,l)=>s+l.time+1.4,0)
  if(back+total>exerciseSeconds-4)return
  return {loop,anchors,slots,legs,run,runTime,rest,back,total}
@@ -63,7 +65,7 @@ export function clubGroupRun(id:ClubId,seconds:number,staying:number):GroupRunAt
  if(t<p.run)return still(slot,'gather',t>p.run-3?'stretch':'observe')
  if(t<p.rest){
   const {at,pace}=stroll((t-p.run)/p.runTime,walkRamp)
-  return {...point(p.loop,at*p.loop.total*2-i*groupRunSpacing),stop:1,kind:'run',speed:pace,groupRun:'run'}
+  return {...point(p.loop,at*p.loop.total*laps-i*groupRunSpacing),stop:1,kind:'run',speed:pace,groupRun:'run'}
  }
  if(t<p.back)return still(slot,'pause','stretch')
  const returnStart=p.back+p.legs.slice(i+1).reduce((n,l)=>n+l.time+1.4,0)
@@ -81,7 +83,7 @@ export function groupRunGuestAt(seconds:number,staying:number,index=0):GroupRunA
  const p=getPlan(staying),t=phase(seconds,staying)-staying
  if(!p||t<p.run||t>=p.rest-1e-8)return
  const {at,pace}=stroll((t-p.run)/p.runTime,walkRamp)
- const current=point(p.loop,at*p.loop.total*2-(runners.length+index)*groupRunSpacing)
+ const current=point(p.loop,at*p.loop.total*laps-(runners.length+index)*groupRunSpacing)
  if(!groupRunGround(current.x,current.z))return
  return {...current,kind:'run',speed:pace,stop:1,groupRun:'run'}
 }

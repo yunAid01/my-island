@@ -76,7 +76,7 @@ export function snackMotion(body:T.Group,head:T.Group,sleeves:T.MeshStandardMate
   if(serving!==food)hide()
   serving=food
   food.visible=rig.visible=true
-  const tea=kind==='tea',cookie=kind==='cookie'
+  const tea=kind==='tea'||kind==='sikhye',cookie=kind==='cookie'||kind==='egg'
   if(tea)food.userData.teaColor=body.userData.teaColor
   const show=ease(t,0,.21)*(1-ease(t,2.95,snackDuration))
   const grasp=ease(t,.035,.435)*(1-ease(t,2.96,snackDuration))

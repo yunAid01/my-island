@@ -15,7 +15,7 @@ test('the shovel digs, sows the chosen variety at that same bed, then skips its 
   assert.match(next().label,new RegExp((i+1)+'번'))
   assert.ok(perform(home,next().action,time))
   assert.deepEqual(next().action,{type:'plant',i,crop:2})
-  assert.match(next().label,/호박/)
+  assert.match(next().label,/씨앗 심기/)
   assert.ok(perform(home,next().action,time))
   assert.notEqual(next().action.i,i)
   assert.equal(home.miles,130)

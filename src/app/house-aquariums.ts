@@ -10,6 +10,7 @@ import {housePlan} from '../world/homes/house-plan.ts'
 import {roomPieces} from '../world/furniture/furniture.ts'
 import type {Settlement} from '../world/land/settlement.ts'
 import {houseCalls} from './network/house-calls.ts'
+import {roomUseWire} from './network/room-use-wire.ts'
 import {roomSyncCalls} from './network/room-sync-calls.ts'
 import {migrateOwnerFinishes} from '../render/room/room-sync-pilot.ts'
 import {mainHomes,atHomeDoor} from '../world/homes/main-homes.ts'
@@ -47,7 +48,7 @@ export function houseAquariums(scene:T.Scene,{localTank,reset,active,inventory,s
    reset();room.visit(actor(),owner,rooms);notice(name(owner)+'의 집에 놀러 왔어요!')
   }})
  live?.visits(calls.hear)
- if(live)setInterval(calls.tick,500)
+ if(live){setInterval(calls.tick,500);setInterval(roomUseWire(live,room.switches),700)}
  const nearby=(x:number,z:number)=>{
   const owner=otherDoor(x,z)
   if(owner===undefined)return

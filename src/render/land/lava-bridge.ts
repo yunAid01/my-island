@@ -1,8 +1,8 @@
-import type * as T from 'three'
+import * as T from 'three'
 import {lavaFlow} from '../../world/land/lava-flow.ts'
 import {islandPaths} from '../../world/land/island-paths.ts'
-import {ground} from '../../world/travel/journey.ts'
-import {box,group} from '../pets/toys.ts'
+import {stillGround as ground} from '../../world/travel/journey.ts'
+import {mason,sides,type Mason} from '../sky/landmarks/mason.ts'
 
 type Point={x:number,z:number}
 const gap=.3
@@ -35,35 +35,37 @@ export function lavaCrossings(seed:number){
  return found
 }
 
-// Basalt slabs laid across the channel, with a kerb on both sides and squat
-// posts at the ends. Each slab rests on the slope it crosses, so walking over
-// the bridge follows exactly the same ground as before.
-export function lavaBridges(root:T.Object3D,seed:number){
- const basalt=[0x7d6a70,0x8d777a,0x6f5d66],kerb=0x54454f,brass=0xf0a24a,laid:Point[]=[]
- const y=(x:number,z:number)=>ground('lava',seed,x,z)??0
+// Hewn basalt laid across the channel, three stones to a course, between low
+// kerbs. Lamp posts stand at both ends. Each course rests on the slope it
+// crosses, so walking over the bridge follows exactly the same ground as before.
+const basalt=[0x8f7a80,0x9d878a,0x7f6b74,0xa8918f],kerb=[0x5c4b56,0x6a5762],brass=0xf0a93c
+export function lavaBridges(parent:T.Object3D,seed:number){
+ const k=mason(seed+71),laid:Point[]=[],root=new T.Group(),y=(x:number,z:number)=>ground('lava',seed,x,z)??0
  for(const points of lavaCrossings(seed)){
-  const slabs:Point[]=[]
-  points.forEach((p,i)=>{if(i%2===0)slabs.push(p)})
+  const slabs=points.filter((_,i)=>i%2===0)
   slabs.forEach((p,i)=>{
    if(laid.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<.45))return
-   const a=slabs[Math.max(0,i-1)]!,b=slabs[Math.min(slabs.length-1,i+1)]!
+   const a=slabs[Math.max(0,i-2)]!,b=slabs[Math.min(slabs.length-1,i+2)]!
    const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d
    const pitch=Math.atan2(y(p.x+ux*.5,p.z+uz*.5)-y(p.x-ux*.5,p.z-uz*.5),1)
    const roll=Math.atan2(y(p.x+uz*1.4,p.z-ux*1.4)-y(p.x-uz*1.4,p.z+ux*1.4),2.8)
-   const step=group(root,p.x,y(p.x,p.z),p.z)
-   step.name='lava-bridge'
-   step.rotation.set(-pitch,Math.atan2(ux,uz),roll,'YXZ')
-   box(step,basalt[i%3]!,0,-.045,0,3.5,.22,.64)
-   box(step,kerb,0,-.23,0,3.3,.26,.67)
-   for(const s of [-1,1]){
-    box(step,kerb,1.71*s,.13,0,.3,.3+.03*(i%2),.62)
-    if(i===0||i===slabs.length-1){
-     box(step,basalt[1]!,1.71*s,.38,0,.44,.8,.44)
-     box(step,brass,1.71*s,.8,0,.5,.1,.5)
-     box(step,kerb,1.71*s,.91,0,.32,.16,.32)
-    }
-   }
+   k.within(p.x,y(p.x,p.z),p.z,{rx:-pitch,ry:Math.atan2(ux,uz),rz:roll},()=>course(k,i,i===0||i===slabs.length-1))
   })
   laid.push(...slabs)
+ }
+ if(!k.count())return
+ // The roads batch their props once more; the shape still leaves with the island.
+ k.finish(root,'lava-bridge',{cap:0x6a5862,day:.5}).userData.ownGeometry=true;parent.add(root)
+}
+function course(k:Mason,i:number,end:boolean){
+ k.block(kerb[0]!,0,-.42,0,3.3,.38,.68)
+ const shift=i%2?.32:-.32,cuts=[-1.6,-.5+shift,.55+shift*.6,1.6]
+ for(let j=0;j<3;j++)k.block(k.pick(basalt),(cuts[j]!+cuts[j+1]!)/2,-.12,0,cuts[j+1]!-cuts[j]!-.03,.17+.02*k.roll(),.57,undefined,.045)
+ for(const s of sides){
+  k.as({cap:.4},()=>k.block(k.pick(kerb),1.74*s,-.1,0,.36,.44+.05*k.roll(),.6,{ry:.05*(k.roll()-.5)},.07))
+  if(!end)continue
+  k.prism(kerb[1]!,1.74*s,-.3,0,.36,.29,1.25,6,{},.05);k.prism(basalt[1]!,1.74*s,.93,0,.4,.36,.14,6,{},.04)
+  k.as({glow:1,gloss:.4},()=>k.lathe(0xffa03c,1.74*s,1.06,0,[[.13,0],[.18,.14],[.14,.34],[0,.42]],8))
+  k.as({gloss:.7},()=>{for(let a=0;a<3;a++)k.sweep(brass,[[1.74*s+.19*Math.sin(a*2.1),1.04,.19*Math.cos(a*2.1)],[1.74*s+.24*Math.sin(a*2.1),1.26,.24*Math.cos(a*2.1)],[1.74*s,1.54,0]],()=>.025,4,4)})
  }
 }

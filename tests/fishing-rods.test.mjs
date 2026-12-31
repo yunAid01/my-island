@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {settlement} from '../src/world/land/settlement.ts'
 import {buyRod,equipRod,rodWindow,validRods} from '../src/world/fishing/gear/fishing-rods.ts'
-import {Cast,fish,choose,restore,record} from '../src/world/fishing/catalog/fishing.ts'
+import {Nibbles} from '../src/world/fishing/encounter/nibbles.ts'
+import {fish,choose,restore,record} from '../src/world/fishing/catalog/fishing.ts'
 import {validProfile} from '../server/profile-state.js'
 import {fishGuide} from '../src/world/fishing/catalog/fish-guide.ts'
 import {catalog} from '../src/world/wardrobe/bag.ts'
@@ -27,10 +28,9 @@ test('old save starts with free basic rod; shop charges once and equipped rods s
  assert.equal(settlement(JSON.stringify({...home,rodRack:{owned:['river'],equipped:'star'}})).rodRack,undefined)
 })
 test('rod advantage is bounded and extends only the hook strike',()=>{
- const base=new Cast(10,0),expert=new Cast(10,0,.54),bad=new Cast(10,0,100)
- assert.equal(base.strike(13.9),'miss')
- assert.equal(expert.strike(13.9),'caught')
- assert.equal(bad.strike(14.8),'miss')
+ const at=(hold,after)=>{const c=new Nibbles(10,0,'plain',{hold});return c.strike(c.bite+after)}
+ assert.equal(at(0,1.5),'late');assert.equal(at(.54,1.5),'caught');assert.equal(at(100,2.2),'late')
+ for(const hold of [0,.54,100])assert.equal(at(hold,-.01),'early')
 })
 test('expanded specimens retain old numeric IDs and have valid journal records',()=>{
  assert.equal(fish[0].name,'귤빛돔')

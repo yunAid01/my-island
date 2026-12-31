@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {rods,rodSpec,rodLandmarkTier,buyRod,validRods} from '../../../../src/world/fishing/gear/fishing-rods.ts'
 import {baitKinds,consumeBait,selectBait,buyBait} from '../../../../src/world/fishing/gear/bait.ts'
 import {catchRarity,choose,fish,fishRequirement,canCatch} from '../../../../src/world/fishing/catalog/fishing.ts'
-import {FishingChallenge} from '../../../../src/world/fishing/encounter/fishing-challenge.ts'
+import {castGear,Nibbles} from '../../../../src/world/fishing/encounter/nibbles.ts'
 import {settlement} from '../../../../src/world/land/settlement.ts'
 
 test('rod rarity bonuses increase by purchase rank independently of selected bait and preserve starter odds',()=>{
@@ -24,14 +24,14 @@ test('rod rarity bonuses increase by purchase rank independently of selected bai
  assert.equal(catchRarity(3,'comet','net'),.08)
  for(let i=0;i<100;i++)assert.equal(choose('home',12,i/100,3,'comet','net'),choose('home',12,i/100,0,'basic','net'))
 })
-test('purchased rod tiers improve fight precision, independent of reel and line; existing large habitat gates remain',()=>{
- let old=0,oldPerfect=0
+test('purchased rod tiers give longer on the plunge of every fish; existing large habitat gates remain',()=>{
+ const old={plain:0,rare:0,legend:0}
  for(const rod of rods.filter(r=>r.id!=='lava').sort((a,b)=>a.cost-b.cost)){
-  const c=new FishingChallenge(0,true,.25,rod.window,0,.8,0,rod.precision)
-  assert.ok(c.tolerance>=old);old=c.tolerance
-  assert.ok(c.perfectTolerance>oldPerfect);oldPerfect=c.perfectTolerance
-  assert.equal(c.duration,18)
-  assert.ok(c.tolerance<=.072)
+  for(const temper of ['plain','rare','legend']){
+   const c=new Nibbles(0,.25,temper,castGear(rod,0,0,0))
+   assert.ok(c.window>old[temper]);old[temper]=c.window
+  }
+  assert.ok(old.legend<old.rare&&old.rare<old.plain)
  }
  assert.match(rodLandmarkTier('star'),/대형/);assert.match(rodLandmarkTier('comet'),/초대형/)
  for(const f of fish.filter(f=>fishRequirement(f.name)&&fishRequirement(f.name).rod!=='lava')){

@@ -21,8 +21,11 @@ export function sight(root:T.Object3D,actors:T.Group[],landmark?:T.Object3D){
   const material:T.MeshStandardMaterial=o.material
   if(configured.has(material))return
   configured.add(material)
-  material.customProgramCacheKey=()=>'sight-cutout'
-  material.onBeforeCompile=shader=>{
+  // A material may already carry its own shading; the cutout is added on top.
+  const shade=material.onBeforeCompile,own=Object.hasOwn(material,'customProgramCacheKey')?'/'+material.customProgramCacheKey():''
+  material.customProgramCacheKey=()=>'sight-cutout'+own
+  material.onBeforeCompile=(shader,renderer)=>{
+   shade.call(material,shader,renderer)
    shader.uniforms.walkers=walkers
    shader.uniforms.reveal=enabled
    shader.fragmentShader='uniform vec3 walkers[2];\nuniform float reveal;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`

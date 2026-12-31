@@ -1,13 +1,13 @@
 import {menuPhoto} from '../icons/menu-photo.ts'
 import {fruitPhoto} from '../trees/fruit-photo.ts'
 import {gearPhoto} from '../icons/tool-photo.ts'
-import {rods,buyRod,equipRod,ownsRod,rodLandmarkTier} from '../../world/fishing/gear/fishing-rods.ts'
-import {catchRarity} from '../../world/fishing/catalog/fishing.ts'
+import {rods,buyRod,equipRod,ownsRod} from '../../world/fishing/gear/fishing-rods.ts'
+import {rodWords,tackleHeading,tackleWords} from '../fishing/market/gear-words.ts'
 import {tackle,equippedTackle,ownsTackle,changeTackle,type TackleSlot} from '../../world/fishing/gear/fishing-kit.js'
 import {fruits,type FruitKind} from '../../world/plaza/snack.ts'
 import {visitShop} from '../people/shop-crew.ts'
 import {baitPrice,buyWorms,changeFruit,fruitTrees} from '../../world/shops/provisions.ts'
-import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../../world/fishing/gear/bait.ts'
+import {isleBaitShelf} from '../fishing/market/isle-bait-row.ts';import {baitKinds,baitCount,buyBait,selectBait,selectedBait} from '../../world/fishing/gear/bait.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 type Shop={
  localLava?:()=>boolean,home:()=>Settlement,locked:()=>boolean,save:()=>void,reset:()=>void,
@@ -23,7 +23,7 @@ export function provisions(ctx:Shop){
  #baitShop section{display:flex;align-items:center;gap:6px;padding:8px 1px;border-bottom:1px dashed #dcc49d}
  #baitShop strong{font-size:15px;flex:1}#baitShop small{display:block;margin-top:3px;font-weight:600}
  #baitShop section{flex-wrap:wrap}#baitShop strong{min-width:100px}
- #baitShop [data-select-bait][aria-pressed=true]{background:#ffdc87;color:#704529}
+ #baitShop :is([data-select-bait],[data-isle-bait])[aria-pressed=true]{background:#ffdc87;color:#704529}
  #baitShop .title{position:sticky;top:0;z-index:2;background:#fff7de;box-shadow:0 5px 7px #fff7de;border-bottom:1px solid #d8bf91;font-size:19px;color:#246550}
  #baitShop button,#fishBook #suppliesBtn{background:#197567;color:white;border-radius:13px;font-weight:800;padding:10px 12px;font-size:13px;min-height:40px;box-shadow:0 2px #144e4255}
  #baitShop [data-eat],#baitShop [data-close]{color:#704529;background:#ffdc87}
@@ -100,26 +100,25 @@ export function provisions(ctx:Shop){
    },locked||home.miles<kind.price)
    equipBait(item,i)
   }
-  const explanation=document.createElement('p')
+  isleBaitShelf(home,row,button,locked,said=>{ctx.save();paint(said)});const explanation=document.createElement('p')
   explanation.textContent='희귀 확률은 물고기를 실제로 낚았을 때 기준이야. 던질 때 선택한 미끼 하나가 소모돼.'
   explanation.style.cssText='font-size:12px;line-height:1.5;color:#83552d'
   menu.append(explanation)
-  heading('낚싯대 · 입질과 타이밍')
+  heading('낚싯대 · 풍덩 하는 순간을 길게')
   for(const rod of [...rods].sort((a,b)=>a.cost-b.cost)){
    if(rod.id==='lava'&&(!ctx.localLava?.()||!ownsRod(home,'lava')))continue
    const owned=ownsRod(home,rod.id),active=(home.rodRack?.equipped??'basic')===rod.id
-   const item=row(gearPhoto('rod',rods.indexOf(rod)),rod.name,(rod.window?'입질 +'+rod.window.toFixed(2)+'초 · 희귀 +'+Math.round(rod.rare*1000)/10+'%p · 정밀 판정 최대 +'+Math.round(rod.precision*1000)/10+'%p':'기본 장비')+' · 현재 미끼 '+(Math.round(catchRarity(selectedBait(home),rod.id)*1000)/10)+'% · '+rodLandmarkTier(rod.id)+(owned?' · 보유':' · '+rod.cost+'마일'))
+   const item=row(gearPhoto('rod',rods.indexOf(rod)),rod.name,rodWords(rod,selectedBait(home))+(owned?' · 보유':' · '+rod.cost+'마일'))
    button(item,active?'사용 중':owned?'장착':'구매 · 장착','rod',rod.id,()=>{
     if(ctx.locked()||!(owned?equipRod(home,rod.id):buyRod(home,rod.id)))return paint('잔액과 저장 상태를 확인해 줘.')
     ctx.save();paint(rod.name+'을 장착했어!')
    },locked||active||(!owned&&home.miles<rod.cost))
   }
   for(const slot of ['float','reel','line','net'] as const satisfies readonly TackleSlot[]){
-   heading(slot==='float'?'찌 · 입질을 놓치지 않기':slot==='reel'?'릴 · 물고기와 겨루는 시간':slot==='line'?'낚싯줄 · 달아나는 물고기 붙잡기':'뜰채 · 쉬운 채집 그대로')
+   heading(tackleHeading[slot])
    for(const gear of tackle[slot]){
     const active=equippedTackle(home,slot).id===gear.id,owned=ownsTackle(home,slot,gear.id)
-    const info=slot==='net'?'외형 선택 · 채집 방식 동일':gear.bonus?(slot==='float'?'입질 판정 +'+gear.bonus.toFixed(2)+'초':slot==='line'?'물고기 속도 -'+Math.round(gear.bonus*100)+'%':'제한시간 +'+gear.bonus+'초'):'기본 장비'
-    const item=row(gearPhoto(slot,tackle[slot].indexOf(gear)),gear.name,info+(owned?' · 보유':' · '+gear.cost+'마일'))
+    const item=row(gearPhoto(slot,tackle[slot].indexOf(gear)),gear.name,tackleWords(slot,gear.bonus)+(owned?' · 보유':' · '+gear.cost+'마일'))
     button(item,active?'사용 중':owned?'장착':'구매 · 장착','tackle',slot+'-'+gear.id,()=>{
      if(ctx.locked()||!changeTackle(home,slot,gear.id,!owned))return paint('잔액과 저장 상태를 확인해 줘.')
      ctx.save();paint(gear.name+'을 장착했어!')

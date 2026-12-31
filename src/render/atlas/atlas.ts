@@ -1,29 +1,20 @@
 import { atlasEnvironment } from './atlas-environment.ts'
 import { releaseRemote } from './atlas-resources.ts'
+import type { raiseIsland,Raised } from './raise-island.ts'
+import { islandParts } from '../travel/island-parts.ts'
+import { finish,purse,type Slow } from '../../world/slow-work.ts'
+import type { IslandId } from '../../world/land/islands.ts'
 import { expeditionScale,spanFor } from '../../world/land/scale.ts'
 import { expeditionOverviewExtent } from '../../world/travel/expedition-expansion.ts'
-import { waymarks } from '../land/island-roads.ts'
 import { islandForest } from '../land/island-forest.ts'
-import { islandVerge3d } from '../land/island-verge.ts'
 import type { Passenger } from '../people/together.ts'
-import { fishingPool } from '../sea/pond.ts'
 import { harbor } from '../../world/harbor/harbor.ts'
 import type { Fares } from '../shops/fare-window.ts'
-import { community } from '../talk/community.ts'
-import { life } from '../quests/life.ts'
 import { installChart } from './chart.ts'
-import { pier } from '../sea/pier.ts'
-import { sight } from '../hud/sight.ts'
-import { weather } from '../sky/weather.ts'
 import { voyage } from './voyage.ts'
-import { span,rise } from '../../world/travel/journey.ts'
 import { readSpot,type Spot } from '../../world/talk/resume.ts'
-import { skyGarden } from '../sky/sky.ts'
 import * as T from 'three'
 import { ids,names } from '../../world/land/terrain.ts'
-import { landscape } from '../land/land.ts'
-import { landmarks } from '../quests/landmarks.ts'
-import { skyline } from '../sky/skyline.ts'
 import { skylineSites } from '../../world/sky/skyline.ts'
 
 const descriptions=['본섬 · 우리 집과 등불 축제','용암 골짜기','구름길','빙하 해협','밀림의 강','해저 마을','오아시스','여섯 뿌리 거목','달빛 철도']
@@ -31,9 +22,12 @@ const el=(id:string)=>document.getElementById(id)!
 export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,restore:()=>void,actors:T.Group[],target:T.Vector3,toDock:(arrive:()=>void,alone:boolean)=>void,active:()=>number,invite?:(index:number,seed:number)=>void,guestRow=false,fares:Fares={offer:(_from,_to,go)=>go(),collect:()=>{}}){
  let dockView=false
  let index=0,seed=0,yaw=0,pitch=.68,scale=1
- let visit:(t:number,p?:T.Vector3)=>string=()=>''
- let update=(t:number)=>{}
- let verge:ReturnType<typeof islandVerge3d>|undefined
+ // The island on show, and the work on the next one while it is being built.
+ let raised:Raised|undefined,rising:Slow<void>|undefined
+ const spend=purse()
+ let builder:typeof raiseIsland|undefined,lost=false
+ const ready=islandParts().then(([m])=>{builder=m.raiseIsland})
+ ready.catch(()=>{lost=true})
  const remote=new T.Group()
  const forest=islandForest(remote,active)
  const environment=atlasEnvironment(scene,()=>!home.visible&&ids[index]==='moon',()=>visible())
@@ -42,18 +36,34 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  const visible=()=>!panel.hidden
  function clear(){
   releaseRemote(remote)
-  visit=()=>'';verge=undefined
+  raised=rising=undefined
   forest.clear()
   remote.clear()
   environment(false)
   remote.position.set(0,0,0)
-  update=()=>{}
  }
- const trip=voyage(scene,home,remote,actors,target,restore,clear,guestRow)
+ // Nothing is shown before it stands complete.
+ function* raise(id:IslandId):Slow<void>{
+  while(!builder)yield
+  raised=yield* builder({remote,forest,actors,walker:()=>visible()||trip.busy()?undefined:actors[active()]?.position,cutaway:()=>!visible()},id,seed)
+  rising=undefined
+  if(visible())remote.visible=true
+ }
+ const complete=()=>{if(rising&&builder)finish(rising)}
+ // A few milliseconds a frame: more for somebody waiting at the map, less
+ // during the walk to the dock and the twenty seconds of the crossing.
+ const build=(t:number)=>{if(rising&&builder)spend(rising,t,visible()?14:5)}
+ const sail=voyage(scene,home,remote,actors,target,restore,clear,guestRow)
+ const trip={...sail,
+  tick(dt:number,t:number){const busy=sail.tick(dt,t);if(remote.visible)complete();else build(t);return busy},
+  resume(spot:Spot,active:number){complete();sail.resume(spot,active)}}
  el('depart').onclick=()=>depart(false)
  el('solo').onclick=()=>depart(true)
  // The guide sells the ticket first; miles are taken when the ride leaves.
- function depart(alone:boolean){fares.offer('home',ids[index]!,()=>board(alone))}
+ function depart(alone:boolean){
+  if(lost){el('subtitle').textContent='섬을 다 불러오지 못했어요. 새로고침해 주세요.';return}
+  fares.offer('home',ids[index]!,()=>board(alone))
+ }
  function board(alone:boolean){
   if(!alone&&invite){invite(index,seed);return}
   panel.hidden=true;remote.visible=false;home.visible=true;actors.forEach(a=>a.visible=true)
@@ -79,29 +89,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   el('shuffle').hidden=index!==0
   el('shuffle').textContent='부두 보기'
   if(index){
-   // Only normalized terrain is stretched. Visitors and buildings use world metres.
-   const terrain=new T.Group()
-   remote.add(terrain)
-   terrain.scale.set(expeditionScale,1,expeditionScale)
-   update=landscape(terrain,id,seed)
-   if(id==='sky'){
-    const drift=update,flow=skyGarden(terrain,seed)
-    update=t=>{drift(t);flow(t)}
-   }
-   else landmarks(terrain,id,seed)
-   const monument=skyline(remote,id,seed)
-   visit=community(remote,id,seed)
-   const pool=fishingPool(remote,id,seed)
-   const flag=pier(remote,id,seed)
-   if(id!=='home'){forest.show(id,seed);waymarks(remote,id,seed);verge=islandVerge3d(remote,id,seed)}
-   const reveal=sight(remote,actors,id==='home'?undefined:remote.getObjectByName(skylineSites[id].name))
-   const inhabitants=life(remote,id,seed),landscapeFrame=update,air=weather(terrain,id,seed,remote)
-   update=t=>{
-    landscapeFrame(t);monument(t);air(t);pool?.(t);flag(t);verge?.frame(t)
-    inhabitants(t,visible()||trip.busy()?undefined:actors[active()]?.position)
-    reveal(!visible())
-   }
-   remote.scale.set(span,rise,span)
+   remote.visible=false
+   rising=raise(id as IslandId)
   }
  }
  const chart=installChart(i=>{
@@ -183,8 +172,8 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   const withPartner=passengers.some(p=>p.role===(me^1))
   trip.fly(ids[index]!,seed,withPartner?-1:active(),passengers)
  }
- return {forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>verge?.clear(plots),resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>visit(t,p),updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');update(t)},render(t:number){
-  if(index){update(t);visit(t)}
+ return {forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>raised?.verge.clear(plots),ready,resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>raised?.visit(t,p)??'',updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');raised?.update(t)},render(t:number){
+  raised?.update(t);raised?.visit(t)
   const a=innerWidth/innerHeight,extent=35+4*Math.abs(Math.sin(2*yaw))
   const h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(30,extent/a):expeditionOverviewExtent(a))*scale*spanFor(ids[index]!)
   const distance=index?340:Math.max(340,h/Math.tan(pitch)+40)

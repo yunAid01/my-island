@@ -6,8 +6,8 @@ import { lavaRodSale,localLavaDraft } from '../../world/fishing/lava-fishing.ts'
 import { ownsRod,equipRod } from '../../world/fishing/gear/fishing-rods.ts'
 import { nativeEquippedSpecialty } from '../../app/local-specialty.ts'
 import { nativeToolEffects } from '../../world/gear-dungeon/native-tools.ts'
-import { islandSky } from '../../island-time.ts'
-import { islandNow } from '../../island-time.ts'
+import { portShelf } from '../halls/port-shelf.ts'
+import { islandNow,islandSky } from '../../island-time.ts'
 import { axeReach } from '../../world/land/island-trees.ts'
 import { marketMenus } from '../market-square/market-menus.ts'
 import { atWorkReach,workStance } from '../../world/forge/work-stance.ts'
@@ -37,7 +37,7 @@ import { yardStudio } from '../homes/yard-studio.ts'
 import { villageDecor } from '../plaza/village-decor.ts'
 import { yardCell } from '../../world/homes/yard.ts'
 import { atCounter,stores,trade } from '../../world/shops/port-shops.ts'
-import { market } from '../shops/market.ts'
+import { isleBaitPress } from '../fishing/market/isle-bait-row.ts'; import { market } from '../shops/market.ts'
 import { mileageShopDoor,nearMileageShop,mileageShopBlocked } from '../../world/shops/mileage-shop.ts'
 import { crops,perform,prices,produceName,rice,refreshSettlement,stage,type Action } from '../../world/land/settlement.ts'
 import { settlementView } from '../homes/settlement-view.ts'
@@ -51,6 +51,7 @@ import { orchardControls } from './orchard-controls.ts'
 import { commonFarmPanel } from './common-farm-panel.ts'
 import { fixedFarmPanel } from './fixed-farm-panel.ts'
 import { forageControls } from './forage-controls.ts'
+import { sowing } from './sowing.ts'
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
@@ -202,7 +203,9 @@ export function workshop(ctx:Host){
    ctx.notice('동쪽 들판 공사 중 · 돌과 잡초를 치우고 있어.')
   })
  }
- const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)||ctx.onHome()&&(yard.covers(x,z)||othersGround(seatRole(ctx.active()),seatLimit(),x,z))},s,panel,working,distance,farmTime,seed:()=>seed,save,show,select:spot=>{freeCell=spot},approachWork,
+ const sower=sowing({ctx,s,last:()=>seed,busy:()=>working()||panel.open,distance,shop:()=>show(3),pond:()=>{seed=rice;pond()},
+  plant(i,crop){seed=crop;act({type:'plant',i,crop})},grass(i,crop){cell=i;if(crop===undefined)show(meadowPage);else{seed=crop;care('plant')}}})
+ const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)||ctx.onHome()&&(yard.covers(x,z)||othersGround(seatRole(ctx.active()),seatLimit(),x,z))},s,panel,working,distance,farmTime,seed:()=>seed,choose:crop=>{seed=crop},ask:sower.ask,save,show,select:spot=>{freeCell=spot},approachWork,
   begin(previous,type,crop,notice){
    freeBefore=previous;harvested=crop;pending=undefined;start=undefined;index=-1
    freeJob=true;job=type;villaNote=notice
@@ -241,7 +244,7 @@ export function workshop(ctx:Host){
    farmTime,freeObstacle,riceBlocked,awayTree})
  }
  const content=()=>renderPanel().content()
- const portPage=()=>renderPanel().portPage()
+ const portPage=()=>{renderPanel().portPage();portShelf(panel,s,ctx.region(),{now:islandNow,locked:()=>!!ctx.profile?.locked(),bought(){save();portPage()}})}
  // One short line under each tool: what it can do for you right now.
  function toolNotes():ToolNotes{
   const home=ctx.onHome(),now=farmTime(),stages=s.plots.filter(p=>p.crop>=0).map(p=>stage(p,now)),ripe=stages.filter(n=>n===3).length
@@ -283,14 +286,14 @@ export function workshop(ctx:Host){
   if(code==='tools'){show();return}
   if(page===freePage&&code.startsWith('free')){
    if(!freeCell)return
-   if(/^freeseed[0-3]$/.test(code)){free.picked();seed=Number(code.at(-1));show(freePage);return}
+   if(/^freeseed[0-3]$/.test(code)){seed=Number(code.at(-1));show(freePage);return}
    if(/^freeexpand-(north|east|south|west)$/.test(code)){careFreeExpansion(code.slice(11) as FieldDirection,freeCell);return}
    const action=({freeplant:'plant',freewater:'water',freeharvest:'harvest',freerestore:'restore'} as const)[code as 'freeplant']
    if(action)careFree(action,freeCell)
    return
   }
   if(page===4){
-   if(!atPort()){panel.close();return}
+   if(!atPort()){panel.close();return}if(code.startsWith('isleBait-')){if(!ctx.profile?.locked()&&isleBaitPress(s,ctx.region(),code))save();portPage();return}
    if(code==='lava-rod'&&!ctx.profile&&!resources&&localLavaDraft()&&ctx.region()==='lava'){
     const old=s.rodRack,miles=s.miles,ok=ownsRod(s,'lava')?equipRod(s,'lava'):lavaRodSale(true,ctx.region(),ctx.variant(),ctx.player().position,s)
     if(ok&&!save()){s.miles=miles;if(old)s.rodRack=old;else delete s.rodRack}
@@ -436,6 +439,7 @@ export function workshop(ctx:Host){
   return {label:'들판 가꾸기',run:()=>{cell=i;show(meadowPage)}}
  }
  function quick(tool:Tool):{label:string,run:()=>void}|undefined{
+  if(tool==='pick')return {label:'곡괭이 쓰는 곳',run:()=>ctx.notice('곡괭이는 본섬 북쪽 반짝이 광산에서 써요. 지도에서 광산을 찾아봐요!')}
   if(!working()&&!panel.open&&!yard.open()&&!decor.open()&&ctx.freeVisible()&&(tool==='shovel'||tool==='can')){
    const p=closeFree()
    if(p){
@@ -455,15 +459,12 @@ export function workshop(ctx:Host){
    if(grove)return grove
    if(tool==='axe')return awayTree(Infinity,true)
   }
-  if(tool==='shovel'||tool==='can'){
-   const meadow=nearGrass()
-   if(meadow)return meadow
-  }
+  const meadow=tool==='shovel'||tool==='can'?nearGrass():undefined
+  if(meadow)return meadow
   if(tool!=='hammer'&&onIslet(savedIn('home',ctx.player().position)??ctx.player().position))return // the village fields are a long walk away
   const suggestion=fieldShortcut(tool,resourceState(),ctx.player().position,plotCenters,seed,farmTime())
   if(!suggestion)return
-  if('action' in suggestion&&suggestion.action.type==='plant'&&riceBlocked(suggestion.action.i))
-   return {label:'벼 · 내 연못밭으로',run:()=>{if(enabled())pond()}}
+  if('action' in suggestion&&suggestion.action.type==='plant')return sower.bed(suggestion.action.i,suggestion.label)
   return {label:suggestion.label,run:()=>{
    if(!enabled())return
    if('tab' in suggestion)show(suggestion.tab)
@@ -478,7 +479,7 @@ export function workshop(ctx:Host){
   if(atShop())return {label:'꾸익 상점',run:()=>show(3)}
   const grove=nearGrove()
   if(grove)return grove
-  const meadow=nearGrass()
+  const meadow=sower.grass()??nearGrass()
   if(meadow)return meadow
   for(const [i,home] of houses.entries()){
    const {x,z}=ctx.player().position
@@ -489,8 +490,7 @@ export function workshop(ctx:Host){
   if(bed.d<2.55){
    const i=bed.i,p=visiblePlots(ctx.now())[i]!,n=stage(p,farmTime())
    const use=(label:string,type:Action['type'])=>({label,run:()=>act({type,i,crop:seed})})
-   if(n<0&&p.dug&&riceBlocked(i))return {label:'벼 · 내 연못밭으로',run:pond}
-   if(n<0)return p.dug?use(crops[seed]+' 심기','plant'):use('삽질','dig')
+   if(n<0)return p.dug?sower.bed(i):use('삽질','dig')
    if(n===0)return s.can?use('물 주기','water'):{label:'물뿌리개 사러 가기',run:()=>show(3)}
    if(n===3)return use(produceName(p.crop)+' 수확','harvest')
    return {label:'텃밭 살피기',run:()=>{patch=Math.floor(i/bedsPerField);show(0)}}
@@ -503,5 +503,5 @@ export function workshop(ctx:Host){
  // The sheet names a bed; walking there, checks and rewards stay with the workshop.
  const desk={ready:()=>ctx.onHome()&&ctx.freeVisible(),state:()=>s,now:farmTime,bed:(type:Task,i:number,crop=seed)=>{if(type!=='restore'){seed=crop;act({type,i,crop})}},
   grass:(type:Task,i:number,crop=seed)=>{cell=i;seed=crop;care(type)},free:(type:Task,p:Point,crop=seed)=>{seed=crop;careFree(type,p)}}
- return {desk,markets,decor,yard,book,yardButton,adventureLoot,claimLoot,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,tendVilla,save,saveTransport,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()}
+ return {desk,markets,decor,yard,book,yardButton,adventureLoot,claimLoot,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,tendVilla,save,saveTransport,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()||sower.open()}
 }

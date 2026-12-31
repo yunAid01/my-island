@@ -32,13 +32,20 @@ function prepare(root:T.Object3D){
 }
 const actors=new WeakMap<T.Object3D,ReturnType<typeof prepare>>()
 
+/** Bathing wear lent out by the bath house while its owner stays where it was put on. */
+export type Gown={where:T.Object3D|null,wear:()=>number,off:()=>void}
 export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
- const actor=actors.get(root)
+ const actor=actors.get(root),gown=root.userData.gown as Gown|undefined
+ if(gown&&gown.where!==root.parent){gown.off();delete root.userData.gown}
+ else if(gown){
+  if(actor){fitDesignerLimbs(root,undefined);for(const piece of actor.pieces)piece.visible=false}
+  return gown.wear()
+ }
  if(!actor)return undefined
  const show=actor.index>0&&!travelling,designer=show?designerOf(clothes[actor.index]):undefined
  fitDesignerLimbs(root,designer)
- const style=designer?.designer,riding=(style==='peach'||style==='flower'||style==='lemon')&&!!root.getObjectByName('riding-limbs')?.visible
- const seated:Seat=riding?'ride':style==='lemon'&&(actor.leg?.rotation.x??0)<-1?'chair':false
+ const style=designer?.designer,skirt=style==='peach'||style==='flower'||style==='lemon',resting=!!actor.leg?.userData.resting,riding=skirt&&(!!root.getObjectByName('riding-limbs')?.visible||resting&&style!=='lemon')
+ const seated:Seat=riding?'ride':style==='lemon'&&(resting||(actor.leg?.rotation.x??0)<-1)?'chair':false
  if(seated!==actor.seated){
   actor.seated=seated
   if(seated&&designer){

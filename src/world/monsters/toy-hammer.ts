@@ -3,14 +3,18 @@ import {withinReach} from '../fair/play.ts'
 import type {Pose} from '../talk/pair.ts'
 
 // All ids are global seats (0–4), including when the local rig drives a guest pair.
-export type HammerActor=Pick<Pose,'role'|'x'|'y'|'z'|'hammerOff'|'hammerTarget'|'hammerPower'|'vehicle'|'carpool'|'fall'|'action'|'age'>
+export type HammerActor=Pick<Pose,'role'|'x'|'y'|'z'|'hammerOff'|'hammerTarget'|'hammerPower'|'hammerKind'|'vehicle'|'carpool'|'fall'|'action'|'age'>
 // A held hammer whirls and grows. It travels as an ordinary hammer action whose
 // age is past the one-second swing, which older pages simply do not draw.
-export const whirlDelay=.18,whirlFull=1.8,contact=.33,crushTime=1.5
+export const whirlDelay=.18,whirlFull=6,contact=.33,crushTime=1.5
+// The hammer keeps growing for as long as it is held, in this many pops.
+export const whirlStages=8
 export const chargeOf=(held:number)=>Math.round(Math.min(1,Math.max(0,(held-whirlDelay)/(whirlFull-whirlDelay)))*100)
-export const whirlAge=(held:number)=>1+Math.min(1,Math.max(.01,held/2))
+// Seconds of holding that fit between age 1 and 2 on the wire.
+const whirlWire=8
+export const whirlAge=(held:number)=>1+Math.min(1,Math.max(.01,held/whirlWire))
 /** What one seat's hammer play looks like this frame, besides the action itself. */
-export type HammerAct={far?:number,power?:number,reach?:number,crush?:{power:number,age:number}}
+export type HammerAct={kind?:number,far?:number,power?:number,reach?:number,crush?:{power:number,age:number}}
 /** Drawn age of a friend's hammer: above 1 it whirls, undefined once it is over. */
 export function peerSwing(){
  let last:Pick<Pose,'action'|'age'>|undefined,start=0,whirl=false
@@ -18,13 +22,13 @@ export function peerSwing(){
   if(p!==last){
    const next=p.action==='hammer'&&p.age>1
    // Repeated packets of one charge must not restart the spin.
-   if(!next||!whirl)start=t-(next?(p.age-1)*2:p.age)
+   if(!next||!whirl)start=t-(next?(p.age-1)*whirlWire:p.age)
    whirl=next;last=p
   }
   return whirl?1.01+t-start:t-start<1?t-start:undefined
  }
 }
-const ready=(p:HammerActor)=>!p.hammerOff&&!p.vehicle&&!p.fall&&!(p.carpool&&'yes' in p.carpool&&p.carpool.yes)
+export const ready=(p:Pick<HammerActor,'hammerOff'|'vehicle'|'fall'|'carpool'>)=>!p.hammerOff&&!p.vehicle&&!p.fall&&!(p.carpool&&'yes' in p.carpool&&p.carpool.yes)
 
 export function nearestFriend(players:readonly HammerActor[],role:number){
  const me=players.find(p=>p.role===role)

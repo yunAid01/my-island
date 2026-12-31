@@ -1,4 +1,4 @@
-import { spaceLabel } from '../hud/key-label.ts'
+import { offer } from '../hud/key-label.ts'
 import { roomControls } from './room-controls.ts'
 import { sunlight } from '../../world/sky/sunlight.ts'
 import { islandNow,islandWeather } from '../../island-time.ts'
@@ -16,6 +16,7 @@ import { houseKey } from '../../world/homes/indoor-presence.ts'
 import { housePlan,roomNames } from '../../world/homes/house-plan.ts'
 import { roomLayout } from './room-layout.ts'
 import { roomEditor } from './room-editor.ts'
+import { matEnd } from '../../world/homes/doormat.ts'
 import { pages,roomTarget } from '../../world/homes/room-activities.ts'
 import { roomActivities } from './room-activities.ts'
 import { lampPools,roomBackdrop,roomPhase } from './room-light.ts'
@@ -24,6 +25,10 @@ import { roomLights } from './lights.ts'
 import type { VisitDesign } from '../../world/homes/house-visit.ts'
 import { roomCamera } from './camera.ts'
 import { roomRefreshPosition } from './refresh-position.ts'
+import { roomCompany } from './room-company.ts'
+import { houseBed } from '../../world/homes/room-seats.ts'
+import { roomSwitches } from './room-switches.ts'
+import { extraLabel,roomHint,roomLabels,snackLine } from './room-hints.ts'
 export {roomCamera} from './camera.ts'
 export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,inventory?:()=>Settlement,saveInventory?:()=>boolean,inventoryLocked?:()=>boolean,aquariums?:ReturnType<typeof personalAquariums>,syncRole?:()=>number){
  const room=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.1,140);room.background=roomBackdrop()
@@ -33,17 +38,17 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  let layout:ReturnType<typeof roomLayout>
  let actor:T.Group|undefined
  const outside=new T.Vector3(),hud=document.getElementById('game')!,button=document.getElementById('use')!
- let pieces:RoomPiece[]=[],desk=1,level=0,starry=false
+ let pieces:RoomPiece[]=[],desk=1,level=0
  let memo='',until=0
  function notice(text:string){memo=text;until=clock+3}
- const play=indoorPlay(notice,undefined,()=>night())
+ const play=indoorPlay(notice,undefined,()=>night()),company=roomCompany(play.typing)
  const dress=(d:Partial<VisitDesign>&Parameters<typeof layout.paint>[0],selected?:number,hold?:'yes'|'no')=>{
   pieces=d.pieces??[]
   desk=d.desk??1
   layout.paint(d)
-  layout.furniture(pieces,selected,desk,hold)
+  layout.furniture(pieces,selected,desk,hold);company.lay(pieces,layout.plan.room?undefined:layout.plan.bed)
  }
- // Set while calling on a friend: their rooms, to look at and sit in only.
+ // Set while calling on a friend: their rooms, to use but not to change.
  let guest:{owner:number,rooms:VisitDesign[]}|undefined
  const editor=roomEditor(hud,reset,dress,()=>layout.plan,()=>actor!.position,()=>inventory?.().furniture??[],inventory,saveInventory,inventoryLocked,syncRole,{camera,models:()=>layout.furniture.models})
  const clear=(x:number,z:number)=>layout.plan.clear(x,z)&&!furnitureBlocks(pieces,x,z)
@@ -54,14 +59,15 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  closet.onclick=()=>{if(actor&&!guest&&!editor.editing()&&!act.busy()&&!snack&&target()==='dresser')openCloset?.()}
  controls.append(rooms,audio,closet);if(aquariums)controls.append(aquariums.button)
  hud.append(leave,hint,extra,controls)
- const unlit=new Set<number>()
- let home=0,opened=false,page=0
+ const full='자리가 다 찼어. 조금 있다 앉아 보자.'
+ let home=0,opened=false,page=0,me=0
+ // A friend's fire is not the one at home.
+ const here=()=>houseKey(home,guest?.owner??me,layout.plan.room),switches=roomSwitches(play,()=>guest?10+guest.owner:home,()=>actor?here():undefined)
  let snack:Snack|undefined,previousYaw=0
  const tray=snackTray(hud,taste,reset)
  const hour=()=>new Date(islandNow()+9*3600000).getUTCHours()
  const phase=()=>roomPhase(sunlight(islandNow(),islandWeather()).hour)
  const night=()=>phase()==='night'
-
  let views:[ReturnType<typeof showroomWindow>,ReturnType<typeof showroomWindow>]|undefined,litMinute=-1
  function taste(kind:SnackKind){
   if(!actor||editor.editing()||act.busy()||play.seated()||snack)return false
@@ -77,40 +83,31 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  }
  function target(){
   const near=actor?roomTarget(layout.plan,actor.position.x,actor.position.z):undefined
-  return guest&&near!=='door'?undefined:near
+  return guest&&near==='dresser'?undefined:near
  }
  function nearby(){
   if(!actor||act.busy()||play.seated()||opened)return
   const piece=targetPiece(layout.plan,pieces,actor.position.x,actor.position.z)
-  return guest&&piece&&![0,3,9].includes(piece.index)?undefined:piece
+  // Cupboards, fridge and kitchen hold their owner's things.
+  return guest&&piece&&piece.index>=10&&piece.index<=17&&piece.index!==13&&piece.index!==14?undefined:piece
  }
  function prompts(){
   const kind=act.kind(),near=target(),piece=nearby()
-  const labels={door:'밖으로',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
-   fire:unlit.has(home)?'불 켜기':'불 끄기',tea:'차 마시기',books:'책 읽기'}
-  const action=play.seated()?'일어나기':kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near==='door'?labels.door:piece?play.label(piece.index,desk,pieceKey(pieces,piece)):near?labels[near]:'밖으로 나가기'
+  const labels=roomLabels(opened,switches.lit())
+  const action=play.seated()?'일어나기':kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near==='door'?labels.door:piece?play.label(piece.index,desk,pieceKey(pieces,piece)):near?labels[near]:''
   tray.button.hidden=!!snack||act.busy()||opened||play.seated()
   closet.hidden=!!guest||!openCloset||near!=='dresser'||!!snack||act.busy()||play.seated()||editor.editing()
   if(snack){
    button.hidden=extra.hidden=true
-   const message=snack.kind==='cookie'?'바삭바삭, 별 쿠키 한 입!':snack.kind==='tea'?'후후… 따뜻한 차 한 모금!':'냠냠, 한 입 더 먹고 싶어!'
+   const message=snackLine(snack.kind)
    if(hint.textContent!==message)hint.textContent=message
    return
   }
   const where=(roomNames[layout.plan.room]??'방')+' · '+hour()+'시'
-  const text=clock<until?memo:play.seated()?'일어나려면 방향키를 눌러 줘.':piece?where+' · '+furnishings[piece.index]!.name:kind==='books'?(page+1)+' / '+pages.length+'　'+pages[page]:
-   kind==='bed'?'포근한 침대에서 잠깐 쉬어 가자.':kind==='tea'?'따뜻한 차 한 모금…':
-   opened?'서랍 안에서 소품을 골라 서랍장 위에 놓아 봐.':
-   near==='fire'?(unlit.has(home)?'장작이 식었어.':'장작이 타닥타닥 타고 있어.'):
-   near==='bed'?'푹신한 침대가 비어 있어.':near==='dresser'?'서랍의 소품 또는 내 옷장을 골라 봐.':
-   near==='books'?'오늘 읽을 책은 「찻잔 속 별」이야.':near==='tea'?'차가 식기 전에 한 잔 할까?':
-   where+(guest?' · 천천히 구경해요.':' · 가구 가까이 걸어가 봐.')
-  button.hidden=!action
-  if(action&&button.textContent!==spaceLabel(action))button.textContent=spaceLabel(action)
+  const text=clock<until?memo:roomHint({seated:play.seated(),piece,where,kind,page,opened,near,lit:switches.lit(),visiting:!!guest})
+  offer(button,action)
   if(hint.textContent!==text)hint.textContent=text
-  const label=play.secondLabel()??(play.seated()||piece?'':opened?'소품 바꾸기':kind==='books'?
-   (page===pages.length-1?'처음부터':'다음 쪽'):kind==='bed'?(act.sleeping()?'푹 쉬고 일어나기':''):
-   near==='fire'?(starry?'별빛 끄기':'별빛 켜기'):'')
+  const label=play.secondLabel()??(play.seated()||piece?'':extraLabel({kind,page,opened,near},act.sleeping(),switches.stars()))
   extra.hidden=!label
   if(label&&extra.textContent!==label)extra.textContent=label
  }
@@ -119,7 +116,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   else if(act.sleeping()){
    notice('푹 쉬고 일어났어.')
    act.stop();roomSound([392,494,587,784])
-  }else if(target()==='fire'){starry=!starry;roomSound([659,784,988])}
+  }else if(target()==='fire'){switches.starlight();roomSound([659,784,988])}
   else if(opened)editor.cabinet()
   else if(act.kind()==='books'){page=(page+1)%pages.length;prompts()}
  }
@@ -132,24 +129,26 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   if(near==='door'){exit();return}
   const piece=nearby()
   if(piece){
+   const key=pieceKey(pieces,piece),at=company.free(key,actor.position)
    reset()
-   if(piece.index===8){roomSound();act.start('bed',actor,layout,piece,pieceKey(pieces,piece))}
-   else play.use(piece,actor,desk,pieceKey(pieces,piece))
+   if(!at&&company.has(key))notice(full)
+   else if(piece.index===8){roomSound();act.start('bed',actor,layout,piece,key,at)}
+   else play.use(piece,actor,desk,key,at)
    prompts();return
   }
-  if(!near){exit();return}
+  if(!near)return
   reset()
   if(near==='dresser'){
    opened=!opened
    const {dresser}=layout.plan
    const z=dresser.z+1.94
    if(opened&&actor.position.z<z&&Math.abs(actor.position.x-dresser.x)<1.66&&clear(actor.position.x,z))actor.position.z=z
-  }else if(near==='fire'){
-   if(unlit.has(home))unlit.delete(home)
-   else unlit.add(home)
-  }else{
+  }else if(near==='fire')switches.fire()
+  else{
+   const at=near==='bed'?company.free(houseBed,actor.position):undefined
    page=0
-   act.start(near,actor,layout)
+   if(near==='bed'&&!at)notice(full)
+   else act.start(near,actor,layout,undefined,undefined,at)
   }
   prompts()
  }
@@ -165,7 +164,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   }
   layouts.set(key,layout)
   litMinute=-1
-  width=0;opened=false;starry=false;until=0
+  width=0;opened=false;switches.dim();until=0
   room.add(layout.root,actor)
   if(home<2&&!index)aquariums?.attach(room,layout.plan.depth,guest?.owner??seatRole(home))
   actor.position.set(0,0,layout.plan.entry)
@@ -219,17 +218,17 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    camera.setViewOffset(w,h,0,0,width,height)
    view.overview(layout.plan,w/h)
   }else{
-   camera.aspect=w/h
-   camera.clearViewOffset()
+   camera.aspect=w/h;camera.clearViewOffset()
    view.follow(layout.plan,actor!.position,act.kind(),0,true,snack)
   }
  }
  function update(x:number,z:number,dt:number,elapsed=dt){
   frame()
   clock+=dt;aquariums?.tick(clock)
-  layout.animate(clock,dt,opened,!unlit.has(home),starry&&!editing)
-  play.draw(layout.furniture.models,clock,dt,desk,act.customBedKey()??false)
-  const dark=!editing&&(night()||starry)
+  layout.animate(clock,dt,opened,switches.lit(),switches.stars()&&!editing)
+  play.draw(layout.furniture.models,clock,dt,desk,act.customBedKey()??false,company.used())
+  company.yield(me,play.seat()??act.seat(),at=>{play.slide(at);act.slide(at)},()=>{play.rise();act.stop();notice('친구가 먼저 앉았어.')})
+  const dark=!editing&&(night()||switches.stars())
   lights(dark,dt)
   layout.paint.dark(dark);pools()
   const minute=Math.floor(islandNow()/60000)
@@ -263,8 +262,8 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    prompts()
    return 0
   }
-  const {left,near,far}=layout.plan
-  const u=T.MathUtils.clamp(p.x+x*dt*4,left,-left),v=T.MathUtils.clamp(p.z+z*dt*4,far,near)
+  const {left,far,depth}=layout.plan
+  const u=T.MathUtils.clamp(p.x+x*dt*4,left,-left),v=T.MathUtils.clamp(p.z+z*dt*4,far,matEnd(depth/2))
   const a=p.x,b=p.z
   if(clear(u,p.z))p.x=u
   if(clear(p.x,v))p.z=v
@@ -275,6 +274,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   return Math.hypot(a-p.x,b-p.z)
  }
  return {enter,visit,refreshVisit,visitor:()=>guest?.owner,exit,use,update,room,camera,notice,taste,setExtras:play.setExtras,setCloset:(open:()=>void)=>{openCloset=open},busy:()=>!!snack||act.busy()||play.seated(),snack:()=>snack??act.sip(),pose:()=>{act.pose();play.pose()},sleeping:act.sleeping,
-  viewFor:(role:number)=>({key:houseKey(home,guest?.owner??role,layout.plan.room),scene:room,camera,actor:actor!,clear,snack:snack??act.sip(),focus:!!snack||act.busy()||play.seated()||editor.editing()}),
+  switches:switches.shared,
+  viewFor:(role:number)=>({company:company.view,key:(me=role,here()),scene:room,camera,actor:actor!,clear,snack:snack??act.sip(),focus:!!snack||act.busy()||play.seated()||editor.editing()}),
   photoWall:()=>actor&&!guest&&home<2?{width:layout.plan.width,depth:layout.plan.depth}:undefined,inside:()=>!!actor,editing:editor.editing}
 }

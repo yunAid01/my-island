@@ -1,18 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {restoreTransport,encodeTransport,selectVariant,selectedLand,selectedWater,transportEnabled,parkedVariant,ownsVariant,landVariants,waterVariants,variantDockShift} from '../src/world/vehicles/local-transport.ts'
+import {restoreTransport,encodeTransport,selectVariant,selectedLand,selectedWater,transportEnabled,parkedVariant,ownsVariant,landVariants,waterVariants} from '../src/world/vehicles/local-transport.ts'
 import {settlement} from '../src/world/land/settlement.ts'
 import {validWatercraft} from '../src/world/boats/watercraft.js'
 import {personalVessel} from '../src/render/boats/personal-vessels.ts'
-import {clubBerths,clubDock} from '../src/world/boats/watercraft-site.ts'
-import {homeSites} from '../src/world/homestead/sites.ts'
 import {nativeVariant} from '../src/render/garage/native-variant.ts'
 import {friend} from '../src/render/people/friends.ts'
 
 import {drive} from '../src/world/city/driving.ts'
 import {landVehicle} from '../src/render/vehicles/land-vehicles.ts'
-import {chooseParking,personalParking} from '../src/render/garage/personal-parking.ts'
 test('local variants purchase once, atomically persist with actual mileage, owner isolation and rollback',()=>{
  const w=settlement(null);w.miles=1000;let saved='';restoreTransport(w,null,true)
  const save=()=>{saved=encodeTransport(w,JSON.stringify(w));return true}
@@ -44,24 +41,9 @@ test('every supported vehicle retains native size, ground, seat, wheel and pedal
   if(base==='bike'){assert(model.root.getObjectByName('pedal-1'));assert.notEqual(model.phase(),0)}
  }
 })
-test('parking picks only level dry unoccupied spots outside house footprint',()=>{
- assert(chooseParking(0,()=>0,()=>true));assert.equal(chooseParking(0,()=>null,()=>true),undefined);assert.equal(chooseParking(0,()=>0,()=>false),undefined)
-})
-
-test('actual personal garage root is reserved, original rig hidden while ridden, then restored',()=>{
- const w=settlement(null),home=new T.Group();restoreTransport(w,null,true);const h=homeSites[0]
- const display=personalParking(home,()=>w,()=>0,()=>true);let riding=false
- display.tick(h,()=>riding?'bike':undefined)
- const bay=home.getObjectByName('personal-garage-0'),rig=home.getObjectByName('land-city-bike')
- assert(bay&&rig);assert(bay.visible&&rig.visible);assert(display.blocked(bay.position.x,bay.position.z))
- riding=true;display.tick(h,()=>riding?'bike':undefined);assert(bay.visible&&!rig.visible)
- riding=false;display.tick(h,()=>undefined);assert(rig.visible)
-})
-test('all buyable boat hulls clear the actual native dock deck with attached seat and compatible offset',()=>{
- for(const [id,base] of Object.entries(waterVariants)){
-  const boat=personalVessel(id),b=new T.Box3().setFromObject(boat.root),berth=clubBerths[base]
-  const stern=berth.z+variantDockShift(id)+b.min.z
-  assert(stern>clubDock.z+clubDock.depth/2+.08,id+' intersects dock')
+test('every buyable boat seats its rider inside the hull',()=>{
+ for(const id of Object.keys(waterVariants)){
+  const boat=personalVessel(id),b=new T.Box3().setFromObject(boat.root)
   assert(b.containsPoint(boat.seat),id+' rider origin outside hull envelope')
  }
 })

@@ -1,15 +1,20 @@
 import {trailTexture} from './island-roads.ts'
 import {surface} from '../parts/surface.ts'
 import {reef} from '../sea/reef.ts'
-import {clouds} from '../sky/clouds.ts'
+import {gathering} from '../sky/clouds.ts'
 import {sea} from '../sea/sea.ts'
 import {skyFor} from '../sky/daylight.ts'
 import {homeCascade} from '../sea/home-cascade.ts'
+import {lavaBursts,lavaLake} from './lava-bursts.ts'
+import {islandPaths} from '../../world/land/island-paths.ts'
 import {moonRim} from '../expedition/moon-rim.ts'
 import {tileGeometry} from '../draw/draw-savings.ts'
 import * as T from 'three'
+import {finish,type Slow} from '../../world/slow-work.ts'
 import {expeditionHeight,expeditionGrid,expeditionGridPoint} from '../../world/travel/expedition-expansion.ts'
 import {height,ease,type Region} from '../../world/land/terrain.ts'
+import {harbor,rise} from '../../world/harbor/harbor.ts'
+import {spanFor} from '../../world/land/scale.ts'
 import {coastAt,hasCoast} from '../../world/expedition/coast.ts'
 
 export const palettes:Record<Region,number[]> = {
@@ -23,23 +28,39 @@ export const palettes:Record<Region,number[]> = {
  moon:[0x564669,0x554666,0xb2abc5,0xe3def7,0x100c24,0x393358],
  squirrel:[0xeecb8a,0x925642,0xcdb35c,0x9dba57,0x246f88,0x81d3bb]
 }
-export function landscape(parent:T.Object3D,id:Region,seed:number){
+/** Leaves out the triangles of a mesh that `wanted` turns down. */
+function keepFaces(geo:T.BufferGeometry,wanted:(corners:readonly number[])=>boolean){
+ const all=geo.getIndex()!,kept:number[]=[]
+ for(let i=0;i<all.count;i+=3){
+  const face=[all.getX(i),all.getX(i+1),all.getX(i+2)]
+  if(wanted(face))kept.push(...face)
+ }
+ geo.setIndex(kept)
+}
+export const landscape=(parent:T.Object3D,id:Region,seed:number)=>finish(landscaping(parent,id,seed))
+/** The same land in small steps, for an island that is built between frames. */
+export function* landscaping(parent:T.Object3D,id:Region,seed:number):Slow<(t:number)=>void>{
  const colors=palettes[id].map(c=>new T.Color(c))
  const [sand,rock,grass,summit]=colors as [T.Color,T.Color,T.Color,T.Color]
- if(id==='sky')return clouds(parent,seed)
+ if(id==='sky')return yield* gathering(parent,seed)
  // Keep the original triangle spacing under the paths and extend the ocean rim.
  const segments=id==='home'?384:id==='amazon'?270:expeditionGrid.segments,wide=id==='home'?546:segments
  const size=id==='home'?segments*(52/284):expeditionGrid.size
  const geo=new T.PlaneGeometry(size*wide/segments,size,wide,segments)
  geo.rotateX(-Math.PI/2)
  const pos=geo.attributes.position!,rgb=new Float32Array(pos.count*3)
+ // The land dips a little under the pier, which would otherwise be buried in it.
+ const port=harbor(id,seed),unit=spanFor(id),under=(x:number,z:number)=>Math.abs(x-port.x)<2.4&&z>port.start-.3&&z<port.end?(port.y-.1)/rise:9
  for(let i=0;i<pos.count;i++){
   const x=id==='home'||id==='amazon'?pos.getX(i):expeditionGridPoint(i%(segments+1)),z=id==='home'||id==='amazon'?pos.getZ(i):expeditionGridPoint(Math.floor(i/(segments+1)))
   if(id==='deep'&&Math.max(Math.abs(x),Math.abs(z))>21.9){
    pos.setXYZ(i,Math.abs(x)>21.9?110*Math.sign(x):x,-3,Math.abs(z)>21.9?110*Math.sign(z):z)
-  }else pos.setXYZ(i,x,id==='home'?height(id,x,z,seed):expeditionHeight(id,x,z,seed),z)
+  }else pos.setXYZ(i,x,id==='home'?height(id,x,z,seed):Math.min(expeditionHeight(id,x,z,seed),under(x*unit,z*unit)),z)
+  if(i%2048===0)yield
  }
+ yield
  geo.computeVertexNormals()
+ yield
  const wet=new T.Color(0xb58856)
  const shade=new T.Color(),night=new T.Color(0x0d0a22)
  const lit=new T.Color(0xfff3d2),moss=grass.clone().lerp(rock,.28).multiplyScalar(.82)
@@ -86,22 +107,25 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
   // The moon ends in the dark: its underside fades before the mesh does.
   if(id==='moon')shade.lerp(night,ease(-1,-2.5,y))
   shade.toArray(rgb,3*i)
+  if(i%2048===0)yield
  }
  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
+ yield
  const {mat,time}=surface(id,id==='home'?undefined:trailTexture(id,seed))
- // Nobody sees the sea bed below the wash, so the far floor costs nothing.
- function trim(floor:number){
-  const tris=geo.getIndex()!,keep:number[]=[]
-  for(let i=0;i<tris.count;i+=3){
-   const a=tris.getX(i),b=tris.getX(i+1),c=tris.getX(i+2)
-   if(Math.max(pos.getY(a),pos.getY(b),pos.getY(c))>floor)keep.push(a,b,c)
-  }
-  geo.setIndex(keep)
- }
- if(id==='moon'){moonRim(pos,seed);trim(-2.88)}
+ if(id==='moon'){moonRim(pos,seed);keepFaces(geo,face=>face.some(i=>pos.getY(i)>-2.88))}
  const reach=geo.parameters.width/2,water=id==='deep'||id==='moon'?undefined:sea(id,geo,colors,skyFor(parent))
- if(id==='home')trim(-2.6)
+ yield
+ // The sea hides its own bed, and the land hides the sea that runs on beneath
+ // it. Both share one lattice and no wave lifts a fifth of a metre, so what
+ // goes here could never be seen from above.
+ if(water){
+  const depths=water.geometry.getAttribute('depthAt')
+  keepFaces(water.geometry,face=>face.some(i=>depths.getX(i)>-.25))
+  keepFaces(geo,face=>face.some(i=>pos.getY(i)>-1.1))
+ }
+ yield
  tileGeometry(geo,id==='home'?14:10,0,reach)
+ yield
  const land=new T.Mesh(geo,mat)
  land.receiveShadow=land.castShadow=true
  parent.add(land)
@@ -115,5 +139,9 @@ export function landscape(parent:T.Object3D,id:Region,seed:number){
 
  parent.add(water)
 
- return (t:number)=>{water.material.uniforms.time!.value=t}
+ yield
+ if(id==='lava')lavaLake(parent,mat)
+ const boil=id==='lava'?lavaBursts(parent,seed,islandPaths('lava',seed).lots):undefined
+ // The ground has its own clock: molten rock, frost and dunes move with it.
+ return (t:number)=>{water.material.uniforms.time!.value=time.value=t;boil?.(t)}
 }

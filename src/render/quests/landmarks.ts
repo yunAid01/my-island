@@ -6,13 +6,15 @@ import {islandPaths} from '../../world/land/island-paths.ts'
 import {islandTrees} from '../../world/land/island-trees.ts'
 import {skylineSite,skylineReserved} from '../../world/sky/skyline.ts'
 import {settle} from '../../world/talk/community.ts'
+import {addresses} from '../../world/residents/roster/isle-homes.ts'
 import {coast} from '../../world/homes/home.ts'
 import {longShoreGap} from '../../world/homestead/long-shore.ts'
 import {quayReserved} from '../../world/harbor-town/quay.ts'
 import * as T from 'three'
 import {height,type Region} from '../../world/land/terrain.ts'
 import {retreatSites,retreatReserved} from '../../world/travel/retreat-sites.ts'
-import {batch,group,oval,shape} from '../pets/toys.ts'
+import {batch,group,shape} from '../pets/toys.ts'
+import {iceShard,leafClumps,reefCoral,toadstool,type Clump} from './wild-props.ts'
 import {ancientTrunk,basalt,boulderGeometry,lunarHalt,pyramid,trunkStair} from '../land/island-monuments.ts'
 
 // Behind the pools the lane of domed houses looks straight out over the water.
@@ -22,19 +24,18 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
  const root=group(parent)
  const forge=id==='home'?null:forgeSite(id,seed)
  const roads=id==='home'?null:islandPaths(id,seed)
- const lots=settle(id,seed).residents
+ const lots=settle(id,seed).residents,doors=addresses(id,seed)
  const retreat=id==='home'?null:retreatSites(id,seed)
  const grove=id==='home'?[]:islandTrees(id,seed)
  const landmark=id==='home'?null:skylineSite(id,seed)
  const nearHome=(x:number,z:number)=>lots.some(h=>Math.hypot(x*span-h.x,z*span-h.z+1.45)<7)
- const rnd=sown(seed+136)
- const cone=new T.ConeGeometry(1,1,6)
+ const rnd=sown(seed+136),boughs:Clump[]=[]
  const pillar=new T.CylinderGeometry(.78,1,1,7)
  const boulder=id==='moon'?boulderGeometry():new T.DodecahedronGeometry(1,0)
  const at=(x:number,z:number,fixed=false)=>{
   const g=group(root,x,height(id,x,z,seed),z)
   // Consume the same random draws even when a prop is outside the visible set.
-  if(!fixed&&(roads?.near(x*span,z*span,id==='lava'?6.3:3.5)||grove.some(p=>Math.hypot(x*span-p.x,z*span-p.z-1)<(id==='lava'?7.5:id==='moon'?4.8:3.6))||
+  if(!fixed&&(doors.some(h=>Math.hypot(x*span-h.x,z*span-h.z+1.45)<(id==='lava'?8:6.4))||roads?.near(x*span,z*span,id==='lava'?6.3:3.5)||grove.some(p=>Math.hypot(x*span-p.x,z*span-p.z-1)<(id==='lava'?7.5:id==='moon'?4.8:3.6))||
     forge&&forgeReserved(forge,x*span,z*span,id==='lava'?5:2.8)||
     retreat&&retreatReserved(retreat,x*span,z*span)||
     landmark&&skylineReserved(landmark,x*span,z*span,id==='lava'?5.4:4.2)))g.removeFromParent()
@@ -46,7 +47,7 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const x=rnd()*21-10.5,z=rnd()*21-10.5
    if(nearHome(x,z)||height(id,x,z,seed)<-.48||Math.abs(x)<1.1&&z>6)continue
    const g=at(x,z),w=.063+rnd()**4*.58
-   shape(g,boulder,0x746e90,0,.34*w,0,w*.74,w,w*.6).rotation.y=i
+   shape(g,boulder,i%3?0x8f88b4:0xa59ecb,0,.38*w,0,w*.72,w*1.35,w*.6).rotation.y=i
    if(i%5===0)for(let j=-1;j<=1;j++)shape(g,pillar,j?0x93dcf7:0xdcbbff,j*.097,.34,0,.11,.94-.32*Math.abs(j),.1).rotation.z=-j*.42
   }
   const station=at(-5.9,-4,true)
@@ -72,7 +73,6 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    const g=at(x,z)
    for(let j=-1;j<=1;j++)basalt(g,j*.42,height(id,x+j*.42,z,seed)-g.position.y,.1*(j%2),.4,.62+rnd()*.98,i*3+j)
   }
-  oval(root,0xffb326,0,4.91,-2,1.4,1.16,1.4)
  }
  if(id==='desert'){
   for(const [x,z,w] of [[-5,-4,4],[4,-5,3.4],[7,-1,2]] as const){
@@ -95,7 +95,8 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
    for(let j=0;j<8;j++){
     const turn=j*2.4+i,low=j<3,top=j>5,out=top?.38:low?.92:1.12
     const w=(low?.68:top?.8:.74)+.07*Math.sin(j*5+i)
-    oval(branch,tone[low?0:top?2:1]!,r+out*Math.cos(turn),y+(low?-.2:top?1.05:.38)+.16*Math.sin(j*3+i),out*Math.sin(turn),w,w*1.85,w)
+    const pad=group(branch,r+out*Math.cos(turn),y+(low?-.2:top?1.05:.38)+.16*Math.sin(j*3+i),out*Math.sin(turn));pad.scale.set(w,w*1.95,w);pad.rotation.y=j*1.9
+    boughs.push({at:pad,color:tone[low?0:top?2:1]!})
    }
   }
   trunkStair(g,0,(x,z)=>(height(id,x/span,z/span-1,seed)-g.position.y)*rise)
@@ -108,21 +109,22 @@ export function landmarks(parent:T.Object3D,id:Region,seed:number){
   if(id==='ice'&&i%3===0){
    const g=at(x,z)
    for(let j=-1;j<=1;j++)
-    shape(g,cone,j?0x79d0fc:0xbcf4ff,.4*j,.55*w,0,.52,1.8*w+rnd()*1.9,.51).rotation.z=-j*.26
+    {const tall=1.8*w+rnd()*1.9,m=shape(g,iceShard(),j?0x7cc4ee:0xc2ecfb,.34*j,-.16,j*.12,j?.3:.36,tall*(j?.72:.95),j?.3:.36);m.rotation.set(0,i+j*2,-j*.3)}
   }
   if(id==='deep'){
    const g=at(x,z)
    const c=[0xff7577,0xbb6bec,0x46e5dd,0xfdb15a][i%4]!
-   for(let j=-2;j<=2;j++)oval(g,c,j*.155,w*.36,Math.cos(j)*.19,.096,w*(.38+rnd()*.39),.11).rotation.z=-j*.27
+   for(let j=-2;j<=2;j++){const tall=w*(.76+rnd()*.78);if(j%2===0)shape(g,reefCoral(),c,j*.16,-.05,Math.cos(j)*.19,tall*.62,tall*1.05,tall*.62).rotation.y=i+j}
   }
   if(id==='squirrel'&&Math.hypot(x,z)>5&&i%3===0){
    const g=at(x,z)
-   oval(g,0xf7cf92,0,.32,0,.39,.61,.39)
-   oval(g,0x884325,0,.74,0,.49,.24,.49)
-   shape(g,pillar,0x633827,0,1,0,.075,.22,.075)
+   const wide=.62+.16*Math.sin(i),tall=1.05+.3*Math.sin(i*1.7)
+   shape(g,toadstool.stem(),0xfaeccb,0,-.03,0,wide,tall,wide);shape(g,toadstool.cap(),i%2?0xc4492c:0xd98a34,0,-.03,0,wide,tall,wide);shape(g,toadstool.spots(),0xfff4dc,0,-.03,0,wide,tall,wide).rotation.y=i
   }
  }
  // The trunk is one welded skin with painted bark, so it stays out of the batch.
+ root.updateWorldMatrix(true,true)
+ const crown=new T.Group();parent.add(crown);leafClumps(crown,boughs,'ancient-crown')
  const skin=root.children.filter(o=>o.userData.skin)
  batch(root,true)
  for(const o of skin)root.add(o)

@@ -4,10 +4,12 @@ import {harbor} from '../harbor/harbor.ts'
 import {islandPaths} from './island-paths.ts'
 import {islandTrees} from './island-trees.ts'
 import type {IslandId} from './islands.ts'
+import {ground,stillGround} from '../travel/journey.ts'
 import {drySoil} from '../plaza/placement.ts'
 import {lavaFlow} from './lava-flow.ts'
 import {spanFor,trailExtent} from './scale.ts'
-import {peaks} from '../sky/sky.ts'
+import {skyStream} from './sky-streams.ts'
+export {skyBank,skyStream} from './sky-streams.ts'
 
 // Low planting for the voyage islands: soft drifts beside every lane, a loose
 // ring round each small square and thinner clumps over the open ground. It is
@@ -17,6 +19,9 @@ export type Sprig={x:number,z:number,turn:number,size:number,kind:0|1|2|3|4}
 export type Lane=(x:number,z:number)=>number
 
 const reach=1.88
+// Footpaths are narrower than the lanes. Stepping stones leave only a trace in the
+// grass, too faint to be paved or edged; the stones themselves are laid on it.
+const trod={road:{wide:reach,most:255},path:{wide:1.36,most:255},stones:{wide:1.15,most:34}} as const
 export const plazaRadius=(key:string)=>key==='landmark'?3.9:key.startsWith('resident')?2.36:2.85
 export const trailSize=1024
 const fields=new Map<string,Uint8Array<ArrayBuffer>>()
@@ -25,21 +30,21 @@ const fields=new Map<string,Uint8Array<ArrayBuffer>>()
 export function trailField(id:IslandId,seed:number){
  const key=id+'/'+seed,known=fields.get(key)
  if(known)return known
- const {lines,stops}=islandPaths(id,seed)
+ const {lines,looks,stops}=islandPaths(id,seed)
  const n=trailSize,scale=n/trailExtent,bytes=new Uint8Array(n*n)
- function dab(x:number,z:number,r:number){
+ function dab(x:number,z:number,r:number,most=255){
   const u=n/2+x*scale-.5,v=n/2+z*scale-.5,w=scale*r
   for(let j=Math.max(0,Math.ceil(v-w));j<=Math.min(n-1,v+w);j++){
    for(let i=Math.max(0,Math.ceil(u-w));i<=Math.min(n-1,u+w);i++){
-    const weight=Math.round(255*(1-Math.sqrt((i-u)**2+(j-v)**2)/w))
+    const weight=Math.min(most,Math.round(255*(1-Math.sqrt((i-u)**2+(j-v)**2)/w)))
     const index=j*n+i
     if(weight>bytes[index]!)bytes[index]=weight
    }
   }
  }
- for(const line of lines)for(let k=1;k<line.length;k++){
-  const a=line[k-1]!,b=line[k]!,count=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*4))
-  for(let j=0;j<=count;j++)dab(a.x+(b.x-a.x)*j/count,a.z+(b.z-a.z)*j/count,reach)
+ for(const [n,line] of lines.entries())for(let k=1;k<line.length;k++){
+  const {wide,most}=trod[looks[n]!],a=line[k-1]!,b=line[k]!,count=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*4))
+  for(let j=0;j<=count;j++)dab(a.x+(b.x-a.x)*j/count,a.z+(b.z-a.z)*j/count,wide,most)
  }
  for(const {goal,key} of stops)dab(goal.x,goal.z,plazaRadius(key))
  if(fields.size>3)fields.delete(fields.keys().next().value!)
@@ -57,6 +62,10 @@ export function laneAt(id:IslandId,seed:number):Lane{
  }
 }
 
+// The land added round the first island, a hand above the wash.
+const outerSoil=(id:IslandId,seed:number,x:number,z:number)=>ground(id,seed,x,z)===null&&[[.35,0],[-.35,0],[0,.35],[0,-.35]].every(([a,b])=>{
+ const y=stillGround(id,seed,x+a!,z+b!);return y!==null&&(id==='deep'||y>-.3)
+})
 const cached=new Map<string,Sprig[]>()
 export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
  const key=id+'/'+seed,known=cached.get(key)
@@ -72,7 +81,7 @@ export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
   if(trees.some(t=>(x-t.x)**2+(z-t.z)**2<.8**2)||depthAt(id,x,z))return false
   if(id==='sky'&&skyStream(x,z)||id==='lava'&&(lavaFlow(seed,x,z,roads.lots)>-.16||Math.hypot(x,z+2*spanFor(id))<20))return false
   if(id==='squirrel'&&Math.hypot(x,z+spanFor(id))<26)return false
-  return drySoil(id,seed,x,z,.3)
+  return drySoil(id,seed,x,z,.3)||outerSoil(id,seed,x,z)
  }
  function sow(x:number,z:number,kind:Sprig['kind'],size:number){
   if(!free(x,z))return
@@ -104,7 +113,7 @@ export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
    const a=line[i-1]!,b=line[i]!,length=Math.hypot(b.x-a.x,b.z-a.z)
    if(length<1e-6)continue
    while(walked<length){
-    const t=walked/length,off=side*(2.5+.75*rnd())
+    const t=walked/length,off=side*((roads.looks[index]==='road'?2.5:1.85)+.75*rnd())
     if(rnd()<.84)drift(a.x+(b.x-a.x)*t-(b.z-a.z)/length*off,a.z+(b.z-a.z)*t+(b.x-a.x)/length*off,4+Math.floor(rnd()*4),.95,1)
     side=-side
     walked+=1.9+1.5*rnd()
@@ -123,26 +132,4 @@ export function islandVerge(id:IslandId,seed:number):readonly Sprig[]{
  if(cached.size>3)cached.delete(cached.keys().next().value!)
  cached.set(key,out)
  return out
-}
-
-// Metres between a point of the sky streams and the nearest lane, square or
-// house; negative where the ground has to stay dry.
-export function skyBank(seed:number):Lane{
- const {lines,stops,lots}=islandPaths('sky',seed)
- return (x,z)=>{
-  let near=4
-  for(const line of lines)for(let i=1;i<line.length;i++){
-   const a=line[i-1]!,b=line[i]!,u=b.x-a.x,v=b.z-a.z
-   const t=Math.max(0,Math.min(1,((x-a.x)*u+(z-a.z)*v)/(u*u+v*v||1)))
-   near=Math.min(near,Math.hypot(x-a.x-t*u,z-a.z-t*v)-1.85)
-  }
-  for(const s of stops)if(s.key!=='port')near=Math.min(near,Math.hypot(x-s.goal.x,z-s.goal.z)-plazaRadius(s.key)*.84-.35)
-  for(const l of lots)near=Math.min(near,Math.hypot(Math.max(0,Math.abs(x-l.x)-l.w),Math.max(0,Math.abs(z-l.z)-l.d))-1.15)
-  return near
- }
-}
-// Open water of the sky islands, where nothing takes root.
-export function skyStream(x:number,z:number){
- const unit=spanFor('sky')
- return peaks.some(([u,v,r,h])=>(u===-1||h>4||u===-8)&&Math.abs(x-u*unit)<r*unit*.155+.9&&z>v*unit)
 }

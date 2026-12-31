@@ -40,7 +40,7 @@ export async function localIsland(){
   await setup?.(p)
   // Several pages share one graphics card here; fewer frames, same game.
   if(fps)await p.addInitScript(fps=>{const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>raf(f),1000/fps)},fps)
-  await p.route('**/*',r=>/^(blob|data):/.test(r.request().url())||r.request().url().startsWith(base+'/')?r.continue():r.abort())
+  await p.route('**/*',r=>/^(blob|data):/.test(r.request().url())||r.request().url().startsWith(base+'/')?r.fallback():r.abort())
   await p.routeWebSocket('**',socket)
   await p.goto(base+'/')
   await p.click(`.account-world-card:has-text("${world}")`)

@@ -3,8 +3,8 @@ import {validProfile} from './profile-state.js'
 const record=v=>!!v&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 const has=(o,k)=>Object.hasOwn(o,k)
 const globalHome=new Set(['badges','worms','rest','gear','miles','wood','axe','can','stock','caught','harvested',
- 'attendance','starlight','bait','aquarium','cupboard','dishes','seeds','fruit','rodRack','fishingKit','whaleSightings','defeated',
- 'watercraft','garage','relics','forged','shares','petRack','isles'])
+ 'attendance','starlight','bait','isleBait','aquarium','cupboard','dishes','seeds','fruit','rodRack','fishingKit','whaleSightings','defeated',
+ 'watercraft','garage','relics','forged','shares','petRack','isles','halls'])
 const estateHome=new Set(['letter','built','levels','plots','cut','furniture','furnitureRooms','roomFinishes',
  'freePlots','meadow','eastFarm','picked','woods','decor','build','fireUntil','giftLog','presents'])
 const globalTop=new Set(['fish','homeTank','wardrobe','tool','petOutfits','boksul'])

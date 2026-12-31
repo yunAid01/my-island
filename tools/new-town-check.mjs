@@ -39,6 +39,17 @@ async function visit(browser,width,height){
  const front=async(key,id)=>{const s=interior(key).stands.find(s=>s.id===id);await page.evaluate(([x,z])=>window.review.stand(x,z),[s.x,s.z+s.d+.55]);await use(s.label);await page.click('#use')}
  const leave=async()=>{await page.click('#shopExit');assert.equal(await page.locator('#game.shop-open').count(),0)}
 
+ // 뿅뿅 망치 가게: buy one, swap back to the free one, take it up again.
+ await enter('hammers');await front('hammers','hammer8');await page.waitForSelector('#hammerMenu[open]')
+ for(const [i,wait] of [900,2200,1500].entries()){await page.waitForTimeout(wait);await shot('hammer-menu-'+i)}
+ const hammer=kind=>page.locator('#hammerMenu [data-kind="'+kind+'"] button')
+ const before=(await home()).miles;await hammer(5).click()
+ {const s=await home();assert.deepEqual([before-s.miles,s.isles['hammer.deep'],s.isles['hammer.held']],[1500,1,5])}
+ assert.equal(await hammer(5).innerText(),'들고 있어');await hammer(0).click();assert.equal((await home()).isles['hammer.held'],undefined)
+ await hammer(5).click();assert.equal((await home()).isles['hammer.held'],5)
+ await page.click('#hammerMenu [data-close]');await page.evaluate(()=>window.review.stand(2.6,1.4));await page.waitForTimeout(400);await shot('hammer-room');await leave()
+ if(process.env.ONLY==='hammers'){assert.deepEqual(errors,[]);return page.close()}
+
  await enter('exchange');await front('exchange','keeper');await page.waitForSelector('#exchangeMenu[open]')
  for(let i=0;i<4;i++)await page.click('#exchangeMenu [data-step="1"]')
  await page.click('#exchangeMenu [data-buy]')
@@ -51,6 +62,9 @@ async function visit(browser,width,height){
  await page.click('#mineMenu [data-pick="1"]');await page.click('#mineMenu [data-lamp]');s=await home();assert.deepEqual([s.mine.pick,s.mine.lamp],[1,true])
  await shot('mine-menu');await page.click('#mineMenu [data-close]');await leave()
 
+ // The pickaxe is in everyone's belt without buying anything.
+ await page.click('#handTools');await page.waitForSelector('#toolBelt[open]');await page.waitForTimeout(500);await shot('belt');await page.click('#toolBelt [data-tool="pick"]')
+ assert.match(await page.locator('#handTools').textContent(),/곡괭이/);await page.waitForTimeout(400);await shot('pick-in-hand')
  await enter('mine');await front('mine','vein8');await page.waitForTimeout(750);await shot('mining');await page.waitForTimeout(330);await shot('mining2')
  await page.waitForFunction(()=>window.review.home().mine.veins[8]>0);await page.waitForTimeout(350);await shot('found')
  s=await home();assert.ok(s.mine.ores.reduce((a,b)=>a+b)>=1)

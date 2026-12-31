@@ -18,8 +18,9 @@ import {schoolBuses} from './outing.ts'
 import {pupils,type Pupil,type Trip} from './pupils.ts'
 
 type Context=CastContext&{home:T.Scene,world:string,
- ground:(x:number,z:number)=>number|null,taken:(x:number,z:number)=>boolean,people:()=>readonly {root:T.Object3D}[],me:()=>T.Object3D,beds:(x:number,z:number)=>boolean,reset:()=>void,notice:(text:string)=>void}
-type Lot={spot?:Spot,checked:number,house?:ReturnType<typeof petCottage>,play?:ReturnType<typeof freePlay>,class?:ReturnType<typeof pupils>}
+ ground:(x:number,z:number)=>number|null,taken:(x:number,z:number)=>boolean,
+ placed:(role:number)=>Spot|null|undefined,people:()=>readonly {root:T.Object3D}[],me:()=>T.Object3D,beds:(x:number,z:number)=>boolean,reset:()=>void,notice:(text:string)=>void}
+type Lot={spot?:Spot,placed?:boolean,checked:number,house?:ReturnType<typeof petCottage>,play?:ReturnType<typeof freePlay>,class?:ReturnType<typeof pupils>}
 const sight=78,names=[0,1,2,3,4]
 /** The pets' house beside every home, and the pets let loose there. Arrives after the start. */
 export function petLife(ctx:Context){
@@ -36,6 +37,15 @@ export function petLife(ctx:Context){
   if(lot.house&&lot.spot)settle(lot)
  }
  const standing=(s:Spot)=>names.every(i=>!taken(s.x+(i-2)*.7,s.z)&&!taken(s.x,s.z+(i-2)*.5))
+ /** Where its owner put it goes before the place it finds by itself. */
+ function follow(role:number,lot:Lot,put:Spot|null|undefined){
+  const was=lot.spot
+  if(!put){if(put===null||lot.placed)delete lot.spot;lot.placed=false}
+  else{lot.placed=true;if(was?.x!==put.x||was.z!==put.z||was.angle!==put.angle)lot.spot=put}
+  if(was===lot.spot)return
+  rest(role)
+  if(lot.house&&lot.spot)settle(lot)
+ }
  function settle(lot:Lot){const {x,z,angle}=lot.spot!;lot.house!.root.position.set(x,ctx.ground(x,z)??0,z);lot.house!.root.rotation.y=angle}
  function rest(role:number){
   for(const i of names){const m=models.get(role*5+i);if(!m)continue;stage.giveBack(role*5+i);m.model.root.visible=false}
@@ -106,8 +116,9 @@ export function petLife(ctx:Context){
     const h=plotHome(role),lot=lots[role]??={checked:0}
     if(!h||vacant(role))continue
     const near=Math.hypot(h.x-at.x,h.z-at.z)<sight+20,mine=state(role)
+    const put=ctx.placed(role);follow(role,lot,put)
     // One lot at a time, so nobody notices the survey.
-    if(near&&scouted!==role||!lot.spot&&(Math.floor(t*4)%seatLimit()===role)){scout(role,lot,t);scouted=role}
+    if(put===undefined&&(near&&scouted!==role||!lot.spot&&(Math.floor(t*4)%seatLimit()===role))){scout(role,lot,t);scouted=role}
     if(lot.house)lot.house.root.visible=near&&!!lot.spot
     const trip=buses.tick(role,mine?.loose,seconds,t,dt,crowd,at)
     if(near&&lot.spot&&!lot.house){lot.house=petCottage(yard,role);settle(lot)}
@@ -116,7 +127,9 @@ export function petLife(ctx:Context){
     else{rest(role);lot.house?.bags.forEach(b=>{b.visible=true})}
    }
   },
-  blocked:(x:number,z:number)=>buses.blocked(x,z)||lots.some(l=>!!l?.spot&&petHouseSolid(l.spot,x,z)),
+  spot:(role:number)=>lots[role]?.spot,
+  // One set down by its owner blocks the way as a built piece.
+  blocked:(x:number,z:number)=>buses.blocked(x,z)||lots.some(l=>!!l?.spot&&!l.placed&&petHouseSolid(l.spot,x,z)),
   nearby(x:number,z:number){
    const role=seatRole(ctx.active()),s=lots[role]?.spot
    if(!s||!nearPetHouse(s,x,z))return

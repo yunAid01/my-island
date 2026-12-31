@@ -3,18 +3,21 @@ import {railClock} from '../../world/island-rail/footing.ts'
 import {petAt,riderAt} from '../../world/island-rail/seats.ts'
 import {roadDeck} from '../../world/homestead/roads.ts'
 import type {friend} from '../people/friends.ts'
+import type {Boating} from '../../world/boats/boating.ts'
 
-const level=new T.Quaternion(),hip=.4
+const hip=.4
 // Sets a friend down on the bench of their own seat in the moving coach.
-export type Passenger=Pick<ReturnType<typeof friend>,'root'|'ridePose'>
+export type Passenger=Pick<ReturnType<typeof friend>,'root'|'ridePose'|'restPose'>
 type Spot={x:number,y:number,z:number,yaw:number}
 // The minibuses of the home bridges arrive later and share the same `rail` word
 // in a pose: over a bridge it means the bus, anywhere else the train.
 export const minibus:{seat?:(actor:Passenger,role:number,t:number)=>boolean,pet?:(role:number,index:number)=>Spot|undefined}={}
+// Boats arrive later too; whoever sails says so in their own pose.
+export const afloat:{seat?:(role:number,boat:Boating,actor:Passenger,t:number)=>void,pet?:(role:number,index:number)=>Spot&{size:number}|undefined}={}
 export function seatPassenger(actor:Passenger,role:number,seconds:number,t:number){
  if(minibus.seat?.(actor,role,t)||roadDeck(actor.root.position.x,actor.root.position.z)!==undefined)return
  const p=riderAt(role,railClock()??seconds)
- actor.ridePose(t,level)
+ actor.restPose(t)
  actor.root.position.set(p.x,p.y-hip,p.z);actor.root.rotation.set(0,p.yaw,0)
 }
 const petSpot=(role:number,index:number)=>minibus.pet?.(role,index)??petAt(role,index,railClock()??0)

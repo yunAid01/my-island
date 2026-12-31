@@ -7,7 +7,7 @@ header{justify-content:space-between;padding-bottom:19px}h1,h2,p{margin:0}h1{let
 header span{color:#785c47;font-size:13px;font-weight:bold}.mark{color:#25836f}
 nav{border-bottom:2px dotted #e3d2aa;padding:0 0 7px;gap:4px;margin-bottom:20px;overflow:auto;scrollbar-width:none}
 nav button{flex:1;white-space:nowrap;padding:9px 12px;min-height:44px;color:#76583d}button:hover{background:#ffe8ad}nav button:is(:hover,[aria-pressed=true]){color:#155f52;background:var(--brush)}
-article{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px}
+article{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:22px}
 section{color:#fffbea;isolation:isolate;position:relative;overflow:hidden;border-radius:28px;min-height:545px;height:clamp(545px,calc(100svh - 207px),765px);background:radial-gradient(ellipse at 50% 43%,var(--sky),var(--deep) 85%)}
 #view{display:block;position:absolute;top:12%;height:76%;width:100%;touch-action:none;cursor:grab;z-index:0}
 #view:active{cursor:grabbing}.top{position:absolute;inset:25px 30px auto;justify-content:space-between;pointer-events:none}
@@ -16,12 +16,12 @@ small{color:var(--tint);font-size:12px;font-weight:800;letter-spacing:.06em}h2{f
 .tools{position:absolute;bottom:24px;left:0;width:100%;justify-content:center;gap:6px}
 .tools button{border-radius:13px;box-shadow:0 2px 0 #0004;background:#13202c69;padding:10px 16px;border:1px solid #ffffff32;font-size:13px;min-height:44px}
 .tools button:hover{border-color:#ffffff97}.tools button[aria-pressed=true]{color:#18222a;background:var(--tint)}
-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-template-rows:repeat(4,1fr)}
-aside button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border-radius:14px;padding:7px;background:#f6edd5;border:2px solid transparent;line-height:1.3;letter-spacing:-.55px}
+aside{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;grid-template-rows:repeat(4,1fr)}
+aside button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border-radius:14px;padding:7px 4px;word-break:keep-all;font-size:13px;background:#f6edd5;border:2px solid transparent;line-height:1.3;letter-spacing:-.55px}
 aside button[aria-pressed=true]{background:#ffe399;border-color:#e2af4d;color:#684226}
 aside canvas{display:block;height:clamp(84px,calc((100svh - 452px)/4),131px);max-width:100%;object-fit:contain}
 footer{font-size:12px;text-align:center;color:#866a51;margin-top:15px}
-@media(max-width:480px){#back span{display:none}.line{gap:6px}h1{white-space:nowrap}}@media(max-width:880px){main{padding:14px}article{grid-template-columns:1fr;gap:12px}h1{font-size:20px}header{padding:6px 3px 14px}nav{margin-bottom:12px}nav button{padding:10px 13px}section{min-height:354px;height:50svh}aside{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:6px}aside button{font-size:12px;padding:4px;border-radius:12px;word-break:keep-all}aside canvas{height:auto;width:100%}h2{font-size:22px}.top{inset:16px 18px auto}.tools{bottom:12px}.tools button{font-size:12px;padding:10px clamp(6px,2.4vw,11px)}footer{line-height:1.6}}
+@media(max-width:480px){#back span{display:none}.line{gap:6px}h1{white-space:nowrap}}@media(max-width:880px){main{padding:14px}article{grid-template-columns:1fr;gap:12px}h1{font-size:20px}header{padding:6px 3px 14px}nav{margin-bottom:12px}nav button{padding:10px 13px}section{min-height:354px;height:50svh}aside{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}aside button{font-size:12px;padding:4px;border-radius:12px;word-break:keep-all}aside canvas{height:auto;width:100%}h2{font-size:22px}.top{inset:16px 18px auto}.tools{bottom:12px}.tools button{font-size:12px;padding:10px clamp(6px,2.4vw,11px)}footer{line-height:1.6}}
 @media(max-width:650px){nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{padding:10px 0;font-size:13px}section{height:46svh}footer span{display:none}}
 [hidden]{display:none!important}
 #veil{position:absolute;inset:18% 0 4%;text-align:center;color:#f9f6e9}

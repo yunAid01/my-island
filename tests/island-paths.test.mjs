@@ -3,21 +3,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {islandPaths} from '../src/world/land/island-paths.ts'
 import {ids} from '../src/world/land/terrain.ts'
-import {ground} from '../src/world/travel/journey.ts'
+import {stillGround as ground} from '../src/world/travel/journey.ts'
 import {depthAt} from '../src/world/land/basins.ts'
 import {islandTrees,treeBlocked} from '../src/world/land/island-trees.ts'
-import {settle} from '../src/world/talk/community.ts'
+import {isleHomes} from '../src/world/residents/roster/isle-homes.ts'
 import {skylineSite,skylineBlocked} from '../src/world/sky/skyline.ts'
 import {retreatSites,retreatBlocked} from '../src/world/travel/retreat-sites.ts'
 
 test('all eight expedition trail networks join the pier, four cottages, retreat, forge, landmark and fishing bank',()=>{
  for(const id of ids.slice(1))for(const seed of [0,1,99,...(id==='sky'?[74,86,91]:id==='desert'?[67]:[])]){
   const forge=forgeSite(id,seed)
-  const paths=islandPaths(id,seed),trees=islandTrees(id,seed),homes=settle(id,seed).residents
+  const paths=islandPaths(id,seed),trees=islandTrees(id,seed),homes=isleHomes(id,seed)
   const site=skylineSite(id,seed),sites=retreatSites(id,seed)
-  assert.equal(paths.lines.length,11,id+seed)
+  const doors=id==='amazon'?13:11
+  assert.equal(paths.looks.filter(l=>l==='road').length,doors,id+seed)
+  assert.ok(paths.looks.length>doors&&paths.looks.length===paths.lines.length,'smaller ways besides the lanes on '+id+seed)
   assert.equal(paths.lines[0].length,2,'roads use the shore, never a side exit from the pier')
-  assert.equal(paths.stops.length,11)
+  assert.equal(paths.stops.length,doors)
   for(const {goal} of paths.stops)assert.ok(paths.near(goal.x,goal.z,.01))
   for(const line of paths.lines)for(let i=1;i<line.length;i++){
    const a=line[i-1],b=line[i]

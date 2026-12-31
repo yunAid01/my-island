@@ -2,7 +2,8 @@ import frozen from './hunt-catalog-v1.json' with {type:'json'}
 import {pack,unpack} from './village-rows.js'
 const safe=n=>Number.isSafeInteger(n)&&n>=0
 const fields=(v,...keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
-const catalog=new Map(frozen.map(m=>[m.region+'/'+m.slot,m]))
+const byName=list=>new Map(list.map(m=>[m.region+'/'+m.slot,m]))
+const catalog=byName(frozen)
 export const huntCatalog=frozen
 import {huntPreviewEnabled} from './hunt-flags.js'
 export {huntPreviewEnabled}
@@ -10,10 +11,11 @@ export {huntPreviewEnabled}
 export const chainMost=5
 const route='https://ohluxikhsosbldkoneft.supabase.co/rest/v1/rpc/island_hunt_preview_v1'
 const apikey='sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC'
-export function huntCommand(b){
- return fields(b,'op')&&['read','redeem'].includes(b.op)||(fields(b,'op','region','slot','generation','sequence')||fields(b,'op','region','slot','generation','sequence','hits')&&safe(b.hits)&&b.hits>0&&b.hits<=chainMost)&&b.op==='attack'&&
-  typeof b.region==='string'&&safe(b.slot)&&safe(b.generation)&&safe(b.sequence)&&b.sequence>0&&catalog.has(b.region+'/'+b.slot)
+export const huntCommandFor=list=>{const known=byName(list);return b=>
+ fields(b,'op')&&['read','redeem'].includes(b.op)||(fields(b,'op','region','slot','generation','sequence')||fields(b,'op','region','slot','generation','sequence','hits')&&safe(b.hits)&&b.hits>0&&b.hits<=chainMost)&&b.op==='attack'&&
+  typeof b.region==='string'&&safe(b.slot)&&safe(b.generation)&&safe(b.sequence)&&b.sequence>0&&known.has(b.region+'/'+b.slot)
 }
+export const huntCommand=huntCommandFor(frozen)
 export async function huntRpc(key,player,command,request=fetch){
  const response=await request(route,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),
   headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({access_key:key,player,command})})
