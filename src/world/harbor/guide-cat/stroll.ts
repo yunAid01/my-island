@@ -1,3 +1,7 @@
+import {ground} from '../../travel/journey.ts'
+import {counter} from '../../shops/port-shops.ts'
+import type {Region} from '../../land/terrain.ts'
+
 type Point={x:number,z:number}
 const pace=.95
 // Along the pier and back, in metres from the greeting spot.
@@ -25,4 +29,9 @@ export function stroll(){
    return
   }
  }
+}
+/** Level planks, clear of the edge and of the stall. */
+export function openPier(id:Region,seed:number,level:number,x:number,z:number){
+ const c=counter(id,seed),y=ground(id,seed,x,z)
+ return y!==null&&Math.abs(y-level)<.05&&Math.hypot(x-c.x,z-c.z)>2.3
 }
