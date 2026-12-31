@@ -116,7 +116,6 @@ export function boutique(now=Date.now()):Interior{
 }
 export const interior=(key:InteriorKey,now?:number):Interior=>key==='tailor'?boutique(now):interiors[key]
 export const entrance=(key:InteriorKey)=>({x:0,z:interiors[key].z-1.05})
-
 export const atDoor=(key:InteriorKey,x:number,z:number)=>onDoormat(interiors[key].z,x,z)
 
 const body=.42
