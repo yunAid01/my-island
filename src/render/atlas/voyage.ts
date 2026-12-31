@@ -35,8 +35,7 @@ export function voyage(scene:T.Scene,home:T.Scene,remote:T.Group,actors:T.Group[
  }
  function walkHud(){
   const away=location!=='home'
-  el('game').classList.remove('tour')
-  el('game').classList.toggle('abroad',away)
+  el('game').classList.remove('tour');el('game').classList.toggle('abroad',away)
   el('game').classList.toggle('solo',solo>=0)
   el('route').hidden=true
   el('place').textContent=names[ids.indexOf(location)]!
