@@ -1,5 +1,6 @@
 // Standalone local pilot. Does not change the production watercraft.js wire contract.
-import {watercraft, type WaterState} from './watercraft.js'
+import {watercraft} from './watercraft.js'
+export type WaterState={x:number,z:number,yaw:number,speed:number}
 export const personalCraftOrder=['raft','kayak','pedal','banana','motorboat','skiff','sailboat','yacht','catamaran','cruise'] as const
 export type PersonalCraft=typeof personalCraftOrder[number]
 export const personalBoats={...watercraft,
