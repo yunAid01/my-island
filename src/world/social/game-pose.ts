@@ -2,6 +2,7 @@ import {isSeat} from '../homes/house-lots.ts'
 import {validRound,type Invitation,type Search,type Hiding} from './hide-seek.ts'
 import type {Pose} from '../talk/pair.ts'
 import {ownerOf,petAt,emptyHands,validRecall,type Dash,type Recall} from './pet-dash.ts'
+import {validHammer} from '../monsters/hammer-kinds.ts'
 import {validLure,type Lure} from './pet-lure.ts'
 export type Game=Dash|Recall|Invitation|Search|Hiding|Lure
 const validPower=(n:number)=>Number.isInteger(n)&&n>0&&n<=100
@@ -23,12 +24,13 @@ function targeted(p:Pose){
 export function publicGame(p:Pose){
  return {
   ...(p.hammerOff===true?{hammerOff:true as const}:{}),
-  ...(targeted(p)?{hammerTarget:p.hammerTarget,...(p.hammerPower&&validPower(p.hammerPower)?{hammerPower:p.hammerPower}:{})}:{}),
+  ...(targeted(p)?{hammerTarget:p.hammerTarget,...(p.hammerPower&&validPower(p.hammerPower)?{hammerPower:p.hammerPower}:{}),...(validHammer(p.hammerKind)?{hammerKind:p.hammerKind}:{})}:{}),
   ...(validGame(p)?{game:{...p.game!}}:{})
  }
 }
 export function validPlay(p:Pose){
  if(p.hammerOff!==undefined&&(p.hammerOff!==true||p.action==='hammer'))return false
  if(p.hammerPower!==undefined&&(p.hammerTarget===undefined||!validPower(p.hammerPower)))return false
+ if(p.hammerKind!==undefined&&(p.hammerTarget===undefined||!validHammer(p.hammerKind)))return false
  return (p.hammerTarget===undefined||targeted(p))&&(p.game===undefined||validGame(p))
 }

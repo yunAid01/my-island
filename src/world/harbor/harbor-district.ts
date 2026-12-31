@@ -22,6 +22,8 @@ export const exchangeSite={x:16,z:-30.6} as const
 // Its first lot by the west road stays level, for what players keep there.
 const firstExchange={x:-68.4,z:31.4} as const
 export const petSite={x:-18.55,z:30.2} as const
+// On the corner of the southern spine and the nursery's lane, facing the market.
+export const hammerShopSite={x:-6,z:58.2} as const
 export const mineSite={x:13.6,z:-60.35,w:4.5,d:3.6} as const
 export const mineShopSite={x:28.2,z:-46.4} as const
 // End of each station's steps on the side facing the nearest crossing.
@@ -72,6 +74,7 @@ export const districtLanes=[
  ...highlandLanes,...parkLanes,hillBusLane,slopeTopLane,...slopeFootLanes,...hillBays,
  // Past the campfire, round behind the plaza, and on to the garden lanes.
  [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]],
+ [[hammerShopSite.x,62.5],[hammerShopSite.x,hammerShopSite.z+2.85]],
  // To the order window of 꾸익 건설.
  officeLane
 ] as const

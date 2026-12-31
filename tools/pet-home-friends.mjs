@@ -5,10 +5,14 @@ import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
 import {openProfile} from '../src/render/online/profile.ts'
-import {onFloor,petSpots} from '../src/world/pet-home/spot.ts'
+import {capeTreeBlocked} from '../src/world/homestead/cape-trees.ts'
+import {homeSolid} from '../src/world/homestead/sites.ts'
+import {walkingGround} from '../src/world/travel/journey.ts'
+import {onFloor,petSpot} from '../src/world/pet-home/spot.ts'
 import {cycle,shift} from '../src/world/pet-home/school-run.ts'
+const placeOf=role=>petSpot(role,(x,z)=>walkingGround('home',0,x,z),(x,z)=>homeSolid(x,z)||capeTreeBlocked(x,z))
 const owner=Number(process.argv[2]??2),friend=Number(process.argv[3]??0),wait=ms=>new Promise(ok=>setTimeout(ok,ms))
-const spot=petSpots(owner)[0],stands=new Map([[owner,onFloor(spot,-1.6,4)],[friend,onFloor(spot,-.2,4.6)]])
+const spot=placeOf(owner),stands=new Map([[owner,onFloor(spot,-1.6,4)],[friend,onFloor(spot,-.2,4.6)]])
 await mkdir('.local-only',{recursive:true})
 const {open,rows,errors,close}=await import('./seats-harness.mjs')
 const seat=async role=>{const {state}=await openProfile(role%2,null,{getItem:()=>null,setItem(){}},()=>{});state.spot={zone:'home',seed:0,yaw:Math.PI,...stands.get(role)??{x:0,z:40}};return {revision:1,state}}

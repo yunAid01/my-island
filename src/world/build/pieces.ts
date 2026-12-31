@@ -19,8 +19,9 @@ export function decode(role:number,text:unknown):Piece[]{
  for(let i=0;i<text.length;i+=pieceSize){
   const id=read(text,i),code=Math.floor(id/tints.length),kind=kindOf(code)
   // A piece from a newer version is left out here, never misread.
-  if(!kind||kind.slot!==undefined&&slots.has(code))continue
-  if(kind.slot!==undefined)slots.add(code)
+  const single=kind?.slot!==undefined||kind?.pet
+  if(!kind||single&&slots.has(code))continue
+  if(single)slots.add(code)
   out.push({code,tint:id%tints.length,x:h.x+(read(text,i+2)-middle)*step,z:h.z+(read(text,i+4)-middle)*step,turn:read(text,i+6)})
  }
  return out
