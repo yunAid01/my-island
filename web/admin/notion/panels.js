@@ -41,6 +41,15 @@ function showGrass(times,now){
   return day>today?el('i',{className:'later'}):el('i',{className:'l'+(n?n<5?1:n<9?2:3:0),title:`${+key.slice(5,7)}월 ${+key.slice(8)}일 배포 ${n}번`},String(n||''))
  }))
 }
+// What players wrote, person by person. Their words stay plain text; states change in /admin.
+function showBugs(data,now){
+ const left=(data.reports??[]).filter(r=>r.state!=='fixed'),fresh=left.filter(r=>r.state==='new').length
+ $('bugCount').textContent=left.length?`남은 신고 ${left.length}개 · 새 신고 ${fresh}개`:''
+ $('bugPeople').replaceChildren(...!data.reports?[nothing(data.storage==='ok'?'관리실 SQL을 한 번 실행하면 보여요.':'지금은 볼 수 없어요.')]:left.length?Object.keys(people).filter(a=>left.some(r=>r.account===a)).map(a=>{
+  const mine=left.filter(r=>r.account===a)
+  return el('li',{},el('h3',{},`${people[a]} ${mine.length}`),...mine.map(r=>el('article',{},tone(bugStates[r.state],r.state==='new'?'warn':'good'),' ',el('b',{},bugParts[r.part]??r.part),el('p',{},r.message),el('small',{},[worlds[r.world],r.place,r.device,ago(r.at,now)].filter(Boolean).join(' · ')))))
+ }):[nothing('남은 버그 신고가 없어요.')])
+}
 function showLists(data,doors,now){
  const ready=data.storage==='ok',wait=[nothing(data.storage==='setup'?'관리실 SQL을 실행하면 보여요.':'지금은 볼 수 없어요.')],open=(data.errors??[]).filter(isOpen)
  $('doors').replaceChildren(line('저장소',seconds(data.ms),data.storage==='down'?'bad':'good'),line('실시간 연결','',data.realtime?'good':data.realtime===false?'bad':''),...doors.filter(d=>d.path!=='/').map(d=>line(d.name+' API',seconds(d.ms),d.ok?'good':'bad')))

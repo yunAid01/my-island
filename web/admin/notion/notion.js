@@ -24,7 +24,7 @@ function draw(){
  $('verdict').textContent={good:'정상 운영 중',warn:'확인할 게 있어요',bad:'문제가 있어요'}[level];$('state').className=level
  $('version').textContent=[live&&`#${live.number} ${live.title}`,live?at(live.at)+' 배포':'버전 '+latest.build].filter(Boolean).join(' · ')
  $('why').replaceChildren(...why.map(text=>el('li',{},text)))
- showMeters(latest,doors,now);showShip(latest,doors,now);showGrass(merged,now);showLists(latest,doors,now)
+ showMeters(latest,doors,now);showShip(latest,doors,now);showGrass(merged,now);showBugs(latest,now);showLists(latest,doors,now)
 }
 async function refresh(){
  if(working)return
