@@ -31,7 +31,7 @@ export function atStore(x:number,z:number){
  return shops.find(s=>Math.abs(s.x-x)<2.35&&z-s.z>=1.83&&z-s.z<=4.2)
 }
 export const duty=(now:number)=>Math.floor((now+32400000)/86400000)%4
-export const price={tea:5,cookie:7}
+export const price={tea:5,cookie:7,sikhye:6,egg:4}
 export function order(wallet:{miles:number},kind:keyof typeof price){
  if(wallet.miles<price[kind])return false
  wallet.miles-=price[kind]

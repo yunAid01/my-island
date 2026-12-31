@@ -3,6 +3,7 @@ import {isBarrel,type DecorKind} from '../../world/plaza/village-decor.ts'
 import {isFlower} from '../../world/nature/flower-decor.ts'
 import {flowerModel} from '../flowers/flower-models.ts'
 import {barrelModel} from '../gifts/barrel-models.ts'
+import {fireRing} from './fire-ring.ts'
 import {atelierMesh,type Part} from '../atelier/atelier.ts'
 
 function piece(name:Part){
@@ -17,7 +18,7 @@ export function yardProp(kind:DecorKind){
  if(isFlower(kind))return flowerModel(kind)
  const root=new T.Group()
  root.name='yard-'+kind
- root.add(piece(kind))
+ root.add(kind==='brazier'?fireRing():piece(kind))
  if(kind==='mill'||kind==='light'){
   const joint=new T.Group(),name=kind==='mill'?'rotor':'pendant'
   joint.name='yard-'+name

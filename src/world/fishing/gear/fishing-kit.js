@@ -12,7 +12,7 @@ export const tackle={
   {id:'silver',name:'은빛 베어링 릴',cost:600,bonus:4,color:0xc4dce2},
   {id:'master',name:'명인 정밀 릴',cost:1500,bonus:6,color:0x709ed5}
  ],
- // Tougher line tires a running fish: bonus is the share of its speed it loses.
+ // Finer line makes a fish less wary, so it tests the bait less often.
  line:[
   {id:'basic',name:'기본 무명 줄',cost:0,bonus:0,color:0xfff3d6},
   {id:'clear',name:'이슬 투명 줄',cost:150,bonus:.04,color:0xbfe8f2},

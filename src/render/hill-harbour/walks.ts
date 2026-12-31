@@ -1,12 +1,13 @@
 import type {Joiner} from '../parts/house-kit.ts'
-import {court,harbourWays,ring,stationCross} from '../../world/homestead/harbour-walks.ts'
+import {court,harbourWays,ring,stationCross,type Walk} from '../../world/homestead/harbour-walks.ts'
 import {highlandLevel as y} from '../../world/homestead/highland.ts'
 import {brickLane,laneSlabs} from '../highland/park/paving.ts'
 
 const cream=0xf0dfba,teal=0x2f8f86,gold=0xe3ae58
+export const brickWays=(k:Joiner,ways:readonly Walk[])=>ways.forEach(({line,half,across})=>laneSlabs(k,y+.004,line,{...brickLane,half,across,kerb:cream}))
 /** All brick ways before the harbour, in one pattern with a pale edging course. */
 export function harbourWalks(k:Joiner){
- harbourWays.forEach(({line,half,across},i)=>laneSlabs(k,y+.004+i*.003,line,{...brickLane,half,across,kerb:cream}))
+ brickWays(k,harbourWays)
  // The round courts lie a hair higher, so every way ends cleanly at their rim.
  for(const [o,bands,eye] of [[court,2,.95],[stationCross,1,.8]] as const){
   const wide=(o.r-.16-eye)/bands

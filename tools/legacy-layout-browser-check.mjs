@@ -13,7 +13,7 @@ delete process.env.ISLAND_SAVE_KEY
 const port=9361,base='http://127.0.0.1:'+port
 const {saves,close}=browserFixture(port)
 const home=settlement(null)
-const state={version:1,role:0,home,fish:{},gifts:[],tool:'rod',spot:{zone:'home',seed:0,x:40,z:-123.09,yaw:0}}
+const state={version:1,role:0,home,fish:{},gifts:[],tool:'rod',spot:{zone:'home',seed:0,x:40,z:-131.69,yaw:0}}
 const record={revision:1,state},data={owner:record,visitor:structuredClone(record),letters:[],farm:null}
 saves.set(0,{revision:1,state:pack(0,data,1)})
 await mkdir('.local-only',{recursive:true})

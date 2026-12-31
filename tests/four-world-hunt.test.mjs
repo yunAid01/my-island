@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {huntSync} from '../src/render/monsters/hunt-sync.ts'
-import {attack,fixture,hp,small} from './support/four-world-hunt-fixture.mjs'
+import {attack,big,fixture,hp,small,standing} from './support/four-world-hunt-fixture.mjs'
 const read={op:'read'},redeem={op:'redeem'}
 for(const [world,capacity] of [['dkrc',5],['janghowon',4],['boksul',2]])
  test(`${capacity} seats in ${world}: simultaneous hits all count and every contributor is paid once`,async()=>{
   const f=fixture(),all=Array.from({length:capacity},(_,i)=>f.member(world,i)),seq=all.map(()=>0)
-  let left=12
+  let left=big.hp
   while(left>0){
    const who=all.slice(0,Math.min(left,capacity)),got=await Promise.all(who.map((m,i)=>f.run(m,attack(++seq[i]))))
    assert.ok(got.every(r=>r.status===200&&!r.data.replayed),JSON.stringify(got.map(r=>r.data.error)))
@@ -29,10 +29,10 @@ for(const [world,capacity] of [['dkrc',5],['janghowon',4],['boksul',2]])
 test('worlds are isolated even for the same account, and a seat outside the roster is refused',async()=>{
  const f=fixture(),a=f.member('dkrc',0),b=f.member('healing',0)
  await f.run(a,attack(1))
- assert.equal(hp(await f.run(a,read)).hp,11);assert.equal(hp(await f.run(b,read)).hp,12)
+ assert.equal(hp(await f.run(a,read)).hp,big.hp-1);assert.equal(hp(await f.run(b,read)).hp,big.hp)
  assert.equal((await f.run(b,read)).data.sequence,0)
  // The reward for a monster stays in the world where it fell.
- for(let i=2;i<=12;i++){f.advance(800);await f.run(a,attack(i))}
+ for(let i=2;i<=big.hp;i++){f.advance(800);await f.run(a,attack(i))}
  const elsewhere=structuredClone(f.docs.get(f.at(b,'save')))
  assert.equal((await f.run(a,redeem)).data.changed,true);assert.equal((await f.run(b,redeem)).data.changed,false)
  assert.ok(f.docs.get(f.at(a,'save')).state.home.miles>2000);assert.deepEqual(f.docs.get(f.at(b,'save')),elsewhere)
@@ -43,8 +43,8 @@ test('a lost strike or reward reply is never applied twice',async()=>{
  const f=fixture(),m=f.member('dkrc',4,{near:small,gear:[0,1,1]})
  f.lose();await assert.rejects(f.run(m,attack(1,small)))
  const again=await f.run(m,attack(1,small))
- assert.equal(again.data.replayed,true);assert.equal(hp(again,small).hp,1)
- f.advance(800);await f.run(m,attack(2,small))
+ assert.equal(again.data.replayed,true);assert.equal(hp(again,small).hp,small.hp-2)
+ for(let i=2;i<=small.hp/2;i++){f.advance(800);await f.run(m,attack(i,small))}
  const due=(await f.run(m,read)).data.pending
  assert.ok(due[0]>=17)
  f.lose();await assert.rejects(f.run(m,redeem))
@@ -53,14 +53,16 @@ test('a lost strike or reward reply is never applied twice',async()=>{
 })
 test('a fallen monster returns after 50 seconds as a new life that refuses old strikes',async()=>{
  const f=fixture(),m=f.member('boksul',0,{near:small}),other=f.member('boksul',1,{near:small})
- for(let i=1;i<=3;i++){await f.run(m,attack(i,small));f.advance(800)}
+ for(let i=1;i<=small.hp;i++){await f.run(m,attack(i,small));f.advance(800)}
  assert.equal((await f.run(other,attack(1,small))).data.error,'generation')
  assert.equal(hp(await f.run(m,read),small).hp,0)
  f.advance(50000)
  const back=hp(await f.run(m,read),small)
- assert.deepEqual([back.hp,back.generation,back.deadUntil],[3,1,0])
+ assert.deepEqual([back.hp,back.generation,back.deadUntil],[small.hp,1,0])
  assert.equal((await f.run(other,attack(1,small))).data.error,'generation')
- assert.equal(hp(await f.run(other,attack(1,small,1)),small).hp,2)
+ // The new life stands somewhere else, so the old place no longer counts.
+ assert.equal((await f.run(other,attack(1,small,1))).data.error,'position')
+ f.follow(other,small,1);assert.equal(hp(await f.run(other,attack(1,small,1)),small).hp,small.hp-1)
  assert.equal((await f.run(other,read)).data.pending[0],0)
 })
 test('reach, weapon, order and pace are checked without writing',async()=>{
@@ -72,7 +74,7 @@ test('reach, weapon, order and pace are checked without writing',async()=>{
  assert.equal(f.docs.get('dkrc/hunt'),undefined)
  await f.run(ok,attack(1));f.advance(280)
  assert.equal((await f.run(ok,attack(2))).data.error,'cooldown')
- assert.equal(hp(await f.run(ok,read)).hp,11)
+ assert.equal(hp(await f.run(ok,read)).hp,big.hp-1)
 })
 test('polling never loads a save and the stored record stays small',async()=>{
  const f=fixture(),m=f.member('dkrc',0);await f.run(m,attack(1))
@@ -85,6 +87,7 @@ test('the real browser hunt accepts these replies, strikes and is credited',asyn
  const profile={state:{home:{miles:2000,gear:[0,0,0]}},ready:()=>true,locked:()=>false,transactHome:async(_s,go)=>{await go();return true},externalFarm:async go=>credited=await go(1)}
  const sync=huntSync(profile,async c=>{const r=await f.run(m,c);return r.status===200?r.data:undefined},s=>told.push(s),f.now)
  await sync.refresh()
- for(let i=0;i<3;i++){assert.equal(await sync.attack('lava',0,small.slot,3,{x:small.x,z:small.z,yaw:0},()=>fallen++),true);f.advance(800)}
+ const {x,z}=standing(small)
+ for(let i=0;i<small.hp;i++){assert.equal(await sync.attack('lava',0,small.slot,small.hp,{x,z,yaw:0},()=>fallen++),true);f.advance(800)}
  assert.equal(fallen,1);assert.equal(credited.changed,true);assert.equal(credited.profileRevision,2);assert.ok(credited.home.miles>2000)
 })

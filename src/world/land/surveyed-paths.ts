@@ -1,10 +1,12 @@
 import {route} from './footpath.ts'
-import {islandLegs} from './surveyed-path-legs.ts'
 
 // The lanes of a travel island never change while the island stays as it is,
 // and searching for them held up every arrival. Those ways are found beforehand
 // by tools/surveyed-island-paths.mjs; a way that is not in the book is searched
-// for as before, with the same answer.
+// for as before, with the same answer. The book follows after the start of the
+// game, since nobody begins the day by needing it; until then ways are searched.
+let islandLegs:Readonly<Record<string,readonly (readonly [number,number])[]>>={}
+export const legsReady=import('./surveyed-path-legs.ts').then(m=>{islandLegs=m.islandLegs},()=>{})
 type Point={x:number,z:number}
 const name=(id:string,seed:number,a:Point,b:Point,kind:string)=>[id,seed,kind,...[a.x,a.z,b.x,b.z].map(v=>v.toFixed(3))].join(' ')
 let notes:Map<string,Point[]>|undefined
