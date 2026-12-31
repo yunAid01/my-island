@@ -5,6 +5,8 @@ import {clouds} from '../sky/clouds.ts'
 import {sea} from '../sea/sea.ts'
 import {skyFor} from '../sky/daylight.ts'
 import {homeCascade} from '../sea/home-cascade.ts'
+import {lavaBursts,lavaLake} from './lava-bursts.ts'
+import {islandPaths} from '../../world/land/island-paths.ts'
 import {moonRim} from '../expedition/moon-rim.ts'
 import {tileGeometry} from '../draw/draw-savings.ts'
 import * as T from 'three'
@@ -133,5 +135,9 @@ export function* landscaping(parent:T.Object3D,id:Region,seed:number):Slow<(t:nu
 
  parent.add(water)
 
- return (t:number)=>{water.material.uniforms.time!.value=t}
+ yield
+ if(id==='lava')lavaLake(parent,mat)
+ const boil=id==='lava'?lavaBursts(parent,seed,islandPaths('lava',seed).lots):undefined
+ // The ground has its own clock: molten rock, frost and dunes move with it.
+ return (t:number)=>{water.material.uniforms.time!.value=time.value=t;boil?.(t)}
 }

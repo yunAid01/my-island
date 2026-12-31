@@ -19,7 +19,7 @@ import {fishingPool} from '../sea/pond.ts'
 import {pier} from '../sea/pier.ts'
 import {sight} from '../hud/sight.ts'
 import {gardening} from '../sky/sky.ts'
-import {skyline} from '../sky/skyline.ts'
+import {raising} from '../sky/skyline.ts'
 import {weather} from '../sky/weather.ts'
 import {settling} from '../talk/community.ts'
 
@@ -42,7 +42,7 @@ export function* raiseIsland({remote,forest,actors,walker,cutaway}:Site,id:Islan
  if(id==='sky')moving.push(yield* gardening(terrain,seed))
  else landmarks(terrain,id,seed)
  yield
- moving.push(skyline(remote,id,seed));yield
+ moving.push(yield* raising(remote,id,seed));yield
  islandLife(id,seed);yield
  const visit=yield* settling(remote,id,seed);yield
  const pool=fishingPool(remote,id,seed);yield
