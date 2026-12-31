@@ -51,6 +51,7 @@ import { orchardControls } from './orchard-controls.ts'
 import { commonFarmPanel } from './common-farm-panel.ts'
 import { fixedFarmPanel } from './fixed-farm-panel.ts'
 import { forageControls } from './forage-controls.ts'
+import { sowing } from './sowing.ts'
 const key='kkuik.homestead.v1'
 const el=(id:string)=>document.getElementById(id)!
 export function workshop(ctx:Host){
@@ -202,7 +203,9 @@ export function workshop(ctx:Host){
    ctx.notice('동쪽 들판 공사 중 · 돌과 잡초를 치우고 있어.')
   })
  }
- const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)||ctx.onHome()&&(yard.covers(x,z)||othersGround(seatRole(ctx.active()),seatLimit(),x,z))},s,panel,working,distance,farmTime,seed:()=>seed,save,show,select:spot=>{freeCell=spot},approachWork,
+ const sower=sowing({ctx,s,last:()=>seed,busy:()=>working()||panel.open,distance,shop:()=>show(3),pond:()=>{seed=rice;pond()},
+  plant(i,crop){seed=crop;act({type:'plant',i,crop})},grass(i,crop){cell=i;if(crop===undefined)show(meadowPage);else{seed=crop;care('plant')}}})
+ const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)||ctx.onHome()&&(yard.covers(x,z)||othersGround(seatRole(ctx.active()),seatLimit(),x,z))},s,panel,working,distance,farmTime,seed:()=>seed,choose:crop=>{seed=crop},ask:sower.ask,save,show,select:spot=>{freeCell=spot},approachWork,
   begin(previous,type,crop,notice){
    freeBefore=previous;harvested=crop;pending=undefined;start=undefined;index=-1
    freeJob=true;job=type;villaNote=notice
@@ -283,7 +286,7 @@ export function workshop(ctx:Host){
   if(code==='tools'){show();return}
   if(page===freePage&&code.startsWith('free')){
    if(!freeCell)return
-   if(/^freeseed[0-3]$/.test(code)){free.picked();seed=Number(code.at(-1));show(freePage);return}
+   if(/^freeseed[0-3]$/.test(code)){seed=Number(code.at(-1));show(freePage);return}
    if(/^freeexpand-(north|east|south|west)$/.test(code)){careFreeExpansion(code.slice(11) as FieldDirection,freeCell);return}
    const action=({freeplant:'plant',freewater:'water',freeharvest:'harvest',freerestore:'restore'} as const)[code as 'freeplant']
    if(action)careFree(action,freeCell)
@@ -461,8 +464,7 @@ export function workshop(ctx:Host){
   if(tool!=='hammer'&&onIslet(savedIn('home',ctx.player().position)??ctx.player().position))return // the village fields are a long walk away
   const suggestion=fieldShortcut(tool,resourceState(),ctx.player().position,plotCenters,seed,farmTime())
   if(!suggestion)return
-  if('action' in suggestion&&suggestion.action.type==='plant'&&riceBlocked(suggestion.action.i))
-   return {label:'벼 · 내 연못밭으로',run:()=>{if(enabled())pond()}}
+  if('action' in suggestion&&suggestion.action.type==='plant')return sower.bed(suggestion.action.i,suggestion.label)
   return {label:suggestion.label,run:()=>{
    if(!enabled())return
    if('tab' in suggestion)show(suggestion.tab)
@@ -477,7 +479,7 @@ export function workshop(ctx:Host){
   if(atShop())return {label:'꾸익 상점',run:()=>show(3)}
   const grove=nearGrove()
   if(grove)return grove
-  const meadow=nearGrass()
+  const meadow=sower.grass()??nearGrass()
   if(meadow)return meadow
   for(const [i,home] of houses.entries()){
    const {x,z}=ctx.player().position
@@ -488,8 +490,7 @@ export function workshop(ctx:Host){
   if(bed.d<2.55){
    const i=bed.i,p=visiblePlots(ctx.now())[i]!,n=stage(p,farmTime())
    const use=(label:string,type:Action['type'])=>({label,run:()=>act({type,i,crop:seed})})
-   if(n<0&&p.dug&&riceBlocked(i))return {label:'벼 · 내 연못밭으로',run:pond}
-   if(n<0)return p.dug?use(crops[seed]+' 심기','plant'):use('삽질','dig')
+   if(n<0)return p.dug?sower.bed(i):use('삽질','dig')
    if(n===0)return s.can?use('물 주기','water'):{label:'물뿌리개 사러 가기',run:()=>show(3)}
    if(n===3)return use(produceName(p.crop)+' 수확','harvest')
    return {label:'텃밭 살피기',run:()=>{patch=Math.floor(i/bedsPerField);show(0)}}
@@ -502,5 +503,5 @@ export function workshop(ctx:Host){
  // The sheet names a bed; walking there, checks and rewards stay with the workshop.
  const desk={ready:()=>ctx.onHome()&&ctx.freeVisible(),state:()=>s,now:farmTime,bed:(type:Task,i:number,crop=seed)=>{if(type!=='restore'){seed=crop;act({type,i,crop})}},
   grass:(type:Task,i:number,crop=seed)=>{cell=i;seed=crop;care(type)},free:(type:Task,p:Point,crop=seed)=>{seed=crop;careFree(type,p)}}
- return {desk,markets,decor,yard,book,yardButton,adventureLoot,claimLoot,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,tendVilla,save,saveTransport,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()}
+ return {desk,markets,decor,yard,book,yardButton,adventureLoot,claimLoot,relicRank,equippedRelicRank,relicUpgradeReason,rankRelic,tendVilla,save,saveTransport,quest,quick,spend,observe,peerAge,state:()=>s,visibleForage,nearby,gather,findPlant,show,tick,inventory,recordCatch,working,blocked,open:()=>panel.open||choice.open()||markets.open()||sower.open()}
 }

@@ -7,10 +7,10 @@ const drop='M64 13C182 1 420 2 536 13C581 18 600 45 598 76C596 103 576 110 575 1
 const svg=(body:string,box:string)=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'" preserveAspectRatio="none">'+body+'</svg>')+'")'
 const blob=svg('<path fill="#d8c096" transform="translate(0 6)" d="'+drop+'"/><path fill="'+cream+'" d="'+drop+'"/>','0 0 600 226')
 const marker=svg('<path fill="#f0a23a" d="M3 5Q3 1 8 1H28Q33 1 33 5Q33 9 22 19Q18 23 14 19Q3 9 3 5Z"/>','0 0 36 24')
-const panels='#neighborPanel#neighborPanel.talking:not(.cottage),#guideTalk#guideTalk,#fareTalk#fareTalk,#treeTalk#treeTalk,#earTalk#earTalk'
+const panels='#neighborPanel#neighborPanel.talking:not(.cottage),#guideTalk#guideTalk,#fareTalk#fareTalk,#treeTalk#treeTalk,#seedTalk#seedTalk,#earTalk#earTalk'
 const talk=':is('+panels+')'
 const line=talk+' :is(.neighborLine,p)'
-const tag=':is(#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2,#guideTalk#guideTalk #guideName,#fareTalk#fareTalk #fareName,#treeTalk#treeTalk #treeName,#earTalk#earTalk #earName,#bottaVisit#bottaVisit h2,#teaTalk#teaTalk strong,#cottageActivity#cottageActivity .caName strong,#futureCity#futureCity .citytalk b)'
+const tag=':is(#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2,#guideTalk#guideTalk #guideName,#fareTalk#fareTalk #fareName,#treeTalk#treeTalk #treeName,#seedTalk#seedTalk #seedName,#earTalk#earTalk #earName,#bottaVisit#bottaVisit h2,#teaTalk#teaTalk strong,#cottageActivity#cottageActivity .caName strong,#futureCity#futureCity .citytalk b)'
 // Longer cards that carry pictures and notes keep one plain cream shape.
 const cards=':is(#bottaVisit#bottaVisit,#teaTalk#teaTalk,#cottageActivity#cottageActivity .caPaper,#futureCity#futureCity .citytalk)'
 export const talkLook=letterLook+`
@@ -25,7 +25,7 @@ ${line}:after{content:"";position:absolute;left:calc(50% - 13px);bottom:9px;widt
 @media(prefers-reduced-motion:reduce){${line}:before,${line}:after{animation:none!important}}
 ${tag}{background:${leaf};color:#fffbe8;border-radius:17px 21px 16px 20px;box-shadow:0 3px 0 #2a1d1626;text-shadow:none;font-weight:850;transform:rotate(-4deg)}
 ${talk}>div:first-of-type{position:absolute;z-index:2;left:34px;right:34px;top:-15px;margin:0!important;display:flex!important;align-items:flex-start!important;justify-content:space-between}
-${talk} :is(#guideName,#fareName,#treeName,#earName),#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2{display:inline-block!important;width:auto;height:auto;padding:7px 19px 8px;font-size:17px;line-height:1.3;white-space:nowrap}
+${talk} :is(#guideName,#fareName,#treeName,#seedName,#earName),#neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2{display:inline-block!important;width:auto;height:auto;padding:7px 19px 8px;font-size:17px;line-height:1.3;white-space:nowrap}
 ${talk} .neighborTitle h2:before{display:none!important}
 #neighborPanel#neighborPanel.talking:not(.cottage) .neighborTitle h2{background:var(--roof)}
 ${talk}>div:first-of-type button{margin:0;min-height:38px;padding:7px 14px;font-size:13px;background:${stone}!important;color:${ink}}
