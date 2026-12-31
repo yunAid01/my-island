@@ -215,7 +215,7 @@ const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset
 function specialMenu(){return content?.opened()||fares.open()||abroad.open()||boats.inside()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!barrels.ready()?.open()||!!document.getElementById('pondTrapPilot')?.hasAttribute('open')}
 window.onkeydown=islandKeyboard(()=>({
  quality,firPortrait,setFir,boats,chat,movement,gearShop,room,jobs,specialMenu,residents,roster,post,away,localMap,calendar,
- guide,studio,rides,pair,fun,walks,tour,hammer,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap
+ guide,studio,rides,pair,fun,walks,tour,hammer,games,angler,shortcut,convoy,clock,belt,el,orbit,players,active,notice,action,leap,greet,swap
 }))
 window.onkeyup=e=>movement.release(e.code)
 function greet(){wave=clock.elapsedTime+1.65;players[active].root.rotation.y=0}
@@ -252,11 +252,11 @@ const garden=profile&&token?sharedGarden(profile,token):null;const resources=res
 const studio=workshop({forest:tour.forest,profile,garden,resources,home,woods,wire:live,localTransport:localDraft,
  people:()=>players.filter(p=>p.root.visible).map(p=>p.root.position),active:()=>active,player:()=>players[active].root,timedUpgrade:i=>content?.requestHouse(i),upgradeRemaining:i=>content?.houseRemaining(i),
  region:tour.trip.where,variant:tour.trip.seed,onHome:()=>tour.trip.where()==='home',reset,notice,walk,enter:(id,level)=>room.enter(players[active].root,id,level),now:()=>clock.elapsedTime,freeBlocked:(x,z)=>scenery(x,z),tilled:tour.tilled,freeVisible:()=>!tour.visible()&&!tour.trip.busy()&&!room.inside()&&!fair.open()&&!city.open()})
-const petHome=laterRoom(()=>import('./render/pet-home/index.ts').then(m=>m.petLife({home,world:worldId,live,active:()=>active,companions,freedom,packet:seat=>({...companions.packet(seat),...school.packet(seat)}),ground:(x,z)=>walkingGround('home',0,x,z),taken:(x,z)=>ownHome(x,z)||!!parking?.blocked(x,z)||studio.yard.blocked(x,z),people:()=>visitors?.ordered??players,me:()=>players[active].root,beds:(x,z)=>!!studio.state().freePlots?.some(q=>q.region==='home'&&(p=>Math.hypot(p.x-x,p.z-z)<1)(toWorld(q.x,q.z))),reset,notice})),()=>{})
+const petHome=laterRoom(()=>import('./render/pet-home/index.ts').then(m=>m.petLife({home,world:worldId,live,active:()=>active,companions,freedom,packet:seat=>({...companions.packet(seat),...school.packet(seat)}),ground:(x,z)=>walkingGround('home',0,x,z),taken:(x,z)=>ownHome(x,z)||!!parking?.blocked(x,z)||studio.yard.blocked(x,z),placed:role=>studio.yard.petHouse(role),people:()=>visitors?.ordered??players,me:()=>players[active].root,beds:(x,z)=>!!studio.state().freePlots?.some(q=>q.region==='home'&&(p=>Math.hypot(p.x-x,p.z-z)<1)(toWorld(q.x,q.z))),reset,notice})),()=>{})
 const builtSites=(x:number,z:number)=>fishingStoreBlocked(x,z)||fishMarketBlocked(x,z)||stationBlocked(x,z)||streetBlocked(x,z)||barbecueBlocked(x,z)||tailorBlocked(x,z)||townBlocked(x,z)||garageBlocked(x,z)||nurseryBlocked(x,z)||mailboxBlocked(x,z,!!live)||busBlocked(x,z)
 let parking:ReturnType<typeof personalParking>|undefined
 const ownHome=(x:number,z:number)=>!!content?.blocked(x,z)||studio.blocked(x,z)||residents.blocked(x,z)||stageBlocked(x,z)||builtSites(x,z),fixedHome=(x:number,z:number)=>ownHome(x,z)||!!petHome.ready()?.blocked(x,z)||!!parking?.blocked(x,z),homeBlocked=(x:number,z:number)=>fixedHome(x,z)||studio.yard.blocked(x,z)
-studio.yard.link({obstacles:fixedHome,live})
+studio.yard.link({obstacles:fixedHome,live,petSpot:role=>petHome.ready()?.spot(role)})
 function scenery(x:number,z:number){
  const id=tour.trip.where(),seed=tour.trip.seed(),home=id==='home',key=id+'/'+seed
  if(villageKey!==key){villageKey=key;homes=settle(id,seed).residents}
@@ -337,7 +337,7 @@ const captureSpot=resumeCapture({profile,riding,safe:safeAt,blocked:()=>boats.in
 const islandSeconds=islandClock()
 let worldTime=0
 const tricks=petSkills(companions,()=>active,school.staying,notice,()=>clock.elapsedTime)
-const orders=laterRoom(()=>import('./render/pet-commands/index.ts').then(m=>m.petOrders({scene,resting:pets,lens:walkLens,actors:visitors?.ordered??players,role:()=>live?role:active,live,companions,followers:extraFollowers,staying:school.staying,dash:games.packet,now:islandNow,notice})),()=>{})
+const orders=laterRoom(()=>import('./render/pet-commands/index.ts').then(m=>m.petOrders({scene,resting:pets,lens:walkLens,actors:visitors?.ordered??players,role:()=>live?role:active,live,companions,followers:extraFollowers,staying:school.staying,dash:games.packet,hidden:r=>games.hidden(r),now:islandNow,notice})),()=>{})
 const mirror=petMirror(companions,()=>active,tricks.button)
 const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
  seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,restock:()=>kiosk.show(),aquarium:{inside:()=>gearShop.shop()==='aquarium',enter:()=>newTown.use(()=>enterShop('aquarium'))},bait:()=>studio.spend('cast'),inventory:studio.inventory,saveInventory:studio.save,findPlant:studio.findPlant,holdNet:()=>hold('net'),recordCatch:studio.recordCatch,localLava:()=>localDraft,localTank:localDraft,specialty:()=>content?.specialty()})

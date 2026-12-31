@@ -31,7 +31,7 @@ export const themeUses:readonly ThemeUse[]=[
  {label:'덤벨 고르기',off:'덤벨 내려놓기',say:'알록달록해서 다 들어 보고 싶어.'},
  {label:'짐볼 튕기기',off:'짐볼 멈추기',say:'통, 통, 통! 생각보다 높이 튀네.'},
  {label:'책 구경하기',off:'책 꽂아 두기',say:'맨 위 칸에는 섬 지도책이 있어.'},
- {label:'골덴 소파에 앉기',seat:{y:.7,forward:.2},say:'도톰한 골덴이 폭신하고 따뜻해.'},
+ {label:'골덴 소파에 앉기',seat:{y:.7,forward:.3},say:'도톰한 골덴이 폭신하고 따뜻해.'},
  {label:'스탠드 켜기',off:'스탠드 끄기',say:'주름갓 사이로 노란 불빛이 번져.'},
  {label:'온천탕에 들어가기',seat:{y:.2,forward:-.3,pose:'soak'},say:'하아… 어깨까지 스르르 풀린다.'},
  {label:'물 틀기',off:'물 잠그기',say:'따뜻한 물이 졸졸 나와.'},

@@ -18,8 +18,8 @@ export const css=`
 .rhythm-count{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-weight:900;font-size:13px;line-height:1;font-variant-numeric:tabular-nums}
 .rhythm-hearts{display:flex;flex-wrap:wrap;gap:5px;padding-left:6px;min-height:30px}
 .rhythm-hearts [hidden]{display:none}
-.rhythm-hearts span{width:31px;height:30px;filter:drop-shadow(0 2px 0 #1c4c5540)}
-.rhythm-hearts span.lost{--heart:#1c4c5580;opacity:.75;scale:.86}
+.rhythm-hearts span{width:42px;height:29px;filter:drop-shadow(0 2px 0 #1c4c5540)}
+.rhythm-hearts span.lost{scale:.86}
 .rhythm-hearts span{transition:scale .2s,opacity .2s}
 .rhythm-clock{--left:100%;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 36% 26%,#fff 0 9%,transparent 25%),radial-gradient(circle,#3aa7b8 0 58%,transparent 59%),conic-gradient(var(--cream) var(--left),#1c4c5599 0);box-shadow:0 4px 0 #1c4c554d;align-self:start}
 .rhythm-time{color:#fff;font-weight:900;font-size:25px;line-height:1;text-shadow:0 2px 0 #1c4c5599;font-variant-numeric:tabular-nums}
@@ -37,7 +37,7 @@ export const css=`
 .rhythm-target.fake{width:var(--rhythm-window,8%);aspect-ratio:2.3;opacity:1;background:#c74542;border:2px solid #ffe1d7;box-shadow:0 0 0 1px #ac3032,0 3px 5px #0d3f5240;display:grid;place-items:center}
 .rhythm-target.fake i{display:block;color:#fff;font-weight:900;font-size:clamp(11px,2.7vw,17px);font-style:normal;line-height:1;text-shadow:0 1px 1px #6e1f23;position:absolute;bottom:calc(100% + 1px)}
 .rhythm-track.under .rhythm-target.fake{opacity:.32;filter:saturate(.3)}
-.rhythm-target span{display:none;position:absolute;left:50%;bottom:calc(100% + 4px);translate:-50% 0;width:22px;animation:rhythmBob 1.100s ease-in-out infinite}
+.rhythm-target span{display:none;position:absolute;left:50%;bottom:calc(100% + 4px);translate:-50% 0;width:34px;animation:rhythmBob 1.100s ease-in-out infinite}
 @keyframes rhythmBob{50%{transform:translateY(-6px)}}
 .rhythm-target.gold{background:radial-gradient(#fff3a6e6 0 var(--rhythm-perfect,34%),#ffd74fb0 calc(var(--rhythm-perfect,34%) + 2%) 82%,#ffcf4866);border-color:#fff0a0;box-shadow:0 0 0 2px #ffe06a52,0 3px 5px #0d3f5240}
 .rhythm-target.gold span{display:block}
@@ -77,7 +77,7 @@ export const css=`
 }
 @media(max-height:500px){
  .rhythm-top{top:8px}.rhythm-hit{width:108px;height:108px}.rhythm-hit svg{width:52px}.rhythm-hit strong{font-size:26px}
- .rhythm-actions{bottom:12px;gap:9px}.rhythm-help{bottom:10px;padding:5px 14px;font-size:12px}.rhythm-hearts{height:23px}.rhythm-hearts span{width:24px;height:23px}
+ .rhythm-actions{bottom:12px;gap:9px}.rhythm-help{bottom:10px;padding:5px 14px;font-size:12px}.rhythm-hearts{height:23px}.rhythm-hearts span{width:33px;height:23px}
 }
 @media(prefers-reduced-motion:reduce){.fishing-rhythm *{animation-duration:.01s!important;animation-iteration-count:1!important}.rhythm-pop{animation:none!important}.rhythm-rush{display:none}}
 `

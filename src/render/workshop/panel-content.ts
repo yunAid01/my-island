@@ -3,6 +3,7 @@ import {memberWorld} from '../../world/homes/house-lots.ts'
 import {localLavaDraft} from '../../world/fishing/lava-fishing.ts'
 import {ownsRod,rodSpec} from '../../world/fishing/gear/fishing-rods.ts'
 import {islandNow} from '../../island-time.ts'
+import {isleBaitRows} from '../fishing/market/isle-bait-row.ts'
 import {shopRow,cropPhotos} from './shop-row.ts'
 import {logBook} from '../../world/nature/forage.ts'
 import {availability,recipes} from '../../world/forge/workbench.ts'
@@ -132,7 +133,7 @@ export function renderWorkshopPanel(input:PanelInput){
   panel.innerHTML='<section><b>'+item.name+'</b>'+button('close','닫기')+'</section>'+
    '<div class="portTitle"><canvas width="600" height="600"></canvas><span>'+(id==='home'?'리스항구':names[ids.indexOf(id)]+' 항구')+'<br><strong>'+s.miles+' 마일</strong></span></div>'+
    '<article><div><span>'+item.gift+' 배지<br><small>이 섬 한정 · 한 번만 구매</small></span>'+button('gift',owned?'수집 완료':item.price+'마일 구매',owned||s.miles<item.price)+'</div>'+
-   '<div><span>지렁이 한 마리<br><small>가방에 '+s.worms+'마리</small></span>'+button('bait','5마일 구매',s.miles<5)+'</div>'+
+   '<div><span>지렁이 한 마리<br><small>가방에 '+s.worms+'마리</small></span>'+button('bait','5마일 구매',s.miles<5)+'</div>'+isleBaitRows(s,id,button)+
    '<div><span>'+item.pack+'<br><small>'+supplies+'</small></span>'+button('supply',item.cost+'마일 구매',s.miles<item.cost)+'</div>'+
    '<div><span>'+crops[item.crop]+' 매입<br><small>보유 '+s.stock[item.crop]+'개 · 한 개씩 판매</small></span>'+button('sell','+'+item.offer+'마일 판매',!s.stock[item.crop])+'</div></article><div data-seeds></div>'+
    (id==='lava'&&!ctx.profile&&localLavaDraft()?'<article><div><span>흑요석 내열 낚싯대<br><small>용암 물길 전용 · 불씨 대장간 한정</small></span>'+button('lava-rod',ownsRod(s,'lava')?'장착':'650마일 구매 · 장착',s.rodRack?.equipped==='lava'||!ownsRod(s,'lava')&&s.miles<rodSpec('lava').cost)+'</div></article>':'')+

@@ -44,6 +44,7 @@ export function strideLeg(body:T.Group,side:number,park:boolean){
   link(calf,knee,ankle)
  }
  function neutral(){
+  leg.userData.resting=false
   leg.position.set(side*.18,.4,0)
   leg.rotation.set(0,0,0)
   boot.rotation.set(0,0,0)
@@ -51,6 +52,7 @@ export function strideLeg(body:T.Group,side:number,park:boolean){
   bend()
  }
  function place(y:number,z:number,pitch:number,out=0,turn=0){
+  leg.userData.resting=false
   leg.position.set(side*.18,.4,0)
   leg.rotation.set(0,0,0)
   inv.copy(body.quaternion).invert()
@@ -69,6 +71,17 @@ export function strideLeg(body:T.Group,side:number,park:boolean){
   const p=footTrack(phase+(side<0?.5:0),run)
   place(p.y*weight,p.z*weight,p.pitch*weight)
  }
+ // Seated: the knee is given, so the thigh lies along the cushion. All in hip space.
+ function sit(at:T.Vector3,foot:T.Vector3,turn:T.Euler){
+  leg.userData.resting=true
+  leg.position.set(side*.18,.4,0)
+  leg.rotation.set(0,0,0)
+  boot.quaternion.setFromEuler(turn)
+  ankle.copy(foot)
+  boot.position.set(0,-.168,.012).applyQuaternion(boot.quaternion).add(foot)
+  link(thigh,origin,at)
+  link(calf,at,ankle)
+ }
  neutral()
- return {leg,step,place,neutral}
+ return {leg,step,place,neutral,sit}
 }

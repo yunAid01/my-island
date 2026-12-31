@@ -38,11 +38,19 @@
 - 주민이 다니는 길은 미리 찾아 `src/world/residents/life/surveyed-legs.ts`에 적어 둔다. 정류장, 달리기 길, 언덕 장식을 옮기면 `node tools/surveyed-walks.mjs`를 다시 돌린다. 잊으면 `tests/surveyed-walks.test.mjs`가 알려 준다.
 - 여행 섬 여덟 곳의 길도 미리 찾아 `src/world/land/surveyed-path-legs.ts`에 적어 둔다. 섬의 땅, 나무, 집, 시설, 길을 바꾸면 `node --experimental-strip-types tools/surveyed-island-paths.mjs`를 다시 돌린다. 새 길 찾기는 `route`를 바로 부르지 말고 `lane`(`surveyed-paths.ts`)을 거친다. 그러지 않으면 섬에 도착할 때마다 최대 0.3초 멈춘다.
 - 바다 밑바닥과 땅 밑의 바다는 같은 격자라 서로 가린다. `land.ts`가 보이지 않는 면을 뺀다. 파도 높이나 물 높이를 바꾸면 그 여유(-1.1, -.25)도 다시 본다.
+- 여행 섬은 `src/render/atlas/raise-island.ts`가 여러 프레임에 나눠 짓는다. 지도에서는 프레임마다 14ms, 선착장까지 걷고 배를 타는 동안에는 5ms만 쓴다. 새로 짓는 것은 여기에 넣고, 5ms쯤마다 `yield`를 둔다. 한꺼번에 필요할 때는 `landscape`, `community`처럼 `finish`로 감싼 이름을 부른다.
 - 숨은 물건의 자리는 매 프레임 계산하지 않는다(`src/render/crowd-batch/place-shown.ts`). 숨은 물건의 `matrixWorld`를 읽어야 하면 먼저 `updateWorldMatrix(true,true)`를 부른다.
 - 섬을 떠날 때 놓아 주는 모양에는 `userData.ownGeometry`가 있다. 합치거나 복사할 때 이 표시를 옮긴다. `tools/island-leak-check.mjs`가 여러 바퀴를 돌며 확인한다.
 
+## 여행 섬 랜드마크와 땅
+
+- 여덟 랜드마크는 `src/render/sky/landmarks/`에 섬마다 한 파일이다. `mason.ts`의 도구(벽돌, 기둥, 깃털, 찰흙)로 쌓으면 전부 한 번에 그려진다. 한 채는 삼각형 2만 개, 그리기 4번 안쪽이다. 터 넓이와 자리는 `src/world/sky/skyline.ts`가 정하니 건드리지 않는다.
+- 땅바닥 무늬는 모양이 아니라 셰이더다: 풀밭은 `land/meadow-shading.ts`, 맨땅은 `land/ground-finish.ts`, 흐르는 용암은 `land/molten-shading.ts`. 용암이 부풀고 터지는 것은 `land/lava-bursts.ts` 한 장이 시계만 보고 움직인다.
+- `node tools/landmark-studio.mjs 이름 섬 시각 보는곳`으로 바로 찍어 본다. `MOVIE=36`이면 움직임도 남긴다.
+
 ## 그림이 이상해지는 흔한 원인
 
+- `hud/sight.ts`는 랜드마크 재질의 `onBeforeCompile`을 감싼다. 덮어쓰면 이끼, 물, 불 셰이더가 사라진다.
 - `BatchedMesh`는 자리의 모양을 바꿔도 그리기 목록을 새로 만들지 않는다. 껐다 켜야 새 모양이 나온다. 펫이 부풀어 보이던 원인이었다.
 - 셰이더를 고친 재질은 `shareShader` 표시가 있어야 묶어 그린다.
 - 물체를 두 면이 같은 높이로 겹치면 깜빡인다. 살짝 띄우거나 한쪽을 뺀다.

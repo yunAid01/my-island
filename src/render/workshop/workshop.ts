@@ -37,7 +37,7 @@ import { yardStudio } from '../homes/yard-studio.ts'
 import { villageDecor } from '../plaza/village-decor.ts'
 import { yardCell } from '../../world/homes/yard.ts'
 import { atCounter,stores,trade } from '../../world/shops/port-shops.ts'
-import { market } from '../shops/market.ts'
+import { isleBaitPress } from '../fishing/market/isle-bait-row.ts'; import { market } from '../shops/market.ts'
 import { mileageShopDoor,nearMileageShop,mileageShopBlocked } from '../../world/shops/mileage-shop.ts'
 import { crops,perform,prices,produceName,rice,refreshSettlement,stage,type Action } from '../../world/land/settlement.ts'
 import { settlementView } from '../homes/settlement-view.ts'
@@ -290,7 +290,7 @@ export function workshop(ctx:Host){
    return
   }
   if(page===4){
-   if(!atPort()){panel.close();return}
+   if(!atPort()){panel.close();return}if(code.startsWith('isleBait-')){if(!ctx.profile?.locked()&&isleBaitPress(s,ctx.region(),code))save();portPage();return}
    if(code==='lava-rod'&&!ctx.profile&&!resources&&localLavaDraft()&&ctx.region()==='lava'){
     const old=s.rodRack,miles=s.miles,ok=ownsRod(s,'lava')?equipRod(s,'lava'):lavaRodSale(true,ctx.region(),ctx.variant(),ctx.player().position,s)
     if(ok&&!save()){s.miles=miles;if(old)s.rodRack=old;else delete s.rodRack}

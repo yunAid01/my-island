@@ -13,10 +13,10 @@ import {gripModel,rodLooks} from '../src/render/fishing/gear/fishing-gear-look.t
 import * as T from 'three'
 test('existing rod ids and fish names unchanged; new lava catch IDs append',()=>{
  assert.deepEqual(rods.slice(0,-1).map(r=>r.id),['basic','river','ocean','star','willow','coral','comet'])
- assert.equal(fish.length,302)
+ assert.equal(fish.length,482)
  assert.equal(lavaFish.length,7)
- assert.equal(new Set(fish.map(f=>f.name)).size,302)
- assert.deepEqual(fish.slice(-7).map(f=>f.name),lavaFish.map(f=>f.name))
+ assert.equal(new Set(fish.map(f=>f.name)).size,482)
+ assert.deepEqual(fish.slice(295,302).map(f=>f.name),lavaFish.map(f=>f.name))
  assert(validRods({owned:['river','comet'],equipped:'river'}))
  assert(!validRods({owned:[],equipped:'lava'}))
 })
