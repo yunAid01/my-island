@@ -1,4 +1,3 @@
-import * as T from 'three'
 import {turned} from '../../island-rail/parts.ts'
 import type {Joiner} from '../../parts/house-kit.ts'
 import {rose,tulip,daisy} from '../../flowers/heads.ts'
