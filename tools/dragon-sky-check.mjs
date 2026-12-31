@@ -40,4 +40,4 @@ async function measure(zone,i){
  for(const o of over.filter(o=>o.room<.5).slice(0,8)){hits++;console.log('  in the way:',o.x,o.z,o.y.toFixed(1),o.name)}
 }
 const queue=[...zones]
-try{await Promise.all([0,1].map(async i=>{for(let z;z=queue.shift();)await measure(z,i)}));assert.equal(hits,0);console.log('dragon sky ok')}finally{await close()}
+try{await Promise.all([0,1].map(async i=>{while(queue.length)await measure(queue.shift(),i)}));assert.equal(hits,0);console.log('dragon sky ok')}finally{await close()}
