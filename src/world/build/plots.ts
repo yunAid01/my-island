@@ -12,17 +12,14 @@ export {hillLot}
 // lawn round the house on the hill, from the sea stairs to the way to the lighthouse.
 type Point={x:number,z:number}
 export const hillPlot=[
- {left:21.4,right:74,back:-152,front:-127.3},
- {left:36,right:61.5,back:-178,front:-152},
- {left:21.4,right:50.4,back:-127.3,front:-105.9}
+ {left:21.4,right:72.2,back:-152,front:-105.9},
+ {left:36,right:61.5,back:-178,front:-152}
 ] as const
-// Only the lawn on top counts, not the shore below the cliff; east of the house
-// the yard ends at the way to the lighthouse.
-const beyondWay=(x:number,z:number)=>x>54&&z>-127.2-(x-55.6)*.42
+// Only the lawn on top counts, not the shore below the cliff.
 export const plotHome=(role:number):Point|undefined=>homeSites[role]??(role===hillLot?hillLotSite:undefined)
 export function onPlot(role:number,x:number,z:number){
  if(role!==hillLot)return capeAt(x,z)===role
- return hillPlot.some(p=>x>p.left&&x<p.right&&z>=p.back&&z<p.front)&&highlandOutside(x,z)<-.6&&!beyondWay(x,z)&&!nearCrossing(x,z)
+ return hillPlot.some(p=>x>p.left&&x<p.right&&z>=p.back&&z<p.front)&&highlandOutside(x,z)<-.6&&!nearCrossing(x,z)
 }
 // The way out that always stays open. Everybody's road to the lighthouse runs along
 // the yard on the hill, so it counts there as well as the way to the door.

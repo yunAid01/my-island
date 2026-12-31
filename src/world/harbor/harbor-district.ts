@@ -2,7 +2,7 @@ import {nearLines} from '../land/near.ts'
 import {parkLanes} from '../homestead/hill-park.ts'
 import {gateLanes} from '../homestead/gate-lanes.ts'
 import {slopeWay} from '../homestead/hill-slope.ts'
-import {hillBusLane,slopeFootLanes,slopeTopLane} from '../homestead/hill-bus-lane.ts'
+import {slopeFootLanes,slopeTopLane} from '../homestead/hill-bus-lane.ts'
 import {stationSquares} from '../island-bus/station-squares.ts'
 import {squareLanes} from '../island-bus/terminal.ts'
 import {bayLanes,hillBays} from '../island-bus/station-bay.ts'
@@ -71,7 +71,7 @@ export const districtLanes=[
  // Over the causeway to the friends' houses on the new lawn.
  ...greenLanes,
  // Up the stairs to the terminal on the hill, and on to the lighthouse.
- ...highlandLanes,...parkLanes,hillBusLane,slopeTopLane,...slopeFootLanes,...hillBays,
+ ...highlandLanes,...parkLanes,slopeTopLane,...slopeFootLanes,...hillBays,
  // Past the campfire, round behind the plaza, and on to the garden lanes.
  [[-5,-23.4],[-16,-23.4],[-20.5,-23.2],[-24.5,-21.08]], [[5,-23.4],[16,-23.4],[20.5,-23.2],[24.5,-21.08]],
  [[hammerShopSite.x,62.5],[hammerShopSite.x,hammerShopSite.z+2.85]],

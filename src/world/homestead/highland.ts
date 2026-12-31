@@ -18,13 +18,13 @@ export {type CliffGuard,highlandCliffGuards,activeCliffGuards,northGuardConnecto
 
 export {stairs,highlandLevel,stairY}
 export const hillTerminal={x:28.5,z:-75} as const
-const forecourt=[hillTerminal.x,hillTerminal.z+4.1] as const
-// The lane crosses the lawn to the bridge and meets it square on.
+// The lane leaves the road of the courts and meets the bridge square on.
+export const lighthouseLane=74.2
 const gate=[-8,-3,0].map(s=>{const {x,z}=spot(crossings[0]!,s);return [x,z] as const})
 export const highlandLanes=[
  [[22.4,-40.6],[22.4,-48.9]],
- [[22.4,-64.4],[22.4,-70.9],forecourt],
- [forecourt,[38,-70.9],[39.4,-72.8],[49,-77.5],[53,-83],[53,-122.8],[55.6,-126],...gate]
+ [[22.4,-64.4],[22.4,-104.5]],
+ [[lighthouseLane,-104.5],[lighthouseLane,-129],...gate]
 ] as const
 // A cliff falls from the lawn to a strip of sand. Heights are in terrain units.
 export function highlandShape(x:number,z:number,h:number,level:number){

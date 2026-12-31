@@ -53,7 +53,7 @@ test('every bus stops at the station nearest to its bridge',()=>{
 test('the hill has a line of its own from the village station up the slope to the house',()=>{
  const a=standPlace(4,1),b=standPlace(4,-1)
  const far=s=>Math.hypot(s.x-a.x,s.z-a.z);assert.equal(stops.reduce((p,s)=>far(s)<far(p)?s:p),stops[2])
- assert.ok(Math.hypot(b.x-40,b.z+123.09)<20)
+ assert.ok(Math.hypot(b.x-16,b.z+128.6)<12,'by the mouth of the lane to the house')
  for(const [x,z] of busRoads()[4].line.slice(5))assert.ok(districtLane(x,z,1.5)||z<-98&&x<-23,`paved at ${x} ${z}`)
 })
 test('a bus is never on the rails while the arms are down',()=>{
