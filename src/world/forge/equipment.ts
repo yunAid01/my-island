@@ -1,4 +1,4 @@
-const tools=['','rod','net','shovel','hammer','axe','can','sword','spear','pick'] as const
+const tools=['','rod','net','shovel','hammer','axe','can','sword','spear','pick','bugnet'] as const
 export type Tool=typeof tools[number]
 export function isTool(value:unknown):value is Tool{
  return typeof value==='string'&&tools.some(tool=>tool===value)
@@ -9,6 +9,9 @@ export function availableTool(value:unknown,stock:{axe:boolean,can:boolean}):Too
  if(value==='axe'||value==='can')return stock[value]?value:''
  return value
 }
+
+/** Tools drawn from the tackle a player has chosen; friends are sent that choice. */
+export const isTackle=(t:unknown):t is 'rod'|'net'|'bugnet'=>t==='rod'||t==='net'||t==='bugnet'
 
 export type Weapon='sword'|'spear'
 export const isWeapon=(t:unknown):t is Weapon=>t==='sword'||t==='spear'

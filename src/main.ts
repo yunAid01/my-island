@@ -93,7 +93,7 @@ import { wrapHeading } from './world/land/stride.ts'
 import { peerMotion } from './world/social/peer-motion.ts'
 import { neighbors as newResidents } from './render/residents/neighbors.ts'
 import { equipMenu } from './render/forge/equip-menu.ts'
-import { isWeapon,availableTool,type Tool } from './world/forge/equipment.ts'
+import { isTackle,isWeapon,availableTool,type Tool } from './world/forge/equipment.ts'
 import { enrolMembers,memberLine,startSpot } from './app/session/member-island.ts'
 import { nearestSafe,type SafeGround } from './world/land/safe-spot.ts'
 import { sharedResources,sharedHunt } from './app/session/shared-features.ts'
@@ -336,7 +336,7 @@ const tricks=petSkills(companions,()=>active,school.staying,notice,()=>clock.ela
 const orders=laterRoom(()=>import('./render/pet-commands/index.ts').then(m=>m.petOrders({scene,resting:pets,lens:walkLens,actors:visitors?.ordered??players,role:()=>live?role:active,live,companions,followers:extraFollowers,staying:school.staying,dash:games.packet,hidden:r=>games.hidden(r),now:islandNow,notice})),()=>{})
 const mirror=petMirror(companions,()=>active,tricks.button)
 const angler=fishing(scene,{profile,equip,mirror,worldTime:()=>worldTime,active:()=>active,players:players.map(p=>p.root),region:tour.trip.where,
- seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,restock:()=>kiosk.show(),aquarium:{inside:()=>gearShop.shop()==='aquarium',enter:()=>newTown.use(()=>enterShop('aquarium'))},bait:()=>studio.spend('cast'),inventory:studio.inventory,saveInventory:studio.save,findPlant:studio.findPlant,holdNet:()=>hold('net'),recordCatch:studio.recordCatch,localLava:()=>localDraft,localTank:localDraft,specialty:()=>content?.specialty()})
+ seed:tour.trip.seed,reset,notice,now:()=>clock.elapsedTime,walk,restock:()=>kiosk.show(),aquarium:{inside:()=>gearShop.shop()==='aquarium',enter:()=>newTown.use(()=>enterShop('aquarium'))},bait:()=>studio.spend('cast'),inventory:studio.inventory,saveInventory:studio.save,findPlant:studio.findPlant,holdNet:tool=>{if(tools[active]!==tool)hold(tool)},recordCatch:studio.recordCatch,localLava:()=>localDraft,localTank:localDraft,specialty:()=>content?.specialty()})
 const boxes=houseMailboxes(home,!!live)
 let deposited:number|undefined
 const mailRole=()=>live?role:active
@@ -542,7 +542,7 @@ function drawFrame(){
   else visitors?.draw(live.get,id,tour.trip.seed(),t,elapsed,sharedSeconds,hits,hammer.directions(),hammer.pressures())
   const jump=t-jumps[active]!
   const fishing=!sailing&&!task.action?angler.packet():undefined
-  live.update({role,rail:newTown.ready()?.aboard()||undefined,boat:id==='home'&&!sailing?newTown.ready()?.boat():undefined,tubes:id==='home'&&!sailing&&tubes.afloat(active)||undefined,dizzy:newTown.ready()?.ride.daze.on()||undefined,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:typeof task.crop==='number'?task.crop:undefined,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),gear:sailing||!fishing&&tools[active]!=='rod'&&tools[active]!=='net'?undefined:angler.gear(),tool:sailing?'':fishing?fishing.net?'net':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
+  live.update({role,rail:newTown.ready()?.aboard()||undefined,boat:id==='home'&&!sailing?newTown.ready()?.boat():undefined,tubes:id==='home'&&!sailing&&tubes.afloat(active)||undefined,dizzy:newTown.ready()?.ride.daze.on()||undefined,avatar:choices.get(active),hair:hairs.hair(active),wearing:tailor.wearing(active),hat:tailor.hat(active),snack:residents.snack()??bite,vehicle,fireUntil:profile?.state.home.fireUntil,decor:studio.decor.packet(),yard:profile?.state.yard,...companions.packet(active),...school.packet(active),visiting:id==='home'&&!sailing?residents.visiting():undefined,looks:id==='home'&&!sailing?residents.packet():undefined,garden:garden?.revision(),plot:task.plot,crop:typeof task.crop==='number'?task.crop:undefined,relic:sailing||fishing?undefined:chosenRare(studio.state(),tools[active]),gear:sailing||!fishing&&!isTackle(tools[active])?undefined:angler.gear(),tool:sailing?'':fishing?fishing.net?fishing.insect===undefined?'net':'bugnet':'rod':tools[active],trip:pair?.packet(),zone:sailing?'travel':id,seed:tour.trip.seed(),x:me.position.x,y:me.position.y,z:me.position.z,yaw:wrapHeading(me.rotation.y),wave:t<wave,
    jump:!sailing&&id==='moon'&&jump>=0&&jump<airtime?jump:undefined,fall:!sailing&&effect.fall,fight:sailing?undefined:jobs.fight(),fishing,
    carpool:convoy.packet(),game:games.packet(),...hammer.packet(!!(task.action||fishing||strike)),hammerTarget:task.action||fishing||strike?undefined:playing.hammerTarget,
    action:task.action||(fishing?'fish':strike??playing.action),age:task.action?Math.min(task.dt,workDuration(task.action)):attack>=0?attack:playing.age})
