@@ -19,9 +19,8 @@ import {flowerKinds} from '../nature/flower-kinds.js'
 import {flowerRadius,flowerShelf,isFlower,type FlowerKind} from '../nature/flower-decor.ts'
 import {barrelKinds,type BarrelKind} from '../gifts/gift-store.js'
 import {recipes,nearYard,type YardKind,type Placement} from '../homes/yard.ts'
-import {fields} from '../farming/fields.ts'
 import {nearOrchard} from '../farming/orchard.ts'
-import {nearMeadow} from '../farming/meadow.ts'
+import {onFarm} from '../farming/fields.ts'
 import {wideReserved} from '../homestead/reserved.ts'
 import {nearStage} from './concert.ts'
 import {homeLots,nearGardenLane} from '../talk/community.ts'
@@ -81,11 +80,10 @@ export function buyDecor(s:Stock,i:number){
 const points=[...[...places,...trees,...groves].map(([x,z])=>[x*span,z*span] as const),[laneSign.x,laneSign.z] as const]
 function reserved(x:number,z:number){
  const a=Math.abs(x)
- return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||mileageShopApron(x,z)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||nearMeadow(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townTaken(x,z,.9)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
+ return waterparkReserved(x,z)||districtLane(x,z,1.5)||stationReserved(x,z)||marketReserved(x,z)||storeBlocked(x,z,2.1)||mileageShopApron(x,z)||nearGardenLane(x,z,1.3)||nearYard(x,z)||nearOrchard(x,z)||onFarm(x,z)||nearStage(x,z)||fishMarketReserved(x,z)||fishingStoreReserved(x,z)||barbecueReserved(x,z)||tailorReserved(x,z)||townTaken(x,z,.9)||garageReserved(x,z)||bottaReserved(x,z)||nurseryReserved(x,z)||
   bridge(x/span,z/span)||(a<1.95&&z>plazaTree.z)||Math.hypot(x-plazaTree.x,z-plazaTree.z)<2.85||(a<8&&z>92)||inPlaza(x,z,.6)||
   wideReserved(x,z,.6)||
   (Math.abs(x-10)<4&&Math.abs(z-7.4)<5)||Math.hypot(x+7.6,z-12.8)<2.4||
-  fields.some(f=>Math.abs(x-f.x)<4&&Math.abs(z-f.z)<4.3)||
   points.some(([px,pz])=>Math.hypot(x-px,z-pz)<2.85)||
   homeLots.some(([px,pz])=>Math.abs(x-px)<3.15&&Math.abs(z-pz-1.2)<4.3)
 }
