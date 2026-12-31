@@ -9,6 +9,7 @@ import * as T from 'three'
 import {group,shape} from '../pets/toys.ts'
 import {handTools} from '../people/labor.ts'
 import {isWeapon,type Tool} from '../../world/forge/equipment.ts'
+import {inHand} from './mine-gear.ts'
 import {fight} from '../combat/load.ts'
 
 const pipe=new T.CylinderGeometry(1,1,1,10)
@@ -66,7 +67,9 @@ export function carriedTools(right:T.Group){
   kit??=rack(grip)
   if(tool==='rod'||tool==='net')kit.equip(gear)
   const id=fits(relic,tool)?relic:undefined
-  const key=id?id+':'+rank:undefined
+  const key=id?id+':'+rank:tool==='pick'?'pick:'+rank:undefined
+  // The pickaxe in hand is the one chosen at the shop, the wooden one to begin with.
+  if(tool==='pick'&&!rare.has(key!)){const pick=inHand(rank-1);rare.set(key!,pick);grip.add(pick)}
   if(grip.userData.tool!==tool||grip.userData.relic!==key){
    if(isWeapon(tool))fight()
    grip.userData.relic=key
@@ -77,7 +80,7 @@ export function carriedTools(right:T.Group){
     rare.set(key,blade)
     grip.add(blade)
    }
-   const display=key?rare.get(key):kit.models[tool]
+   const display=key?rare.get(key):kit.models[tool as Exclude<Tool,''|'pick'>]
    grip.userData.tool=tool
    for(const child of grip.children)child.visible=child===display
   }
