@@ -57,7 +57,8 @@ export function onlineVisitors(scene:T.Scene,local:readonly Actor[],role:number,
    root.position.set(frame.x,frame.y,frame.z)
    root.rotation.y=p.action==='hammer'?p.yaw:frame.yaw
    root.rotation.z=T.MathUtils.damp(root.rotation.z,p.fall?1.25:0,12,dt)
-   const step=frame.step
+   const step=(p.deck?.[3]??-1)>=0?root.userData.stride as number|undefined??0:frame.step
+   root.userData.deck=p.deck
    applyAvatar(root,lookOf(p))
    dressPlayer(root,p.wearing,p.hat)
    impact.friend?.(root,p.fight);actor.animate(t+slot*.46,step>.001?1:0,p.wave,step,p.fishing?'':p.tool,p.relic,p.gear)

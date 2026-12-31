@@ -1,4 +1,5 @@
 import {eased as smooth} from '../../world/smooth.ts'
+import {littleBreak} from './little-breaks.ts'
 import type {animalFigure} from '../people/animal-crew.ts'
 const {sin,cos,PI}=Math
 type Figure=ReturnType<typeof animalFigure>
@@ -54,16 +55,18 @@ export function greetingBlend(identity:object,t:number,near:boolean){
  state.time=t
  return state.near
 }
-export function staffWeight(f:Figure,t:number,offset:number,strength=1){
+export function staffWeight(f:Figure,t:number,offset:number,strength=1,lean=0){
  const body=f.head.parent
  if(!body||body===f.model)return
- body.rotation.y=(.05*sin(t*1.32+offset)+.022*sin(t*2.15+offset))*strength
+ body.rotation.z=lean;body.rotation.y=(.05*sin(t*1.32+offset)+.022*sin(t*2.15+offset))*strength
  body.scale.y=1+.009*sin(t*2.2+offset)*strength
 }
 const blend=(a:number,b:number,f:number)=>a+(b-a)*f
+const seedOf=new Map(Object.keys(jobs).map((job,k)=>[job,k*1.618+1]))
 export function staffMotion(f:Figure,job:StaffJob,t:number,near=false,offset=0,face=0){
- const pose=jobPose(job,t,offset),hello=greetingBlend(f.model,t,near)
- staffWeight(f,t,jobs[job].offset+offset)
+ const work=jobPose(job,t,offset),hello=greetingBlend(f.model,t,near),{gain,pose:own}=littleBreak(seedOf.get(job)!+offset,t),free=gain*(1-hello)
+ const pose={...work,pitch:blend(work.pitch,own.pitch,free),yaw:blend(work.yaw,own.yaw,free),roll:blend(work.roll,own.roll,free),left:blend(work.left,own.left,free),right:blend(work.right,own.right,free),leftZ:blend(work.leftZ,own.leftZ,free),rightZ:blend(work.rightZ,own.rightZ,free)}
+ staffWeight(f,t,jobs[job].offset+offset,1,own.lean*free)
  f.head.rotation.x=blend(pose.pitch,.055*sin(t*1.6),hello)
  f.head.rotation.y=blend(pose.yaw,Math.max(-.65,Math.min(.65,face)),hello+(near?.26*(1-hello)*(1-pose.work):0))
  f.head.rotation.z=blend(pose.roll,.035*sin(t),hello)

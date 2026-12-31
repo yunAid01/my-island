@@ -1,5 +1,8 @@
 import type * as T from 'three'
 import {club,type ClubId,type NewcomerId} from '../../../world/residents/club/people.ts'
+import {prepareRoam} from '../../../world/residents/roam/day.ts'
+import {wander,lookFor} from './wander.ts'
+import {prepareGroupRun} from '../../../world/residents/club/group-run.ts'
 import {clubAt,clubStopAt,prepareClub} from '../../../world/residents/club/days.ts'
 import {clubLines} from '../../../world/residents/club/talk.ts'
 import {hillRunTalk} from '../../../world/residents/club/dkrc-talk.ts'
@@ -22,12 +25,14 @@ import {worldResidentVisible,type WorldResidentRoster} from '../../../world/resi
 
 const played=(id:NewcomerId)=>id==='jiwon'?0:id==='yejin'?1:undefined
 export type Enter=(host:ReturnType<typeof neighborModel>,person:FriendResident)=>void
+// The crew also needs the course of its run on the hill.
+function* prepareCrew(t:number,ahead=0){yield* prepareRoam(t,ahead);if(hillHamletMode()===4)yield* prepareGroupRun(510)}
 function member(id:ClubId,scene:T.Object3D,reset:()=>void){
  const told:string[]=[]
  return clockResident(scene,reset,parent=>clubModel(parent,id),{
-  id,name:club[id].name,sharedClock:!!hillHamletMode(),at:t=>clubAt(id,t),prepare:(t,ahead)=>prepareClub(id,t,ahead),place:stop=>clubStopAt(id,stop).place,
+  id,name:club[id].name,sharedClock:!!hillHamletMode(),at:t=>wander(id,t)??clubAt(id,t),prepare:(t,ahead)=>hillHamletMode()?prepareCrew(t,ahead):prepareClub(id,t,ahead),place:stop=>clubStopAt(id,stop).place,
   lines:(now,hour)=>now.groupRun==='pause'?hillRunTalk[id]:clubLines(id,now.speed?'move':clubStopAt(id,now.stop).scene,hour,told),
-  act(rig,now,t,_,talking){if(!talking&&now.kind==='nap')rig.lounge(true,t);runningJacket(rig,id,now.groupRun==='run');if(id==='beomjin'){runningFlag(rig,t,now.groupRun==='run',now.speed,now.yaw);runningShades(rig.head,now.groupRun==='run')}}
+  act(rig,now,t,_,talking){if(!talking&&now.kind==='nap')rig.lounge(true,t);const crew=now.groupRun==='run'||!!now.flag;runningJacket(rig,id,crew);if(id==='beomjin'){runningFlag(rig,t,crew,now.speed,now.yaw);runningShades(rig.head,crew)}}
  })
 }
 // 진주, 범진, 태영 and 서연 live by the clock, and their doors stay open.
@@ -39,14 +44,17 @@ export function newcomers(scene:T.Object3D,reset:()=>void,enter:Enter){
  const ear=travelDialogue()
  const futureOwner=(id:NewcomerId)=>roster?!worldResidentVisible(id,roster):!hillResidentVisible(id,hillHamletMode())
  const here=(id:NewcomerId)=>!futureOwner(id)&&(!!roster||played(id)===undefined||!known||known.home(played(id)!))
+ const seen=(id:string)=>!(id in all)||here(id as NewcomerId)
+ lookFor(seen)
  return {
+  here:seen,
   setWorldRoster(next:WorldResidentRoster){roster=next},
-  samples:()=>ids.flatMap(id=>{const s=here(id)&&all[id].sample();return s?[{id,x:s.x,y:s.rig.root.position.y,z:s.z,stationary:s.speed<=.05&&s.kind!=='nap'&&!s.groupRun,running:s.groupRun==='run'}]:[]}),
+  samples:()=>ids.flatMap(id=>{const s=here(id)&&all[id].sample();return s&&!s.roaming?[{id,x:s.x,y:s.rig.root.position.y,z:s.z,stationary:s.speed<=.05&&s.kind!=='nap'&&!s.groupRun,running:s.groupRun==='run'}]:[]}),
   tick(p:T.Vector3,visible:boolean,t:number,away?:Understudies){
    known=away
    if(!visible&&ear.open())ear.close()
    const met=ids.map(id=>futureOwner(id)?all[id].tick(p,false,t,0):all[id].tick(p,visible,t,roster||played(id)===undefined?1:away?.avatarSize(played(id)!)??1)).filter(v=>v!==undefined).sort((a,b)=>a.far-b.far)[0]
-   const present=visible&&!ear.open()&&!each.some(one=>one.open())?clubIds.flatMap(id=>{const s=here(id)&&all[id].sample();return s?[{id,...s}]:[]}):[]
+   const present=visible&&!ear.open()&&!each.some(one=>one.open())?clubIds.flatMap(id=>{const s=here(id)&&all[id].sample();return s&&(!s.roaming||s.groupRun)?[{id,...s}]:[]}):[]
    const talk=clubChatter(t,present)
    for(const id of clubIds){const me=talk?.participants.find(q=>q.id===id),other=me&&(talk?.speaker.id===id?talk.participants.find(q=>q.id!==id):talk?.speaker);all[id].social(other?{x:other.x,z:other.z,speaking:talk!.speaker.id===id&&talk!.speaking}:undefined)}
    const speaker=talk&&present.find(q=>q.id===talk.speaker.id)

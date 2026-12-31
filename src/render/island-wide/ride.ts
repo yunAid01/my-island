@@ -61,6 +61,7 @@ export function trainRide(notice:(text:string)=>void){
     const theirs=live&&i!==active&&!!peer?.rail
     seated[i]=mine(i)||theirs
     if(!seated[i])return
+    if(theirs)actor.root.userData.deck=peer!.deck
     owners[i]=theirs?peer!.role:owner
     seatPassenger(actor,owners[i]!,seconds,t+i*.46)
     if(i===active){last.copy(actor.root.position);seat=owner}

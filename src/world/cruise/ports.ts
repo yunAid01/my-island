@@ -13,6 +13,8 @@ const onQuay=(p:{x:number,y:number,z:number})=>p.y<1&&p.x>quay.left&&p.x<quay.ri
 const onPier=(p:{x:number,y:number,z:number})=>p.y>5.5&&Math.abs(p.z-(site.z-pier.head.u))<pier.head.half&&p.x<-60&&p.x>-104
 /** The harbour where someone sits and waits, if they do. */
 export const waitingAt=(p:{x:number,y:number,z:number}):Port|undefined=>onPier(p)?'hill':onQuay(p)?'front':undefined
+/** The harbour of somebody on foot; the two lie at opposite ends of the island. */
+export const harbourOf=(p:{z:number}):Port=>p.z<0?'hill':'front'
 /** Someone high over the sea near a ship's terrace is a passenger. */
 export const passengerOf=(p:{x:number,y:number,z:number},seconds:number)=>p.y>5.5&&!waitingAt(p)?shipNear(p.x,p.z,seconds):undefined
 /** Set down in front of the terminal, or on the end of the front pier. */

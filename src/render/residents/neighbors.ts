@@ -1,4 +1,5 @@
 import {siruModel} from './visual/siru.ts'
+import {siruBeside} from './life/siru-beside.ts'
 import {ground} from '../../world/travel/journey.ts'
 import {neighborStationery} from './dialogue/neighbor-stationery.ts'
 import {botta} from './botta/botta.ts'
@@ -39,7 +40,9 @@ import {picnicSpot} from '../../world/residents/life/resident-outings.ts'
 import {basins} from '../../world/land/basins.ts'
 import {friendDialogue,friendResidents} from '../../world/residents/roster/friend-residents.ts'
 import {friendResidentModel} from './visual/friend-resident-model.ts'
+import {circles} from '../../world/residents/roam/day.ts'
 import {crossResidentController} from './dialogue/cross-resident.ts'
+import {circleAct} from './life/circle-act.ts';import {bathing,makeRoom} from './life/bath-seats.ts';import {bathTowels,floats,inBath} from './life/bath-towels.ts'
 import {newcomersHere} from './club/arrive.ts';import {validatedWorldRoster,worldResidentVisible,type WorldResidentRoster} from '../../world/residents/club/world-roster.ts'
 const homePond=basins.filter(b=>b.id==='home')[1]!
 
@@ -55,6 +58,8 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
  const socialMeals=new Map<ReturnType<typeof neighborModel>,ReturnType<typeof hostSip>>()
  const held=new Map<number,ReturnType<typeof residentLife>>()
  const returning=new Map<number,{x:number,z:number,path:{x:number,z:number}[]}>()
+ // Talking to somebody on a walk holds them up; afterwards they hurry a little.
+ const behind=new Map<number,number>(),towel=bathTowels()
  const siru=siruModel(scene)
  siru.root.visible=false
  let last=0
@@ -309,10 +314,12 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
    const rig=person.model(),root=rig.root
    const turning=visible&&root.visible
    const size=authenticatedRoster?(available(i)?1:0):friendTown||i<3?1:away.size(i-1);root.visible=visible&&size>0;root.scale.setScalar(size||1)
-   if(!root.visible){held.delete(i);returning.delete(i);recentHobbies.delete(i);continue}
+   if(!root.visible){bathing(person.id);held.delete(i);returning.delete(i);recentHobbies.delete(i);behind.delete(i);continue}
    const facing=panel.open&&speaker===person,overheardNow=!!voice?.members.includes(i)
    const partnerHere=peer?.visiting===i
-   const life=residentLife(i,animationTime)
+   const late=behind.get(i)??0,stopped=facing||partnerHere||overheardNow
+   const known=residentLife(i,animationTime-late),room=makeRoom(known),life={...room,y:room.y??ground('home',0,room.x,room.z)??known.y},wait=life.roaming&&(stopped||held.has(i))?late+Math.min(.3,dt):Math.max(0,late-dt*.35)
+   if(wait)behind.set(i,wait);else behind.delete(i)
    if((facing||partnerHere||overheardNow)&&!held.has(i)){
     returning.delete(i)
     held.set(i,{...life,x:root.position.x,y:root.position.y,z:root.position.z,yaw:root.rotation.y,speed:0})
@@ -322,7 +329,7 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
     const previous=held.get(i)
     if(previous){
      held.delete(i)
-     returning.set(i,{x:previous.x,z:previous.z,path:returnToLife(previous,life)})
+     if(!life.roaming)returning.set(i,{x:previous.x,z:previous.z,path:returnToLife(previous,life)})
     }
     const rejoin=returning.get(i)
     if(rejoin){
@@ -337,7 +344,8 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
     }
    }
    if(facing||partnerHere||overheardNow||atStage)person.giveWay.reset();else{const next=person.giveWay(together,t);together=next===together?together:{...next,y:ground('home',0,next.x,next.z)??next.y}};const pose={...together,greet:false}
-   root.position.set(pose.x,pose.y,pose.z)
+   bathing(person.id,life)
+   root.position.set(pose.x,life.sit&&pose.y===life.y?floats(life)??pose.y:pose.y,pose.z)
    if(facing){
     if(!view)view=greetingView(pose,p)
     groupShot=partnerHere&&Math.hypot(peer.x-p.x,peer.z-p.z)<4.6
@@ -368,7 +376,7 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
     if(!hobby){hobby=residentHobby(rig);dailyHobbies.set(rig,hobby)}
     hobby.pose(hobbyAction,animationTime+i*.73)
    }
-   const wet=pose.y<-.2,rod=rods.get(rig)
+   const wet=pose.y<-.2&&!life.roaming,rod=rods.get(rig)
    if(social==='fish'&&!rod)rods.set(rig,angler(rig.root))
    rods.get(rig)?.(social==='fish'&&!overheardNow,animationTime+i,homePond.y-pose.y)
    if(social==='fish'){
@@ -377,9 +385,13 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
    }
    if((social==='talk'||social==='hear')&&'picnic' in together){rig.lounge(false,animationTime);lunching=true}
    if(resting)rig.lounge(social==='nap',animationTime)
-   everydayAct(rig,social,animationTime,i,wet)
+   if(life.roaming&&!facing&&!partnerHere){
+    if(together.sit)rig.sit()
+    everydayAct(rig,social==='stretch'?undefined:social,animationTime,i,false);circleAct(rig,social,animationTime,i)
+   }else{circleAct(rig,undefined,animationTime,i);everydayAct(rig,social,animationTime,i,wet)}
+   towel(rig,inBath(life))
    if(overheardNow&&voice!.who===i)spokenMood(rig,voice!)
-   if(overheardNow?voice!.who!==i:social==='hear')hearers.push(new T.Vector3(pose.x,pose.y+2.1,pose.z))
+   if(overheardNow?voice!.who!==i:social==='hear'&&!life.roaming)hearers.push(new T.Vector3(pose.x,pose.y+2.1,pose.z))
    if(seated){
     rig.sit()
     rig.head.rotation.x+=social==='listen'?.13*Math.sin(t*3):social==='laugh'?.15*Math.sin(t*7):0
@@ -395,27 +407,14 @@ export function neighbors(scene:T.Scene,profile:import('../online/profile.ts').P
     if(!meal){meal=hostSip(rig);dining.set(rig,meal)}
     meal.pose(snack.age,snack.kind)
    }
-   if(!friendTown&&!facing&&!partnerHere&&!overheardNow&&!resting)crossLife.add(person.id,pose)
+   if(!friendTown&&!facing&&!partnerHere&&!overheardNow&&!resting&&!life.roaming)crossLife.add(person.id,pose)
    const d=Math.hypot(p.x-pose.x,p.z-pose.z)
-   if(!friendTown&&person.id==='hyerin'&&d<36){
-    const dog=siru.root,near=facing||pose.greet||social==='pet-talk'
-    const x=pose.x+1.192,z=pose.z+.528
-    dog.visible=true
-    dog.position.set(x,ground('home',0,x,z)??pose.y,z)
-    const look=social==='pet-talk'?Math.atan2(pose.x-x,pose.z-z):near?Math.atan2(p.x-x,p.z-z):pose.yaw
-    if(social==='pet-talk'){
-     const dogAim=Math.atan2(x-pose.x,z-pose.z)-root.rotation.y
-     rig.head.rotation.y=Math.max(-.6,Math.min(.6,Math.atan2(Math.sin(dogAim),Math.cos(dogAim))))
-    }
-    const turn=look-dog.rotation.y
-    dog.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*7))
-    siru.tick(animationTime,pose.speed,near)
-   }
+   if(!friendTown&&person.id==='hyerin'&&d<36)siruBeside(siru,rig,{...pose,social,near:facing||pose.greet||social==='pet-talk',roaming:!!life.roaming},p,animationTime,dt)
    if(d<range){range=d;closest=person}
   }
   cloth(lunching,dt)
   whisper(animationTime,hearers.filter(h=>Math.hypot(h.x-p.x,h.z-p.z)<34))
-  const cross=crossLife.tick(animationTime,p,visible&&!friendTown&&!panel.open&&!ear.open()&&!big.open()&&!visitors.open(),[...big.samples(),...visitors.samples()])
+  const cross=crossLife.tick(animationTime,p,visible&&!friendTown&&!panel.open&&!ear.open()&&!big.open()&&!visitors.open(),[...big.samples(),...visitors.samples()],circles(animationTime,id=>big.here(id)&&(!people.some(q=>q.id===id)||available(people.findIndex(q=>q.id===id)))))
   if(ear.open()||big.open()||crossLife.open())return
   if(cross)return cross
   if(visitorAction&&!panel.open)return visitorAction

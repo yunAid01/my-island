@@ -53,3 +53,16 @@ export function bubbles(actor:T.Object3D){
   mesh.instanceMatrix.needsUpdate=true
  }
 }
+// The toy hammer of the old joke, made when it is first swung.
+export function bonk({actor,bones,hammer}:{actor:T.Object3D,bones:T.Bone[],hammer:T.Group|undefined},on:boolean,time:number){
+ if(!on){if(hammer)hammer.visible=false;return hammer}
+ if(!hammer){
+  hammer=group(actor,.53,1.13,.38)
+  box(hammer,0x8f6b43,0,.17,0,.095,.48,.095)
+  box(hammer,0xffb636,0,.43,0,.43,.21,.26)
+  for(const x of [-.22,.22])oval(hammer,0xed6c76,x,.43,0,.11,.13,.14)
+ }
+ hammer.visible=true;hammer.rotation.z=-.8+.65*Math.sin(time*5)
+ bones[4]!.rotation.x=-.7+.5*Math.sin(time*5)
+ return hammer
+}

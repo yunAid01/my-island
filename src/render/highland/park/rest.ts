@@ -5,6 +5,7 @@ import {parkSwings} from '../../../world/homestead/park-plan.ts'
 import {settle} from '../../../world/homestead/sea-bench.ts'
 import {lendGown,returnGown} from '../../bathhouse/wear.ts'
 import type {Actor} from '../rest.ts'
+import {bathers,seatGuests} from '../../residents/life/bath-seats.ts'
 import {seaBenchView} from '../sea-bench-view.ts'
 import type {Pet} from '../../island-wide/passengers.ts'
 
@@ -18,6 +19,7 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
  const eye=new T.Vector3(),aim=new T.Vector3(),turn=new T.Quaternion()
  const reach=parkSwings.flatMap(()=>[.02,.02]),bench=seaBenchView(home)
  let seats:(ParkSeat|undefined)[]=[]
+ seatGuests(()=>seat?[...friends(),seat]:friends())
  const stand=()=>{leaving=seat;seat=undefined}
  const place=(actor:Actor,s:ParkSeat,seconds:number,t:number)=>{
   if(s.bath)lendGown(actor.root,'towel')
@@ -29,7 +31,7 @@ export function parkRest(home:T.Object3D,friends:()=>readonly Spot[],swings:()=>
   sitting:()=>!!seat,
   nearby(x:number,z:number,before:()=>void){
    if(seat)return {label:seat.bath?'탕에서 나오기':seat.swing===undefined?'일어나기':'그네에서 내리기',run:stand}
-   const taken=(s:ParkSeat)=>friends().some(p=>restSeatAt(p.x,p.z)===s)
+   const taken=(s:ParkSeat)=>[...friends(),...bathers()].some(p=>restSeatAt(p.x,p.z)===s)
    const near=restSeats.map(s=>({s,d:Math.hypot(x-s.x,z-s.z)})).filter(o=>o.d<seatReach(o.s)&&!taken(o.s)).sort((a,b)=>a.d-b.d)[0]?.s
    return near&&{label:near.swing!==undefined?'그네 타기':near.sea?'앉아서 바다 보기':near.fire?'불가에 앉기':near.bath?'탕에 들어가기':'앉아서 쉬기',run:()=>{before();seat=near;began=last}}
   },

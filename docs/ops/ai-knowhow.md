@@ -37,6 +37,7 @@
 - 첫 다운로드는 기준보다 20%를 넘으면 빌드가 멈춘다. 나중에 쓰는 화면과 그림은 `import()`로 늦게 부른다. 기준값을 올려서 통과시키지 않는다.
 - 여행 섬에서만 쓰는 코드(`raise-island.ts`가 부르는 것 전부, `retreat-panel.ts`)는 `src/render/travel/island-parts.ts`를 거쳐 시작 뒤에 받는다. `main.ts`나 본섬 코드에서 이 파일들을 바로 `import`하면 다시 첫 다운로드로 돌아온다(`tests/meta/first-download.test.mjs`가 막는다). 글씨 자리에 까는 그림판은 `src/render/icons/sheets.ts`에 이름을 등록해 쓴다.
 - 주민이 다니는 길은 미리 찾아 `src/world/residents/life/surveyed-legs.ts`에 적어 둔다. 정류장, 달리기 길, 언덕 장식을 옮기면 `node tools/surveyed-walks.mjs`를 다시 돌린다. 잊으면 `tests/surveyed-walks.test.mjs`가 알려 준다.
+- 주민들이 섬 곳곳에서 만나는 자리와 그 사이 길은 `node tools/resident-ways.mjs`(30초)가 땅을 재서 `src/world/residents/roam/ways-book.ts`에 적는다. 건물·연못·나무·철길을 옮기면 다시 돌린다. 잊으면 `tests/unit/world/residents/roam.test.mjs`가 알려 준다. 그 시각의 화면은 `node tools/resident-days-check.mjs`로 찍는다.
 - 여행 섬 여덟 곳의 길도 미리 찾아 `src/world/land/surveyed-path-legs.ts`에 적어 둔다. 섬의 땅, 나무, 집, 시설, 길을 바꾸면 `node --experimental-strip-types tools/surveyed-island-paths.mjs`를 다시 돌린다. 새 길 찾기는 `route`를 바로 부르지 말고 `lane`(`surveyed-paths.ts`)을 거친다. 그러지 않으면 섬에 도착할 때마다 최대 0.3초 멈춘다.
 - 바다 밑바닥과 땅 밑의 바다는 같은 격자라 서로 가린다. `land.ts`가 보이지 않는 면을 뺀다. 파도 높이나 물 높이를 바꾸면 그 여유(-1.1, -.25)도 다시 본다.
 - 여행 섬은 `src/render/atlas/raise-island.ts`가 여러 프레임에 나눠 짓는다. 지도에서는 프레임마다 14ms, 선착장까지 걷고 배를 타는 동안에는 5ms만 쓴다. 새로 짓는 것은 여기에 넣고, 5ms쯤마다 `yield`를 둔다. 한꺼번에 필요할 때는 `landscape`, `community`처럼 `finish`로 감싼 이름을 부른다.

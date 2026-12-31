@@ -4,6 +4,7 @@ import {parkLine} from '../../world/travel/station-lines.ts'
 import {tripHud,type Stage} from '../island-ride/hud.ts'
 import {travelParty,type Traveller} from '../island-ride/party.ts'
 import {voyage} from '../cruise/voyage.ts'
+import {deckKeys} from '../cruise/deck-keys.ts'
 import {hillPort} from '../../world/shops/port-names.ts'
 
 export type Terminal={ready:()=>boolean,lost:()=>boolean,enter:()=>void}
@@ -12,13 +13,15 @@ export type Terminal={ready:()=>boolean,lost:()=>boolean,enter:()=>void}
 const mist=750
 export function parkExpress(who:Traveller,reset:()=>void,notice:(text:string)=>void){
  const hud=tripHud('parkTrip',hillPort),name=parkLine.name
+
+ const keys=deckKeys(hud.box,()=>stage==='out'||stage==='home')
  let stage:Stage='idle',seconds=0,hurried=false,timer=0
  let ride:ReturnType<typeof voyage>|undefined,party:ReturnType<typeof travelParty>|undefined,park:Terminal|undefined
  hud.box.querySelector('progress')!.remove()
  const turn=(now:Stage)=>{stage=now;hud.stage(now)}
  function set(now:Stage){
   clearTimeout(timer);ride?.dispose();ride=voyage();party??=travelParty(who)
-  seconds=0;hurried=false;turn(now);hud.skip.focus()
+  seconds=0;hurried=false;keys.reset();turn(now);hud.skip.focus()
  }
  function clear(){clearTimeout(timer);ride?.dispose();ride=party=park=undefined}
  function finish(words:string){clear();turn('idle');reset();notice(words)}
@@ -38,7 +41,7 @@ export function parkExpress(who:Traveller,reset:()=>void,notice:(text:string)=>v
  })
  return {
   open:()=>stage!=='idle'&&stage!=='clear',
-  go(to:Terminal){reset();park=to;set('out');hud.say(name+'로 가는 중이에요')},
+  go(to:Terminal){reset();park=to;set('out');hud.say(name+'로 가는 중이에요. 갑판을 걸어 다녀도 돼요')},
   home(){reset();set('home')},
   frame(renderer:T.WebGLRenderer,dt:number,clock:number){
    if(!ride||!party)return
@@ -46,8 +49,8 @@ export function parkExpress(who:Traveller,reset:()=>void,notice:(text:string)=>v
    seconds+=Math.min(.2,dt)
    const back=stage==='home'
    if(back&&seconds>=homeward){finish('꾸익 섬에 돌아왔어!');return}
-   party.sit(ride.seat,clock,seconds<3&&!back)
-   const caption=ride.frame(seconds,back,clock,innerWidth/innerHeight)
+   party.sit(ride.seat,clock,seconds<3&&!back,ride.strode())
+   const caption=ride.frame(seconds,back,clock,innerWidth/innerHeight,keys.axes(),dt)
    if(stage!=='land')hud.title((back?hillPort:name)+'행 유람선',caption)
    renderer.render(ride.scene,ride.camera)
    if(stage==='out'&&mayLand(seconds,!!park?.ready(),hurried))land()

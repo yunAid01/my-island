@@ -35,3 +35,37 @@ test('diagonal paws step only while walking, and a front paw greets a visitor',(
  guide.animate(3,0,true,'home')
  assert.ok(paws[1].position.y>.2&&paws[0].position.y===0,'one paw waves')
 })
+test('every move keeps the cat on the ground, whole, and back where it began',()=>{
+ const seen=new Set()
+ for(const id of ids){
+  const guide=guideCat(new Scene())
+  let name,prev
+  for(let t=0;t<190;t+=1/30){
+   guide.animate(t,0,false,id)
+   name=guide.doing()
+   if(name)seen.add(name==='own'?id:name)
+   const cat=guide.root.getObjectByName('guide-cat-'+id),loaf=cat.children[0]
+   const now=[loaf.position.y,loaf.rotation.z,loaf.children[0].rotation.x,loaf.children[0].rotation.z]
+   // No snapping from one frame to the next, not even between moves.
+   if(prev)now.forEach((v,i)=>assert.ok(Math.abs(v-prev[i])<.2,id+' '+name+' '+t.toFixed(2)+' jumps '+i+' '+(v-prev[i])))
+   prev=now
+   if(Math.round(t*30)%6||name==='own'&&id==='moon'||name==='pouncing')continue
+   guide.root.updateMatrixWorld(true)
+   let low=Infinity
+   for(const n of ['guide-cat-body','guide-cat-cap','guide-cat-paw','guide-cat-tail-fur','guide-cat-ears'])cat.traverse(o=>{if(o.name===n)low=Math.min(low,new Box3().setFromObject(o,true).min.y)})
+   assert.ok(low>-.09&&low<.03,id+' '+name+' '+t.toFixed(2)+' lowest point '+low)
+  }
+ }
+ assert.equal(seen.size,19,'ten shared moves and one of its own for each island')
+})
+test('a visitor wakes the cat: it lets go of the move, then waves',()=>{
+ const guide=guideCat(new Scene())
+ let t=0
+ while(guide.doing()!=='napping'&&t<300)guide.animate(t+=1/30,0,false,'lava')
+ assert.equal(guide.doing(),'napping')
+ for(let i=0;i<90;i++)guide.animate(t+=1/30,0,false,'lava')
+ for(let i=0;i<30;i++)guide.animate(t+=1/30,0,true,'lava')
+ assert.equal(guide.busy(),false)
+ const paws=[];guide.root.traverse(o=>{if(o.name==='guide-cat-paw')paws.push(o.parent)})
+ assert.ok(paws[1].position.y>.2)
+})

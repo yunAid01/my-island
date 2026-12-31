@@ -26,7 +26,7 @@ export const waysHome:readonly (readonly Spot[])[]=[
 type Stretch={from:number,to:number,start:number,time:number}
 export type Journey={time:number,at:(age:number)=>{u:number,pace:number}}
 const known=new Map<Path,{gate:number,d:number}[]>()
-function gatesOn(path:Path){
+export function gatesOn(path:Path){
  const seen=known.get(path)
  if(seen)return seen
  const found=railCrossings.flatMap(([x,z],gate)=>{
@@ -42,20 +42,26 @@ function gatesOn(path:Path){
  return found
 }
 const room=4.6
-export function journey(path:Path,start:number,back=false,pace=walkPace,limitPace=false):Journey{
+/** Where a walk of so many metres has got to. Gates lie at `d` metres; a file of
+ *  people needs `tail` metres more of open gate behind whoever walks in front. */
+export function advance(total:number,gates:readonly {gate:number,d:number}[],start:number,pace:number,limitPace=false,tail=0){
  const stretches:Stretch[]=[]
  let from=0,clock=0
  const travel=(d:number)=>{const base=d/pace;return base+(limitPace?Math.min(2,base*.25):0)}
  const go=(to:number)=>{const time=travel(to-from);stretches.push({from,to,start:clock,time});clock+=time;from=to}
- for(const {gate,d} of gatesOn(path).map(g=>({gate:g.gate,d:back?path.total-g.d:g.d})).sort((a,b)=>a.d-b.d)){
-  const stop=d-room,arrive=clock+travel(stop-from),clear=(at:number)=>Array.from({length:Math.ceil(Math.max(7,2*room/pace+2)*2)},(_,k)=>gateShut(gate,start+at+k*.5)).every(v=>v===0)
+ for(const {gate,d} of [...gates].sort((a,b)=>a.d-b.d)){
+  const stop=d-room,arrive=clock+travel(stop-from),clear=(at:number)=>Array.from({length:Math.ceil(Math.max(7,(2*room+tail)/pace+2)*2)},(_,k)=>gateShut(gate,start+at+k*.5)).every(v=>v===0)
   if(stop<=from||clear(arrive))continue
   go(stop)
   for(let wait=0;wait<45&&!clear(clock);wait++)clock++
  }
- go(path.total)
- return {time:clock,at(age){
-  const s=stretches.filter(s=>age>=s.start).at(-1)??stretches[0]!,{at,pace}=stroll((age-s.start)/s.time,Math.min(.2,2/s.time)),d=s.from+(s.to-s.from)*at
-  return {u:(back?path.total-d:d)/(path.total||1),pace}
+ go(total)
+ return {time:clock,at(age:number){
+  const s=stretches.filter(s=>age>=s.start).at(-1)??stretches[0]!,{at,pace}=stroll((age-s.start)/s.time,Math.min(.2,2/s.time))
+  return {d:s.from+(s.to-s.from)*at,pace}
  }}
+}
+export function journey(path:Path,start:number,back=false,pace=walkPace,limitPace=false):Journey{
+ const run=advance(path.total,gatesOn(path).map(g=>({gate:g.gate,d:back?path.total-g.d:g.d})),start,pace,limitPace)
+ return {time:run.time,at(age){const {d,pace}=run.at(age);return {u:(back?path.total-d:d)/(path.total||1),pace}}}
 }

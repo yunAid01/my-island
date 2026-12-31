@@ -12,6 +12,7 @@ import {openSea} from '../island-ride/open-sea.ts'
 import {isletPeriod,islets} from '../island-ride/sea-line.ts'
 import {homeCoast} from './coast.ts'
 import {windowGlow} from '../parts/window-glow.ts'
+import {crossingWalk} from './crossing-walk.ts'
 import {liner} from './liner.ts'
 import {wake} from './wake.ts'
 
@@ -28,7 +29,8 @@ export function voyage(){
  const near=islets(),far=near.clone();for(const m of [near,far])m.position.y=seaLevel+3.2;scene.add(near,far)
  const gulls=Array.from({length:7},(_,i)=>{const g=kit();for(const s of [-1,1])g.box(0xfaf7ef,s*.35,0,0,.7,.04,.18,0,0,s*.35);g.ball(0xfaf7ef,0,0,0,.12,.1,.22,6);const m=g.mesh('sea-gull');scene.add(m);return {m,i}})
  const boat=liner('park-liner'),seat=new T.Group();seat.position.set(2.3,ship.deck-.28,-11);seat.scale.setScalar(size);seat.rotation.y=PI/2;boat.add(seat);scene.add(boat)
- let seconds=0,home=false
+ const walk=crossingWalk(seat,size)
+ let seconds=0,home=false,strode=0
  // Coming home she heads for the pier from the open side, bow to the hill.
  const at=(s:number)=>home?-homeSailed(s):sailed(s),speed=(s:number)=>home?homeSpeed(s):sailSpeed(s)
  const water=wake(scene,(_,row)=>{const age=furrowAge(row),s=seconds-age;return {x:at(s)-(home?-1:1)*(ship.length/2-9),z:0,sideX:0,sideZ:home?1:-1,speed:speed(s),age}})
@@ -50,8 +52,10 @@ export function voyage(){
   else{eye.set(x-44+s*.9,15-s*.6,-13);look.set(x+14,2.4,0)}
  }
  return {scene,camera,seat,
+  /** Metres walked on deck in the last frame. */
+  strode:()=>strode,
   /** time: seconds on the way. Returns the caption for this moment. */
-  frame(time:number,back:boolean,t:number,aspect:number){
+  frame(time:number,back:boolean,t:number,aspect:number,push={x:0,z:0},dt=0){
    seconds=time;home=back
    const x=at(time),v=speed(time),shot=seaShot(time,back),tall=aspect<1?1.45:1
    hour(t);dome.tick(t);sea.tick(t,x);coast.tick(t,x)
@@ -60,11 +64,14 @@ export function voyage(){
    seat.position.x=back?-2.3:2.3;seat.rotation.y=back?-PI/2:PI/2
    // Pets stand on the same planks as their friend.
    for(const c of seat.children)c.position.y=.17
+   const moved=walk.push(push.x,push.z,Math.min(.05,dt),back)
    near.position.x=70+treadmill(x,0,isletPeriod*2,isletPeriod+230);far.position.x=70+isletPeriod+treadmill(x,0,isletPeriod*2,isletPeriod*2+230);near.position.z=far.position.z=-46
    near.visible=!back;far.visible=!back
    gulls.forEach(({m,i})=>{const a=t*.35+i*.9;m.position.set(x-6+cos(a)*(13+i*2),11+i*.8+sin(t*1.3+i)*.5,-6+sin(a)*(11+i));m.rotation.set(0,-a,sin(t*4+i)*.3)})
    shoot(shot,x,back?shot==='quay'?time-3.4:time:time-shotStart(time),tall,back?-1:1)
-   camera.position.copy(eye);heaven.position.copy(eye);camera.lookAt(look);camera.aspect=aspect;camera.fov=aspect<1?58:44;camera.updateProjectionMatrix()
+   walk.frame(boat,eye,look,aspect<1)
+   camera.position.copy(eye);heaven.position.copy(eye);camera.lookAt(look);strode=moved;camera.aspect=aspect;camera.fov=aspect<1?58:44;camera.updateProjectionMatrix()
+   if(walk.on())return '갑판 산책 중'
    return shot==='quay'?hillPort+(back?' 도착':' 출발'):captions[shot]
   },
   /** The ship and the harbour are shared with the island, so they stay. */

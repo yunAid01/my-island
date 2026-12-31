@@ -235,15 +235,16 @@ export function walkingHosts(scene:T.Scene,working=false){
  })
 }
 
+import {away as strolling,played} from './botta-away.ts'
 import {visitCard,type Host} from './botta-visit.ts'
-import {perform,stick,bubbles} from './botta-motion.ts'
+import {bonk,perform,stick,bubbles} from './botta-motion.ts'
 export function botta(scene:T.Scene,friendship?:Friendship){
  const set=group(scene),point=new T.Vector3(),view={x:-.804,z:.595}
  set.name='botta';set.visible=false
  const buildings=bottaVillage(scene)
  buildings.visible=false
  let card:ReturnType<typeof visitCard>|undefined
- let current=0,time=0,reaction=-1,travel=0,wide=false
+ let current=0,time=0,reaction=-1,travel=0,behind=0,wide=false
  const ear=travelDialogue(),heard=new Map<string,number>(),names=bottaHomes.map(h=>h.name)
  const visiting=()=>card?.open()??false,open=()=>visiting()||ear.open()
  const paired=()=>visiting()&&!!card!.page().pair
@@ -272,7 +273,7 @@ export function botta(scene:T.Scene,friendship?:Friendship){
  }
  function band(){
   actors??=populate()
-  set.visible=true
+  set.visible=true;for(const host of actors)host.actor.visible=true
   return actors
  }
  function meet(i:number){
@@ -293,7 +294,7 @@ export function botta(scene:T.Scene,friendship?:Friendship){
   heard.set(g.members.join(),g.cycle)
   ear.start({names,members:g.members,lines:groupTalk('botta',g.members,g.cycle,time,g.scene),reset(){}})
  }
- const residents=bottaHomes.map((h,i)=>({...h,meet:()=>meet(i)}))
+ const residents=bottaHomes.map((h,i)=>({...h,get spot(){const w=strolling(h.id,travel);return w?{x:w.x+1.4*Math.sin(w.yaw),z:w.z+1.4*Math.cos(w.yaw)}:h.spot},meet:()=>meet(i)}))
  const first=residents[0]!
  point.set(first.x,0,first.counter)
  const actions=residents.map((person,i)=>({
@@ -302,23 +303,26 @@ export function botta(scene:T.Scene,friendship?:Friendship){
  function tick(p:T.Vector3,visible:boolean,t=performance.now()/1000,suppressResidents=false){
   const elapsedTime=Math.max(0,t-time),dt=T.MathUtils.clamp(elapsedTime,0,.35)
   time=t
-  if(!open())travel+=elapsedTime
+  behind=open()?behind+elapsedTime:Math.max(0,behind-elapsedTime*.35);travel=t-behind
   const d=Math.hypot(p.x-bottaCenter.x,p.z-bottaCenter.z)
   buildings.visible=visible&&d<65
-  set.visible=visible&&!suppressResidents&&d<35
+  const walks=bottaHomes.map(h=>strolling(h.id,travel)),shows=(i:number)=>{const w=walks[i];return w?Math.hypot(p.x-w.x,p.z-w.z)<46:d<35}
+  set.visible=visible&&!suppressResidents&&bottaHomes.some((_,i)=>shows(i))
   if(!set.visible){if(visiting())card!.close();ear.close();return}
   actors??=populate()
   let near=nearBotta(p.x,p.z),range=2.34
+  if(near&&walks[bottaHomes.indexOf(near)])near=undefined
   const from=bottaHomes[current]!,elapsed=Math.max(0,time-reaction)
   const meetings=bottaMeetings(travel),page=visiting()?card!.page():undefined,voice=ear.now()
   if(page){
-   point.copy(actors[current]!.actor.position);point.y=0
-   if(page.pair)point.lerp(actors[current^1]!.actor.position,.5).setY(0)
+   point.copy(actors[current]!.actor.position);point.y=walks[current]?.y??0
+   if(page.pair)point.lerp(actors[current^1]!.actor.position,.5).setY(walks[current]?.y??0)
   }
   for(const [i,host] of actors.entries()){
    const {actor,portrait,face,smile,bones}=host
    const h=bottaHomes[i]!
-   const path=bottaLife(i,travel)
+   const walk=walks[i],path=walk??bottaLife(i,travel)
+   actor.visible=shows(i);if(!actor.visible)continue
    actor.position.set(path.x,0,path.z)
    const dist=Math.hypot(p.x-path.x,p.z-path.z)
    if(dist<range){range=dist;near=h}
@@ -330,29 +334,21 @@ export function botta(scene:T.Scene,friendship?:Friendship){
    let act:Played|undefined
    if(page)act=speaking?card!.speaking()?talking[i]![card!.turn()%3]!:undefined:pair?'listen':undefined
    else if(voice)act=!voice.members.includes(i)?undefined:speaking?voice.mood==='laugh'?'laugh':voice.mood==='shine'?'call':voice.mood==='gloom'?'listen':voice.speaking?voice.line%4===2?talking[i]![1+voice.line%2]!:'chat':undefined:voice.mood==='laugh'?'laugh':'listen'
+   else if(walk)act=played(walk.gesture)
    else if(path.kind!=='stall'&&path.kind!=='walk'&&path.kind!=='chase'&&path.kind!=='bonk')act=path.kind
    const playful=!open()&&(act!==undefined||path.kind==='bonk')
    const accent=speaking?Math.max(0,Math.sin(Math.PI*Math.min(1,age/2.4))):playful?path.kind==='nap'||path.kind==='listen'?.1:.72:0
    const walking=path.moving&&!open()
-   const gaze=pair?(i%2?-.63:.63):page?(speaking||dist<1.87?Math.atan2(p.x-path.x,p.z-path.z):path.yaw):voice||dist>=1.87||meetings.some(g=>g.members.includes(i))?path.yaw+.103*pulse:Math.atan2(p.x-path.x,p.z-path.z)
+   const gaze=pair?(i%2?-.63:.63):page?(speaking||dist<1.87?Math.atan2(p.x-path.x,p.z-path.z):path.yaw):walk||voice||dist>=1.87||meetings.some(g=>g.members.includes(i))?path.yaw+.103*pulse:Math.atan2(p.x-path.x,p.z-path.z)
    const turn=gaze-actor.rotation.y
    actor.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*8))
    actor.rotation.z=.019*pulse+accent*(i===3?.125*Math.sin(time*7):i===1?.098:-.052)
    actor.rotation.x=i===1?.134*accent:i===2?.029*Math.sin(13*time)*accent:0
-   actor.position.y=.009*pulse+(walking?.052*Math.abs(Math.cos(time*8.6)):0)+accent*(i===3?.165:.043)
+   actor.position.y=(walk?.y??0)+.009*pulse+(walking?.052*Math.abs(Math.cos(time*8.6)):0)+accent*(i===3?.165:.043)
    portrait.material=accent>.2?smile:face
    perform(bones,h.id,time,walking,accent)
-   if(playful&&path.kind==='bonk'){
-    if(!host.hammer){
-     const hammer=group(actor,.53,1.13,.38)
-     box(hammer,0x8f6b43,0,.17,0,.095,.48,.095)
-     box(hammer,0xffb636,0,.43,0,.43,.21,.26)
-     for(const x of [-.22,.22])oval(hammer,0xed6c76,x,.43,0,.11,.13,.14)
-     host.hammer=hammer
-    }
-    host.hammer.visible=true;host.hammer.rotation.z=-.8+.65*Math.sin(time*5)
-    bones[4]!.rotation.x=-.7+.5*Math.sin(time*5)
-   }else if(host.hammer)host.hammer.visible=false
+   if(walk?.sit)for(const leg of [bones[1]!,bones[2]!])leg.rotation.x=-1.32
+   host.hammer=bonk(host,playful&&path.kind==='bonk',time)
    host.act.play(act,time,host)
    // Nobody grins through a surprise or a nap.
    if(act==='surprised'||act==='listen')portrait.material=face
@@ -370,9 +366,9 @@ export function botta(scene:T.Scene,friendship?:Friendship){
   const meeting=meetings.find(g=>heard.get(g.members.join())!==g.cycle&&Math.hypot(p.x-g.x,p.z-g.z)<(g.members.length>2?4.2:3.2))
   if(meeting)return {label:meeting.members.slice(0,2).map(i=>names[i]).join(' · ')+(meeting.members.length>2?' 외 둘':'')+' 대화 살짝 엿듣기',run:()=>listen(meeting,p)}
   if(!near)return
-  const side=p.x<near.x?-1:1
+  const side=p.x<(walks[bottaHomes.indexOf(near)]?.x??near.x)?-1:1
   view.x=-side*.804;view.z=.595
   return actions[bottaHomes.indexOf(near)]
  }
- return {spot:bottaSpot,point,view,residents,open,samples:()=>set.visible&&!open()?(actors??[]).flatMap((host,i)=>{const path=bottaLife(i,travel);return path.moving||path.kind==='nap'?[]:[{id:bottaHomes[i]!.id,x:path.x,y:host.actor.position.y,z:path.z,stationary:true}]}):[],paired,wide:()=>ear.open()&&wide,listening:ear.open,tick,band,meet:first.meet,blocked:bottaBlocked}
+ return {spot:bottaSpot,point,view,residents,open,samples:()=>set.visible&&!open()?(actors??[]).flatMap((host,i)=>{const path=bottaLife(i,travel);return strolling(bottaHomes[i]!.id,travel)||path.moving||path.kind==='nap'?[]:[{id:bottaHomes[i]!.id,x:path.x,y:host.actor.position.y,z:path.z,stationary:true}]}):[],paired,wide:()=>ear.open()&&wide,listening:ear.open,tick,band,meet:first.meet,blocked:bottaBlocked}
 }

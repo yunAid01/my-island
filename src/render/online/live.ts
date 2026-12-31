@@ -1,7 +1,7 @@
 import {budgetedPose,legacyPose,onFoot,poseStartsAction} from '../../world/pose-budget.ts';import {walkForecast} from '../../world/social/walk-forecast.ts'
 import {historyLimit,readChat,type Chat} from '../../world/talk/chat.ts'
 import {retryChats,acknowledgeChat,type Pending} from './live-retry.ts';import {farmHintLane} from '../social/farm-hint-lane.ts'
-import {isRole,publicPose,readPose,type Pose} from '../../world/talk/pair.ts';import {hairMail} from '../../world/mail/hair-mail.ts'
+import {isRole,publicPose,readPose,type Pose} from '../../world/talk/pair.ts';import {hairMail} from '../../world/mail/hair-mail.ts';import {deckMail} from '../../world/mail/deck-mail.ts'
 import {worldLease,type WorldConnection} from './live-lease.ts';import {houseMail} from '../social/house-mail.ts'
 const url='wss://ohluxikhsosbldkoneft.supabase.co/realtime/v1/websocket?apikey=sb_publishable_MPZSuQqBG-b0b1ogIxfuQA_y-A3NufC&vsn=1.0.0'
 
@@ -35,7 +35,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
  let receipt:(id:string)=>void=()=>{}
  const retries=new Map<string,Pending>()
  const accepted=new Set<string>()
- const peers=new Map<number,Peer>(),retired=new Map<string,number>(),mail=hairMail(role>1&&!privateRoom&&!world?.open),house=world?.open?houseMail(role):undefined
+ const peers=new Map<number,Peer>(),retired=new Map<string,number>(),mail=hairMail(role>1&&!privateRoom&&!world?.open),decks=deckMail(role>1&&!privateRoom),house=world?.open?houseMail(role):undefined
  const locked=!!world&&!world.open,pilot=world?.open?'four':!!world
  const topic=locked?'realtime:'+channel:'realtime:walk-'+channel
  let auth=world?.realtimeToken??''
@@ -71,7 +71,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
     const m=JSON.parse(e.data)
     if(m.event==='phx_reply'&&m.payload.status==='ok'){
      pong=Date.now()
-     if(m.ref==='1'){ready=true;attempt=0;last='';fieldHints.announce();mail.greet();house?.greet()}
+     if(m.ref==='1'){ready=true;attempt=0;last='';fieldHints.announce();mail.greet();decks.greet();house?.greet()}
     }
     if(m.event==='phx_error'||m.event==='phx_close'||m.payload?.status==='error'){ws.close();return}
     if(m.topic!==topic||m.event!=='broadcast'||revision()===null)return
@@ -81,7 +81,7 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
     if(id!==undefined&&(typeof id!=='string'||!/^[-\w]{1,64}$/.test(id)))return
     if(id&&(id===session||roles.some(i=>i!==packet.role&&current(i)?.session===id)))return
     const previous=current(packet.role)
-    if(m.payload.event==='look'){mail.hear(packet.role,id,packet.hair,packet.siru);return}
+    if(m.payload.event==='look'){mail.hear(packet.role,id,packet.hair,packet.siru);return}if(m.payload.event==='deck'){decks.hear(packet.role,id,packet.deck);return}
     if(m.payload.event==='house'){house?.hear(packet.role,id,packet.scenery);return}
     if(m.payload.event==='pose'){
      const next=readPose(packet,role,privateRoom)
@@ -97,9 +97,9 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
       if(retired.has(id)&&previous&&version<=previous.revision)return
       if(previous?.session)retired.set(previous.session,now+timeout)
       if(retired.size>historyLimit)retired.delete(retired.keys().next().value!)
-      last='';fieldHints.announce();fieldHints.forget(packet.role);mail.greet();house?.greet()
+      last='';fieldHints.announce();fieldHints.forget(packet.role);mail.greet();decks.greet();house?.greet()
      }
-     const seen=mail.dress(privateRoom?next:publicPose(next),id)
+     const seen=decks.dress(mail.dress(privateRoom?next:publicPose(next),id),id)
      peers.set(next.role,{pose:house?.dress(seen,id)??seen,session:id??'',revision:version,serial:n,received:now})
      return
     }
@@ -138,11 +138,11 @@ function room(role:number,channel:string,revision:Revision,privateRoom:boolean,w
   const next=budget?budgetedPose(latest,version,last,lastAction,now-sent,starting,secondary,pilot,()=>roles.flatMap(i=>current(i)?.pose??[]),walk,now,told)
    :legacyPose(latest,version,last,now-sent,starting,!!world,()=>roles.some(current))
   if(!next)return
-  last=next.value;lastAction=next.action;sent=now;told=latest;const letter=mail.letter(latest)
-  if(letter)send('broadcast',{type:'broadcast',event:'look',payload:{role,session,...letter}})
+  last=next.value;lastAction=next.action;sent=now;told=latest;const letter=mail.letter(latest),stand=decks.letter(latest)
+  if(letter)send('broadcast',{type:'broadcast',event:'look',payload:{role,session,...letter}});if(stand)send('broadcast',{type:'broadcast',event:'deck',payload:{role,session,...stand}})
   const scenery=house?.letter(!!current(role^1))
   if(scenery)send('broadcast',{type:'broadcast',event:'house',payload:{role,session,scenery}})
-  send('broadcast',{type:'broadcast',event:'pose',payload:{...mail.bare(latest),...walk?.tell(latest,now,onFoot(latest)),session,revision:version,serial:++serial}})
+  send('broadcast',{type:'broadcast',event:'pose',payload:{...decks.bare(mail.bare(latest)),...walk?.tell(latest,now,onFoot(latest)),session,revision:version,serial:++serial}})
  }
  const timer=setInterval(()=>{
   if(!ready)return

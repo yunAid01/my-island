@@ -37,6 +37,8 @@ try{
   await page.keyboard.press('Escape');await page.waitForSelector('#stationChoice',{state:'hidden'});await page.click('#shopExit')
   const trip=async()=>{
    await page.waitForSelector('#parkTrip[data-stage=out]',{timeout:90000});await page.waitForTimeout(1500);await page.screenshot({path:'.local-only/ride-'+width+'.png'})
+   await page.keyboard.down('ArrowLeft');await page.waitForTimeout(3000);await page.keyboard.up('ArrowLeft')
+   assert.match(await page.locator('#parkTrip b').textContent(),/갑판 산책 중/);await page.screenshot({path:'.local-only/ride-walk-'+width+'.png'})
    await page.click('#parkTrip [data-trip-skip]');await page.waitForSelector('#funfair[data-mode=ferry]:visible',{timeout:90000})
    await page.waitForSelector('#funfair[data-mode=walk]',{timeout:60000});await page.waitForSelector('#funfair #milesPurse:visible')
    await page.screenshot({path:'.local-only/park-'+width+'.png'})

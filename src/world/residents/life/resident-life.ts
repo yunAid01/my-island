@@ -2,65 +2,20 @@ import {ground} from '../../travel/journey.ts'
 import {along,excursionPass,gap,pass,teaSeats,teaTable,type Path,type Point} from './resident-ground.ts'
 export {excursionPass,returnToLife,teaBlocked,teaSeats,teaTable} from './resident-ground.ts'
 import {lanes,walkAt} from './neighbor-walk.ts'
+import {roamAt} from '../roam/day.ts'
+import {neighbourIds,visiting} from '../roam/cast.ts'
+import {hobbies,soloLife,type Kind} from './solo-life.ts'
 import {route} from '../../land/footpath.ts'
 import {journey,porches,waysHome,type Journey} from './resident-journeys.ts'
 import {cycles,cycleSeconds,meetings,outing,runPace,stroll,trips,walkPace,type Outing,type Place,type Spot} from './resident-outings.ts'
 
-export type Hobby='photo'|'journal'|'inspect'|'pet-talk'
-export const isHobby=(kind:string|undefined):kind is Hobby=>kind==='photo'||kind==='journal'||kind==='inspect'||kind==='pet-talk'
-type Kind='walk'|'idle'|'tea'|'chat'|'laugh'|'listen'|'wave'|'observe'|'stretch'|'talk'|'hear'|'rest'|'nap'|'run'|'fish'|'swim'|Hobby
-// Two interests for each resident, selected by the same excursion choice.
-// Never move to a new collision footprint just to play a hobby animation.
-const hobbies:readonly (readonly [Hobby,Hobby])[]=[
- ['photo','journal'],['journal','inspect'],['journal','photo'],
- ['inspect','journal'],['pet-talk','photo']
-]
+export {isHobby,type Hobby} from './solo-life.ts'
 const paths=teaSeats.map((seat,i)=>{
  const start=walkAt(lanes[i]!,0)
  const points=[start,...route(start,seat,(x,z)=>pass(x,z)&&teaSeats.every((p,j)=>j===i||Math.hypot(x-p.x,z-p.z)>1.1))]
  const lengths=points.slice(1).map((p,j)=>gap(p,points[j]!))
  return {points,lengths,total:lengths.reduce((a,b)=>a+b,0)}
 })
-// Two authored garden excursions per resident. Routes are resolved once, not on
-// every animation frame; every client walks the same safe path at the same time.
-const excursions=[
- [{x:-13.6,z:-2.6},{x:-13,z:1.4}],
- [{x:10.8,z:.8},{x:4.2,z:5}],
- [{x:12.8,z:-5},{x:12.2,z:-1.8}],
- [{x:-9.4,z:-15.4},{x:-13.9,z:-10.4}],
- [{x:9.6,z:-16.2},{x:13.8,z:-9.2}]
-] as const
-const soloPaths=excursions.map((destinations,i)=>{
- const start=walkAt(lanes[i]!,0)
- return destinations.map(target=>{
-  const points=[start,...route(start,target,excursionPass,.12)]
-  const lengths=points.slice(1).map((p,j)=>gap(p,points[j]!))
-  return {points,lengths,total:lengths.reduce((a,b)=>a+b,0)}
- })
-})
-function soloLife(i:number,t:number,cycle:number){
- const lane=lanes[i]!,home=walkAt(lane,0),delay=i*2,phase=t-delay
- const second=phase>=60,clock=second?phase-60:phase
- const choice=((cycle+i+Number(second))%2+2)%2,path=soloPaths[i]![choice]!
- const at=(u:number,back:boolean,kind:Kind,speed=0)=>{
-  const p=along(path,u,back)
-  return {...p,y:ground('home',0,p.x,p.z)??home.y,kind,speed}
- }
- // Stagger two excursions per cycle, with time for looking around, greeting,
- // stretching on the porch and a genuine return home before the next cycle.
- if(path.total>0&&clock>=4&&clock<45){
-  const back=clock>=30
-  if(clock<20||back){
-   const u=back?(clock-30)/15:(clock-4)/16,smooth=u*u*(3-2*u)
-   const speed=Math.min(1,path.total*6*u*(1-u)/(back?15:16)/1.2)
-   return at(back?1-smooth:smooth,back,'walk',speed)
-  }
-  const kind:Kind=clock<22?'observe':clock<27?hobbies[i]![choice]!:'wave'
-  return at(1,false,kind)
- }
- const kind:Kind=clock>=46&&clock<51?'stretch':clock>=1&&clock<4?'wave':'idle'
- return {...home,kind,speed:0}
-}
 // Outings use the same checked routes, resolved the first time a cycle needs one.
 const outingPaths=new Map<string,Path>()
 function pathThrough(i:number,key:string,stops:readonly Spot[]){
@@ -78,6 +33,13 @@ function journeyOf(i:number,cycle:number,plan:Extract<Outing,{at:Spot}>){
  const k=((cycle%cycles)+cycles)%cycles,path=pathThrough(i,k+'/'+i,[plan.at]),travel=path.total/walkPace,go=setOff(i)
  return {path,travel,go,arrive:go+travel,leave:cycleSeconds-2-i*.7-travel}
 }
+// Out with others on the island for a while: nobody waits for them here.
+const roaming=(i:number,cycle:number)=>!!visiting(neighbourIds[i]!,cycle*cycleSeconds)
+function today(i:number,cycle:number):Outing|undefined{
+ const plan=outing(i,cycle)
+ return plan&&'friend' in plan&&roaming(plan.friend,cycle)?undefined:plan
+}
+const busy=(i:number,cycle:number)=>roaming(i,cycle)||!!today(i,cycle)
 export function meetingWindow(cycle:number,pair:readonly [number,number]){
  const trips=pair.map(i=>journeyOf(i,cycle,outing(i,cycle) as Extract<Outing,{at:Spot}>))
  return {from:Math.max(...trips.map(t=>t.arrive))+1.2,to:Math.min(...trips.map(t=>t.leave))-13}
@@ -105,13 +67,13 @@ export type Gathering={members:readonly number[],x:number,z:number,cycle:number,
 export function gathering(seconds:number):Gathering[]{
  const cycle=Math.floor(seconds/cycleSeconds),t=seconds-cycle*cycleSeconds
  const talks:Gathering[]=meetings[((cycle%cycles)+cycles)%cycles]!.flatMap(({pair,at})=>{
-  if(outing(pair[0],cycle)?.kind!=='meet')return []
+  if(roaming(pair[0],cycle)||today(pair[0],cycle)?.kind!=='meet')return []
   const {from,to}=meetingWindow(cycle,pair)
   return t>=from&&t<to?[{members:pair as readonly number[],x:(at[0].x+at[1].x)/2,z:(at[0].z+at[1].z)/2,cycle}]:[]
  })
  for(const {pair,start,legs,at,place} of trips){
   const k=((cycle%cycles)+cycles)%cycles,leg=k-start
-  if(leg<0||leg>=legs||outing(pair[0],cycle)?.kind!=='trip')continue
+  if(leg<0||leg>=legs||roaming(pair[0],cycle)||today(pair[0],cycle)?.kind!=='trip')continue
   const {from,to}=tripWindow(cycle,pair),age=leg*cycleSeconds+t
   if(age>=from&&age<to)talks.push({members:pair,x:(at[0].x+at[1].x)/2,z:(at[0].z+at[1].z)/2,cycle,place})
  }
@@ -173,13 +135,16 @@ function outingLife(i:number,t:number,cycle:number,plan:Outing){
 }
 // Fixed paths and clocks mean every client sees the same gathering without
 // networking every NPC, and motion is inexpensive after the initial route.
-export function residentLife(i:number,seconds:number){
+export type Life=Point&{y:number,yaw:number,kind:Kind,speed:number,picnic?:boolean,sit?:boolean|undefined,roaming?:true,place?:string}
+export function residentLife(i:number,seconds:number):Life{
+ const away=roamAt(neighbourIds[i]!,seconds)
+ if(away)return {...away,y:away.y??ground('home',0,away.x,away.z)??0,kind:away.kind as Kind}
  const cycle=Math.floor(seconds/120),t=((seconds%120)+120)%120,pattern=((cycle%3)+3)%3
- const plan=outing(i,cycle)
+ const plan=today(i,cycle)
  if(plan)return outingLife(i,t,cycle,plan)
  // Every variant returns to its starting porch at the seam, preserving
  // positions on all clients even if they join part way through the cycle.
- if(i>=3||pattern===2||[1,2].includes(i)&&outing(0,cycle)||pattern===1&&(i===2||!!outing(1,cycle)||!!outing(0,cycle))){
+ if(i>=3||pattern===2||[1,2].includes(i)&&busy(0,cycle)||pattern===1&&(i===2||busy(1,cycle)||busy(0,cycle))){
   return soloLife(i,t,cycle)
  }
  let point=walkAt(lanes[i]!,Math.sin(Math.PI*t/18)*lanes[i]!.period/2)
