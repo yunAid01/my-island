@@ -99,7 +99,7 @@ export function islandCamera({scene,camera,walkLens,target,orbit,stage,daycare,s
   }else if(joy.focus>0){
    const eye=scratchA.set(p.position.x,p.position.y+1.24+joy.lift*.42,p.position.z)
    const focusAim=scratchB.copy(target).lerp(eye,joy.focus)
-   const distance=Math.max(5.4,4.3/walkLens.aspect)
+   const distance=Math.max(5.4,4.3/walkLens.aspect)*joy.room
    const facing=frontWorkView(p.rotation.y,viewYaw+offset.yaw)
    const from=scratchC.set(eye.x+Math.sin(facing)*distance,eye.y+.23*distance,eye.z+Math.cos(facing)*distance)
    lens.position.lerp(from,joy.focus)

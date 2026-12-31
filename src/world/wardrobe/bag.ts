@@ -3,6 +3,8 @@ import {fish,type Journal} from '../fishing/catalog/fishing.ts'
 import {availableTool,type Tool} from '../forge/equipment.ts'
 import {ids,names} from '../land/terrain.ts'
 import {stores} from '../shops/port-shops.ts'
+import {isleBaitCount,isleBaitOn} from '../fishing/gear/isle-bait.ts'
+import {isleBaits} from '../fishing/catalog/bait-fish.js'
 import {baitKinds,baitCount,selectedBait,validBait} from '../fishing/gear/bait.ts'
 
 export type Page='bag'|'catch'|'guide'|'tank'
@@ -33,6 +35,9 @@ export function supplies(home:Settlement,ownedOnly=false,byQuantity=false,group:
    detail:(selectedBait(home)===i?'선택한 미끼 · ':'')+count+'개',
    hint:'낚시 상점에서 미끼를 선택해요. 한 번 던질 때 하나 소모되고, 희귀 물고기 확률 '+Math.round(bait.rare*100)+'%예요.'})
  }
+ for(const {id,name,region} of isleBaits)if(isleBaitCount(home,id))materials.push({id,tile:1,label:name,count:isleBaitCount(home,id),
+  detail:(isleBaitOn(home,id)?'사용 중 · ':'')+names[ids.indexOf(region)]+' 전용 미끼 '+isleBaitCount(home,id)+'개',
+  hint:'그 섬의 항구에서만 팔아요. 이 미끼로만 낚이는 물고기가 있어요.'})
  const produce=harvest.map(({id,tile,label,market,local},i)=>{
   const count=home.stock[i]??0
   const total=(price:number)=>(BigInt(count)*BigInt(price)).toLocaleString('ko')+'마일'

@@ -75,7 +75,7 @@ try{
   await snap('islands','#fishBook')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
-  assert.equal(await page.locator('#fishBook .fishCard:visible').count(),46)
+  assert.equal(await page.locator('#fishBook .fishCard:visible').count(),66)
   await page.selectOption('#fishFilter','')
   await press('#fishBook .fishCard:visible >> nth=0')
   await page.waitForSelector('.studySheet')

@@ -10,7 +10,7 @@ import {validFishingKit,type FishingKit} from '../fishing/gear/fishing-kit.js'
 import {validRack,type RareRack} from '../forge/rare-weapons.ts'
 import {buyWorms,validFruit} from '../shops/provisions.ts'
 import {validPicked} from '../farming/fruit-picking.ts';import {validWoods,type Woods} from '../timber/woods-save.js'
-import {validBait,consumeBait,type BaitStock} from '../fishing/gear/bait.ts'
+import {validIsleBait,type IsleBaitBag} from '../fishing/gear/isle-bait-save.js';import {validBait,consumeBait,type BaitStock} from '../fishing/gear/bait.ts'
 import {ids,type Region} from './terrain.ts'
 import {trees} from './walk.ts'
 import {bedsPerField,plotCenters} from '../farming/fields.ts'
@@ -39,7 +39,7 @@ const fresh=()=>({badges:[] as Region[],worms:0,letter:-1,rest:0,gear:[0,0,0],mi
 export type Settlement=ReturnType<typeof fresh> & {
  isles?:Record<string,number>,woods?:Woods,furniture?:number[],furnitureRooms?:Record<string,RoomPiece[]>,roomFinishes?:RoomFinishes,aquarium?:number,cupboard?:number[],dishes?:number[]
  fruit?:number[],picked?:number[],relics?:RareRack,forged?:Weapon[],garage?:Vehicle[],orchard?:Orchard,meadow?:Meadow,seeds?:number[],fireUntil?:number,
- defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,build?:string,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,presents?:number,attendance?:Attendance
+ defeated?:[number[],number[]],whaleSightings?:WhaleKey[],rodRack?:RodRack,watercraft?:WatercraftKit,fishingKit?:FishingKit,decor?:Decor,build?:string,eastFarm?:boolean,forage?:Forage,insects?:Insects,bait?:BaitStock,isleBait?:IsleBaitBag,freePlots?:FreePlot[],starlight?:Starlight,shares?:Shares,mine?:MineBag,petRack?:PetRack,giftLog?:GiftLog,presents?:number,attendance?:Attendance
 }
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0
 export function settlement(data:string|null):Settlement{
@@ -59,7 +59,7 @@ export function settlement(data:string|null):Settlement{
   if(!validForged(v.forged))delete v.forged
   if(!validFruit(v.fruit))delete v.fruit
   if(!validPicked(v.picked,trees.length))delete v.picked;if(!validWoods(v.woods))delete v.woods
-  if(!validBait(v.bait))delete v.bait
+  if(!validBait(v.bait))delete v.bait;if(!validIsleBait(v.isleBait))delete v.isleBait
   if(!validGarage(v.garage))delete v.garage
   if(v.fireUntil!==undefined&&!natural(v.fireUntil))delete v.fireUntil
   if(!validOrchard(v.orchard))delete v.orchard

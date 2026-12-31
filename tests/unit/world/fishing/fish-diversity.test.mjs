@@ -12,8 +12,8 @@ import {spanFor} from '../../../../src/world/land/scale.ts'
 
 const weather=code=>({at:0,code,temp:20,humidity:60,cloud:50,wind:0})
 test('162 legacy ids retained; every actual catalog habitat has seven new unique names',()=>{
- assert.equal(originalFishCount,162);assert.equal(fish.length,302)
- assert.equal(new Set(fish.map(f=>f.name)).size,302)
+ assert.equal(originalFishCount,162);assert.equal(fish.length,482)
+ assert.equal(new Set(fish.map(f=>f.name)).size,482)
  assert.equal(habitatFish.length,133);assert.equal(fishHabitats.length,19)
  assert.deepEqual(fish.slice(162,295).map(f=>f.name),habitatFish.map(f=>f.name))
  assert.equal(fish.slice(0,162).some(f=>habitatSpec(f.name)),false)
@@ -53,7 +53,7 @@ test('every intended habitat is a real cast-target type; home lake and pond dist
    assert.equal(physicalFishHabitat(id,0,0,spot),'deep')
   }else{
    if(id==='home'||id==='desert'){
-    const [x,z,a]=id==='home'?[-66.86290939099219,-67.3565141615865,0]:[0,3.6*spanFor('desert'),Math.PI]
+    const [x,z,a]=id==='home'?[-66.86290939099219,-67.4825141615865,0]:[0,3.6*spanFor('desert'),Math.PI]
     assert.notEqual(walkingGround(id,0,x,z),null)
     const q=waterTarget(id,0,x,z,a)
     assert.ok(q&&physicalFishHabitat(id,x,z,q)===h.physicalHabitat,id+' actual fresh cast')
