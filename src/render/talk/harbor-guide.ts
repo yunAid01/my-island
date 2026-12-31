@@ -2,6 +2,7 @@ import * as T from 'three'
 import {tourStops} from '../../world/harbor/harbor-tour.ts'
 import {ground} from '../../world/travel/journey.ts'
 import {harbor} from '../../world/harbor/harbor.ts'
+import {stallNearer} from '../../world/shops/port-shops.ts'
 import {ids,names,type Region} from '../../world/land/terrain.ts'
 import {stride} from '../../world/land/footpath.ts'
 import type {Walk} from '../hud/autowalk.ts'
@@ -132,7 +133,7 @@ export function harborGuide(scene:T.Scene,host:Host){
   const angle=(distance>6&&!leading?.61:yaw)-root.rotation.y
   root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13))
   animate(t,d,!leading&&distance<5,id)
-  return !leading&&!dialog.open&&distance<=2.93?{label:'안내원 '+josa(guides[id].name,'과','와')+' 대화',run:()=>talk()}:undefined
+  return !leading&&!dialog.open&&distance<=2.93&&!stallNearer(id,seed,q,distance)?{label:'안내원 '+josa(guides[id].name,'과','와')+' 대화',run:()=>talk()}:undefined
  }
  function hide(){
   root.visible=false

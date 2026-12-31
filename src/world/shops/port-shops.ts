@@ -17,13 +17,20 @@ export const stores={
  squirrel:stall('도토리 방앗간','도토리',16,'참나무 장작',20,3,0,2,68),
  moon:stall('달빛 역매점','초승달 승차권',30,'은하 특급 수하물',36,2,6,0,42)
 } satisfies Record<Region,ReturnType<typeof stall>>
+// At 리스항구 the very end of the pier belongs to the ship: the stall stands far
+// enough inland that Space means one thing only wherever you are.
 export function counter(id:Region,seed:number){
  const {x,y,end}=harbor(id,seed)
- return {x:x+.9,y,z:end-(id==='home'?1.54:4.5)}
+ return {x:x+.9,y,z:end-(id==='home'?11.05:4.5)}
 }
 export function atCounter(id:Region,seed:number,p:{x:number,y:number,z:number}){
  const c=counter(id,seed)
  return Math.abs(p.y-c.y)<.85&&Math.hypot(p.x-c.x,p.z-c.z)<2.05
+}
+/** On a short pier the guide stands beside the stall: Space goes to the nearer of the two. */
+export function stallNearer(id:Region,seed:number,p:{x:number,y:number,z:number},other:number){
+ const c=counter(id,seed)
+ return atCounter(id,seed,p)&&Math.hypot(p.x-c.x,p.z-c.z)<other
 }
 export function trade(s:Settlement,id:Region,kind:'gift'|'supply'|'sell'|'bait'){
  if(kind==='bait')return buyWorms(s,1)
