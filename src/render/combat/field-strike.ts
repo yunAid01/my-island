@@ -2,15 +2,13 @@ import {Vector3,type Group,type Object3D,type Scene} from 'three'
 import {islandNow} from '../../island-time.ts'
 import {weaponArm} from '../../world/combat/swing.ts'
 import {canStrike,isWeapon,type Tool,type Weapon} from '../../world/forge/equipment.ts'
-import {fallLength} from '../../world/combat/reel.ts'
-import {hitStop} from '../../world/combat/beat.ts'
-import {ground} from '../../world/travel/journey.ts'
+import {walkingGround as ground} from '../../world/travel/journey.ts'
 import {bonusMileage,monsterMileage,monsterMileageRange} from '../../world/shops/mileage.ts'
 import {tellNews} from '../../world/residents/dialogue/island-news.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 import type {Region} from '../../world/land/terrain.ts'
 import {fieldPower} from '../../world/forge/workbench.ts'
-import {local,type Local} from '../talk/community.ts'
+import {beast,type Local} from '../talk/community.ts'
 import type {SharedHunt} from '../monsters/hunt-sync.ts'
 import {braceMonster} from '../monsters/monster.ts'
 import {healthOf} from '../wildlife/wild-health.ts'
@@ -34,9 +32,11 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
  if(hunt)hunt.earned=({miles,gear})=>{const kind=gear.findIndex(n=>n>0);leave(miles,kind<0?3:kind,false)}
  /** The wild monster beside us, when the weapon in hand can reach it. */
  function foe(){
-  const npc=local,f=now,health=npc&&healthOf(npc.model)
+  const npc=beast,f=now,health=npc&&healthOf(npc.model)
   if(!f||!npc||npc.fieldSlot===undefined||!npc.model.visible||hidden.has(npc.model)||!health?.hp)return
   const p=f.actor.position,far=Math.max(0,Math.hypot(npc.x-p.x,npc.z-p.z)-health.reach)
+  // Not through a cliff: whoever stands far above or below is out of reach.
+  if(Math.abs((ground(f.id,f.seed,npc.x,npc.z)??p.y)-p.y)>3)return
   return {npc,health,close:canStrike(f.tool,far),linked:!hunt||hunt.can(f.id,f.seed,npc.fieldSlot,health.maxHp)}
  }
  const arm=weaponArm<Aim>(()=>{
@@ -64,10 +64,10 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
   if(health.hit(power)>0)return
   hidden.set(npc.model,f.t+respawn)
   // The reward goes into the bag now; what lies on the ground cannot be lost.
-  const kind=Math.random()<.4?Math.floor(Math.random()*3):3,miles=monsterMileage(health.maxHp,Math.random()),more=shop.state().gear[2]?5:0
+  const kind=Math.random()<.4?Math.floor(Math.random()*3):3,miles=monsterMileage(health.worth,Math.random()),more=shop.state().gear[2]?5:0
   const added=record(id,slot)
   tellNews({kind:'monster'},islandNow())
-  if(shop.spend('loot',kind,miles))leave(miles+more,kind,!!bonusMileage(monsterMileageRange(health.maxHp),miles))
+  if(shop.spend('loot',kind,miles))leave(miles+more,kind,!!bonusMileage(monsterMileageRange(health.worth),miles))
   if(added)notice('도감 등록 · '+npc.name+'!')
  })
  return {
@@ -75,7 +75,7 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
   tick(f:Frame){
    now=f;for(const [model,until] of hidden){
     if(f.t>=until){model.visible=true;healthOf(model)?.restore();hidden.delete(model)}
-    else if(f.t>=until-respawn+(impact.after?fallLength+hitStop:.3))model.visible=false
+    else if(f.t>=until-respawn+.3&&!impact.fall?.(model))model.visible=false
    }
    if(isWeapon(f.tool))arm.tick(f.t);else arm.cancel()
    const p=f.actor.position;heap.tick(f.t,p,shop.state().gear[0]?4:2.6)

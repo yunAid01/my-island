@@ -4,6 +4,7 @@ import {ground} from '../../world/travel/journey.ts'
 import {habitatPlacement,habitatAnchor} from '../../world/plaza/placement.ts'
 import {forgeSite,forgeReserved} from '../../world/forge/forge-site.ts'
 import {islandPaths} from '../../world/land/island-paths.ts'
+import {lavaFlow} from '../../world/land/lava-flow.ts'
 import {skylineSite,skylineReserved} from '../../world/sky/skyline.ts'
 import {homeFind,homeReserved,remaining,regrow} from '../../world/nature/forage.ts'
 import type {Forage} from '../../world/nature/forage-save.js'
@@ -53,8 +54,7 @@ export function life(parent:T.Object3D,id:Region,seed:number,readForage?:()=>For
   if(animal&&!visibleWildlife(ordinal))continue
   if(id==='home'&&(homeReserved(x,z)||(i===3||i===5)&&!homeFind(slot)))continue
   if(!animal&&!habitatPlacement(id,seed,x,z))continue
-  if(monument&&skylineReserved(monument,x,z,.3))continue
-  if(forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96))continue
+  if(monument&&skylineReserved(monument,x,z,.3)||forge&&forgeReserved(forge,x,z)||!animal&&roads?.near(x,z,1.96)||id==='lava'&&!animal&&lavaFlow(seed,x,z,roads!.lots)>-.16)continue
   if(animal)wildlifeCount++
   if(retreat&&i>=3&&!(id==='deep'&&i===5)&&retreatReserved(retreat,x,z))continue
   const tint=colors[id][i]!

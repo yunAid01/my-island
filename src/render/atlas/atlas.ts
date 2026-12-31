@@ -1,6 +1,7 @@
 import { atlasEnvironment } from './atlas-environment.ts'
 import { releaseRemote } from './atlas-resources.ts'
-import { raiseIsland,type Raised } from './raise-island.ts'
+import type { raiseIsland,Raised } from './raise-island.ts'
+import { islandParts } from '../travel/island-parts.ts'
 import { finish,purse,type Slow } from '../../world/slow-work.ts'
 import type { IslandId } from '../../world/land/islands.ts'
 import { expeditionScale,spanFor } from '../../world/land/scale.ts'
@@ -24,6 +25,9 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  // The island on show, and the work on the next one while it is being built.
  let raised:Raised|undefined,rising:Slow<void>|undefined
  const spend=purse()
+ let builder:typeof raiseIsland|undefined,lost=false
+ const ready=islandParts().then(([m])=>{builder=m.raiseIsland})
+ ready.catch(()=>{lost=true})
  const remote=new T.Group()
  const forest=islandForest(remote,active)
  const environment=atlasEnvironment(scene,()=>!home.visible&&ids[index]==='moon',()=>visible())
@@ -40,14 +44,15 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  }
  // Nothing is shown before it stands complete.
  function* raise(id:IslandId):Slow<void>{
-  raised=yield* raiseIsland({remote,forest,actors,walker:()=>visible()||trip.busy()?undefined:actors[active()]?.position,cutaway:()=>!visible()},id,seed)
+  while(!builder)yield
+  raised=yield* builder({remote,forest,actors,walker:()=>visible()||trip.busy()?undefined:actors[active()]?.position,cutaway:()=>!visible()},id,seed)
   rising=undefined
   if(visible())remote.visible=true
  }
- const complete=()=>{if(rising)finish(rising)}
+ const complete=()=>{if(rising&&builder)finish(rising)}
  // A few milliseconds a frame: more for somebody waiting at the map, less
  // during the walk to the dock and the twenty seconds of the crossing.
- const build=(t:number)=>{if(rising)spend(rising,t,visible()?14:5)}
+ const build=(t:number)=>{if(rising&&builder)spend(rising,t,visible()?14:5)}
  const sail=voyage(scene,home,remote,actors,target,restore,clear,guestRow)
  const trip={...sail,
   tick(dt:number,t:number){const busy=sail.tick(dt,t);if(remote.visible)complete();else build(t);return busy},
@@ -55,7 +60,10 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
  el('depart').onclick=()=>depart(false)
  el('solo').onclick=()=>depart(true)
  // The guide sells the ticket first; miles are taken when the ride leaves.
- function depart(alone:boolean){fares.offer('home',ids[index]!,()=>board(alone))}
+ function depart(alone:boolean){
+  if(lost){el('subtitle').textContent='섬을 다 불러오지 못했어요. 새로고침해 주세요.';return}
+  fares.offer('home',ids[index]!,()=>board(alone))
+ }
  function board(alone:boolean){
   if(!alone&&invite){invite(index,seed);return}
   panel.hidden=true;remote.visible=false;home.visible=true;actors.forEach(a=>a.visible=true)
@@ -164,7 +172,7 @@ export function atlas(scene:T.Scene,home:T.Scene,camera:T.OrthographicCamera,res
   const withPartner=passengers.some(p=>p.role===(me^1))
   trip.fly(ids[index]!,seed,withPartner?-1:active(),passengers)
  }
- return {forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>raised?.verge.clear(plots),resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>raised?.visit(t,p)??'',updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');raised?.update(t)},render(t:number){
+ return {forest,localCrossing,tilled:(plots:readonly {x:number,z:number}[])=>raised?.verge.clear(plots),ready,resume,pairDock,lightRegion,pairSail,join,visible,chart,trip,moonVisible:()=>!home.visible&&!trip.view()&&ids[index]==='moon',visit:(t:number,p:T.Vector3)=>raised?.visit(t,p)??'',updateWorld:(t:number)=>{environment(!home.visible&&ids[index]==='deep');raised?.update(t)},render(t:number){
   raised?.update(t);raised?.visit(t)
   const a=innerWidth/innerHeight,extent=35+4*Math.abs(Math.sin(2*yaw))
   const h=dockView?Math.max(26,13/a)*scale:(index===0?Math.max(30,extent/a):expeditionOverviewExtent(a))*scale*spanFor(ids[index]!)

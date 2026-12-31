@@ -18,9 +18,14 @@ export type Group={
  favourites:readonly (readonly Pastime[])[],matches:readonly (readonly (readonly [number,number])[])[],meetings:readonly number[],
  // A place on the bank for a rod, and whether a hole in the ice will do.
  bank?:Point&{yaw:number},drills?:boolean
+ // The places each of them cares to go to. Homes lie far apart, so everybody
+ // keeps to their own part of the island and meets the others halfway.
+ rounds?:readonly (readonly number[])[]
 }
-export function timetable({salt,homes,spots,way,favourites,matches,meetings,bank,drills}:Group){
+export function timetable({salt,homes,spots,way,favourites,matches,meetings,bank,drills,rounds}:Group){
  const plans=new Map<number,Plan[]>()
+ // Only days on which at least one pair has a place in common, if there are any.
+ const near=rounds?matches.filter(set=>set.some(([a,b])=>rounds[a]!.some(k=>k>=0&&rounds[b]!.includes(k)))):matches,sets=near.length?near:matches
  function plan(cycle:number):Plan[]{
   const known=plans.get(cycle)
   if(known)return known
@@ -28,12 +33,21 @@ export function timetable({salt,homes,spots,way,favourites,matches,meetings,bank
   const result:Plan[]=homes.map((p,i)=>({at:p,yaw:0,kind:favourites[i]![2]!}))
   if(spots.length>=4){
    // Some pairs meet, the others keep to themselves.
-   const pairs=matches[roll%matches.length]!,meeting=meetings[(roll>>>4)%6]!,lead=(roll>>>8)%pairs.length
-   let take=0
+   const pairs=sets[roll%sets.length]!,meeting=meetings[(roll>>>4)%6]!,lead=(roll>>>8)%pairs.length
+   let met=0
+   const taken=new Set<number>(),knows=(i:number,k:number)=>!rounds||rounds[i]!.includes(k)
+   const pick=(...who:number[])=>{
+    const k=order.find(k=>!taken.has(k)&&who.every(i=>knows(i,k)))
+    if(k!==undefined)taken.add(k)
+    return k===undefined?undefined:spots[k]!
+   }
    for(let k=0;k<pairs.length;k++){
     const pair=pairs[(k+lead)%pairs.length]!
-    if(k<meeting){
-     const c=spots[order[take++]!]!,turn=(roll>>>(10+k*3))%6*Math.PI/6,dx=.86*Math.cos(turn),dz=.86*Math.sin(turn)
+    // Neighbours too far apart to meet leave the meeting to the next pair.
+    const c=(rounds?met:k)<meeting?pick(...pair):undefined
+    if(c){
+     met++
+     const turn=(roll>>>(10+k*3))%6*Math.PI/6,dx=.86*Math.cos(turn),dz=.86*Math.sin(turn)
      for(const [side,i] of pair.entries()){
       const s=side?1:-1
       result[i]={at:{x:c.x+s*dx,z:c.z+s*dz},yaw:Math.atan2(-s*dx,-s*dz),kind:'meet',friend:pair[1-side]!}
@@ -41,8 +55,8 @@ export function timetable({salt,homes,spots,way,favourites,matches,meetings,bank
     }else for(const i of pair){
      // Now and then anybody feels like fishing.
      const kind=mix(roll+i*17)%5?favourites[i]![mix(roll+i*53)%3]!:'fish'
-     if(kind==='fish'&&bank&&!result.some(p=>p.at===bank))result[i]={at:bank,yaw:bank.yaw,kind}
-     else{const at=spots[order[take++]!]!;result[i]={at,yaw:mix(roll+i)%628/100,kind:kind==='fish'&&!drills?'look':kind}}
+     if(kind==='fish'&&bank&&(!rounds||rounds[i]!.includes(-1))&&!result.some(p=>p.at===bank))result[i]={at:bank,yaw:bank.yaw,kind}
+     else{const at=pick(i)??homes[i]!;result[i]={at,yaw:mix(roll+i)%628/100,kind:kind==='fish'&&!drills?'look':kind}}
     }
    }
   }
@@ -59,7 +73,7 @@ export function timetable({salt,homes,spots,way,favourites,matches,meetings,bank
   let total=0
   for(let k=1;k<path.length;k++)total+=gap(path[k-1]!,path[k]!)
   // Far friends set out at a brisker pace, never slower than a stroll.
-  const pace=Math.max(walkPace*.85,total/48),go=1.5+i*1.1
+  const pace=Math.max(walkPace*.85,total/(rounds?85:48)),go=1.5+i*1.1
   return {path,total,go,arrive:go+total/pace,plan:to}
  }
  const trips=new Map<string,ReturnType<typeof trip>>()

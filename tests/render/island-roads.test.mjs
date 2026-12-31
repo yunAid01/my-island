@@ -29,7 +29,7 @@ test('the quiet map layer keeps each cottage identifiable and both layers naviga
  for(const id of ['amazon','sky','desert','ice','deep','squirrel','moon','lava']){
   const town=expeditionGuides(id,0,true),base=expeditionGuides(id,0,false)
   assert.deepEqual(town.map(g=>g.key),['resident0','resident1','resident2','resident3','angler','port'])
-  assert.deepEqual(base.map(g=>g.key),['house','plot','arena','angler','landmark','forge','port'])
+  assert.deepEqual(base.map(g=>g.key),['house','plot','arena','angler','landmark','forge',...id==='amazon'?['raft0','raft1']:[],'port'])
   for(const guides of [town,base]){
    assert.equal(guideLabels(id,guides,[]).length,guides.length)
    for(const g of guides)assert.ok(islandPaths(id,0).near(g.goal.x,g.goal.z,.01))

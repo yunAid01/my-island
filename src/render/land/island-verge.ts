@@ -2,13 +2,17 @@ import * as T from 'three'
 import {finish,type Slow} from '../../world/slow-work.ts'
 import type {IslandId} from '../../world/land/islands.ts'
 import {islandVerge,laneAt} from '../../world/land/island-verge.ts'
+import {lavaFlow} from '../../world/land/lava-flow.ts'
+import {lavaCrossings} from './lava-bridge.ts'
+import {islandPaths} from '../../world/land/island-paths.ts'
+import {steppingStones} from '../../world/land/stepping-stones.ts'
 import {islandTrees} from '../../world/land/island-trees.ts'
 import {outerVerge} from '../../world/expedition/planting.ts'
 import {harbor,rise,span} from '../../world/harbor/harbor.ts'
 import {trailExtent} from '../../world/land/scale.ts'
 import {footing} from './footing.ts'
 import {sceneryBatch} from '../draw/scenery-pass.ts'
-import {kerbGeometry,kerbs,layPath} from '../stone-path/stone-path.ts'
+import {loafGeometry,kerbs,layPath} from '../stone-path/stone-path.ts'
 import {group} from '../pets/toys.ts'
 import {coastRockBatch} from '../expedition/coast-rocks.ts'
 import {vergePlant} from './verge-plants.ts'
@@ -63,8 +67,8 @@ export function* planting(parent:T.Object3D,id:IslandId,seed:number):Slow<{frame
   sceneryBatch(mesh);root.add(mesh)
   return mesh
  }
- const sprigs=islandVerge(id,seed);yield
- const outer=outerVerge(id,seed,islandTrees(id,seed)),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
+ const lane=laneAt(id,seed),{lots}=islandPaths(id,seed),sprigs=islandVerge(id,seed);yield
+ const outer=outerVerge(id,seed,islandTrees(id,seed)).filter(p=>lane(p.x,p.z)<.04&&!(id==='lava'&&lavaFlow(seed,p.x,p.z,lots)>-.16)&&!lots.some(l=>Math.abs(p.x-l.x)<l.w+.45&&Math.abs(p.z-l.z)<l.d+.6)),beds:{mesh:T.InstancedMesh,at:Plot[],home:T.Matrix4[]}[]=[]
  for(const kind of [0,1,2,3,4] as const){
   const geo=vergePlant(id,kind),triangles=geo.index!.count/3
   // The outer land shares the cap, so a larger island costs no more to draw.
@@ -80,21 +84,30 @@ export function* planting(parent:T.Object3D,id:IslandId,seed:number):Slow<{frame
   beds.push({mesh,at:list,home});yield
  }
  // Kerb stones follow the painted edge of the same lane mask as the ground.
- const lane=laneAt(id,seed),half=trailExtent*.47,port=harbor(id,seed)
+ const half=trailExtent*.47,port=harbor(id,seed)
  const rim=layPath((x,z)=>(.2-lane(x,z))*1.88,{x0:-half,x1:half,z0:-half,z1:half},.5,()=>false).loops
  yield
+ const slabs=id==='lava'?lavaCrossings(seed).flat():[]
  const edge=kerbs(rim,1.1).filter(k=>{
+  if(slabs.some(p=>(p.x-k.x)**2+(p.z-k.z)**2<1.9))return false
   const y=floor(k.x,k.z)
   if(!Number.isFinite(y)||id!=='deep'&&y<-.27*rise||Math.abs(k.x-port.x)<1.5&&k.z>port.start-.8)return false
   // Steep banks, bridges and lava crossings keep the painted edge alone.
   return [[.5,0],[-.5,0],[0,.5],[0,-.5]].every(([a,b])=>Math.abs(floor(k.x+a!,k.z+b!)-y)<.46)
  })
- const kerb=instances('verge-kerbs',kerbGeometry(),new T.MeshStandardMaterial({roughness:.9}),edge.length)
+ const flags=steppingStones(id,seed)
+ const kerb=instances('verge-kerbs',loafGeometry(),new T.MeshStandardMaterial({roughness:.9}),edge.length+flags.length)
  edge.forEach((k,i)=>{
   obj.position.set(k.x,floor(k.x,k.z)-.03,k.z);stand(k.x,k.z,-k.yaw,1)
   obj.scale.set(k.length*.95,.13+.025*Math.sin(i*2.7),.25+.025*Math.sin(i*1.9));obj.updateMatrix()
   kerb.setMatrixAt(i,obj.matrix)
   kerb.setColorAt(i,tint.setHex(stones[id][(i*i+i*7)%3]!).multiplyScalar(.95+.08*Math.sin(i*4.1)))
+ })
+ // Stepping stones share the batch: broad, flat and a hand's breadth proud of the grass.
+ flags.forEach((s,k)=>{
+  const i=edge.length+k
+  obj.position.set(s.x,floor(s.x,s.z)-.04,s.z);stand(s.x,s.z,s.turn,1);obj.scale.set(s.size,.13,s.size*.8);obj.updateMatrix()
+  kerb.setMatrixAt(i,obj.matrix);kerb.setColorAt(i,tint.setHex(stones[id][k%3]!).multiplyScalar(.97+.07*Math.sin(k*2.3)))
  })
  yield
  coastRockBatch(root,id,seed)
