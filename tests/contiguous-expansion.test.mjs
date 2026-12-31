@@ -1,3 +1,4 @@
+import {stageFloor} from '../src/world/expedition/raft.ts'
 import {bridgeFloor} from '../src/world/expedition/ice-bridge.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -20,7 +21,8 @@ test('all eight old island footprints stay unchanged; actual contiguous new walk
    if(q!==null){after++;next[k]=1}
    if(p!==null){before++
     // The ice bridge rests on both banks: its deck lies over them and its rails close the sides.
-    if(id==='ice'&&bridgeFloor(0,x,z)!==undefined)assert.ok(q===null||q>=p);else assert.equal(q,p,id+' old floor preserved')
+    // So do the landing stages of the rafts.
+    if(id==='ice'&&bridgeFloor(0,x,z)!==undefined||id==='amazon'&&stageFloor(0,x,z)!==undefined)assert.ok(q===null||q>=p);else assert.equal(q,p,id+' old floor preserved')
     seen[k]=1;queue.push(k)}
   }
   for(let a=0;a<queue.length;a++){

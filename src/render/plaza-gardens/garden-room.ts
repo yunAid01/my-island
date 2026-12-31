@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {wingDoor} from '../../world/halls/own-rooms.ts'
 import {gardenHelpers,gardenRoom as plan} from '../../world/plaza/plaza-gardens.ts'
 import {joiner,type Joiner} from '../parts/house-kit.ts'
 import {group} from '../pets/toys.ts'
@@ -10,6 +11,8 @@ import {bubbles,surface,waterClock} from '../harbor-town/aquarium-water.ts'
 import {crown,greens,lathe,orchid} from './plants.ts'
 import {alpine,fountain,hydrangeas,mapleGarden,tulips} from './garden-far.ts'
 import {helpers} from './helpers.ts'
+import {glassShell} from './glass-shell.ts'
+import {wingArch} from '../halls/arch.ts'
 import {gardenDesk,gardenDeskWork,gardenHelperWork} from './garden-work.ts'
 import {gardenInteriorControl,type GardenLink} from './garden-interior-control.ts'
 import {gardenInteriorPlants} from './garden-interior-plants.ts'
@@ -19,22 +22,9 @@ import {desert,moonlit,orchids,pond,rainforest,roses} from './garden-beds.ts'
 
 const iron=0xfdfaf2,sage=0x8fc3a4,{x:wide,z:deep}=plan,high=4.2
 const at=(id:string)=>plan.stands.find(s=>s.id===id)!
-// White iron and glass on three sides, open to the camera like every room.
-function shell(k:Joiner,scene:T.Scene){
+function floor(k:Joiner){
  paved(k,wide,deep,[0xf4e6d0,0xeadbc2,0xf9efdd,0xe3e6cf],0xcdb998)
  pathway(k,[...[0,1,2,3].map(i=>[.2*Math.sin(i*1.3),14.6-i*1.25] as const),...[-1,1].flatMap(e=>Array.from({length:19},(_,i)=>[e*(7.9+.2*Math.sin(i*1.4)),10-i*1.2] as const)),...[-1,1].flatMap(e=>Array.from({length:5},(_,i)=>[e*(1.4+i*1.35),10.3+.15*Math.sin(i*2)] as const)),...Array.from({length:5},(_,i)=>[.2*Math.sin(i),9-i*1.2] as const),...Array.from({length:7},(_,i)=>[.2*Math.sin(i),-3.6-i*1.25] as const)],0xfaf0da,0xd6c3a2)
- const side=(half:number)=>{
-  k.box(0xe5d5b8,0,.3,-.06,half*2,.66,.24);k.box(iron,0,.66,0,half*2,.09,.34);k.box(iron,0,high,0,half*2,.18,.2);k.box(iron,0,2.55,0,half*2,.07,.08)
-  const n=Math.round(half*2/1.5);for(let i=0;i<=n;i++){const x=-half+i*half*2/n;k.box(iron,x,high/2+.3,0,.1,high-.6,.12);if(i<n){const g=new T.TorusGeometry(half/n,.035,5,18,Math.PI);k.put(g,iron,x+half/n,high-.72,0);g.dispose();k.ball(sage,x+half/n,high-.32,.03,.12)}}
- }
- k.within(0,0,-deep,{},()=>side(wide));for(const s of [-1,1])k.within(s*wide,0,0,{ry:-s*Math.PI/2},()=>side(deep))
- // Outside: a soft wood in the evening haze, seen through the panes.
- const sky=new T.MeshBasicMaterial({color:0xcdeee4}),wood=new T.MeshBasicMaterial({color:0xa9d8b4})
- for(const [w,x,z,ry] of [[wide*2,0,-deep-.3,0],[deep*2,-wide-.3,0,Math.PI/2],[deep*2,wide+.3,0,-Math.PI/2]] as const){
-  const pane=new T.Mesh(new T.PlaneGeometry(w,high),sky);pane.position.set(x,high/2,z);pane.rotation.y=ry;scene.add(pane)
-  const s=new T.Shape();s.moveTo(-w/2,0);for(let i=0;i<=40;i++)s.lineTo(-w/2+w*i/40,1.5+.35*Math.abs(Math.sin(i*.9))+.3*Math.sin(i*.37));s.lineTo(w/2,0);const m=new T.Mesh(new T.ShapeGeometry(s),wood);m.position.set(x,.2,z);m.rotation.y=ry;m.translateZ(.05);scene.add(m)
- }
- return sky
 }
 function desk(k:Joiner){
  const s=at('keeper'),z=s.z+s.d-.4
@@ -48,7 +38,7 @@ function desk(k:Joiner){
 }
 function hanging(k:Joiner){
  // Baskets of trailing flowers from the front beams.
- for(const [i,[x,z]] of ([[-14.2,9.6],[14.2,9.6],[-14.2,3.3],[14.2,3.3],[-14.2,-3.3],[14.2,-3.3],[-14.2,-9.9],[14.2,-9.9],[-3.9,-15.3],[3.9,-15.3]] as const).entries()){
+ for(const [i,[x,z]] of ([[-14.2,9.6],[14.2,12.4],[-14.2,3.3],[14.2,3.3],[-14.2,-3.3],[14.2,-3.3],[-14.2,-9.9],[14.2,-9.9],[-3.9,-15.3],[3.9,-15.3]] as const).entries()){
   k.pole(iron,x,3.6,z,.015,1.1);lathe(k,0xa9744a,x,2.8,z,[[.05,0],[.24,.08],[.32,.28],[.26,.28]],16);crown(k,greens,x,3.05,z,11,.62,.08,.35,1.5)
   for(let j=0;j<4;j++)orchid(k,x,2.95,z,[0xff9fc6,0xffd45c,0xc58af0,0xffffff][(i+j)%4]!,0xf0607f,.75,j*1.57)
  }
@@ -56,7 +46,7 @@ function hanging(k:Joiner){
 const beds:Record<string,(k:Joiner,b:Bed)=>void>={rose:roses,desert,pond,moon:moonlit,orchid:orchids,alpine,hydrangea:hydrangeas,sun:sunny,tulip:tulips,fountain,topiary,maple:mapleGarden,fruit:fruits,snap:snappers,fall:rainforest}
 export function gardenRoomScene(link?:GardenLink,notice:(text:string)=>void=()=>{}):ShopScene{
  const scene=new T.Scene();scene.background=new T.Color(0x8fc3a4)
- const root=group(scene),k=joiner(1511),sky=shell(k,scene);desk(k);hanging(k);lawns(k,plan.stands.filter(s=>!/keeper|who/.test(s.id)),[0x9ccf74,0x8cc46c,0xa9d67c],0xd8c6a0);root.add(k.bake('garden-room'))
+ const root=group(scene),k=joiner(1511),sky=glassShell(k,scene,wide,deep);floor(k);wingArch(k);desk(k);hanging(k);lawns(k,plan.stands.filter(s=>!/keeper|who|wing/.test(s.id)),[0x9ccf74,0x8cc46c,0xa9d67c],0xd8c6a0);root.add(k.bake('garden-room'))
  // Each bed is its own piece, so the ones behind you are never drawn.
  for(const [i,[id,plant]] of Object.entries(beds).entries()){const j=joiner(1512+i);plant(j,at(id));root.add(j.bake('bed-'+id))}
  const p=at('pond'),f=at('fall');surface(scene,p.x,.47,p.z,p.w*2-.5,p.d*2-.5);surface(scene,f.x,.45,f.z+.25,f.w*2-.4,f.d*2-1)
@@ -77,6 +67,7 @@ export function gardenRoomScene(link?:GardenLink,notice:(text:string)=>void=()=>
  const {lamp,light}=daylight(scene,wide,deep,0xf4fff4,0xa8c79a);lamp(0x7fb8ff,16,7,m.x,2.4,m.z+.4);lamp(0xffd9a0,7,8,r.x,3,r.z);lamp(0xffe0b0,7,8,-10.6,3,13.6);lamp(0xff9fd0,6,6,at('orchid').x,2.8,at('orchid').z+.6);lamp(0xbfe6ff,7,7,at('alpine').x,2.6,at('alpine').z);lamp(0xffb070,6,7,at('maple').x,2.8,at('maple').z)
  for(const [id,text,...colors] of [['desert','사막 정원','#fff3d6','#d9874a','#8a4a2a'],['pond','연꽃 연못','#e6f7f4','#3f9aa8','#1f5f6e'],['moon','달빛 버섯 정원','#e6e8ff','#6a72c9','#343a7a'],['orchid','난초 정원','#fff0f7','#d86fa3','#8a2f62'],['fall','열대 우림','#eefbe6','#4f9a57','#24603a'],['rose','장미 계단','#fff0f0','#e0607a','#9a2f4a'],
   ['fruit','과일나무 정원','#fff8d8','#e8a83a','#8a5a1a'],['snap','벌레잡이 정원','#f0fbe0','#7aa83a','#46661a'],['sun','해바라기 언덕','#fffbe0','#e8b14a','#7a5a14'],['tulip','튤립 들판','#fff3f6','#f0709a','#9a2f5a'],['alpine','눈꽃 고산 정원','#f2f9ff','#7d9fcf','#34527f'],['hydrangea','수국 언덕','#f1f0ff','#8088e0','#3f468f'],['maple','단풍 연못 정원','#fff3e8','#e0603a','#8a3418'],['fountain','소원 분수','#fffbe8','#e8b14a','#7a5a14'],['topiary','꾸익이 토피어리','#f0fbe9','#5fae55','#2f6a35']] as const){const b=at(id),s=wallSign(root,text,1.5,.38,b.x,.28,b.z+b.d+.07,[...colors]);s.rotation.x=-.18}
+ {const w=wallSign(root,'나의 온실',1.7,.42,wide-.32,2.72,wingDoor.z,['#fffaf0','#e8b14a','#2f7a62']);w.rotation.y=-Math.PI/2}
  wallSign(root,'꾸익 식물원',3.2,.62,0,3.78,-deep+.32,['#fffaf0','#8fc3a4','#2f7a62'])
  const s=at('keeper'),keeper=animalFigure(root,'fawn');keeper.model.position.set(s.x+gardenDesk.keeperX,gardenDesk.platformHeight,s.z+gardenDesk.keeperZ);const work=gardenDeskWork(root,keeper,s)
  const planting=link&&gardenInteriorControl(link,notice),renderPlants=link&&gardenInteriorPlants(scene,link.stock)

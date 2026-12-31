@@ -59,7 +59,7 @@ try{
  }
  await page.evaluate(()=>window.review.stand(1.8,-3));await label('맥반석 계란 먹기');await page.keyboard.press('Space');await page.waitForTimeout(1000);await shot('egg')
  assert.equal(await page.evaluate(()=>window.review.home().miles),before-4)
- await page.evaluate(()=>window.review.stand(0,5.55));await label('밖으로 나가기');await page.keyboard.press('Space')
+ await page.evaluate(()=>window.review.stand(0,6.4));await label('밖으로 나가기');await page.keyboard.press('Space')
  await page.waitForFunction(()=>!document.getElementById('game').dataset.shop&&!window.review.gown())
  assert.deepEqual(errors,[]);console.log('PASS bath house at '+width)
 }finally{console.log(errors);await browser.close();server.close()}

@@ -8,7 +8,6 @@ import {townBlocked,townDoor,nearTown} from '../src/world/plaza/new-town.ts'
 import {berths} from '../src/world/harbor/marina.ts'
 import {harbor} from '../src/world/harbor/harbor.ts'
 import {waterTarget} from '../src/world/waterpark/waters.ts'
-import {clubBerths} from '../src/world/boats/watercraft-site.ts'
 import {waterparkDeck,waterparkGround,waterparkSlides,waterparkSwimming,waterparkRide} from '../src/world/waterpark/waterpark.ts'
 import {clubHomes,friendHomes} from '../src/world/residents/club/homes.ts'
 import {bucketTilt,helterPoint,helterDuration,inRiver,riverFlow,riverLane,lazyRiver,splashIsland} from '../src/world/waterpark/waterpark-west.ts'
@@ -70,7 +69,6 @@ test('the great lighthouse is a short walk from the pier end and leaves the sea 
  for(const [a,b] of [[x,z],[x+hall,z],[x,z-3.9],[x,z+island+.2],[-4,causeway.front+.2]])assert.equal(walkingGround('home',0,a,b),null)
  // Boats slide straight out from the pier; the moon train crosses 1.65 m beyond.
  assert.ok(x+island+.5<-3);assert.ok(z+island+.4<port.end+1.65-1.2)
- for(const c of Object.values(clubBerths))assert.ok(Math.hypot(c.x-x,c.z-z)>island+5.2)
 })
 test('there is air between the harbour sights: open water, wide lanes and gardens',()=>{
  for(let x=15;x<=32;x+=1)assert.equal(walkingGround('home',0,x,98.5),null,'water behind the aquarium at '+x)

@@ -17,6 +17,7 @@ import {landmarks} from '../quests/landmarks.ts'
 import {life} from '../quests/life.ts'
 import {fishingPool} from '../sea/pond.ts'
 import {pier} from '../sea/pier.ts'
+import {dock} from '../sea/dock/index.ts'
 import {sight} from '../hud/sight.ts'
 import {gardening} from '../sky/sky.ts'
 import {raising} from '../sky/skyline.ts'
@@ -46,7 +47,7 @@ export function* raiseIsland({remote,forest,actors,walker,cutaway}:Site,id:Islan
  islandLife(id,seed);yield
  const visit=yield* settling(remote,id,seed);yield
  const pool=fishingPool(remote,id,seed);yield
- const flag=pier(remote,id,seed);yield
+ const flag=pier(remote,id,seed,dock);yield
  forest.show(id,seed);yield
  waymarks(remote,id,seed);yield
  islandVerge(id,seed);yield

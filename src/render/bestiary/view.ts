@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {fieldRig,braceMonster} from '../monsters/monster.ts'
 import {islandPages as rows} from './pages.ts'
+import {bookSize} from '../../world/monsters/monster-book.ts'
 import {layout} from './layout.ts'
 import {studio} from './studio.ts'
 
@@ -23,20 +24,20 @@ export function openBestiary(unlocked:readonly number[]){
  const $=(s:string)=>shadow.querySelector<HTMLElement>(s)!
  const nav=$('nav'),list=$('aside'),canvas=$('#view') as HTMLCanvasElement
  const veil=$('#veil'),outline=$('#veil canvas') as HTMLCanvasElement
- $('#total').textContent=unlocked.length+' / 64종'
+ $('#total').textContent=unlocked.length+' / '+bookSize+'종'
  const {gl,gallery,view,pedestal,top,side,inlay,shade,dispose}=studio(canvas)
  let island=0,index=0,actors:Actor[]=[],current:Actor,spin=false,playing=true
  let yaw=.59,elevation=.279,zoom=1,t=.35,prev=0,loop=0
  let drag:[number,number,number,number]|null=null
  function select(i:number){
-  index=(i+8)%8
+  index=(i+actors.length)%actors.length
   if(current)gallery.remove(current.root)
   current=actors[index]!;gallery.add(current.root,pedestal)
   list.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)))
   const {known,rank,name,key,thumb}=current,title=rows[island]!.title
   $('h2').textContent=known?name:'미발견'
   $('#number').textContent=title+'  ·  No. '+String(key+1).padStart(2,'0')
-  $('#hp').textContent=known?'♥ '+rank.hp:actors.filter(a=>a.known).length+' / 8종'
+  $('#hp').textContent=known?'♥ '+rank.hp:actors.filter(a=>a.known).length+' / '+actors.length+'종'
   canvas.hidden=$('.tools').hidden=$('footer').hidden=!known
   veil.hidden=known
   if(!known){

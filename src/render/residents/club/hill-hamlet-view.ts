@@ -3,9 +3,10 @@ import {cottage} from '../../plaza/village.ts'
 import {group} from '../../pets/toys.ts'
 import {joiner} from '../../parts/house-kit.ts'
 import {span,rise} from '../../../world/harbor/harbor.ts'
-import {districtLane} from '../../../world/harbor/harbor-district.ts'
+import {hamletWays} from '../../../world/homestead/harbour-walks.ts'
+import {brickWays} from '../../hill-harbour/walks.ts'
 import {highlandLevel} from '../../../world/homestead/highland.ts'
-import {hamletLanes,hillFarm,hillHamletMode,hillHamletHomes} from '../../../world/residents/club/hill-hamlet.ts'
+import {hillFarm,hillHamletMode,hillHamletHomes} from '../../../world/residents/club/hill-hamlet.ts'
 import {wallSign} from '../../shops/shop-room.ts'
 export function hillTaeyoungHouse(home:T.Object3D){
  const h=hillHamletHomes[0],lot=group(home,h.x/span,highlandLevel/rise,h.z/span)
@@ -18,15 +19,8 @@ export function hillTaeyoungHouse(home:T.Object3D){
 export function hillHamletGround(home:T.Object3D){
  if(!hillHamletMode())return
  const root=group(home);root.name='hill-hamlet-lanes';root.scale.set(1/span,1/rise,1/span)
- const k=joiner(773),stones=[0xe2d8c6,0xd2c7b6,0xf0e6d5],y=highlandLevel
- for(const lane of hamletLanes)lane.slice(1).forEach(([x,z],i)=>{
-  const [a,b]=lane[i]!,distance=Math.hypot(x-a,z-b),n=Math.ceil(distance/.65),ry=Math.atan2(x-a,z-b)
-  for(let j=0;j<n;j++)for(const s of [-1,0,1]){
-   const u=(j+.5)/n,off=s*.57
-   const px=a+(x-a)*u+off*Math.cos(ry),pz=b+(z-b)*u-off*Math.sin(ry)
-   if(!districtLane(px,pz,1.1))k.box(stones[(j+s+4)%3]!,px,y+.02,pz,.52,.05,.60,{ry:ry+.025*Math.sin(j)},.04)
-  }
- })
+ const k=joiner(773),y=highlandLevel
+ brickWays(k,hamletWays)
  // An empty, decorative 2×2 garden preview; no real growing/harvest or ownership.
  const {x,z,half}=hillFarm
  k.box(0xba976f,x,y+.035,z,half*2,.07,half*2)

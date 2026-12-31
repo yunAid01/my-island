@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {Region} from '../../world/land/terrain.ts'
 import type {fieldMonster} from '../../world/monsters/field-monsters.ts'
+import type {Wild} from '../../world/monsters/roster.ts'
 import {group} from '../pets/toys.ts'
 import {casting} from './monster-sculpt.ts'
 import {species,stone,dragon,hare,sides,gold,ivory} from './monster-species.ts'
@@ -12,6 +13,7 @@ import {fist,tail,flukes} from './monster-limbs.ts'
 import {wing} from './monster-wings.ts'
 import {speciesRig} from '../field-creatures/rig.ts'
 import {stride} from './monster-stride.ts'
+import {newcomer} from './late-rigs.ts'
 
 const {sin,cos}=Math
 const rhythm={moon:[3.5,5],home:[6,11],lava:[4,7],sky:[5,3],ice:[5.6,4],
@@ -21,7 +23,8 @@ const rhythm={moon:[3.5,5],home:[6,11],lava:[4,7],sky:[5,3],ice:[5.6,4],
 const reactions=new WeakMap<T.Group,()=>void>()
 export function braceMonster(model:T.Group){reactions.get(model)?.()}
 
-export function fieldRig(model:T.Group,id:Region,rank:ReturnType<typeof fieldMonster>){
+export function fieldRig(model:T.Group,id:Region,rank:Pick<Wild,'variant'|'tempo'|'tier'|'species'|'kind'>){
+ if(rank.kind)return newcomer(model,rank.kind,rank.variant===1,brace=>reactions.set(model,brace))
  if(!rank.species)return monster(model,id,rank.variant,rank.tempo,rank.tier)
  const rig=speciesRig(model,rank.species,rank.variant===1)
  reactions.set(model,rig.brace)

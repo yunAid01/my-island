@@ -3,7 +3,7 @@ import type {SnackKind} from '../../world/plaza/snack.ts'
 import {pages,type RoomActivity,type RoomTarget} from '../../world/homes/room-activities.ts'
 
 // The words under the picture and on the button, for whatever is close by.
-export const roomLabels=(opened:boolean,lit:boolean)=>({door:'밖으로',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
+export const roomLabels=(opened:boolean,lit:boolean)=>({door:'밖으로 나가기',bed:'침대에 눕기',dresser:opened?'서랍 닫기':'서랍 열기',
  fire:lit?'불 끄기':'불 켜기',tea:'차 마시기',books:'책 읽기'})
 export const snackLine=(kind:SnackKind)=>kind==='cookie'?'바삭바삭, 별 쿠키 한 입!':kind==='tea'?'후후… 따뜻한 차 한 모금!':'냠냠, 한 입 더 먹고 싶어!'
 export const extraLabel=({kind,page,opened,near}:Pick<Scene,'kind'|'page'|'opened'|'near'>,asleep:boolean,stars:boolean)=>opened?'소품 바꾸기':

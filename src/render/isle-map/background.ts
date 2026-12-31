@@ -5,7 +5,7 @@ import {height,type Region} from '../../world/land/terrain.ts'
 import {harbor,rise} from '../../world/harbor/harbor.ts'
 import {peaks} from '../../world/sky/sky.ts'
 import {walkingGround} from '../../world/travel/journey.ts'
-import {settle} from '../../world/talk/community.ts'
+import {addresses} from '../../world/residents/roster/isle-homes.ts'
 import {mainHomes} from '../../world/homes/main-homes.ts'
 import {memberWorld} from '../../world/homes/house-lots.ts'
 import {depthAt} from '../../world/land/basins.ts'
@@ -69,8 +69,12 @@ export function paper(id:Region,seed:number,town=false,mini=false){
  if(id!=='home'){
   c.lineJoin='round'
   const paths=islandPaths(id,seed)
-  for(const [ink,width] of [['#875a4399',5.6],['#fff1bf',3.74]] as const)
-   for(const line of paths.lines)path(line.map(p=>[p.x,p.z]),ink,width)
+  // Footpaths are thinner on the map, stepping stones a row of dots.
+  for(const [ink,wide] of [['#875a4399',1],['#fff1bf',.67]] as const)for(const [i,line] of paths.lines.entries()){
+   const look=paths.looks[i];c.setLineDash(look==='stones'?[.1,4.4]:[])
+   path(line.map(p=>[p.x,p.z]),ink,(look==='road'?5.6:look==='path'?3.9:3.3)*wide)
+  }
+  c.setLineDash([])
   for(const {goal} of paths.stops)dot(c,x(goal.x),z(goal.z),3,'#fff5d4')
  }
  if(id==='sky')for(const [a,b] of peaks){
@@ -83,7 +87,7 @@ export function paper(id:Region,seed:number,town=false,mini=false){
   const w=2.84*span,bridge=[[-w,0],[w,0]] as const
   path(bridge,'#a66b47',6);path(bridge,'#ffda8e',3)
  }
- for(const p of settle(id,seed).residents){
+ for(const p of addresses(id,seed)){
   // The big lots are drawn below under the names of the members who own them.
   if(memberWorld()&&id==='home'&&mainHomes.some(h=>Math.hypot(p.x-h.x,p.z-h.z)<4))continue
   const u=x(p.x),v=z(p.z-1.45)

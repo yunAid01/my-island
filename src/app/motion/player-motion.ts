@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {drive} from '../../world/city/driving.ts'
 import {advance,walkingGround} from '../../world/travel/journey.ts'
+import {impact} from '../../render/combat/impact.ts'
 import {wrapHeading} from '../../world/land/stride.ts'
 import {isPlay} from '../../world/fair/play.ts'
 import {isWeapon,type Tool,type Weapon} from '../../world/forge/equipment.ts'
@@ -30,6 +31,7 @@ import type {contactShade} from '../../render/sky/daylight.ts'
 import type {onlineVisitors} from '../../render/people/online-visitors.ts'
 import type {newTown} from '../../render/plaza/new-town.ts'
 import {stepAside,trainBlocks} from '../../world/island-rail/footing.ts'
+import {raftCarry} from './raft-carry.ts'
 type Context={
  players:readonly [ReturnType<typeof friend>,ReturnType<typeof friend>],pets:ReturnType<typeof petTeams>['pets'],
  school:ReturnType<typeof yardVisitors>,walks:ReturnType<typeof autoWalk>,rides:ReturnType<typeof garage>,
@@ -41,16 +43,18 @@ type Context={
 }
 type Frame={
  p:T.Object3D,active:0|1,id:Region,seed:number,solo:number,dt:number,elapsed:number,t:number,x:number,z:number,rooted:boolean,
- effect:ReturnType<typeof phenomenon>,vehicle:Vehicle|undefined,peer:Pose|null|undefined,nearbyPeer:Pose|null,
+ effect:ReturnType<typeof phenomenon>&{hold?:boolean},vehicle:Vehicle|undefined,peer:Pose|null|undefined,nearbyPeer:Pose|null,
  walked:number[],wave:number,peerAction:string,remoteAge:number,sampleAge:number,task:ReturnType<ReturnType<typeof workshop>['tick']>,
  attack:number,strike:Weapon|undefined,bite:Snack|undefined,sharedSeconds:number,hits:ReturnType<ReturnType<typeof hammerControls>['tick']>
 }
 
 // Motion, collision, pose and water animation share one result for camera and pet systems.
 export function playerMotion({players,pets,school,walks,rides,convoy,flume,angler,studio,fun,hammer,residents,mounts,footprints,portraitBodies,jumps,tools,visitors,scenery,bridgeFloor,live,role,newTown}:Context){
+ const rafts=raftCarry()
  return function frame({p,active,id,seed,solo,dt,elapsed,t,x,z,rooted,effect,vehicle,peer,nearbyPeer,walked,wave,peerAction,remoteAge,sampleAge,task,attack,strike,bite,sharedSeconds,hits}:Frame){
   const ride=id==='home'?newTown.ready()?.ride:undefined,daze=ride?.daze
-  if(daze)({x,z}=daze.steer(x,z,t))
+  if(daze)({x,z}=daze.steer(x,z,t));if(effect.hold)x=z=0
+  rafts(id,seed,sharedSeconds,live?[players[active]]:players,live?(visitors?.ordered??players).filter(a=>a!==players[active]):[])
   const beforeX=p.position.x,beforeZ=p.position.z
   const flow=id==='home'?riverFlow(beforeX,beforeZ):{x:0,z:0}
   const vx=rooted?0:x+effect.x+flow.x*.36,vz=rooted?0:z+effect.z+flow.z*.36
@@ -88,6 +92,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
   if(nearbyPeer&&peerAction&&!isPlay(peerAction)&&peerAction!=='fish'&&!isWeapon(peerAction))partner.work(peerAction,remoteAge,id==='home'?nearbyPeer.crop:id)
   players[active].cast(angler.packet())
   partner.cast(nearbyPeer?.fishing,sampleAge)
+  if(live)impact.friend?.(partner.root,nearbyPeer?.fight)
   if(strike)players[active].strike(strike,attack)
   if(nearbyPeer&&isWeapon(peerAction))partner.strike(peerAction,remoteAge+sampleAge)
   if(id==='moon')players.forEach((actor,i)=>{
@@ -110,7 +115,7 @@ export function playerMotion({players,pets,school,walks,rides,convoy,flume,angle
    waterparkFrame(t,(visitors?.ordered??players).map(a=>({x:a.root.position.x,y:a.root.position.y,z:a.root.position.z,visible:a.root.visible})),sharedSeconds)
   }
   players.forEach((a,i)=>{a.root.userData.dizzy=i===active?ride&&daze!.on():nearbyPeer?.dizzy});daze?.draw((visitors?.ordered??players).map(a=>a.root),t)
-  newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t})
+  newTown.ready()?.ride.carry({players,active,role,live,peer:nearbyPeer,free:id==='home'&&!vehicle&&!walks.busy(),seconds:sharedSeconds,t,x,z})
   return {key,partner,joy}
  }
 }

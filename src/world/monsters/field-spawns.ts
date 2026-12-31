@@ -3,6 +3,7 @@ import {fieldMonster,fieldFooting} from './field-monsters.ts'
 import {ground} from '../travel/journey.ts'
 import {harbor} from '../harbor/harbor.ts'
 import {settle} from '../talk/community.ts'
+import {isleHomes} from '../residents/roster/isle-homes.ts'
 import {islandTrees} from '../land/island-trees.ts'
 import {retreatReserved,retreatSites} from '../travel/retreat-sites.ts'
 import {skylineReserved,skylineSite} from '../sky/skyline.ts'
@@ -15,7 +16,7 @@ export function fieldSpawns(id:Region,seed:number):readonly FieldSpawn[]{
  if(id==='home')return []
  const key=id+'/'+seed,hit=cache.get(key)
  if(hit)return hit
- const {residents,wild}=settle(id,seed),trees=islandTrees(id,seed),port=harbor(id,seed)
+ const {wild}=settle(id,seed),residents=isleHomes(id,seed),trees=islandTrees(id,seed),port=harbor(id,seed)
  const retreat=retreatSites(id,seed),monument=skylineSite(id,seed),forge=forgeSite(id,seed)
  const floor=(x:number,z:number)=>ground(id,seed,x,z)
  const result:FieldSpawn[]=[]

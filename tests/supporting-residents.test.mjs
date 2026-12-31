@@ -33,9 +33,9 @@ test('six real supporting personalities per expedition, preserving the four save
 test('Claude newcomer schedules reuse the real walkable island on two seeds and pair books match six actual identities',()=>{
  for(const id of expeditions)for(const seed of [0,1]){
   const d=newcomersDay(id,seed)
-  assert.equal(d.spots.length,9,id+' '+seed)
+  assert.ok(d.spots.length>=14,id+' '+seed)
   const states=new Set()
-  for(let t=0;t<240;t+=2)for(let i=0;i<6;i++){
+  for(let t=0;t<720;t+=2)for(let i=0;i<6;i++){
    const p=d.life(i,t)
    assert.ok(d.clear(p.x,p.z),id+' '+seed+' '+i+' '+t)
    assert.notEqual(walkingGround(id,seed,p.x,p.z),null)

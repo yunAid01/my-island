@@ -1,4 +1,4 @@
-import { spaceLabel } from '../hud/key-label.ts'
+import { offer } from '../hud/key-label.ts'
 import { roomControls } from './room-controls.ts'
 import { sunlight } from '../../world/sky/sunlight.ts'
 import { islandNow,islandWeather } from '../../island-time.ts'
@@ -16,6 +16,7 @@ import { houseKey } from '../../world/homes/indoor-presence.ts'
 import { housePlan,roomNames } from '../../world/homes/house-plan.ts'
 import { roomLayout } from './room-layout.ts'
 import { roomEditor } from './room-editor.ts'
+import { matEnd } from '../../world/homes/doormat.ts'
 import { pages,roomTarget } from '../../world/homes/room-activities.ts'
 import { roomActivities } from './room-activities.ts'
 import { lampPools,roomBackdrop,roomPhase } from './room-light.ts'
@@ -93,7 +94,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
  function prompts(){
   const kind=act.kind(),near=target(),piece=nearby()
   const labels=roomLabels(opened,switches.lit())
-  const action=play.seated()?'일어나기':kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near==='door'?labels.door:piece?play.label(piece.index,desk,pieceKey(pieces,piece)):near?labels[near]:'밖으로 나가기'
+  const action=play.seated()?'일어나기':kind?({bed:'일어나기',books:'책 덮기',tea:act.teaLabel()} as const)[kind]:near==='door'?labels.door:piece?play.label(piece.index,desk,pieceKey(pieces,piece)):near?labels[near]:''
   tray.button.hidden=!!snack||act.busy()||opened||play.seated()
   closet.hidden=!!guest||!openCloset||near!=='dresser'||!!snack||act.busy()||play.seated()||editor.editing()
   if(snack){
@@ -104,8 +105,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
   }
   const where=(roomNames[layout.plan.room]??'방')+' · '+hour()+'시'
   const text=clock<until?memo:roomHint({seated:play.seated(),piece,where,kind,page,opened,near,lit:switches.lit(),visiting:!!guest})
-  button.hidden=!action
-  if(action&&button.textContent!==spaceLabel(action))button.textContent=spaceLabel(action)
+  offer(button,action)
   if(hint.textContent!==text)hint.textContent=text
   const label=play.secondLabel()??(play.seated()||piece?'':extraLabel({kind,page,opened,near},act.sleeping(),switches.stars()))
   extra.hidden=!label
@@ -136,7 +136,7 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    else play.use(piece,actor,desk,key,at)
    prompts();return
   }
-  if(!near){exit();return}
+  if(!near)return
   reset()
   if(near==='dresser'){
    opened=!opened
@@ -262,8 +262,8 @@ export function interior(scene:T.Scene,reset:()=>void,active:()=>number=()=>0,in
    prompts()
    return 0
   }
-  const {left,near,far}=layout.plan
-  const u=T.MathUtils.clamp(p.x+x*dt*4,left,-left),v=T.MathUtils.clamp(p.z+z*dt*4,far,near)
+  const {left,far,depth}=layout.plan
+  const u=T.MathUtils.clamp(p.x+x*dt*4,left,-left),v=T.MathUtils.clamp(p.z+z*dt*4,far,matEnd(depth/2))
   const a=p.x,b=p.z
   if(clear(u,p.z))p.x=u
   if(clear(p.x,v))p.z=v
