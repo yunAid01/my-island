@@ -11,7 +11,7 @@ import type {trainRide} from '../island-wide/ride.ts'
 type Train=ReturnType<typeof trainRide>
 type Trip=Parameters<Train['carry']>[0]
 type Teams=Parameters<Train['pets']>[0]
-const level=new T.Quaternion(),hip=.4,petSize=.8
+const hip=.4,petSize=.8
 // Round the island by ship. Like the train, everyone has a place of their own
 // by role and the shared clock says where the ship is, so friends sit together
 // without a word to the server. Whoever comes too early waits on the pier.
@@ -20,7 +20,7 @@ export function cruiseRide(notice:(text:string)=>void){
  const view=quayView(),shore=islandView(),choice=viewChoice(),last=new T.Vector3(),now=()=>shipClock()??0,owner=(i:number)=>live?role:i
  const place=(q:{x:number,y:number,z:number,yaw:number},who:number,ship:number|Port):Place=>typeof ship==='string'?waitingSeat(ship,who):aboard(ship,now(),{...q,y:q.y-hip})
  function sit(actor:Passenger,who:number,ship:number|Port,t:number){
-  const p=place(riderSeat(who),who,ship);actor.ridePose(t,level)
+  const p=place(riderSeat(who),who,ship);actor.restPose(t)
   actor.root.position.set(p.x,p.y,p.z);actor.root.rotation.set(0,p.yaw,0)
  }
  // Friends: their own pose tells whether they wait, sail, or ride something else.
