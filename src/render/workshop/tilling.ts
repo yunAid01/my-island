@@ -1,8 +1,8 @@
 import type {Camera} from 'three'
 import {laterRoom} from '../../app/later-room.ts'
 import {canTill,freeSpot,regionPlots,type Point} from '../../world/farming/free-farm.ts'
-import {plotCenters} from '../../world/farming/fields.ts'
-import {bedSites,eastOpen,nearMeadow} from '../../world/farming/meadow.ts'
+import {farmCenters,farmSoil} from '../../world/farming/farm-beds.ts'
+import {onFarm} from '../../world/farming/fields.ts'
 import {aimTill,meadowReach,standsOn,tillReach,type Cell} from '../../world/farming/till-aim.ts'
 import {savedIn,worldIn} from '../../world/homestead/isle-frame.ts'
 import {ground} from '../../world/travel/journey.ts'
@@ -11,12 +11,12 @@ import type {CloseUp,Host,WorkshopState} from './contracts.ts'
 type Square=Cell&{dig:()=>void}
 type Input={
  ctx:Pick<Host,'region'|'variant'|'player'|'onHome'|'notice'|'lens'>,s:WorkshopState,view:HTMLElement,scene:import('three').Object3D,
- obstacle:(x:number,z:number)=>boolean,free:(spot:Point)=>void,meadow:(i:number)=>void,village:(i:number)=>void
+ obstacle:(x:number,z:number)=>boolean,free:(spot:Point)=>void,farm:(slot:number)=>void
 }
 const far=12
 // With the shovel in hand the next free square always comes first: it is marked
 // on the ground, holds still, and a tap on the lawn may name another one.
-export function tilling({ctx,s,view,scene,obstacle,free,meadow,village}:Input){
+export function tilling({ctx,s,view,scene,obstacle,free,farm}:Input){
  const art=laterRoom(()=>import('../farming/till-marker.ts').then(m=>({draw:m.tillMarker(scene),under:m.groundUnder})),()=>{})
  let found:Square|undefined,shown:Square|undefined,last:Cell|undefined,pin:Square&{from:Cell}|undefined,stamp='',checked=0,held=0
  const region=ctx.region,here=()=>ctx.player().position
@@ -24,14 +24,10 @@ export function tilling({ctx,s,view,scene,obstacle,free,meadow,village}:Input){
   const p=savedIn(region(),cell)
   return p&&canTill(s,region(),ctx.variant(),p,obstacle)?{...cell,dig:()=>free(p)}:undefined
  }
- const grass=()=>bedSites.flatMap((p,i)=>s.meadow?.beds[i]||i>=12&&!eastOpen(s)?[]:[{...p,dig:()=>meadow(i)}])
- // The laid-out fields and the meadow have their own squares; elsewhere it is the lawn's grid.
+ const laid=()=>farmSoil(s).flatMap((p,i)=>p&&!p.dug&&p.crop<0?[{x:farmCenters[i]![0],z:farmCenters[i]![1],dig:()=>farm(i)}]:[])
+ // The farm has its own squares; elsewhere it is the lawn's grid.
  function near(at:Cell):{cells:Square[],beds:Cell[],reach?:number}{
-  if(ctx.onHome()){
-   const plots=plotCenters.map(([x,z],i)=>({x,z,i}))
-   if(plots.some(p=>Math.hypot(p.x-at.x,p.z-at.z)<2.55))return {beds:[],cells:plots.filter(p=>s.plots[p.i]&&!s.plots[p.i]!.dug&&s.plots[p.i]!.crop<0).map(p=>({x:p.x,z:p.z,dig:()=>village(p.i)}))}
-   if(nearMeadow(at.x,at.z))return {beds:[],cells:grass(),reach:meadowReach}
-  }
+  if(ctx.onHome()&&onFarm(at.x,at.z))return {beds:[],cells:laid(),reach:meadowReach}
   const mid=freeSpot(at.x,at.z),cells:Square[]=[]
   for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){
    const c={x:mid.x+i*3,z:mid.z+j*3}
@@ -40,7 +36,7 @@ export function tilling({ctx,s,view,scene,obstacle,free,meadow,village}:Input){
   }
   return {cells,beds:regionPlots(s,region(),ctx.variant()).map(p=>worldIn(region(),p))}
  }
- const pick=(at:Cell)=>near(at).cells.find(c=>Math.abs(c.x-at.x)<=1.6&&Math.abs(c.z-at.z)<=1.6)
+ const pick=(at:Cell)=>near(at).cells.filter(c=>Math.abs(c.x-at.x)<=1.6&&Math.abs(c.z-at.z)<=1.6).sort((a,b)=>Math.hypot(a.x-at.x,a.z-at.z)-Math.hypot(b.x-at.x,b.z-at.z))[0]
  /** Asked every frame while the shovel is out; the ground is read again only after a step. */
  function aim():CloseUp|undefined{
   const p=here(),yaw=ctx.player().rotation.y,now=performance.now()
@@ -66,7 +62,7 @@ export function tilling({ctx,s,view,scene,obstacle,free,meadow,village}:Input){
   if(!shown||!room||!lens)return
   const hit=room.under(e,view,lens,(x,z)=>ground(region(),ctx.variant(),x,z)),p=here()
   if(!hit||Math.hypot(hit.x-p.x,hit.z-p.z)>far)return
-  if(Math.abs(hit.x-shown.x)<1.5&&Math.abs(hit.z-shown.z)<1.5){const dig=shown.dig;e.stopImmediatePropagation();pin=undefined;stamp='';dig();return}
+  if(Math.abs(hit.x-shown.x)<1.25&&Math.abs(hit.z-shown.z)<1.42){const dig=shown.dig;e.stopImmediatePropagation();pin=undefined;stamp='';dig();return}
   const next=pick(hit)
   if(next){e.stopImmediatePropagation();pin={...next,from:{x:p.x,z:p.z}};stamp=''}
   else if(!standsOn(hit,p))ctx.notice('거기는 밭을 만들 수 없는 자리야. 표시가 뜨는 곳을 골라 줘!')

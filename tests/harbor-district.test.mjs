@@ -15,7 +15,7 @@ import {yardCenter,yardSpot} from '../src/world/homes/boksul-yard.ts'
 import {garageCenter,garageSpot} from '../src/world/vehicles/village-garage.ts'
 import {stationDoor,stationBlocked} from '../src/world/city/city.ts'
 import {fishingStoreSite,fishingStoreDoor} from '../src/world/fishing/market/fishing-store.ts'
-import {nearMeadow} from '../src/world/farming/meadow.ts'
+import {onFarm} from '../src/world/farming/fields.ts'
 import {storeBlocked} from '../src/world/plaza/high-street.ts'
 test('harbor services have independent dry entrances and reachable routes',()=>{
  const dock=harbor('home',0)
@@ -29,7 +29,7 @@ test('harbor services have independent dry entrances and reachable routes',()=>{
  for(let x=stageCenter.x-5;x<=stageCenter.x+5;x++)for(let z=stageCenter.z-3;z<=stageCenter.z+3;z++){
   assert.equal(ground('home',0,x,z),0)
   assert.ok(!depthAt('home',x,z),'stage must not sit within visually shallow water')
-  assert.ok(!nearMeadow(x,z)&&!storeBlocked(x,z)&&!stationBlocked(x,z))
+  assert.ok(!onFarm(x,z)&&!storeBlocked(x,z)&&!stationBlocked(x,z))
  }
 })
  

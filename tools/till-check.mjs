@@ -9,6 +9,7 @@ import {openProfile} from '../src/render/online/profile.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
 import {savedIn} from '../src/world/homestead/isle-frame.ts'
 import {canTill} from '../src/world/farming/free-farm.ts'
+import {farmCenters,farmSoil} from '../src/world/farming/farm-beds.ts'
 import {bedSites} from '../src/world/farming/meadow.ts'
 import {settlement} from '../src/world/land/settlement.ts'
 const part=process.argv[2]??'keys',role=2,h=homeSites[role],bare=settlement(null)
@@ -31,7 +32,7 @@ const state=async seat=>{
 }
 for(const slot of [0,1])rows.set(slot,{revision:1,state:pack(slot,{owner:await state(slot),visitor:await state(slot+2),letters:[],farm:null},1)})
 const home=()=>unpack(role%2,rows.get(role%2)).visitor.state.home
-const beds=()=>part==='meadow'?(home().meadow?.beds??[]).map((b,i)=>b&&bedSites[i]).filter(Boolean):home().freePlots??[]
+const beds=()=>part==='meadow'?farmSoil(home()).flatMap((b,i)=>b?.dug?[{x:farmCenters[i][0],z:farmCenters[i][1]}]:[]):home().freePlots??[]
 try{
  const phone=part==='tap',screen=phone?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:720}}
  const {p}=await open(role,undefined,screen,async page=>page.addInitScript(()=>localStorage.setItem('kkuik.graphics-quality.v1','standard')))
@@ -59,7 +60,7 @@ try{
  }
  await wait(4500);await shot('row')
  const list=beds();console.log(JSON.stringify(list.map(b=>[b.x,b.z])))
- const pitch=part==='meadow'?4.1:3.1
+ const pitch=part==='meadow'?2.9:3.1
  assert.ok(list.every(a=>list.some(b=>a!==b&&Math.hypot(a.x-b.x,a.z-b.z)<pitch)),'every bed touches another')
  if(part==='keys'){
   assert.ok(!/씨앗/.test(await p.locator('#use').innerText()),'no seed prompt beside the bed')
