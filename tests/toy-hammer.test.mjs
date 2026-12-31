@@ -53,10 +53,10 @@ test('public packets validate the global target, preserve opt-out and strip priv
  }
 })
 test('a whirl travels as a hammer action that no page counts as a hit',()=>{
- for(const held of [0,.2,1,1.8,60]){
+ for(const held of [0,.2,1,6,60]){
   const age=whirlAge(held),p=pose(2,0,{action:'hammer',hammerTarget:1,age})
   assert.ok(age>1&&age<=2);assert.equal(readPose(publicPose(p),0).age,age)
   assert.deepEqual(hammerHits([p,pose(1,1)]),[0,0,0,0])
  }
- assert.deepEqual([0,.18,1.8,9].map(chargeOf),[0,0,100,100])
+ assert.deepEqual([0,.18,6,9].map(chargeOf),[0,0,100,100])
 })
