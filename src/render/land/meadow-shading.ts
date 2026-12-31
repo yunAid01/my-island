@@ -1,11 +1,12 @@
-export const lawnNoise=`
-   uniform sampler2D islandGrain;
+export const softNoise=`
    float lawnHash(vec2 c){return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);}
    float lawnNoise(vec2 x){
     vec2 i=floor(x),f=fract(x),u=f*f*(3.-2.*f);
     return mix(mix(lawnHash(i),lawnHash(i+vec2(1,0)),u.x),mix(lawnHash(i+vec2(0,1)),lawnHash(i+vec2(1,1)),u.x),u.y);
    }
   `
+
+export const lawnNoise='uniform sampler2D islandGrain;'+softNoise
 
 export const lawnShading=(shore:string)=>`
     // Lawn, not tiles: broad meadow patches shift the hue, clumps darken,

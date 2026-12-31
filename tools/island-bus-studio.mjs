@@ -18,7 +18,7 @@ const {outputFiles}=await build({stdin:{contents:`
  const sun=new T.DirectionalLight(0xffecd6,2.3);sun.position.set(4,7,5);sun.castShadow=true;scene.add(sun,new T.HemisphereLight(0xfff4e1,0xb8b0a0,1.7))
  const bus=islandBus(),stop=busStop('윤꾸익 섬',1),driver=busDriver(),me=friend(scene,false),you=friend(scene,true),up=new T.Quaternion();scene.add(bus.root,stop,driver.root);stop.position.set(-1.1,0,-2.8);stop.rotation.y=.6
  window.shot=(eye,aboard)=>{
-  if(aboard){driver.root.position.set(driverSeat.x,busFloor+.14,driverSeat.z-.06);driver.root.rotation.y=0;driver.tick(1,.016,0,1);const q=riderSeat(0);me.ridePose(1,up);for(const [who,seat] of [[me,riderSeat(1)],[you,riderSeat(0)]]){who.ridePose(1,up);who.root.scale.setScalar(riderSize);who.root.position.set(seat.x,.74-.4*riderSize,seat.z);who.root.rotation.y=0}0&&me.root.position.set(q.x,.34,q.z)}
+  if(aboard){driver.root.position.set(driverSeat.x,busFloor+.14,driverSeat.z-.06);driver.root.rotation.y=0;driver.tick(1,.016,0,1);const q=riderSeat(0);me.restPose(1);for(const [who,seat] of [[me,riderSeat(1)],[you,riderSeat(0)]]){who.ridePose(1,up);who.root.scale.setScalar(riderSize);who.root.position.set(seat.x,.74-.4*riderSize,seat.z);who.root.rotation.y=0}0&&me.root.position.set(q.x,.34,q.z)}
   else{driver.root.position.set(1.3,0,2.5);driver.root.rotation.y=.8;driver.tick(1,.016,1,0);me.animate(1,0,false);me.root.position.set(1.9,0,.6);me.root.rotation.y=-.2}
   camera.position.set(...eye);camera.lookAt(0,1.3,.2);renderer.render(scene,camera);return [renderer.domElement.toDataURL('image/jpeg',.9),renderer.info.render.calls,renderer.info.render.triangles]
  }
