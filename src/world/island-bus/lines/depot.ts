@@ -37,6 +37,8 @@ export const wayIn=(k:number,right:number):Spot[]=>{
  const x=bays[k]!
  return [[.5-right,80.6],[.5-right,81.8],...arc(-3.4,82.7,2.9,.08,.5),...arc(x+2.9,north+2.9,2.9,1.5,1),[x,standZ]]
 }
+/** The tall sign one sees from the crossing, before the first platform. */
+export const yardSign={x:-6,z:87.5} as const
 const {wide,deep,booth}=hall
 export const waitingBench={x:1.5,z:-1.5,half:2.5} as const
 /** The columns of the open front and of the side by the yard. */
@@ -50,7 +52,7 @@ function depotWall(u:number,v:number){return walls.some(([a,b,c,d])=>u>a-.2&&u<b
 const near=(x:number,z:number,m:number)=>x>hall.x-wide-.3-m&&x<yard.right+m&&z>yard.back-.3-m&&z<yard.front+m
 export function depotBlocked(x:number,z:number){
  if(!near(x,z,0))return false
- if(depotWall(x-hall.x,z-hall.z))return true
+ if(depotWall(x-hall.x,z-hall.z)||Math.hypot(x-yardSign.x,z-yardSign.z)<.35)return true
  return bays.some(b=>Math.abs(x-b-platform.off-shelter.back)<.3&&Math.abs(z-shelter.z)<shelter.half+.15)
 }
 /** Beside the hall or a bay, where drivers and the counter are spoken to. */
