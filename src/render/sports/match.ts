@@ -1,19 +1,11 @@
-import {courts,hoops,local,sports,tennis,type Court,type Sport} from '../../world/sports/courts.ts'
-import {ballSize,type Spot} from '../../world/sports/flight.ts'
-import {attack,carryOver,courtMail,flightOf,judge,newer,readCourtMail,rival,scoreNow,server,startSpot,waiting,winner,type Play,type Side,type Walk} from '../../world/sports/rules.ts'
-import {aimed,cleanness,kick,racketHigh,racketReach,serve,serveLine,shoot,stroke,sweep} from '../../world/sports/shots.ts'
+import {courts,hoops,local,sports,tennis,type Sport} from '../../world/sports/courts.ts'
+import {attack,carryOver,courtMail,judge,newer,readCourtMail,rival,scoreNow,server,startSpot,waiting,winner,type Play,type Side} from '../../world/sports/rules.ts'
+import {aimed,cleanness,kick,racketHigh,racketReach,serve,shoot,stroke,sweep} from '../../world/sports/shots.ts'
 import {rivalMind,walkAt,type Plan} from '../../world/sports/rival.ts'
-import type {Doing} from './players.ts'
+import {call} from './calls.ts'
+import {courtSight} from './sight.ts'
+import {beat,quiet,table,type Room} from './table.ts'
 
-type Point={u:number,v:number}
-export type Link={visit:(to:number,mail:object)=>boolean,visits:(hear:(from:number,mail:unknown)=>void)=>void}
-export type Room={
- live:Link|null|undefined,me:()=>number,roles:()=>readonly number[],now:()=>number,
- /** Where somebody stands, or nothing when they are not on the island. */
- where:(role:number)=>{x:number,z:number,yaw:number}|undefined,notice:(text:string)=>void
-}
-const quiet=6000,beat=1500
-const table=()=>({play:undefined as Play|undefined,foe:undefined as Walk|undefined,mind:rivalMind(),thought:0,told:'',doing:new Map<number,Doing>()})
 /** The state of the three courts and this page's own part in them. The drawing
  * reads it; nothing here touches the scene. */
 export function courtMatches(room:Room){
@@ -30,7 +22,6 @@ export function courtMatches(room:Room){
   if(m.play&&newer(m.play,seat.play)&&(m.play.by===from||m.play.by===rival||!seat.play)&&m.play.at<now()+4000)take(m.court,m.play)
   if(m.foe)seat.foe=m.foe
  })
- const age=(p:Play|undefined)=>p?Math.max(0,(now()-p.at)/1000):0
  function take(court:Sport,play:Play){
   const seat=tables[court],was=seat.play;seat.play=play
   if(play.by===room.me()&&play.launch)return
@@ -52,46 +43,11 @@ export function courtMatches(room:Room){
   const {court,side}=mine,seat=tables[court],mail=courtMail({court,side,play:play??seat.play,foe:rivalSide(court)&&host(court)?seat.foe:undefined})
   sent=now();for(const to of room.roles())if(to!==room.me())room.live?.visit(to,mail)
  }
+ const {age,spot,facing,holder,ballAt,rivalYaw}=courtSight(room,tables,{players,rivalSide,charge:()=>charge})
  const host=(court:Sport)=>players(court)[0]?.role===room.me()
  function put(play:Omit<Play,'seq'|'at'|'score'>){
   const {court}=mine!,seat=tables[court],next:Play={seq:(seat.play?.seq??0)+1,at:Math.round(now()),score:carryOver(court,seat.play,age(seat.play)),...play}
   take(court,next);tell(next)
- }
- const spot=(role:number,c:Court):Point|undefined=>{
-  if(role===rival){const w=tables[c.id].foe;return w&&walkAt(c.id,w,now())}
-  const p=room.where(role);return p&&local(c,p)
- }
- /** Which way somebody looks, in the frame of the court. */
- const facing=(role:number,c:Court)=>(room.where(role)?.yaw??0)-c.turn
- /** Who has the ball in hand or at the foot right now. */
- function holder(court:Sport){
-  const {play}=tables[court]
-  if(court==='tennis'||!play||play.launch||waiting(court,play,age(play)))return
-  // The islander has gone, or the friend has left with it: the ball lies free.
-  if(play.by===rival?!rivalSide(court):!players(court).some(p=>p.role===play.by))return
-  return play
- }
- function ballAt(court:Sport,t:number):Spot&{spin:number}{
-  const {play}=tables[court],c=courts[court],r=ballSize[court],a=age(play)
-  if(waiting(court,play,a)){
-   if(court!=='tennis')return {u:0,v:0,h:r,spin:0}
-   const side=server(carryOver(court,play,a)),who=players(court).find(p=>p.side===side)?.role??rival,p=spot(who,c)??{u:side*serveLine,v:0}
-   return {u:p.u-side*.3,v:p.v+side*-.42,h:.95+.07*Math.abs(Math.sin(t*4)),spin:0}
-  }
-  const has=holder(court)
-  if(!has){
-   if(play?.launch)return flightOf(court,play.launch).at(a)
-   const p=play&&spot(play.by,c);return p?{...p,h:r,spin:0}:{u:0,v:0,h:r,spin:0}
-  }
-  const p=spot(has.by,c)??{u:0,v:0},yaw=has.by===rival?rivalYaw(court):facing(has.by,c),s=Math.sin(yaw),k=Math.cos(yaw)
-  if(court==='futsal'){const f=.5+.05*Math.sin(t*9);return {u:p.u+s*f,v:p.v+k*f,h:r,spin:(p.u+p.v)/r}}
-  if(has.by===room.me()&&charge!==undefined){const up=Math.min(1,(now()-charge)/1000/sweep/.6);return {u:p.u+s*.3,v:p.v+k*.3,h:1.3+1.05*up,spin:0}}
-  return {u:p.u+s*.5-k*.36,v:p.v+k*.5+s*.36,h:r+.72*Math.abs(Math.cos(t*5.5)),spin:t*5}
- }
- function rivalYaw(court:Sport){
-  const w=tables[court].foe,side=rivalSide(court)??1
-  if(!w||Math.hypot(w.to[0]-w.from[0],w.to[1]-w.from[1])<.05)return attack(side)*Math.PI/2
-  return Math.atan2(w.to[0]-w.from[0],w.to[1]-w.from[1])
  }
  function join(court:Sport,x:number,z:number){
   const seat=tables[court],all=players(court),west=all.filter(p=>p.side<0).length,east=all.length-west,p=local(courts[court],{x,z})
@@ -183,7 +139,7 @@ export function courtMatches(room:Room){
    if(key&&key!==tables[court].told){
     const seat=tables[court],s=scoreNow(court,play,age(play)),won=winner(court,s),good=(won??v!.side)===mine.side;seat.told=key
     for(const p of [...players(court),...foe?[{role:rival,side:foe}]:[]])if(p.side===(won??v!.side))seat.doing.set(p.role,{move:'joy',at:now()})
-    if(asked!==play!.seq)room.notice(won?(good?'이겼다! 정말 멋진 경기였어.':'아쉽게 졌어. 한 판 더 하자!'):v!.why==='out'?'아웃!':v!.why==='net'?'네트에 걸렸어!':v!.why==='goal'?(good?'골!':'골을 내줬어.'):v!.why==='basket'?(v!.points===3?'3점 슛!':good?'골인!':'상대가 넣었어.'):good?'득점!':'한 점 내줬어.')
+    if(asked!==play!.seq)room.notice(call(v!,won!==undefined,good))
     asked=play!.seq
    }
   }

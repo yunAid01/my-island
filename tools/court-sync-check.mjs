@@ -7,6 +7,7 @@ import game from '../api/game.js'
 import profile from '../api/profile.js'
 import garden from '../api/garden.js'
 import {settlement} from '../src/world/land/settlement.ts'
+import {flightOf,waiting} from '../src/world/sports/rules.ts'
 import {courts,onMap,local} from '../src/world/sports/courts.ts'
 // Two people in the real game meet on a court, friend against friend, and see
 // one ball and one score: node tools/court-sync-check.mjs tennis|hoops|futsal
@@ -40,6 +41,10 @@ await mkdir('.local-only/courts',{recursive:true})
 const base='http://127.0.0.1:'+server.address().port,errors=[]
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
 const rooms=new Map(),seen=new Map(),mails=[]
+let last
+const find=o=>o&&typeof o==='object'?o.kind==='court'?o:Object.values(o).map(find).find(Boolean):undefined
+// Where the ball lies or who holds it, from the plays the pages send.
+const ballSpot=()=>!last||waiting(sport,last,(Date.now()-last.at)/1000)?{u:0,v:0}:last.launch?flightOf(sport,last.launch).at((Date.now()-last.at)/1000):where(last.by>1?1:last.by)
 function relay(ws){
  let room
  ws.onMessage(raw=>{
@@ -48,7 +53,7 @@ function relay(ws){
   if(m.event==='phx_join'||m.event==='heartbeat')ws.send(JSON.stringify({event:'phx_reply',topic:m.topic,ref:m.ref,payload:{status:'ok'}}))
   if(m.event!=='broadcast')return
   if(m.payload.event==='pose')seen.set(m.payload.payload.role,m.payload.payload)
-  if(raw.includes('"court"'))mails.push(raw.length)
+  if(raw.includes('"court"')){mails.push(raw.length);const play=find(m)?.play;if(play&&play.seq>=(last?.seq??0))last=play}
   for(const other of rooms.get(m.topic)??[])if(other!==ws)try{other.send(raw)}catch{ /* That page has left. */ }
  })
  ws.onClose(()=>rooms.get(room)?.delete(ws))
@@ -95,12 +100,10 @@ try{
  if(sport==='tennis'){
   for(let i=0;i<6&&score(await board(a))===score(one);i++){if((await a.page.textContent('#use')).includes('서브'))await a.page.keyboard.press('KeyF');await a.page.waitForTimeout(700);if(i<2)await Promise.all(two.map(p=>p.shot('rally'+i)));await a.page.waitForTimeout(1500)}
  }else for(let i=0;i<5&&score(await board(a))===score(one);i++){
-  await walk(a,0,{u:0,v:0},false,.6);// The friend may have picked the ball up: take it from them.
-  for(let n=0;n<4&&!(await a.page.textContent('#use')).includes('꾹');n++){await walk(a,0,where(1),false,1.25,1500);await a.page.keyboard.press('KeyF');await a.page.waitForTimeout(500)}
-  // Or it lies under a basket or by a goal.
-  for(const to of [{u:-8.5,v:.7},{u:-8.5,v:-.7},{u:8.3,v:.7},{u:8.3,v:-.7}])if(!(await a.page.textContent('#use')).includes('꾹'))await walk(a,0,to,false,.5,5000)
+  // To the ball, or to the friend who picked it up, and take it.
+  for(let n=0;n<12&&!(await a.page.textContent('#use')).includes('꾹');n++){await walk(a,0,ballSpot(),false,last&&!last.launch&&last.by===1?1.2:.5,1500);await a.page.keyboard.press('KeyF');await a.page.waitForTimeout(350)}
   if(!i)await Promise.all(two.map(p=>p.shot('ball')))
-  await walk(a,0,sport==='hoops'?{u:5.2,v:-.9}:{u:4.6,v:.9},false,.5);await a.page.keyboard.press('KeyD')
+  await walk(a,0,sport==='hoops'?{u:5.2,v:-.9}:{u:5.9,v:-1.2},false,.3);await a.page.keyboard.press('KeyD')
   await a.page.keyboard.down('KeyF');await a.page.waitForTimeout(540);await a.page.keyboard.up('KeyF');await a.page.waitForTimeout(500)
   await Promise.all(two.map(p=>p.shot('shot'+i)));await a.page.waitForTimeout(3200)
  }

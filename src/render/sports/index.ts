@@ -1,24 +1,21 @@
 import * as T from 'three'
 import {highlandLevel} from '../../world/homestead/highland.ts'
-import {courtAt,courtBlocked,courtHalf,courts,local,onMap,sports,type Sport} from '../../world/sports/courts.ts'
+import {courtAt,courtBlocked,courts,local,onMap,sports,type Sport} from '../../world/sports/courts.ts'
 import {ballSize} from '../../world/sports/flight.ts'
 import {rise,span} from '../../world/harbor/harbor.ts'
 import {rival,scoreNow,server,carryOver,flightOf,judge,told,waiting,type Side} from '../../world/sports/rules.ts'
 import {worldNames} from '../online/island-storage.ts'
-import {wallSign} from '../shops/shop-room.ts'
 import {group} from '../pets/toys.ts'
-import {parkPaint} from '../highland/park/materials.ts'
-import {courtFloor} from './floor.ts'
-import {courtFrames,fenceHigh} from './frames.ts'
-import {ball,landing} from './gear.ts'
+import {buildCourt,courtNoise,type BuiltCourt} from './build.ts'
+import {landing} from './gear.ts'
 import {courtHud} from './hud.ts'
 import {courtView} from './view.ts'
 import {goalKeepers} from './keeper.ts'
-import {courtMatches,goalSpot,type Link} from './match.ts'
+import {courtMatches,goalSpot} from './match.ts'
+import type {Link} from './table.ts'
 import {posePlayer,putAway,rivalFigure,rivals,type Actor} from './players.ts'
 import {pressing} from './press.ts'
 import {linePlace,sideline} from './sideline.ts'
-import {courtSound} from './sound.ts'
 
 const y=highlandLevel,bodies=1.12
 type Pose={x:number,z:number,yaw:number,zone:string}
@@ -34,24 +31,11 @@ export function sportsCourts(ctx:Context){
  const game=courtMatches({live,me,now:ctx.now,notice:ctx.notice,roles:()=>live?ctx.actors().map((_,i)=>i):[me()],
   where:role=>{const a=actor(role);return a&&(role===me()||a.root.visible)?{x:a.root.position.x,z:a.root.position.z,yaw:a.root.rotation.y}:undefined}})
  const press=pressing(game.down,game.up,()=>!!game.mine()),hud=courtHud(),view=courtView(),ring=landing()
- const built:{sport:Sport,parts:T.Object3D[],ball:T.Mesh,rival?:ReturnType<typeof rivalFigure>,heard:number,seq:number}[]=[]
+ const built:BuiltCourt[]=[]
  let keepers:ReturnType<typeof goalKeepers>|undefined
  const waitingToBuild=[...sports],dressed=new Set<Actor>()
  let free=false,last=0,crew:readonly unknown[]=[],actors:readonly Actor[]=[],here={x:0,z:0},pin:{x:number,z:number}|undefined
  const spinAxis=new T.Vector3(),was=new T.Vector3(),turn=new T.Quaternion()
- function build(){
-  const sport=waitingToBuild.shift()
-  if(!sport)return false
-  const c=courts[sport],paint=parkPaint().stone.clone();paint.name='court-coat';paint.bumpScale=.25;paint.roughness=.95
-  const frames=courtFrames(c,y),floor=courtFloor(c,y,paint),b=ball(sport)
-  for(const s of [-1,1]){
-   const board=group(root,c.x+c.gateX,y+fenceHigh+.66,c.z+c.gate*(courtHalf(c).z-.12)+s*.09);board.rotation.y=s>0?0:Math.PI
-   wallSign(board,c.name,2,.5,0,0,0,['#fff1cc','#ae7a46','#704527']);frames.userData.boards??=[];frames.userData.boards.push(board)
-  }
-  root.add(frames,floor,b);if(sport==='tennis')root.add(ring)
-  built.push({sport,parts:[frames,floor,...frames.userData.boards as T.Object3D[]],ball:b,heard:0,seq:-1})
-  return true
- }
  function name(sport:Sport,side:Side){
   const all=game.players(sport).filter(p=>p.side===side).map(p=>worldNames[p.role]??'친구')
   return all.length?all.join(' · '):rivals[sport].name
@@ -65,7 +49,10 @@ export function sportsCourts(ctx:Context){
   return sport==='hoops'?'먼저 11점':'먼저 5골'
  }
  return {
-  build,playing:()=>!!game.mine(),
+  build(){
+   const sport=waitingToBuild.shift();if(!sport)return false
+   built.push(buildCourt(root,sport));if(sport==='tennis')root.add(ring);return true
+  },playing:()=>!!game.mine(),
   nearby(x:number,z:number,before:()=>void){
    const m=game.mine()
    if(m){
@@ -139,7 +126,7 @@ export function sportsCourts(ctx:Context){
    if(foe&&seat.foe){b.rival??=rivalFigure(ctx.scene,sport);b.rival.draw(c,y,foe,seat.foe,has?.by===rival?onMap(c,-foe*9,0):b.ball.position,seat.doing.get(rival),has?.by===rival,now,t,dt)}
    else b.rival?.hide()
    if(sport==='futsal'&&(keepers||far<45))(keepers??=goalKeepers(ctx.scene,y)).tick(at,seat.play?.launch,game.age(seat.play),t,dt,far<45)
-   sounds(b,far)
+   courtNoise(b,seat.play,game.age(seat.play),far)
    if(sport==='tennis'&&game.mine()?.court==='tennis'&&seat.play?.launch){
     const v=judge(sport,seat.play),first=flightOf(sport,seat.play.launch).marks.find(m=>m.what==='floor'),left=first?first.t-game.age(seat.play):-1
     if(v?.why==='in'&&first&&left>0&&first.u*game.mine()!.side>0){ring.visible=true;const o=onMap(c,first.u,first.v);ring.position.set(o.x,y+.065,o.z);ring.scale.setScalar(.3+.55*Math.min(1,left))}
@@ -151,13 +138,5 @@ export function sportsCourts(ctx:Context){
   const s=scoreNow(m.court,game.table(m.court).play,game.age(game.table(m.court).play))
   hud.show({names:[name(m.court,-1),name(m.court,1)],score:told(m.court,s),line:line(m.court),mine:m.side<0?0:1});hud.charge(game.charge(),m.court==='hoops')
  }
- function sounds(b:typeof built[number],far:number){
-  const {play}=game.table(b.sport)
-  if(!play)return
-  const a=game.age(play)
-  if(play.seq!==b.seq){b.seq=play.seq;b.heard=0;if(play.launch&&b.sport!=='hoops')courtSound(b.sport,b.sport==='tennis'?'racket':'kick',far)}
-  if(!play.launch)return
-  const {marks}=flightOf(b.sport,play.launch)
-  while(b.heard<marks.length&&marks[b.heard]!.t<=a){const m=marks[b.heard++]!;if(a-m.t<.3)courtSound(b.sport,m.what,far)}
- }
+
 }
