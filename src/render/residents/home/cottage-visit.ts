@@ -268,7 +268,7 @@ export function cottageVisit(panel:HTMLDialogElement,wearing?:(index:number)=>nu
    const canvas=renderer.domElement
    const {x,z}=walkingAxes(keys,dx,dz)
    const spot=room.frame(time-start,dt,x,z,canvas.width,canvas.height,card?activity:undefined,Number(card?.dataset.step)||0,perspective,card?.dataset.tasting as Treat|undefined)
-   sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear,focus:!!card})
+   sync?.({key:cottageKey(id),snack:room.snack(),scene:room.scene,camera:room.camera,actor:room.actor,host:owner.root,clear:room.plan.clear})
    if(spot!==current){current=spot;hint.hidden=!!spot}
    const held=document.activeElement===use
    offer(use,spot?villager&&spot.kind==='hobby'?'취미 이야기 나누기':spot.label:atCottageDoor(room.actor.position)?'밖으로 나가기':'')

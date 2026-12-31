@@ -1,10 +1,12 @@
+import {homeward} from './far-water.ts'
 import {from,hulls,outline,toward,type Hull,type Place} from './hulls.ts'
 import {personalBoats,type PersonalCraft} from './personal-fleet.ts'
 import {seaBlocked} from './open-sea.ts'
 
 // One boat under way on the sea of the island itself. Pure numbers: the stick
 // gives a direction, the hull turns towards it and slides along what it meets.
-export type Sailing=Place&{speed:number}
+/** `back` while the boat turns itself round, too far out at sea. */
+export type Sailing=Place&{speed:number,back?:boolean}
 /** Another hull on the water: a moored boat, or a ship on its round. */
 export type Afloat=Place&Pick<Hull,'half'|'front'|'back'>
 const {PI,sin,cos,hypot,min,max}=Math
@@ -19,7 +21,8 @@ export function aground(p:Place,id:PersonalCraft,others:readonly Afloat[]=[],shu
 }
 const glances=[.45,-.45,.9,-.9,1.3,-1.3]
 export function sail(s:Sailing,id:PersonalCraft,dx:number,dz:number,dt:number,others:readonly Afloat[]=[],shut=seaBlocked):Sailing{
- const spec=personalBoats[id],delta=clamp(finite(dt),0,.08),power=clamp(hypot(finite(dx),finite(dz)),0,1)
+ const spec=personalBoats[id],delta=clamp(finite(dt),0,.08),helm=homeward(s,finite(dx),finite(dz)),back=helm.back;dx=helm.x;dz=helm.z
+ const power=clamp(hypot(finite(dx),finite(dz)),0,1)
  const now=aground(s,id,others,shut),free=(p:Place)=>{const n=aground(p,id,others,shut);return n===0||n<now}
  let yaw=s.yaw,speed=clamp(finite(s.speed),0,spec.speed)
  const want=Math.atan2(finite(dx),finite(dz)),off=power>.05?wrap(want-yaw):0
@@ -31,12 +34,12 @@ export function sail(s:Sailing,id:PersonalCraft,dx:number,dz:number,dt:number,ot
  const goal=power*spec.speed*max(.12,cos(min(PI/2,Math.abs(off))))
  speed+=(goal-speed)*(1-Math.exp(-delta*(goal>speed?1.9:1.5)))
  const mx=sin(yaw)*speed*delta,mz=cos(yaw)*speed*delta
- const step=(x:number,z:number)=>{const p={x:s.x+x,z:s.z+z,yaw};return free(p)?p:undefined}
+ const step=(x:number,z:number)=>{const p={x:s.x+x,z:s.z+z,yaw};return free(p)?{...p,back}:undefined}
  const ahead=step(mx,mz);if(ahead)return {...ahead,speed}
  // Along the shore, and backwards off it when the way out is behind.
  for(const a of glances){const pace=speed*cos(a)*delta,p=step(sin(yaw+a)*pace,cos(yaw+a)*pace);if(p)return {...p,speed:min(speed,spec.speed*.5)}}
- if(Math.abs(off)>.9){const back=step(sin(want)*1.5*delta,cos(want)*1.5*delta);if(back)return {...back,speed:speed*.5}}
- return {...s,yaw,speed:speed*.4}
+ if(Math.abs(off)>.9){const astern=step(sin(want)*1.5*delta,cos(want)*1.5*delta);if(astern)return {...astern,speed:speed*.5}}
+ return {...s,yaw,back,speed:speed*.4}
 }
 /** A great ship does not stop for a dinghy: it is eased out of her way. */
 export function giveWay(s:Sailing,id:PersonalCraft,ships:readonly Afloat[],shut=seaBlocked):Sailing{

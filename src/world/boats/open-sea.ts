@@ -5,6 +5,7 @@ import {rise,span} from '../harbor/harbor.ts'
 import {homeHeight} from '../homes/home.ts'
 import {ground} from '../travel/journey.ts'
 import {waterparkReserved} from '../waterpark/waterpark.ts'
+import {farOut,farWater} from './far-water.ts'
 import {jettyFloor} from './moorings.ts'
 import {underBridge} from '../homestead/lighthouse.ts'
 
@@ -13,7 +14,7 @@ import {underBridge} from '../homestead/lighthouse.ts'
 type Box=readonly [left:number,right:number,back:number,front:number]
 /** The seabed has to lie this deep; the surface is at -1.96. */
 export const keel=-2.45
-export const seaLimit={x:284,z:236} as const
+export const seaLimit={x:317,z:231} as const
 const moon=berths.find(b=>b.id==='moon')!
 const boxes:readonly Box[]=[
  // The front pier with its stage, the row of travel ships and the tall ship.
@@ -23,6 +24,7 @@ const boxes:readonly Box[]=[
 ]
 const known=new Map<number,boolean>()
 function firm(x:number,z:number){
+ if(farOut(x,z).out>farWater.end)return true
  if(homeHeight(x/span,z/span)*rise>keel)return true
  // The bridges to the lighthouse stand on arches high enough for every boat.
  const arch=underBridge(x,z);if(arch!==undefined)return !arch
