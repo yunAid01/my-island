@@ -2,18 +2,19 @@ import * as T from 'three'
 import {tourStops} from '../../world/harbor/harbor-tour.ts'
 import {ground} from '../../world/travel/journey.ts'
 import {harbor} from '../../world/harbor/harbor.ts'
-import {stallNearer} from '../../world/shops/port-shops.ts'
+import {counter,stallNearer} from '../../world/shops/port-shops.ts'
 import {ids,names,type Region} from '../../world/land/terrain.ts'
 import {stride} from '../../world/land/footpath.ts'
 import type {Walk} from '../hud/autowalk.ts'
 import {speakLine} from './talk-text.ts'
 import {guideCat} from '../people/guide-cat.ts'
+import {stroll} from '../../world/harbor/guide-cat/stroll.ts'
 import {guides,guideTips,josa} from '../../world/quests/island-guide.ts'
 
 type Point={x:number,z:number}
 type Host={walk:Walk,busy:()=>boolean,path:()=>Point[],reset:()=>void,notice:(text:string)=>void,travel:()=>void}
 export function harborGuide(scene:T.Scene,host:Host){
- const {root,animate}=guideCat(scene)
+ const cat=guideCat(scene),{root}=cat,wander=stroll()
  const dialog=document.createElement('dialog')
  dialog.id='guideTalk'
  dialog.setAttribute('aria-labelledby','guideName')
@@ -128,12 +129,21 @@ export function harborGuide(scene:T.Scene,host:Host){
     }
    }
   }
-  const distance=q.distanceTo(p)
+  const distance=q.distanceTo(p),h=harbor(id,seed)
   if(!leading&&distance>13&&index>=0)station()
-  const angle=(distance>6&&!leading?.61:yaw)-root.rotation.y
-  root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13))
-  animate(t,d,!leading&&distance<5,id)
+  // With nobody near, it pads along the pier, clear of the stall and the edge.
+  const roam=wander.step(t,dt,p,{x:h.x-.84,z:h.start+1.77},!leading&&index<0&&distance>5&&!host.busy()&&!dialog.open,cat.busy(),(x,z)=>clear(p.y,x,z))
+  if(roam){d=Math.hypot(roam.x-p.x,roam.z-p.z);yaw=Math.atan2(roam.x-p.x,roam.z-p.z);p.set(roam.x,p.y,roam.z)}
+  const angle=(distance>6&&!leading&&!roam?.61:yaw)-root.rotation.y
+  // Paws stay planted in the middle of a trick; otherwise it steps round.
+  const turn=!leading&&cat.busy()?0:Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*(leading?13:6)))
+  root.rotation.y+=turn
+  cat.animate(t,d,!leading&&distance<5,id,turn,dialog.open)
   return !leading&&!dialog.open&&distance<=2.93&&!stallNearer(id,seed,q,distance)?{label:'안내원 '+josa(guides[id].name,'과','와')+' 대화',run:()=>talk()}:undefined
+ }
+ function clear(level:number,x:number,z:number){
+  const c=counter(id,seed),y=ground(id,seed,x,z)
+  return y!==null&&Math.abs(y-level)<.05&&Math.hypot(x-c.x,z-c.z)>2.3
  }
  function hide(){
   root.visible=false
