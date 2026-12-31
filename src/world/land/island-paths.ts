@@ -3,7 +3,7 @@ import {raftLandings} from '../expedition/raft.ts'
 import {forgeSite} from '../forge/forge-site.ts'
 import {ratio,rim} from './basins.ts'
 import {isleHomes,reachable} from '../residents/roster/isle-homes.ts'
-import {nearestOn as nearest,openWalk,pathNetwork} from './path-network.ts'
+import {lengthOf,nearestOn as nearest,openWalk,pathNetwork} from './path-network.ts'
 import {lastFork,meander,sideTrails,splitAt,type TrailLook} from './side-trails.ts'
 import {lane} from './surveyed-paths.ts'
 import {harbor} from '../harbor/harbor.ts'
@@ -177,7 +177,9 @@ function plan(id:IslandId,seed:number){
  function follow(start:Point,end:Point,ok:(x:number,z:number)=>boolean){
   const finish=stops.find(s=>s.goal.x===end.x&&s.goal.z===end.z)?.goal
   if(!finish||distance(start,end)<3)return []
-  const path=net.between(start,finish)
+  const path=net.between(start,finish),straight=distance(start,end)
+  // Nobody walks round half the island to reach a place just across the grass.
+  if(straight<25&&distance(start,path[0]??start)+lengthOf(path)>straight*2.5+8)return []
   return path.length&&openWalk(start,path,ok)?path:[]
  }
  cells.clear();efforts.clear();levels.clear()

@@ -12,7 +12,7 @@ import {harbor,rise,span} from '../../world/harbor/harbor.ts'
 import {trailExtent} from '../../world/land/scale.ts'
 import {footing} from './footing.ts'
 import {sceneryBatch} from '../draw/scenery-pass.ts'
-import {kerbGeometry,kerbs,layPath} from '../stone-path/stone-path.ts'
+import {loafGeometry,kerbs,layPath} from '../stone-path/stone-path.ts'
 import {group} from '../pets/toys.ts'
 import {coastRockBatch} from '../expedition/coast-rocks.ts'
 import {vergePlant} from './verge-plants.ts'
@@ -96,7 +96,7 @@ export function* planting(parent:T.Object3D,id:IslandId,seed:number):Slow<{frame
   return [[.5,0],[-.5,0],[0,.5],[0,-.5]].every(([a,b])=>Math.abs(floor(k.x+a!,k.z+b!)-y)<.46)
  })
  const flags=steppingStones(id,seed)
- const kerb=instances('verge-kerbs',kerbGeometry(),new T.MeshStandardMaterial({roughness:.9}),edge.length+flags.length)
+ const kerb=instances('verge-kerbs',loafGeometry(),new T.MeshStandardMaterial({roughness:.9}),edge.length+flags.length)
  edge.forEach((k,i)=>{
   obj.position.set(k.x,floor(k.x,k.z)-.03,k.z);stand(k.x,k.z,-k.yaw,1)
   obj.scale.set(k.length*.95,.13+.025*Math.sin(i*2.7),.25+.025*Math.sin(i*1.9));obj.updateMatrix()
@@ -106,7 +106,7 @@ export function* planting(parent:T.Object3D,id:IslandId,seed:number):Slow<{frame
  // Stepping stones share the batch: broad, flat and a hand's breadth proud of the grass.
  flags.forEach((s,k)=>{
   const i=edge.length+k
-  obj.position.set(s.x,floor(s.x,s.z)-.05,s.z);stand(s.x,s.z,s.turn,1);obj.scale.set(s.size,.13,s.size*.8);obj.updateMatrix()
+  obj.position.set(s.x,floor(s.x,s.z)-.04,s.z);stand(s.x,s.z,s.turn,1);obj.scale.set(s.size,.13,s.size*.8);obj.updateMatrix()
   kerb.setMatrixAt(i,obj.matrix);kerb.setColorAt(i,tint.setHex(stones[id][k%3]!).multiplyScalar(.97+.07*Math.sin(k*2.3)))
  })
  yield
