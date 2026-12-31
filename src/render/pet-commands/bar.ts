@@ -16,10 +16,12 @@ const css=`
 #petOrders .toys button{display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:13px;font-size:14px;background:var(--cream);box-shadow:var(--shade)}
 #petOrders .toys [data-order]{padding:9px 13px}
 #petOrders .toys [aria-pressed=true]{background:#ffdb81}
+#petOrders .toys .bite{background:#dff1ff;color:#24557c}
+#petOrders .bite[hidden]{display:none}
 #petOrders svg{width:21px;height:21px;fill:#d98152}
 /* The open menu needs this height; the orders would run off the top of a laptop screen. */
 @media(max-height:860px){#game.trayOpen #petOrders .orders{display:none}}
-@media(max-width:675px),(max-height:560px){#petOrders .orders{grid-template-columns:repeat(5,minmax(48px,auto));gap:5px;padding:6px}#petOrders .orders button{padding:4px 3px;font-size:12px}#game.trayOpen #petOrders{display:none}}
+@media(max-width:675px),(max-height:560px){#petOrders .orders{grid-template-columns:repeat(5,minmax(48px,auto));gap:5px;padding:6px}#petOrders .orders button{padding:4px 3px;font-size:12px}#game.trayOpen #petOrders{display:none}#petOrders .bite b{display:none}#petOrders .toys{gap:5px}#petOrders .toys :is(.bite,[data-order]){padding:9px 10px}#petOrders .toys:has(.bite:not([hidden])) [data-order] span{display:none}}
 `
 const paw='<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="6.5" cy="15" rx="3.4" ry="4.4"/><ellipse cx="12.4" cy="8" rx="3.5" ry="4.8"/><ellipse cx="19.6" cy="8" rx="3.5" ry="4.8"/><ellipse cx="25.5" cy="15" rx="3.4" ry="4.4"/><path d="M16 15c5 0 9 5 9 9 0 5-5 4-9 4s-9 1-9-4c0-4 4-9 9-9Z"/></svg>'
 const icons:Record<Toy,string>={
@@ -27,8 +29,10 @@ const icons:Record<Toy,string>={
  disc:'<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="18" rx="14" ry="7.5" fill="#2485b3"/><ellipse cx="16" cy="15.5" rx="14" ry="7.5" fill="#37a9dc"/><ellipse cx="16" cy="15" rx="7.5" ry="3.6" fill="none" stroke="#ffd75a" stroke-width="2"/></svg>'
 }
 
+const snowman='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="21.5" r="8.8" fill="#fff" stroke="#8fb9d8" stroke-width="1.6"/><circle cx="16" cy="9.5" r="6.4" fill="#fff" stroke="#8fb9d8" stroke-width="1.6"/><circle cx="13.6" cy="8.6" r="1.1" fill="#352f38"/><circle cx="18.6" cy="8.6" r="1.1" fill="#352f38"/><path d="M16 10.2l7 1.6-7 1.2Z" fill="#f58a35"/></svg>'
+
 /** The orders live together, right above the F button. */
-export function commandBar(give:(command:PetCommand)=>void,pitch:(toy:Toy)=>void){
+export function commandBar(give:(command:PetCommand)=>void,pitch:(toy:Toy)=>void,bite:()=>void){
  const style=document.createElement('style'),bar=document.createElement('div'),list=document.createElement('div'),title=document.createElement('button')
  style.textContent=css
  document.head.append(style)
@@ -52,6 +56,10 @@ export function commandBar(give:(command:PetCommand)=>void,pitch:(toy:Toy)=>void
   b.onclick=()=>{b.blur();pitch(id)}
   return b
  })
+ // Only there while a friend is close by, also when the rest is folded away.
+ const sic=document.createElement('button'),whom=document.createElement('b')
+ sic.type='button';sic.className='bite';sic.hidden=true;sic.innerHTML=snowman+'<span>물어!</span>';sic.lastElementChild!.before(whom)
+ sic.onclick=()=>{sic.blur();bite()}
  title.type='button';title.className='title';title.innerHTML=paw+'<span>펫 명령</span>'
  title.setAttribute('aria-controls',list.id)
  let open=innerWidth>675&&innerHeight>560
@@ -59,10 +67,12 @@ export function commandBar(give:(command:PetCommand)=>void,pitch:(toy:Toy)=>void
  const fold=()=>{bar.dataset.open=String(open);title.setAttribute('aria-expanded',String(open))}
  title.onclick=()=>{title.blur();open=!open;fold();try{islandStorage.setItem(key,open?'1':'0')}catch{ /* Applies to this visit. */ }}
  fold()
- row.append(...throws,title)
+ row.append(sic,...throws,title)
  bar.append(list,row)
  document.querySelector('#game .fieldActions')!.before(bar)
- return (shown:boolean,current?:PetCommand|Toy)=>{
+ return (shown:boolean,current?:PetCommand|Toy,friend?:string)=>{
+  if(sic.hidden!==!friend)sic.hidden=!friend
+  if(friend&&whom.textContent!==friend){whom.textContent=friend;sic.setAttribute('aria-label',friend+'에게 눈 던지기')}
   if(bar.hidden===shown)bar.hidden=!shown
   for(const b of [...buttons,...throws]){const on=String(b.dataset.order===current);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on)}
  }

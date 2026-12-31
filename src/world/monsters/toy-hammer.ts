@@ -28,7 +28,7 @@ export function peerSwing(){
   return whirl?1.01+t-start:t-start<1?t-start:undefined
  }
 }
-const ready=(p:HammerActor)=>!p.hammerOff&&!p.vehicle&&!p.fall&&!(p.carpool&&'yes' in p.carpool&&p.carpool.yes)
+export const ready=(p:Pick<HammerActor,'hammerOff'|'vehicle'|'fall'|'carpool'>)=>!p.hammerOff&&!p.vehicle&&!p.fall&&!(p.carpool&&'yes' in p.carpool&&p.carpool.yes)
 
 export function nearestFriend(players:readonly HammerActor[],role:number){
  const me=players.find(p=>p.role===role)

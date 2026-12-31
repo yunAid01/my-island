@@ -79,6 +79,14 @@ try{
  await Promise.all([a.screenshot({path:'.local-only/pet-orders-own-disc.png'}),b.screenshot({path:'.local-only/pet-orders-friend-disc.png'})])
  const {toss}=mails.at(-1).mail
  assert.ok(toss?.toy==='disc'&&Number.isFinite(toss.to.x)&&toss.first>=0,'the throw tells where it lands and who wins')
+ // Snow on a friend: the same trick on both pages, and both see who gets it.
+ await a.locator('[data-order=come]').click();await b.waitForTimeout(2500)
+ for(const n of [1,2]){
+  await a.locator('#petOrders .bite').click({timeout:60000})
+  for(const wait of [2600,2000]){await b.waitForTimeout(wait);await Promise.all([a.screenshot({path:`.local-only/pet-bite-own-${n}-${wait}.png`}),b.screenshot({path:`.local-only/pet-bite-friend-${n}-${wait}.png`})])}
+  const {bite}=mails.at(-1).mail
+  assert.ok(bite?.target===2&&bite.first===0,'Boksul throws at the friend')
+ }
  assert.deepEqual(errors,[])
  console.log('PASS order carried out on the other page; look at the captures')
 }finally{await browser.close();server.close()}
