@@ -34,7 +34,7 @@ export function validPetRack(v){
 }
 
 // Two independent field guides share a local homestead. No entry means unseen.
-const validDefeated=v=>row(v,2,seat=>once(seat,64))
+const validDefeated=v=>row(v,2,seat=>once(seat,96))
 export function validTownFields(s,keys){
  for(const [k,valid] of [['shares',validShares],['mine',validMine],['petRack',validPetRack],['giftLog',validGiftLog],['defeated',validDefeated],['isles',validIsles],['presents',count]]){if(Object.hasOwn(s,k)){if(!valid(s[k]))return false;keys.push(k)}}
  return true

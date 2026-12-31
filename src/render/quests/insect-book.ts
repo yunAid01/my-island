@@ -1,5 +1,6 @@
+import {newcomersReady} from '../monsters/monster.ts'
 import {islandNow} from '../../island-time.ts'
-import {unlocked} from '../../world/monsters/monster-book.ts'
+import {bookSize,unlocked} from '../../world/monsters/monster-book.ts'
 import {menuPhoto,type MenuPhoto} from '../icons/menu-photo.ts'
 import {insects,bugAway,bugSpec,bugKind} from '../../world/nature/insects.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
@@ -30,12 +31,12 @@ export function guideLinks(s:Settlement,hall:boolean,open:()=>void,role:number){
  link.className='bookDoor'
  link.setAttribute('aria-haspopup','dialog')
  const known=unlocked(s,role)
- link.textContent='몬스터 도감\n'+known.length+'/64'
+ link.textContent='몬스터 도감\n'+known.length+'/'+bookSize
  link.onclick=async()=>{
   if(link.hasAttribute('aria-busy'))return
   link.setAttribute('aria-busy','true')
   try{
-   const {openBestiary}=await import('../bestiary/view.ts')
+   const [{openBestiary}]=await Promise.all([import('../bestiary/view.ts'),newcomersReady()])
    if(link.closest('dialog[open]'))openBestiary(known)
   }catch{
    link.textContent='도감 다시 열기'

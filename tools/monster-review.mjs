@@ -1,4 +1,4 @@
-// Local contact sheets of the real field rigs. Usage: node tools/monster-review.mjs [label]
+// Local contact sheets of the real field rigs. Usage: node tools/monster-review.mjs [label] [--extra | --new]
 import {mkdir,writeFile} from 'node:fs/promises'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
@@ -8,10 +8,11 @@ const dir='.local-only/monsters'
 await mkdir(dir,{recursive:true})
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
-import {fieldRig} from './src/render/monsters/monster.ts'
+import {fieldRig,newcomersReady} from './src/render/monsters/monster.ts'
 import {ids} from './src/world/land/terrain.ts'
-import {fieldMonster} from './src/world/monsters/field-monsters.ts'
+import {wildMonster} from './src/world/monsters/roster.ts'
 import {settle} from './src/world/talk/community.ts'
+await newcomersReady()
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true})
 renderer.setSize(640,506)
 const scene=new T.Scene()
@@ -19,8 +20,8 @@ const sun=new T.DirectionalLight(0xffefdc,2.1),rim=new T.DirectionalLight(0xffec
 sun.position.set(-4,6,4)
 rim.position.set(2,4,-4)
 scene.add(sun,rim,new T.HemisphereLight(0xe6f5ff,0xffdbcb,1.65))
-const rows=ids.slice(1).map(id=>(${process.argv.includes('--extra')?'[5,6,7,8]':'[0,1,4,2]'}).map(slot=>{
- const rank=fieldMonster(id,slot),model=new T.Group()
+const rows=ids.slice(1).map(id=>(${process.argv.includes('--new')?'[14,15,16,17]':process.argv.includes('--extra')?'[5,6,7,8]':'[0,1,4,2]'}).map(slot=>{
+ const rank=wildMonster(id,slot),model=new T.Group()
  const tick=fieldRig(model,id,rank)
  model.position.y=tick(.25,.35)
  const box=new T.Box3().setFromObject(model,true),center=box.getCenter(new T.Vector3())
@@ -68,12 +69,13 @@ window.sheet=(mode,angle,width)=>{
  }))
  return canvas.toDataURL()
 }
-`},bundle:true,write:false})
+`},bundle:true,write:false,format:'esm'})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage()
  page.on('pageerror',e=>console.error(e))
- await page.addScriptTag({content:outputFiles[0].text})
+ await page.addScriptTag({content:outputFiles[0].text,type:'module'})
+ await page.waitForFunction(()=>window.sheet)
  for(const [mode,angle,width] of [['color',.64,320],['front',0,220],['gray',1.57,200],['outline',3.14,160]]){
   const data=await page.evaluate(args=>window.sheet(...args),[mode,angle,width])
   await writeFile(dir+'/'+label+'-'+mode+'.png',Buffer.from(data.split(',')[1],'base64'))
