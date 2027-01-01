@@ -31,7 +31,7 @@ footer{display:flex;justify-content:flex-end;align-items:center;gap:12px;color:v
 /* As on GitHub: open is green, merged violet, closed grey. */
 .off{--c:var(--soft)}.pill{display:inline-block;color:#fff;background:var(--c);border-radius:99px;padding:0 9px;margin:0 4px;font-size:12px}
 /* Two boards share the page; each hides what belongs to the other. */
-body:not(.pr) :is(#pulls,#runs,#coming),.pr :is(#server,#bugs,#log,#data,#faults,#saves,#copies,#recent){display:none}
+body:not(.pr) :is(#pulls,#runs,#coming),.pr :is(#server,#bugs,#log,#data,#faults,#saves,#copies,#recent,#leave){display:none}
 #pulls{grid-column:span 7}#runs{grid-column:span 5}#coming{grid-column:1/-1}#pullList,#runList{height:330px;overflow:auto}#workList{max-height:260px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}#workList li:nth-child(2){border-top:0}#workList a{color:inherit;font-weight:500}
 .pr #ship{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px}.pr #ship .head{grid-column:1/-1}.pr #steps{align-content:center}.pr .split{display:block}
 @media(prefers-reduced-motion:reduce){#live i{animation:none}}

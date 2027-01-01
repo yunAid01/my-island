@@ -1,6 +1,7 @@
 const ask=(op,more={})=>fetch('/api/admin',{method:'POST',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,view:true,...more}),signal:AbortSignal.timeout(30000)})
 const clock=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
-// Notion holds one address per board.
+// Notion holds one address per board. The PR board shows only what GitHub already
+// shows to everyone, so it opens without a sign-in and asks the admin server nothing.
 const prBoard=new URLSearchParams(location.search).get('board')==='pr'
 document.body.classList.toggle('pr',prBoard)
 let latest,doors=[],doorsAt=0,working=false,merged,mergedAt=0,shelf='docs',kind='',turn=0,typing
@@ -31,6 +32,15 @@ function draw(){
  if(prBoard){showWorkMeters(now);showPulls(latest,now);return}
  showMeters(latest,doors,now);showBugs(latest,now);showLists(latest,doors,now)
 }
+async function refreshPulls(){
+ if(working)return
+ working=true
+ try{
+  const [page]=await Promise.all([fetch('/',{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.text():'').catch(()=>''),knock(),lookRelease(),lookGrass(),lookWork()])
+  latest={build:/build:'([\w-]{1,12})'/.exec(page)?.[1]??latest?.build??''}
+  draw();gate(false);$('fresh').textContent=at(Date.now())+' 확인 · 1분마다 새로 봐요'
+ }finally{working=false}
+}
 async function refresh(){
  if(working)return
  working=true
@@ -39,9 +49,9 @@ async function refresh(){
   if(r.status===401)return gate(true)
   if(!r.ok)throw Error()
   const first=!latest;latest=await r.json()
-  await Promise.all([knock(),lookRelease(),lookGrass(),...prBoard?[lookWork()]:[]])
+  await Promise.all([knock(),lookRelease(),lookGrass()])
   draw();gate(false);$('fresh').textContent=at(Date.now())+' 확인 · 20초마다 새로 봐요'
-  if(first&&!prBoard){void readLog();void openTables()}
+  if(first){void readLog();void openTables()}
  }catch{
   if(latest){latest={...latest,storage:'down'};draw()}else gate(true)
   $('fresh').textContent=$('gateNote').textContent='관리실 서버에 닿지 못했어요. 다시 시도하고 있어요.'
@@ -83,8 +93,14 @@ $('gate').onsubmit=async event=>{
 $('leave').onclick=async()=>{await ask('logout').catch(()=>{});latest=undefined;for(const id of ['lines','table','tables'])$(id).replaceChildren();gate(true)}
 $('pullViews').replaceChildren(...Object.entries(pullViews).map(([id,name])=>{const button=el('button',{type:'button',ariaPressed:String(id===pullView),onclick:()=>{pullView=id;for(const b of $('pullViews').children)b.ariaPressed=String(b===button);if(latest)draw()}},name);return button}))
 const watching=()=>!document.hidden&&!!latest
-setInterval(()=>{if(watching())void refresh()},20000)
-setInterval(()=>{if(watching()&&!prBoard)void readLog()},10000)
-setInterval(()=>{if(watching()&&!prBoard)void openTables()},60000)
-document.addEventListener('visibilitychange',()=>{if(watching()){void refresh();if(!prBoard)void readLog()}})
-void refresh()
+if(prBoard){
+ setInterval(()=>{if(watching())void refreshPulls()},60000)
+ document.addEventListener('visibilitychange',()=>{if(watching())void refreshPulls()})
+ void refreshPulls()
+}else{
+ setInterval(()=>{if(watching())void refresh()},20000)
+ setInterval(()=>{if(watching())void readLog()},10000)
+ setInterval(()=>{if(watching())void openTables()},60000)
+ document.addEventListener('visibilitychange',()=>{if(watching()){void refresh();void readLog()}})
+ void refresh()
+}
