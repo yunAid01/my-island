@@ -7,6 +7,7 @@ import {carve} from '../../parts/carvings.ts'
 import type {Rows} from './surface.ts'
 import {skirt,folded,clothRadius} from './skirt.ts'
 import {jersey,lemon,track,wave,type Seat} from './second-drop.ts'
+import {spaTee,dungarees} from './drawn-sets.ts'
 const ivory=0xfff8eb
 function top(p:T.Group,o:DesignerOutfit,height=.61,y=.61){
  tailored(p,'shirt',o.color,0,y,0,.855,height,.663)
@@ -72,5 +73,7 @@ export function designerCoat(p:T.Group,o:DesignerOutfit,seat:Seat=false){
  else if(o.designer==='lemon')lemon(p,o,seat)
  else if(o.designer==='track')track(p,o)
  else if(o.designer==='wave')wave(p,o)
+ else if(o.designer==='spa')spaTee(p,o)
+ else if(o.designer==='dungarees')dungarees(p,o)
  else formal(p,o)
 }

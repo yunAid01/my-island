@@ -6,7 +6,7 @@ import * as T from 'three'
 import type {Profile} from '../online/profile.ts'
 import {islandStorage,seatRole} from '../online/island-storage.ts'
 import {clothes,wardrobe,changeClothes,chooseHat,type Wardrobe} from '../../world/wardrobe/player-clothes.ts'
-import {designerOf} from '../../world/wardrobe/designer-clothes.ts'
+import {designerOf,hatless} from '../../world/wardrobe/designer-clothes.ts'
 import {designerLogoReady} from '../player-clothes/designer/logo.ts'
 import {productPicture} from '../player-clothes/designer/picture.ts'
 import {seasons,type SeasonOutfit} from '../../world/wardrobe/season-clothes.ts'
@@ -135,7 +135,7 @@ export function samples(){
    let picture=done.get(i)
    if(!picture){
     const sample=outfitSample(i),band=(clothes[i] as SeasonOutfit).hat?.startsWith('tiara')
-    crown.scale.set(band?1.3:1.6,.5,band?1.18:1.44);crown.visible=!designerOf(clothes[i])
+    crown.scale.set(band?1.3:1.6,.5,band?1.18:1.44);crown.visible=!hatless(clothes[i])
     form.add(...sample.pieces)
     try{fitOutfit(form,camera);stage.render(scene,camera);done.set(i,picture=stage.snapshot(144))}
     catch{queue=[];return}

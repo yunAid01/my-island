@@ -8,14 +8,22 @@ import {clothShell,cord,panel,plain,type Rows,type Spot} from './surface.ts'
 // tall, half a unit in radius) and rides on the leg part it covers, so the
 // stripe down the outside follows the knee when walking, sitting and riding.
 type Half='thigh'|'calf'
-export const hasTrousers=(o:DesignerOutfit|undefined)=>o?.designer==='jersey'||o?.designer==='track'
+export const hasTrousers=(o:DesignerOutfit|undefined)=>o?.designer==='jersey'||o?.designer==='track'||o?.designer==='spa'||o?.designer==='dungarees'
 const turn=Math.PI/180,black=0x252328,white=0xf6f4f2
 const rows:Record<Half,Rows>={
  thigh:[[-.47,.22],[-.42,.40],[-.30,.51],[0,.535],[.34,.52],[.47,.44],[.52,.30]],
  calf:[[-.36,.40],[-.32,.50],[-.16,.565],[.10,.57],[.28,.53],[.41,.41],[.46,.22]]
 }
+// Bath-house trousers balloon and gather at the ankle; dungaree legs hang wide and open.
+const loose:Record<'spa'|'dungarees',Record<Half,Rows>>={
+ spa:{thigh:[[-.47,.26],[-.42,.44],[-.30,.56],[0,.60],[.34,.57],[.47,.47],[.52,.30]],
+  calf:[[-.40,.36],[-.37,.50],[-.22,.635],[.04,.67],[.28,.60],[.41,.45],[.46,.24]]},
+ dungarees:{thigh:[[-.47,.26],[-.42,.44],[-.30,.55],[0,.58],[.34,.56],[.47,.47],[.52,.30]],
+  calf:[[-.30,.42],[-.295,.60],[-.25,.625],[.10,.61],[.28,.56],[.41,.43],[.46,.24]]}
+}
 export function trouserCut(p:T.Group,o:DesignerOutfit,half:Half){
  // Flat over the knee, which comes right up to the hem of the shirt in a stride.
+ if(o.designer==='spa'||o.designer==='dungarees'){plain(p,clothShell(loose[o.designer][half],.88,.95),o.lower,12);return}
  const s=clothShell(rows[half],.84,.95),low=half==='thigh'?-.46:-.34,high=half==='thigh'?.5:.45
  plain(p,s,black,12)
  // The knee sits forward of hip and ankle, so the stripe leans the other way in
