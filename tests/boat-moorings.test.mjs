@@ -33,7 +33,7 @@ test('every member has a mooring at home, reached dry-shod, where each boat floa
 test('the jetties are walked on without a step into the sea',()=>{
  for(const j of jetties){
   let last
-  for(let v=-1.5;v<j.length-.7;v+=.1){const x=j.x+Math.sin(j.yaw)*v,z=j.z+Math.cos(j.yaw)*v,y=floor(x,z);assert.notEqual(y,null);if(last!==undefined)assert.ok(Math.abs(y-last)<.2,'step at '+v);last=y}
+  for(let v=-1.5;v<j.length-.3;v+=.1){const x=j.x+Math.sin(j.yaw)*v,z=j.z+Math.cos(j.yaw)*v,y=floor(x,z);assert.notEqual(y,null);if(last!==undefined)assert.ok(Math.abs(y-last)<.2,'step at '+v);last=y}
   assert.equal(jettyFloor(j.x+Math.sin(j.yaw)*(j.length+1),j.z+Math.cos(j.yaw)*(j.length+1)),undefined)
  }
  for(const b of berths)for(let x=b.x-4;x<=b.x+4;x+=.5)for(let z=b.z-2.5;z<=b.z+2.5;z+=.5)if(occupied(x,z))assert.equal(floor(x,z),null,b.id+' keeps its water')
@@ -100,9 +100,9 @@ test('too far out a boat slows, turns round by itself and comes back to the isla
  // Inside the outline nothing changes.
  const s={...berthOf(0,'raft'),speed:1};assert.deepEqual(homeward(s,.3,-.8),{x:.3,z:-.8,back:false})
 })
-test('one stands on the jetty with both feet, not on its last board',()=>{
+test('one walks to the very end of the jetty and keeps both feet on it',()=>{
  for(const j of jetties)for(const u of [-.6,0,.6]){
   const at=v=>[j.x+Math.cos(j.yaw)*u+Math.sin(j.yaw)*v,j.z-Math.sin(j.yaw)*u+Math.cos(j.yaw)*v]
-  assert.notEqual(jettyFloor(...at(j.length-.8)),undefined);assert.equal(jettyFloor(...at(j.length-.6)),undefined)
+  assert.notEqual(jettyFloor(...at(j.length-.3)),undefined);assert.equal(jettyFloor(...at(j.length-.15)),undefined)
  }
 })

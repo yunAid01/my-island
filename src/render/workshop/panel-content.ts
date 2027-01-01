@@ -63,7 +63,7 @@ export function renderWorkshopPanel(input:PanelInput){
  }
  function content(){
   if(page===freePage)return freeContent()
-  if(page===grovePage)return orchardPage(s,treeKind,islandNow())
+  if(page===grovePage)return orchardPage(s,treeKind,ctx.garden?.wide?farmTime():islandNow(),!!ctx.garden?.wide)
   if(page===bench)return '<p><b>제작대</b> · 목재와 마일로 도구를 만들어요.<br>강화한 검과 창은 야외 공격력 +1, 던전에서는 기본 공격력이에요.</p>'+
    recipes.map(plan=>{
     const reason=availability(s,plan)
@@ -82,7 +82,7 @@ export function renderWorkshopPanel(input:PanelInput){
      (!s.axe?button('away-axe',prices.axe+'마일로 도끼 구입',s.miles<prices.axe):
       tree?button('away-chop','가까운 나무로 걸어가서 베기'):'숲의 나무들이 다시 자라고 있어.')
    }
-   return '<div><span>과수원<br><small>'+fruitTrees.map(f=>f.name).join(' · ')+'</small></span>'+button('orchard-open',s.orchard?'내 과수원':'과수원 만들기')+'</div>'+
+   return '<div><span>과수원<br><small>'+fruitTrees.map(f=>f.name).join(' · ')+'</small></span>'+button('orchard-open',ctx.garden?.wide?'함께 과수원':s.orchard?'내 과수원':'과수원 만들기')+'</div>'+
     '<p>섬에 서 있는 나무는 모두 벨 수 있어. 한 그루에서 목재 3개와 30마일을 얻고, 그루터기는 1시간 뒤 다시 나무로 자라. 과일나무는 베지 않고 열매만 딸 수도 있어!</p>'+
     (!s.axe?button('tab3','도끼 사러 가기'):awayTree(Infinity)?button('away-chop','가까운 나무로 걸어가서 베기'):'나무들이 다시 자라고 있어.')
   }

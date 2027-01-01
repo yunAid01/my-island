@@ -194,8 +194,9 @@ export function workshop(ctx:Host){
   }
  }
  const sower=sowing({ctx,s,last:()=>seed,busy:()=>working()||panel.open,plant(i,crop){seed=crop;act({type:'plant',i,crop})}})
+ const request=(on:boolean)=>{requesting=on;el('game').classList.toggle('working',on)}
  const free=freePlotControls({ctx:{...ctx,freeBlocked:(x,z)=>ctx.freeBlocked(x,z)||common.occupied(x,z)||ctx.onHome()&&(yard.covers(x,z)||othersGround(seatRole(ctx.active()),seatLimit(),x,z))},s,panel,working,farmTime,seed:()=>seed,choose:crop=>{seed=crop},ask:sower.ask,save,show,select:spot=>{freeCell=spot},approachWork,
-  request(on){requesting=on;el('game').classList.toggle('working',on)},
+  request,
   begin(previous,type,crop,notice){
    freeBefore=previous;harvested=crop;pending=undefined;start=undefined;index=-1
    freeJob=true;job=type;villaNote=notice
@@ -224,7 +225,7 @@ export function workshop(ctx:Host){
    el('game').classList.add('working')
   })
  }
- const orchard=orchardControls({ctx,s,panel,page:()=>page,setPage:value=>{page=value},working,show,atShop,save,distance,choice,move,approachWork,
+ const orchard=orchardControls({ctx,s,panel,page:()=>page,setPage:value=>{page=value},working,show,atShop,save,distance,choice,move,approachWork,request,
   begin(i,type,crop,motion){
    pending=undefined;start=undefined;index=i;harvested=crop;job=type;orchardJob=motion
    el('game').classList.add('working')
@@ -408,7 +409,7 @@ export function workshop(ctx:Host){
   }
   const base=resourceState(),fixedVisual=fixed.display(plots,dt),visual=fixedVisual===base.plots?base:{...base,plots:fixedVisual}
   draw(visual,t,job,index,dt,fixed.active()?fixed.now():farmTime())
-  drawOrchard(s.orchard,islandNow(),orchardJob?.slot,job,dt)
+  drawOrchard(s.orchard,shared?farmTime():islandNow(),orchardJob?.slot,job,dt)
   const onGrass=index>=meadowFrom&&index<farmCenters.length
   drawMeadow(job&&onGrass&&dt<farmContact?previousMeadow:s.meadow,farmTime(),t)
   drawFree(ctx.region(),ctx.variant(),common.display((freeJob&&dt<farmContact?freeBefore:free.plots())??[],dt),ctx.profile?.commonFarm?common.now():farmTime(),t,ctx.freeVisible())
