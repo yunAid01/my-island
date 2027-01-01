@@ -97,5 +97,5 @@ export function petTeams(scene:T.Scene,profile:Profile|null,siru:()=>boolean=()=
   const dragon=dragons[role]
   if('react' in dragon)dragon.react(action)
  }
- return {teams,walk,model:(seat:0|1,id:PetId)=>parties[seat].model(id),friends:(role:0|1):readonly DressId[]=>siru()?[...rosters[role],'siru']:rosters[role],current:(role:0|1,id:DressId):WornLook=>id==='siru'?siruWorn():closets[role].current(id),dragonMode,dragonCare,change,rail,wear,refresh,rack:()=>shop?.rack(),trail:(role:0|1)=>trails[role]!,observe,closets,packet}
+ return {teams,walk,everyone:()=>parties.flatMap((p,role)=>rosters[role]!.map(p.model)),model:(seat:0|1,id:PetId)=>parties[seat].model(id),friends:(role:0|1):readonly DressId[]=>siru()?[...rosters[role],'siru']:rosters[role],current:(role:0|1,id:DressId):WornLook=>id==='siru'?siruWorn():closets[role].current(id),dragonMode,dragonCare,change,rail,wear,refresh,rack:()=>shop?.rack(),trail:(role:0|1)=>trails[role]!,observe,closets,packet}
 }

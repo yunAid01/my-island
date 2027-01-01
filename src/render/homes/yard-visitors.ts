@@ -16,6 +16,7 @@ export function yardVisitors(teams:Teams,online:boolean,seat:0|1,reset:()=>void,
  const here=new Map<T.Group,Visit>()
  let game:Activity|undefined,until=0
  function refresh(){
+  for(const seat of [0,1] as const)free.enrol(seat,roster.list(seat))
   for(const [root,v] of here){
    if(roster.list(v.seat).includes(v.id))continue
    root.position.copy(v.origin);root.rotation.copy(v.rotation)
