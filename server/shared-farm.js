@@ -1,7 +1,10 @@
 // Every bed of 꾸익섬 is worked by the whole world: the 36 laid-out ones, whatever
 // is dug on the open lawn, and the fences. One document holds them, so two hands on
 // one bed are settled by its revision. Only `wide` commands know all of it; a page
-// opened before 2026-12-31 still sees and works the first four beds.
+// opened before 2026-12-31 still sees and works the first four beds, and one that
+// says `wide:1` (before 2027-01-01) does not know the orchard.
+import {groveCounts,groveSize,validGrove,validTreeWork,workGrove} from './shared-orchard.js'
+
 export const wideBeds=36,lawnLimit=48,railCount=26,freeBeds=4
 const growth=[45000,75000,120000,150000],rice=3
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max
@@ -11,11 +14,12 @@ export const soil=(p,crops=rice)=>only(p,'dug','crop','watered')&&typeof p.dug==
  integer(p.crop,-1,crops)&&integer(p.watered,-1)&&(p.crop<0?p.watered===-1:p.dug)
 const bare=()=>({dug:false,crop:-1,watered:-1})
 // Harvests by crop, then seeds sown by crop. Both are paid out in the member's own save.
-const counts=row=>Array.from({length:8},(_,i)=>row?.[i]??0)
+const counts=row=>Array.from({length:groveCounts},(_,i)=>row?.[i]??0)
 const works=['dig','plant','water','harvest','restore']
 
 export function validWide(c){
- if(c?.wide!==1)return false
+ if(c?.wide!==1&&c?.wide!==2)return false
+ if(c.op==='move'||c.op==='tree')return c.wide===2&&validTreeWork(c)
  if(c.op==='read')return only(c,'op','wide')
  if(c.op==='rail')return only(c,'op','wide','index','set')&&integer(c.index,0,railCount-1)&&typeof c.set==='boolean'
  if(!works.includes(c.op)||!integer(c.crop,0,rice)||!soil(c.expected))return false
@@ -23,7 +27,8 @@ export function validWide(c){
  return only(c,'op','wide','index','crop','expected')&&integer(c.index,0,wideBeds-1)
 }
 function checked(farm){
- const {plots,lawn=[],rails=[]}=farm
+ const {plots,lawn=[],rails=[],trees}=farm
+ if(trees!==undefined&&!validGrove(trees))throw Error('Invalid orchard')
  if(!Array.isArray(plots)||![4,wideBeds].includes(plots.length)||!plots.every(p=>soil(p))||
   !Array.isArray(lawn)||lawn.length>lawnLimit||!lawn.every(p=>only(p,'x','z','crop','watered')&&integer(p.crop,-1,rice))||
   !Array.isArray(rails)||!rails.every(i=>integer(i,0,railCount-1)))throw Error('Invalid farm')
@@ -43,6 +48,7 @@ export function wideFarm(data,seat,command,seats,fits,now=Date.now()){
  if(data.farm)checked(farm)
  while(farm.plots.length<wideBeds)farm.plots.push(bare())
  farm.receipts=farm.receipts.map(counts);farm.lawn??=[];farm.rails??=[]
+ farm.trees??=Array(groveSize).fill(null)
  let changed=false
  const pay=(was)=>{
   if(op==='harvest')farm.receipts[seat][was.crop]++
@@ -51,7 +57,8 @@ export function wideFarm(data,seat,command,seats,fits,now=Date.now()){
  if(op==='rail'){
   changed=farm.rails.includes(index)!==command.set
   if(changed)farm.rails=command.set?[...farm.rails,index]:farm.rails.filter(i=>i!==index)
- }else if(op!=='read'){
+ }else if(op==='tree'||op==='move')changed=workGrove(farm,seat,command,now)
+ else if(op!=='read'){
   const j=at?farm.lawn.findIndex(p=>p.x===at[0]&&p.z===at[1]):-1
   const was=!at?farm.plots[index]:j<0?bare():{dug:true,crop:farm.lawn[j].crop,watered:farm.lawn[j].watered}
   const same=['dug','crop','watered'].every(k=>expected[k]===was[k]),paddy=op==='plant'&&crop===rice&&index<freeBeds
@@ -65,6 +72,7 @@ export function wideFarm(data,seat,command,seats,fits,now=Date.now()){
   if(changed)pay(was)
  }
  if(changed){farm.revision++;data.farm=farm}
- const {revision,plots,lawn,rails,receipts}=farm
- return {write:changed,result:{changed,now,revision,plots,lawn,rails,receipts:receipts[seat]}}
+ const {revision,plots,lawn,rails,receipts,trees,moved}=farm,mine=receipts[seat]
+ const grove=command.wide===2?{receipts:mine,trees,moved:moved?.[seat]??[]}:{receipts:mine.slice(0,8)}
+ return {write:changed,result:{changed,now,revision,plots,lawn,rails,...grove}}
 }

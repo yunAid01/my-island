@@ -249,7 +249,7 @@ export function validProfile(value,role){
   keys.push('looks')
  }
  if(Object.hasOwn(value,'receipts')){
-  if(!fixed(value.receipts,3)&&!fixed(value.receipts,8))return false
+  if(!fixed(value.receipts,3)&&!fixed(value.receipts,8)&&!fixed(value.receipts,33))return false
   keys.push('receipts')
  }
  if(!fields(value,keys))return false
