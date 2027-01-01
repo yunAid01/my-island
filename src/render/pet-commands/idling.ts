@@ -1,3 +1,4 @@
+import {petStride} from '../../world/pets/pet-looks.ts'
 import type * as T from 'three'
 import type {Floor} from '../../world/park/parade.ts'
 import {idleAct} from '../../world/pet-commands/idle-acts.ts'
@@ -29,9 +30,9 @@ export function idling(scene:T.Object3D,stage:ReturnType<typeof commandStage>,ro
  function draw(floor:Floor,dt:number){
   for(const [place,p] of parts){
    if(p.what!=='blanket'&&p.what!=='puff'&&!(p.what==='nap'&&p.index===0))continue
-   const pos=stage.where(role*5+place)
+   const pos=stage.where(role*petStride+place)
    if(!pos||Math.hypot(pos.x-p.centre.x,pos.z-p.centre.z)>1.3)continue
-   ;(props??=idleProps(scene)).draw(p.what as 'blanket'|'puff'|'nap',{x:p.centre.x,y:floor(p.centre.x,p.centre.z)??pos.y,z:p.centre.z},stage.facing(role*5+place),u,dt)
+   ;(props??=idleProps(scene)).draw(p.what as 'blanket'|'puff'|'nap',{x:p.centre.x,y:floor(p.centre.x,p.centre.z)??pos.y,z:p.centre.z},stage.facing(role*petStride+place),u,dt)
    return
   }
   props?.hide()

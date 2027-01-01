@@ -5,6 +5,17 @@ import {dressedPets,isPetSet,petTrailKinds,type PetRack} from '../plaza/new-town
 // The white pups use the same model but have independent wardrobes.
 // Each player's YongYong uses that player's own outfit and walking trail.
 export const rosters=[['boksul','tiger','curl','dragon'],['park','wawa','dragon']] as const
+/** The three friends from the user's own drawing. Every player has them. */
+export const newcomers=['nyang','tosil','mongsil'] as const
+// Everybody's pets are numbered role*petStride+place. A place never changes:
+// 0 to 3 for the first pets, 4 for 시루, then the newcomers.
+export const petStride=8
+const siruPlace=4
+export function petPlace(role:number,id:string){
+ if(id==='siru')return siruPlace
+ const late=newcomers.findIndex(p=>p===id)
+ return late<0?(rosters[role%2] as readonly string[]).indexOf(id):siruPlace+1+late
+}
 export type PetId=typeof rosters[number][number]
 // 혜린's 시루 has no rack of his own but wears what the shop sells.
 export type DressId=PetId|'siru'

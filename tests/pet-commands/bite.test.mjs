@@ -16,7 +16,7 @@ test('the order survives the trip to a friend, and nonsense is ignored',()=>{
   const said={bite:{trick,target:1,first:0}},mail=JSON.parse(JSON.stringify(commandMail(said)))
   assert.deepEqual(readCommand(mail),said);assert.ok(!readVisit(mail))
  }
- for(const bite of [{},{trick:'fire',target:1,first:0},{trick:'volley',target:99,first:0},{trick:'volley',target:1,first:5},{trick:'volley',target:1.5,first:0},'x'])assert.equal(readCommand({kind:'pet-command',bite}),undefined)
+ for(const bite of [{},{trick:'fire',target:1,first:0},{trick:'volley',target:99,first:0},{trick:'volley',target:1,first:8},{trick:'volley',target:1.5,first:0},'x'])assert.equal(readCommand({kind:'pet-command',bite}),undefined)
 })
 test('the snowman is one throw; in a volley every pet throws and Boksul most',()=>{
  assert.equal(shots({trick:'snowman',target:1,first:0},[0,1,2]).length,1)
