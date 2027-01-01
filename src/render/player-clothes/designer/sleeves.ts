@@ -8,7 +8,7 @@ import {sleeveCut} from './second-drop.ts'
 // Sleeves with a cut of their own (short, puffed, striped). One geometry in
 // sleeve units is shared by the standing arm, the seated arm, the snack arm
 // and the shop stand; each rides on the sleeve it covers.
-const sleeves:Partial<Record<DesignerOutfit['designer'],true>>={jersey:true,lemon:true,track:true,wave:true,spa:true,dungarees:true}
+const sleeves:Partial<Record<DesignerOutfit['designer'],true>>={jersey:true,lemon:true,track:true,wave:true,spa:true,dungarees:true,tangerine:true,pink:true}
 export const hasSleeve=(o:DesignerOutfit|undefined)=>!!o&&!!sleeves[o.designer]
 const cuts=new Map<string,T.BufferGeometry>()
 function cutOf(o:DesignerOutfit){
