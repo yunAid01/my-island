@@ -40,7 +40,8 @@ test('the sign-in inside Notion only looks, and neither cookie passes for the ot
 test('the page inside Notion asks only for what it may look at',async()=>{
  const page=await notionPage(),asked=new Set([...page.matchAll(/ask\('(\w+)'/g)].map(m=>m[1]))
  assert.deepEqual([...asked].sort(),['log','login','logout','overview','rows','tables']);assert.match(page,/body:JSON\.stringify\(\{op,view:true,/)
- assert.doesNotMatch(page,/\/\*notion\.|innerHTML/)
+ assert.doesNotMatch(page,/\/\*notion\.|innerHTML/);assert.match(page,/get\('board'\)==='pr'/)
+ for(const id of ['pullViews','pullList','runList','workCount','workList','workOf'])assert.ok(page.includes(`id="${id}"`),id)
 })
 test('other players never reach the password check',async()=>{
  const never=()=>assert.fail('asked the database')
