@@ -21,9 +21,12 @@ export const noteSeen=(key,member,req)=>sendNote(key,{kind:'seen',account:member
 // never what was typed unless it is one of this world's people.
 export const noteEntry=(key,kind,account,world,req)=>
  kind==='denied'&&!fourWorlds[world]?.members.includes(account)?Promise.resolve(false):sendNote(key,{kind,account,world,device:deviceOf(req)})
+export const codeOf=key=>key.slice(0,4).toUpperCase()
+// Packed code renames things in every release, so those names don't tell faults apart.
+const kindOf=text=>text.replace(/(access ')[\w$]{1,3}(' before)/,'$1#$2').replace(/(^|: )[\w$]{1,3}(?=\.[\w$.]+ is not )/,'$1#').replace(/\d+/g,'#')
 export function errorNote({source,message,place='',build,account,world,device}){
  const text=scrub(message,300)||'(내용 없음)'
- const key=createHash('sha256').update(source+'\n'+text.replace(/\d+/g,'#')).digest('hex').slice(0,40)
+ const key=createHash('sha256').update(source+'\n'+kindOf(text)).digest('hex').slice(0,40)
  return {kind:'error',source,key,message:text,place,build,...(account?{account,world}:{}),device}
 }
 export function noteFailure(key,error){

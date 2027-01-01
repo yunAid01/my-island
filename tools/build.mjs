@@ -58,7 +58,7 @@ for(const file of ['winter-bay.svg','sign.svg','arrival-art.svg','arrival.css','
  const art=await readFile('web/'+file,'utf8')
  page=page.replace('<!--'+file+'-->',()=>file.endsWith('.css')?'<style>'+art+'</style>':art)
 }
-const report=(await readFile('web/error-report.js','utf8')).replace('{{build}}',(process.env.VERCEL_GIT_COMMIT_SHA??'').slice(0,7)||'local')
+const report=(await readFile('web/error-card.js','utf8')+await readFile('web/error-report.js','utf8')).replace('{{build}}',(process.env.VERCEL_GIT_COMMIT_SHA??'').slice(0,7)||'local')
 const clock=await build({entryPoints:['src/app/arrival-clock.ts'],write:false,bundle:true,minify:true,format:'iife'})
 page=page.replace('/*arrival-clock*/',()=>clock.outputFiles[0].text)
 const loader=await readFile('web/island-loader.js','utf8')+await readFile('web/four-worlds-entry.js','utf8')

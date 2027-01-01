@@ -3,7 +3,7 @@ import {verifyFour} from '../four-worlds/token.js'
 import {adminRpc} from './store.js'
 import {adminPage} from './page.js'
 import {adminAccount,adminSignIn,closing,closingView,isAdmin,isOwnerName,isViewer,opening,openingView} from './session.js'
-import {deviceOf,errorNote,noteEntry,sendNote} from './note.js'
+import {codeOf,deviceOf,errorNote,noteEntry,sendNote} from './note.js'
 import {frames} from './scrub.js'
 import {overview} from './overview.js'
 import {downloadPart,isBackup,restore} from './backups.js'
@@ -17,8 +17,9 @@ async function report(req,res,key,body){
  const member=verifyFour(req.headers?.authorization,key)
  if(!member)return res.status(401).end()
  if(typeof body.message!=='string')return res.status(400).end()
- await sendNote(key,errorNote({source:'page',message:body.message,place:frames(body.stack),build:build(body.build),account:member.account,world:member.world,device:deviceOf(req)}))
- return res.status(204).end()
+ const note=errorNote({source:'page',message:body.message,place:frames(body.stack),build:build(body.build),account:member.account,world:member.world,device:deviceOf(req)})
+ // The player's card shows the same short number as the owner's list, once it is there.
+ return await sendNote(key,note)?res.status(200).end(JSON.stringify({code:codeOf(note.key)})):res.status(204).end()
 }
 // Unlike a fault noticed by itself, a player waits for this answer.
 async function bugBox(req,res,key,body){

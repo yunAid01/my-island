@@ -18,17 +18,6 @@ function showHealth(data,doors){
  if(data.storage==='ok')lines.push(row(el('span',{},'저장 공간'),end(`${size(data.database)} / 500MB (${Math.round(data.database/room*100)}%)`)),row(el('span',{},'네 월드 저장 크기'),end(size(data.saves))))
  $('health').replaceChildren(...lines)
 }
-function fault(e,now,resolve){
- const place=[e.source==='page'?'게임 화면':'서버',e.device!=='서버'&&e.device,e.account&&people[e.account],e.world&&worlds[e.world]].filter(Boolean).join(' · ')
- const button=isOpen(e)?el('button',{type:'button',className:'quiet',onclick:()=>resolve(e.key,button)},'확인했어요'):undefined
- return el('div',{className:'fault'},el('p',{},el('b',{},e.message)),e.place?el('code',{},e.place):undefined,
-  el('div',{className:'foot'},el('p',{className:'meta'},`${place} · ${at(e.last_at)} · ${e.times}번 · 버전 ${e.build||'모름'}`),button))
-}
-function showErrors(data,now,resolve){
- const open=(data.errors??[]).filter(isOpen),seen=(data.errors??[]).filter(e=>!isOpen(e)),before=$('errors').querySelector('details')?.open
- $('errors').replaceChildren(...open.length?open.map(e=>fault(e,now,resolve)):[empty(data.errors?'새 오류가 없어요.':'아직 볼 수 없어요.')],
-  ...seen.length?[el('details',{open:!!before},el('summary',{},`확인한 오류 ${seen.length}개`),...seen.map(e=>fault(e,now,resolve)))]:[])
-}
 function showBackups(data,download,choose){
  $('makeBackup').disabled=data.storage!=='ok'
  const line=b=>row(el('span',{},el('b',{},at(b.at)),el('br'),`${backupKinds[b.kind]} · ${size(b.bytes)}`),

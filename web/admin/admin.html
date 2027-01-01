@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg"><title>죽전의 숲 관리실</title>
 <style nonce="{{nonce}}">/*admin.css*/</style></head><body>
-<header><h1>죽전의 숲 관리실</h1><nav id="tabs" aria-label="관리실 화면" hidden><button type="button" data-tab="dash">계기판</button><button type="button" data-tab="server">배포·서버</button><button type="button" data-tab="faults">접속·오류</button><button type="button" data-tab="bugs">버그 신고</button><button type="button" data-tab="data">데이터베이스</button><button type="button" data-tab="logs">로그</button><button type="button" data-tab="backup">백업</button></nav><p id="fresh" role="status"></p><button id="leave" type="button" class="quiet" hidden>나가기</button></header>
+<header><h1>죽전의 숲 관리실</h1><nav id="tabs" aria-label="관리실 화면" hidden><button type="button" data-tab="dash">계기판</button><button type="button" data-tab="server">배포·접속</button><button type="button" data-tab="faults">오류함</button><button type="button" data-tab="bugs">버그 신고</button><button type="button" data-tab="data">데이터베이스</button><button type="button" data-tab="logs">로그</button><button type="button" data-tab="backup">백업</button></nav><p id="fresh" role="status"></p><button id="leave" type="button" class="quiet" hidden>나가기</button></header>
 <form id="gate" hidden><h2>주인만 들어올 수 있어요</h2><p>게임에서 쓰는 내 이름과 개인 암호를 넣어 주세요. 게임 접속은 끊기지 않아요.</p>
 <label for="login">내 이름 또는 아이디</label><input id="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
 <label for="secret">내 개인 암호</label><input id="secret" type="password" autocomplete="current-password" maxlength="128" required>
@@ -37,9 +37,9 @@
 <section id="verdict" aria-live="polite" hidden><ul id="verdictWhy"></ul></section>
 <div id="cards"></div></div>
 <div id="server" class="panel columns" hidden><section><h2>운영 배포</h2><ul id="release" class="rows"></ul><h3>최근 배포</h3><ul id="releases" class="rows"></ul></section>
-<section><h2>서버 상태</h2><ul id="health" class="rows"></ul></section></div>
-<div id="faults" class="panel columns" hidden><section><h2>오류</h2><div id="errors"></div></section>
-<section><h2>지금 누가 있나요</h2><div id="people"></div></section></div>
+<section><h2>서버 상태</h2><ul id="health" class="rows"></ul><h3>지금 누가 있나요</h3><div id="people"></div></section></div>
+<div id="faults" class="panel" hidden><section><h2>오류함</h2><p class="hint">배포하다 걸린 것, 게임 화면에서 난 것, 서버에서 난 것이 여기 모여요. 같은 오류는 한 줄로 묶여요.</p>
+<div class="chips" id="errorKinds" role="group" aria-label="오류 종류"></div><p class="hint" id="errorNotice" hidden></p><div id="errors"></div></section></div>
 <div id="bugs" class="panel" hidden></div>
 <div id="data" class="panel" hidden><p class="notice" id="dataNotice" hidden></p>
 <div id="shelves" role="group" aria-label="표 고르기"></div>

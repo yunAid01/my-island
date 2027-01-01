@@ -38,7 +38,7 @@ function mountFourWorlds(config,legacy){
    try{localStorage.setItem(remembered,id)}catch{}
    const data=document.body.dataset
    for(const [name,header] of Object.entries({role:'Role',world:'World',account:'Account',profile:'Profile',channel:'Room',hunt:'Hunt',personalFarm:'Personal-Farm',visit:'Visit'}))data[name]=r.headers.get('X-Island-'+header)??''
-   secret.value=''
+   islandReport.as(data.profile);secret.value=''
    await openIsland(r,()=>{heading.textContent='마을을 깨우는 중'})
    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
   }catch(error){console.error(error);islandReport(error);status.textContent='섬을 열지 못했어요. 연결을 확인하고 다시 시도해 주세요.'}

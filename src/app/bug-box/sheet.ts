@@ -51,6 +51,10 @@ export function bugBox({token,where}:{token:string,where:()=>string}):BugBox{
  return {show(){
   if(dialog.open)return
   at=where();answer.textContent=''
+  // Opened from the card of web/error-card.js: its number goes first.
+  const button=document.getElementById('bugReport'),fault=button?.dataset.fault
+  if(fault&&!words.value)words.value='오류 번호 '+fault+': '
+  if(button)delete button.dataset.fault
   find<HTMLElement>('.about').textContent='이름, 지금 있는 곳('+at+'), 기기 종류가 함께 가요.'
   dialog.showModal();void look()
  }}

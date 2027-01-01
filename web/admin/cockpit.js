@@ -39,12 +39,12 @@ function swing(id,needle,target){
 }
 const kstDay=value=>new Date(+new Date(value)+9*3600000).toISOString().slice(0,10)
 function showCockpit(data,doors,now){
- const {level,why,ship}=judge(data,doors,now,release),ready=data.storage==='ok',open=ready?data.errors.filter(isOpen).length:0,last=ready&&data.backups[0]
+ const {level,why,ship}=judge(data,doors,now,release,openShipFaults().length),ready=data.storage==='ok',stuck=openShipFaults().length,open=(ready?data.errors.filter(isOpen).length:0)+stuck,last=ready&&data.backups[0]
  const lamp=(art,name,tone,note)=>{const icon=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});icon.append(svg('path',{d:lampArt[art]}));return el('li',{className:tone,title:note},icon,el('span',{},name+(note?' '+note:'')))}
  const checks=release?.checks.map(c=>levelNow(release,c.level))??[],flag=ok=>ok===true?'good':ok===false?'bad':''
  $('lamps').replaceChildren(lamp('ship','배포',ship.level==='unknown'?'':ship.level,''),lamp('check','검사',checks.includes('bad')?'bad':checks.includes('warn')?'warn':checks.includes('good')?'good':'',''),
   lamp('site','사이트',flag(doors.length?doors.every(d=>d.ok):undefined),''),lamp('store','저장소',data.storage==='down'?'bad':data.ms>2500?'warn':'good',''),lamp('live','실시간',flag(data.realtime),''),
-  lamp('error','오류',!ready?'':open?'warn':'good',ready?String(open):''),lamp('bug','신고',!data.reports?'':bugsNew(data)?'warn':'good',data.reports?String(bugsNew(data)):''),lamp('save','백업',!ready?'':last?'good':'warn',last?ago(last.at,now):''))
+  lamp('error','오류',open?'warn':ready?'good':'',ready||open?String(open):''),lamp('bug','신고',!data.reports?'':bugsNew(data)?'warn':'good',data.reports?String(bugsNew(data)):''),lamp('save','백업',!ready?'':last?'good':'warn',last?ago(last.at,now):''))
  const here=ready?[...new Set(data.people.filter(p=>p.online).map(p=>p.account))]:[],today=ready?new Set(data.people.filter(p=>[p.seen,p.saved].some(t=>t&&kstDay(t)===kstDay(now))).map(p=>p.account)).size:0
  dial('dialPeople',{value:here.length,max:9,major:1,minor:.5,label:'지금 접속',shown:ready?here.length:'–',sub:{text:`오늘 들어온 사람 ${today}/9`,value:today,max:9,color:'#4fd08a'},foot:here.map(a=>people[a]).slice(0,4).join(', ')+(here.length>4?' …':'')||(ready?'지금은 조용해요':'아직 볼 수 없어요')})
  dial('dialSpeed',{value:data.ms??0,max:3000,major:500,minor:100,unit:100,label:'응답 ms',shown:data.ms??'–',limit:2500,sub:{text:ready?`저장 공간 ${Math.round(data.database/1048576)}/500MB`:'저장 공간',value:ready?data.database:0,max:room,color:ready&&data.database>room*.8?'#ffb52e':'#4fd08a'},foot:'눈금 ×100 · 노란 데부터 느려요'})

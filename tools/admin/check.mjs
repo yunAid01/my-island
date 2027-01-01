@@ -73,11 +73,13 @@ await call('world',{op:'renew'},{token:moved})
 // Reports: scrubbed, grouped, limited, and readable by nobody else.
 const report=(message,token=guest,stack='Error: x\n at drawFish (blob:https://x/3f0c-1:12:345)')=>call('admin',{op:'report',message,stack,build:'abc1234'},{token})
 assert.equal((await report('x',null)).code,401)
-assert.equal((await report('Unexpected token, "비밀 이야기 hello" is not valid JSON 안녕 '+'k'.repeat(40))).code,204)
+assert.equal((await report('Unexpected token, "비밀 이야기 hello" is not valid JSON 안녕 '+'k'.repeat(40))).code,200)
 for(let i=0;i<70;i++)await report('Cannot read properties of undefined (reading \'x'+i+'\')')
 all=(await own('overview')).json();assert.equal(all.errors.length,2)
 const text=JSON.stringify(all);for(const hidden of ['비밀','hello','안녕','kkkk',passwords.jiwon,'salt','"hash'])assert.ok(!text.includes(hidden),hidden)
 const often=all.errors.find(e=>e.message.startsWith('Cannot'));assert.equal(often.times,59);assert.equal(often.place,'drawFish :12:345')
+// The player's card names the same number, and only for what was really noted.
+const numbered=await report('lost 1 of 2',mine);assert.equal(numbered.code,200);assert.ok((await own('overview')).json().errors.some(e=>e.key.slice(0,4).toUpperCase()===numbered.json().code));assert.equal((await report('once more')).code,204)
 assert.equal((await own('resolve',{key:often.key})).json().ok,true)
 assert.ok((await own('overview')).json().errors.find(e=>e.key===often.key).resolved_at)
 
