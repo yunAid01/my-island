@@ -28,9 +28,9 @@ const arrivals={
 export type Newcomer=typeof arrivals[Isle][number][0]
 /** `worth` sets the miles it leaves, on the same scale of 3 to 12 as ever; `hp` is only how long it lasts. */
 export type Wild=Omit<ReturnType<typeof fieldMonster>,'species'|'name'>&{name?:string,species?:FieldSpecies,kind?:Newcomer,worth:number,style:Style,boss?:true}
-export const firstSlots=14,slotCount=30
-// Which of the eight new kinds stands on each added slot: two or three of each small one, one of each boss.
-const added=[0,1,2,3,4,5,6,7,0,1,2,4,5,6,1,5] as const
+export const firstSlots=14,slotCount=60
+// Which of the eight new kinds stands on each added slot: seven or eight of each small one, one of each boss.
+const added=[0,1,2,3,4,5,6,7,0,1,2,4,5,6,1,5, 0,2,4,6,1,5,0,2,4,6,1,5,0,2,4,6,1,5,0,2,4,6,1,5,0,2,4,6,1,5] as const
 const styles:Partial<Record<FieldSpecies,Style>>={falcon:'twice',salamander:'charge',firefly:'spit',tortoise:'slam',swallow:'charge',griffin:'twice',jelly:'spit',kirin:'charge',puffin:'charge',walrus:'slam',fritillary:'spit',
  sabre:'twice',toucan:'spit',caiman:'charge',hummer:'twice',mantis:'twice',angler:'charge',crab:'twice',squid:'spit',hermit:'slam',vulture:'charge',cobra:'spit',locust:'twice',pangolin:'charge',pecker:'twice',boar:'charge',glider:'charge',morel:'spit',
  orbit:'spit',lunar:'slam',comet:'charge',crawler:'twice'}
