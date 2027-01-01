@@ -9,6 +9,7 @@ import {lesson,rowPlace} from '../../world/pet-home/lessons.ts'
 import {along,doorstep,pathLength} from '../../world/pet-home/roam.ts'
 import {besideBus} from '../../world/pet-home/school-road.ts'
 import {again,between,board,busDuring,home,hopTime,leave} from '../../world/pet-home/school-run.ts'
+import {petStride} from '../../world/pets/pet-looks.ts'
 import {onFloor,type Spot} from '../../world/pet-home/spot.ts'
 import type {PetRig} from '../pets/pet-model.ts'
 import {wearSatchel,type Satchel} from './bag.ts'
@@ -32,7 +33,7 @@ export function pupils(stage:ReturnType<typeof commandStage>,role:number){
  }
  /** What one pet does now: an act on foot, a seat in the bus, or nothing while it is free to play. */
  function plan(p:Pupil,o:Trip,s:Spot,floor:Floor,k:number):{act?:(pos:Point,settled:number)=>Act,seat?:number}|undefined{
-  const {e,run,coach:{road}}=o,i=p.index,slot=role*5+p.place,wait=i*between
+  const {e,run,coach:{road}}=o,i=p.index,slot=role*petStride+p.place,wait=i*between
   const there=leave+run.out.time,back=again+run.back.time
   const seatIn=[board+wait,again-7+wait] as const,seatOut=[there+.9+wait,back+.9+wait] as const
   const door=(way:1|-1)=>besideBus(road,way,0,1.2),queue=(way:1|-1)=>besideBus(road,way,-.9-i*.95,-.1)

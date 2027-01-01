@@ -14,13 +14,13 @@ export const style=`
 #petStay h3{display:flex;justify-content:space-between;margin:0 2px 8px;font-size:15px}
 #petStay .pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;min-height:112px}
 #petStay .pets:empty::after{content:'아무도 없어';grid-column:1/-1;align-self:center;text-align:center;opacity:.6;font-size:14px}
-#petStay .pets button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;height:112px;padding:5px 3px 7px;border-radius:15px;background:#fffdf6;box-shadow:0 3px 0 #5d423326;font-size:14px;letter-spacing:-.05em;white-space:nowrap}
+#petStay .pets button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;height:112px;padding:5px 3px 7px;border-radius:14px;background:#fffdf6;box-shadow:0 3px 0 #5d423326;font-size:14px;letter-spacing:-.05em;white-space:nowrap}
 #petStay .pets canvas{width:78px;height:78px}
 #petStay .pets button[data-away] canvas{opacity:.5}
 #petStay .pets small{position:absolute;top:6px;right:6px;padding:2px 7px;border-radius:9px;background:#29826e;color:#fff;font-size:11px}
 #petStay p{margin:0 3px;min-height:1.4em;font-size:14px;line-height:1.4}
 #petStay .deal{display:flex;gap:9px}
-#petStay .deal button{flex:1;min-height:46px;border-radius:15px;background:#f3e0c4;box-shadow:0 3px 0 #d9bd93;font-size:16px}
+#petStay .deal button{flex:1;min-height:46px;border-radius:14px;background:#f3e0c4;box-shadow:0 3px 0 #d9bd93;font-size:16px}
 #petStay .deal [data-done]{flex:1.6;background:#2f8a68;box-shadow:0 3px 0 #1d6048;color:#fff}
 #petStay .deal button:disabled{opacity:.45;cursor:default}
 @media(max-height:520px){#petStay .sides{flex-direction:row;align-items:flex-start}#petStay section{flex:1;min-width:0}}

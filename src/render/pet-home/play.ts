@@ -6,6 +6,7 @@ import {breathe,idleAct,ready} from '../../world/pet-commands/idle-acts.ts'
 import {roomy,type Pet} from '../../world/pet-commands/idle-plan.ts'
 import {petHouse} from '../../world/pet-home/data.ts'
 import {along,doorstep,gather,isGame,meadows,pathLength,planRoam,stretch,type Errand} from '../../world/pet-home/roam.ts'
+import {petStride} from '../../world/pets/pet-looks.ts'
 import {onFloor,type Spot} from '../../world/pet-home/spot.ts'
 import {idleProps} from '../pet-commands/idle-props.ts'
 import type {commandStage} from '../pet-commands/stage.ts'
@@ -52,7 +53,7 @@ export function freePlay(scene:T.Object3D,stage:ReturnType<typeof commandStage>,
    const e=errands.get(place),act:Act={...pos,yaw:s.angle,run:false,roll:0,hop:0,speed:2.6}
    if(!e)return {...act,pose:still(.12,.1)}
    let w=walks.get(place)
-   if(!w){w=walk(role*5+place,place,s,e,floor);walks.set(place,w)}
+   if(!w){w=walk(role*petStride+place,place,s,e,floor);walks.set(place,w)}
    const gone=(u-w.start)*w.pace
    if(gone<0)return {...act,pose:still(.2,.1,{nod:.1*sin(u*5)})}
    if(gone<w.length){
@@ -72,9 +73,9 @@ export function freePlay(scene:T.Object3D,stage:ReturnType<typeof commandStage>,
  function draw(floor:Floor,dt:number){
   for(const [place,e] of errands){
    if(e.what!=='blanket'&&e.what!=='puff'&&!(e.what==='nap'&&e.index===0))continue
-   const pos=stage.where(role*5+place)
+   const pos=stage.where(role*petStride+place)
    if(!pos||Math.hypot(pos.x-e.centre.x,pos.z-e.centre.z)>1.3||u<gather-ready)continue
-   ;(props??=idleProps(scene)).draw(e.what as 'blanket'|'puff'|'nap',{x:e.centre.x,y:floor(e.centre.x,e.centre.z)??pos.y,z:e.centre.z},stage.facing(role*5+place),u-gather+ready,dt)
+   ;(props??=idleProps(scene)).draw(e.what as 'blanket'|'puff'|'nap',{x:e.centre.x,y:floor(e.centre.x,e.centre.z)??pos.y,z:e.centre.z},stage.facing(role*petStride+place),u-gather+ready,dt)
    return
   }
   props?.hide()

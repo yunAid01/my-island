@@ -1,4 +1,4 @@
-import type {PetId} from '../pets/pet-looks.ts'
+import {newcomers,type PetId} from '../pets/pet-looks.ts'
 
 // Which pets stay at the pet house and which walk along with their owner.
 // Kept by name, so a pet that joins the family later finds its own place.
@@ -6,7 +6,7 @@ export type Companion=PetId|'siru'
 /** So many walk along at once, and 시루 besides: boats and cars have room for these. */
 export const most=4
 /** They came to live here at the pet house, until their owner takes them along. */
-const settled:readonly string[]=['nyang','tosil','mongsil']
+const settled:readonly string[]=newcomers
 /** For pets that were always at the house: nobody let them loose at any one moment. */
 export const always=1_700_000_000
 export type Choice={loose?:number,stay?:readonly string[]}
