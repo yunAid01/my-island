@@ -6,9 +6,10 @@ import * as T from 'three'
 // Instancing normally draws a whole island's worth of leaves for a single tree.
 const batches=new Set<WeakRef<T.InstancedMesh>>()
 const registered=new WeakMap<T.InstancedMesh,WeakRef<T.InstancedMesh>>()
-const reduced=new WeakMap<T.InstancedMesh,T.InstancedMesh>()
-export function sceneryBatch(mesh:T.InstancedMesh,far?:T.InstancedMesh){
- if(far)reduced.set(mesh,far)
+const reduced=new WeakMap<T.InstancedMesh,{far:T.InstancedMesh,nearer:number}>()
+// `nearer` moves the change to the far shape closer: .5 is half the way of a tree.
+export function sceneryBatch(mesh:T.InstancedMesh,far?:T.InstancedMesh,nearer=1){
+ if(far)reduced.set(mesh,{far,nearer:nearer*nearer})
  if(registered.has(mesh))return
  const ref=new WeakRef(mesh)
  registered.set(mesh,ref);batches.add(ref)
@@ -54,17 +55,18 @@ export function sceneryPass(scene:T.Scene,shadowView?:(view:T.Frustum)=>T.Frustu
   if(!mesh.boundingSphere)mesh.computeBoundingSphere()
   const spheres=instanceSpheres(mesh,count)
   const transforms=instanceMatrix.array,colors=instanceColor?.array
-  const far=reduced.get(mesh)
+  const {far,nearer=1}=reduced.get(mesh)??{},tints=far?.instanceColor?.array
   if(far)far.count=0
   const checkShadow=mesh.castShadow?shadow:undefined
   let n=0,copy:Backup|undefined
   for(let i=0;i<count;i++){
    const o=i*4,cx=spheres[o]!,cy=spheres[o+1]!,cz=spheres[o+2]!,r=spheres[o+3]!
    const seen=frustumContains(view,cx,cy,cz,r)||checkShadow&&(bound.center.set(cx,cy,cz),bound.radius=r,checkShadow.intersectsSphere(bound))
-   const small=seen&&far&&(cx-eye.x)**2+(cy-eye.y)**2+(cz-eye.z)**2>=threshold
+   const small=seen&&far&&(cx-eye.x)**2+(cy-eye.y)**2+(cz-eye.z)**2>=threshold*nearer
    if(!seen||small){
     if(small&&far){
      for(let j=0;j<16;j++)far.instanceMatrix.array[far.count*16+j]=transforms[i*16+j]!
+     if(tints&&colors)for(let j=0;j<3;j++)tints[far.count*3+j]=colors[i*3+j]!
      far.count++
     }
     if(!copy){
@@ -95,6 +97,7 @@ export function sceneryPass(scene:T.Scene,shadowView?:(view:T.Frustum)=>T.Frustu
   if(far&&far.count){
    far.visible=true;distant.push(far)
    far.instanceMatrix.needsUpdate=true
+   if(tints)far.instanceColor!.needsUpdate=true
   }
   mesh.count=n
   if(copy?.moved){

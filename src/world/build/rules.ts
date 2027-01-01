@@ -39,17 +39,24 @@ export function tryPiece(site:Site,w:World,p:Piece):Fit{
  return at
 }
 // After a piece leaves, whatever it carried comes down. What cannot stand where
-// it lands goes back to its owner.
+// it lands goes back to its owner. Where nothing changed nearby, nothing is measured
+// again, so that a full island answers as quickly as a small one.
+const nearby=14
 export function settle(w:World,pieces:readonly Piece[],before:Site){
- const old=new Map(before.standing.map(s=>[key(s),s.y])),site=buildSite(w.ground),kept:Piece[]=[],back:Piece[]=[]
+ const old=new Map<number,number[]>(),site=buildSite(w.ground),kept:Piece[]=[],back:Piece[]=[],changed:Piece[]=[]
+ // Equal pieces stacked on one spot are told apart by order.
+ for(const s of before.standing){const k=key(s),row=old.get(k);if(row)row.push(s.y);else old.set(k,[s.y])}
  for(const p of pieces){
-  const at=site.fit(p),moved=old.get(key(p))!==undefined&&Math.abs(old.get(key(p))!-at.y)>.02
+  const was=old.get(key(p))?.shift(),level=site.level(p)
+  if(was!==undefined&&level.error===undefined&&Math.abs(was-level.y)<=.02&&!changed.some(c=>Math.abs(c.x-p.x)<nearby&&Math.abs(c.z-p.z)<nearby)){site.put(p);kept.push(p);continue}
+  const at=site.fit(p),moved=was!==undefined&&Math.abs(was-at.y)>.02
+  if(was===undefined||moved||at.error)changed.push(p)
   if(at.error||moved&&(onRoad(w.role,p,at.y,w.ground(p.x,p.z)??0)||!at.on&&onBeds(w,p))){back.push(p);continue}
   site.put(p);kept.push(p)
  }
  return {site,kept,back}
 }
-const key=(p:Piece)=>p.code+'/'+p.x.toFixed(2)+'/'+p.z.toFixed(2)+'/'+p.turn
+const key=(p:Piece)=>Math.round(p.x*100)*131072+Math.round(p.z*100)+((p.code*360+p.turn)%524288)/1048576
 // The middle of the road under a gate, facing along it.
 function astride(p:Piece):Piece|undefined{
  let best:Piece|undefined,least=1.6

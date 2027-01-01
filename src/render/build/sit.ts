@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {builtSeatAt,builtSeats,seatNow,type BuiltSeat} from '../../world/build/places.ts'
+import {isMore,moreRides,type Foot} from '../../world/build/rides-more.ts'
 import {swingShape} from '../../world/build/works.ts'
 import {givesWay,type Spot} from '../../world/homestead/seat-manners.ts'
 import type {Actor} from '../highland/rest.ts'
@@ -9,8 +10,12 @@ type Trip={players:readonly Actor[],active:number,free:boolean,seconds:number,t:
 const upright=new T.Quaternion(),{bar}=swingShape
 // How far out the ropes of a built swing hang.
 const ropes=.42
-// How near one has to come to the middle of each ride.
-const reach={wheel:4.4,round:4.1,seesaw:3.2,bounce:3.4} as const
+const feet:Record<string,Foot>={wheel:[3.3,1.6],round:[2.75],seesaw:[2.25,.5],bounce:[2.2]}
+// From here to the edge of a ride, so a wide one does not outbid the seat right here.
+function away(x:number,z:number,r:NonNullable<BuiltSeat['ride']>){
+ const [a,b]=isMore(r.id)?moreRides[r.id].foot:feet[r.id]!,c=Math.cos(r.yaw),n=Math.sin(r.yaw),dx=x-r.x,dz=z-r.z
+ return b===undefined?Math.max(0,Math.hypot(dx,dz)-a):Math.hypot(Math.max(0,Math.abs(dx*c-dz*n)-a),Math.max(0,Math.abs(dx*n+dz*c)-b))
+}
 const same=(a:BuiltSeat,b:BuiltSeat)=>Math.hypot(a.x-b.x,a.z-b.z)<.05&&Math.abs(a.y-b.y)<.05
 // Sitting on what 꾸익 건설 built: swings, the hot spring and the tower's look-out.
 export function builtRest(friends:()=>readonly Spot[],own=()=>0){
@@ -19,6 +24,10 @@ export function builtRest(friends:()=>readonly Spot[],own=()=>0){
  function ride(actor:Actor,s:BuiltSeat,t:number){
   const q=seatNow(s,timeNow(),ridden(s.ride!))
   actor.root.position.set(q.x,q.y,q.z);actor.root.rotation.set(q.rx,q.yaw,0,'YXZ');posed.add(actor)
+  if(isMore(s.ride!.id)){
+   const feel=moreRides[s.ride!.id].feel(s.ride!.i,timeNow())
+   return feel==='stand'?undefined:actor.restPose(t,feel==='floor'?'floor':'lap')
+  }
   // Arms up on the trampoline, everybody else sits.
   if(s.ride!.id==='bounce')actor.cheer?.(t,.1,.9);else if(s.ride!.id==='wheel')actor.restPose(t);else actor.ridePose(t,upright)
  }
@@ -27,8 +36,7 @@ export function builtRest(friends:()=>readonly Spot[],own=()=>0){
   const now=timeNow(),busy=new Set(friends().map(p=>builtSeatAt(p,now)))
   return builtSeats().flatMap(s=>{
    if(busy.has(s))return []
-   // A ride is as near as its edge, so a wide one does not outbid the seat right here.
-   const q=seatNow(s,now),d=s.ride?Math.hypot(x-s.ride.x,z-s.ride.z)-reach[s.ride.id]+1.5:Math.hypot(x-s.x,z-s.z)
+   const q=seatNow(s,now),d=s.ride?away(x,z,s.ride):Math.hypot(x-s.x,z-s.z)
    return d<(s.ride?1.5:s.view?4.2:s.swing===undefined?2:1.45)?[{s,d,rank:s.ride?.id==='wheel'?q.y:Math.hypot(x-q.x,z-q.z)}]:[]
   }).sort((a,b)=>Math.abs(a.d-b.d)>1e-6?a.d-b.d:a.rank-b.rank).map(o=>o.s)
  }
@@ -73,17 +81,19 @@ export function builtRest(friends:()=>readonly Spot[],own=()=>0){
    const on=[...held.values()]
    for(const s of builtSeats()){
     if(s.swing!==undefined)push(s,on.includes(s),dt)
-    if(s.ride&&!s.ride.i)push(s.ride,on.some(o=>o.ride?.x===s.ride!.x&&o.ride.z===s.ride!.z),dt)
+    if(s.ride&&!s.ride.i)push(s.ride,on.some(o=>o.ride?.x===s.ride!.x&&o.ride.z===s.ride!.z),dt*(s.ride.id==='balloon'?.4:1))
    }
    for(const a of posed)if(!held.has(a)){a.root.rotation.set(0,a.root.rotation.y,0,'XYZ');posed.delete(a)}
    held.forEach((s,a)=>place(a,s,t,on))
    mix=seat?.view?T.MathUtils.smoothstep(t-began,0,1.4):0
   },
-  // From the look-out: past the shoulder, over the island and out to the sea.
+  // From the tower past the shoulder and out to the sea. The tree house has leaves all round
+  // its back, so there the picture is taken from the air in front: both friends, hut and tree.
   frame(lens:T.Camera){
    if(!seat?.view||!(lens instanceof T.PerspectiveCamera))return
-   const a=Math.sin(seat.yaw),b=Math.cos(seat.yaw),tall=lens.aspect<1,side=seat.view*(tall?2.1:4),out=tall?-3:-2.4,far=tall?1.6:3.6
-   eye.set(seat.x+a*out+b*side,seat.y+2.1,seat.z+b*out-a*side);aim.set(seat.x+a*far,seat.y+.6,seat.z+b*far)
+   const a=Math.sin(seat.yaw),b=Math.cos(seat.yaw),tall=lens.aspect<1,tree=seat.y-seat.floor<6
+   const [side,out,up,far,high]=tree?[seat.view*-.66+(tall?1:1.6),tall?10.5:6,2.1,0,.7]:[seat.view*(tall?2.1:4),tall?-3:-2.4,2.1,tall?1.6:3.6,.6],mid=tree?seat.view*-.66:0
+   eye.set(seat.x+a*out+b*side,seat.y+up,seat.z+b*out-a*side);aim.set(seat.x+a*far+b*mid,seat.y+high,seat.z+b*far-a*mid)
    turn.copy(lens.quaternion);lens.position.lerp(eye,mix);lens.lookAt(aim);lens.quaternion.copy(turn.slerp(lens.quaternion,mix))
   }
  }

@@ -88,6 +88,10 @@ test('a fence touched before the first look still brings one\'s own trees along'
  assert.ok(await m.farm.rail(4,true));assert.deepEqual(m.told.map(t=>t.grove),[{moved:1,seeds:0,miles:180}])
  assert.equal(m.home.orchard.trees[0].kind,3);assert.equal(m.home.orchard.seeds[3],0);assert.deepEqual(m.home.meadow.rails,[4])
 })
+test('trees that open the shared farm do not cost the crops of the first four beds',async()=>{
+ const {member}=world(),m=member(0,h=>{h.plots[0]=bed(1);h.orchard={seeds:Array(8).fill(0),trees:twelve(tree(2))}})
+ await m.farm.refresh();assert.equal(m.home.stock[1],1);assert.equal(m.told[0].farm.crops,1);assert.equal(m.home.orchard.trees[0].kind,2)
+})
 test('places 7 to 12 grow for everybody, and one ripe tree gives to one hand only',async()=>{
  const {member,wait,lose}=world(),[a,b]=[0,2].map(i=>member(i,h=>{h.axe=true;h.orchard={seeds:[0,0,1,0,0,0,0,0],trees:Array(6).fill(null)}}))
  await a.farm.refresh();await b.farm.refresh()

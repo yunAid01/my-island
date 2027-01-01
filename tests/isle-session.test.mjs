@@ -6,6 +6,7 @@ import {kindOf,propCodeOf,slotCode} from '../src/world/build/kinds.ts'
 import {snap,tryPiece} from '../src/world/build/rules.ts'
 import {buildSite} from '../src/world/build/site.ts'
 import {buildSession} from '../src/world/build/session.ts'
+import {buildLimit} from '../src/world/build/save.js'
 import {isleInbox,packIsle,readIsle,tagOf} from '../src/world/build/mail.ts'
 import {shareIsles} from '../src/render/build/share.ts'
 import {settlement} from '../src/world/land/settlement.ts'
@@ -92,11 +93,12 @@ test('the magnet sets a gate across the road and leaves the way open',()=>{
  site.put(gate);assert.equal(site.blocked(gate.x,gate.z),false)
 })
 test('an island travels in parts, whole or not at all',()=>{
- const text=encode(0,Array.from({length:500},(_,i)=>at(0,(i%25)*3,Math.floor(i/25))))
+ const text=encode(0,Array.from({length:buildLimit},(_,i)=>at(0,(i%50)*1.5,Math.floor(i/50))))
  const mails=packIsle(text).map(m=>readIsle(JSON.parse(JSON.stringify(m)))),box=isleInbox()
  assert.ok(mails.length>1&&mails.every(m=>JSON.stringify(m).length<3400))
- assert.equal(box(mails[1]),undefined);assert.equal(box(mails[0]),text)
- const bad=isleInbox();bad({...mails[0],text:'A'.repeat(mails[0].text.length)});assert.equal(bad(mails[1]),undefined)
+ for(const m of mails.slice(1))assert.equal(box(m),undefined)
+ assert.equal(box(mails[0]),text)
+ const bad=isleInbox();bad({...mails[0],text:'A'.repeat(mails[0].text.length)});for(const m of mails.slice(1))assert.equal(bad(m),undefined)
  for(const m of [null,{kind:'isle'},{...mails[0],part:9},{...mails[0],text:'<b>'},{kind:'isle-ask',have:7}])assert.equal(readIsle(m),undefined)
 })
 test('friends ask once, hear every change and keep the last picture',()=>{
@@ -110,6 +112,18 @@ test('friends ask once, hear every change and keep the last picture',()=>{
  assert.deepEqual(seen[1].at(-1),[0,texts[0]]);assert.equal(seen[1].length,2)
  assert.deepEqual([...shelves[1].values()],[texts[0]])
  assert.equal(tagOf(texts[0]),tagOf(texts[0].slice()))
+})
+test('the fullest island reaches four friends whole, a few parts at a time',()=>{
+ const full=n=>encode(0,Array.from({length:n},(_,i)=>at(0,(i%40)*.6,Math.floor(i/40)*.6))),friends=[1,2,3,4]
+ let now=1000,text=full(buildLimit);const got=new Map(),most=[];let sent=0
+ const ends=[0,...friends].map(i=>{const hear=[];return {hear,share:shareIsles({visits:f=>hear.push(f),others:()=>(i?[0]:friends).map(role=>({role})),
+  visit:(to,m)=>{if(m.kind==='isle')sent++;ends[to].hear.forEach(f=>f(i,JSON.parse(JSON.stringify(m))));return true}},{getItem:()=>null,setItem(){}},()=>i?'':text,(role,t)=>{if(i)got.set(i,t)},()=>now)}})
+ const run=steps=>{for(let k=0;k<steps;k++){now+=310;sent=0;ends[0].share.tick();most.push(sent);ends.slice(1).forEach(e=>e.share.tick())}}
+ run(20);for(const i of friends)assert.equal(got.get(i),text)
+ // Somebody keeps building: news still arrives, and the last word is the right one.
+ for(let k=0;k<8;k++){text=full(buildLimit-1-k);ends[0].share.changed();run(4)}
+ run(20);for(const i of friends)assert.equal(got.get(i),text)
+ assert.ok(Math.max(...most)<=4,String(Math.max(...most)))
 })
 test('an island is kept through a save and a broken one is dropped',()=>{
  const build=encode(0,[at(WALL,0,0)])

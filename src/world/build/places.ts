@@ -1,4 +1,5 @@
 import {ridePose,type RideId} from './rides.ts'
+import {isMore,moreRides} from './rides-more.ts'
 
 // Floors and seats that players built. The home islands' building room fills
 // this in; walking, fishing and sitting only read it, so the server and the
@@ -35,6 +36,12 @@ export function builtSeatAt(p:Spot,seconds=0):BuiltSeat|undefined{
  if(fixed)return fixed
  let best:BuiltSeat|undefined,near=1
  for(const s of seats)if(s.ride&&Math.hypot(p.x-s.ride.x,p.z-s.ride.z)<4.6){
+  if(isMore(s.ride.id)&&moreRides[s.ride.id].apart){
+   // The same spot seen from the ride, which knows what its own movement hides.
+   const {x,z,yaw,i,id}=s.ride,c=Math.cos(yaw),n=Math.sin(yaw),dx=p.x-x,dz=p.z-z,d=moreRides[id].apart!({u:dx*c-dz*n,v:dx*n+dz*c,y:(p.y??s.y)-s.floor},ridePose(id,i,seconds))
+   if(d<near){near=d;best=s}
+   continue
+  }
   const q=seatNow(s,seconds),still=s.ride.id==='seesaw'||s.ride.id==='bounce',flat=Math.hypot(p.x-q.x,p.z-q.z)
   // Up and down says little on these two; standing beside them is not riding.
   if(still&&(flat>.35||p.y!==undefined&&(p.y<s.floor+.02||p.y>s.floor+2)))continue

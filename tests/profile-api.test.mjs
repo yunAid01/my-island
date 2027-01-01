@@ -50,7 +50,7 @@ test('reject forged roles, invalid progress, oversized payloads and unrelated fi
   assert.equal((await request(token,{op:'save',revision:0,state:{...state,...change}})).status,400)
  }
  assert.equal((await request(token,{op:'save',revision:-1,state})).status,400)
- assert.equal((await request(token,{op:'load',large:'z'.repeat(70000)})).status,413)
+ assert.equal((await request(token,{op:'load',large:'z'.repeat(100000)})).status,413)
  assert.equal(fetch.mock.calls.length,queries)
 })
 test('the pickaxe from the starting bag is accepted as the tool in hand',async t=>{

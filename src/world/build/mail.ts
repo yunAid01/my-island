@@ -1,8 +1,10 @@
-import {validBuild} from './save.js'
+import {buildLimit,pieceSize,validBuild} from './save.js'
 // What friends send each other about their islands. The live channel carries at
 // most 4096 letters at once, so a long wall travels in parts.
 export type IsleMail={kind:'isle-ask',have:string}|{kind:'isle',tag:string,part:number,of:number,text:string}
 export const partSize=2800
+// Older games drop news in more than four parts and keep the picture they have.
+const mostParts=Math.ceil(buildLimit*pieceSize/partSize)
 export function tagOf(text:string){
  let h=2166136261
  for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619)
@@ -23,7 +25,7 @@ export function readIsle(raw:unknown,post=islePost):IsleMail|undefined{
  const m=raw as Record<string,unknown>
  if(m.kind===post.ask&&word(m.have))return {kind:'isle-ask',have:m.have}
  const {tag,part,of,text}=m
- if(m.kind!==post.send||!word(tag)||!Number.isInteger(part)||!Number.isInteger(of)||(of as number)<1||(of as number)>4||(part as number)<0||(part as number)>=(of as number)||typeof text!=='string'||text.length>partSize||!/^[-\w]*$/.test(text))return
+ if(m.kind!==post.send||!word(tag)||!Number.isInteger(part)||!Number.isInteger(of)||(of as number)<1||(of as number)>mostParts||(part as number)<0||(part as number)>=(of as number)||typeof text!=='string'||text.length>partSize||!/^[-\w]*$/.test(text))return
  return {kind:'isle',tag,part:part as number,of:of as number,text}
 }
 // Collects the parts of one friend's island; yields it once it is whole.

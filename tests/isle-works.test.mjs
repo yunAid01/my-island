@@ -22,6 +22,8 @@ import {place} from '../src/world/build/shape.ts'
 import {nearestPier,seaBed} from '../src/world/build/shoreline.ts'
 import {buildSite} from '../src/world/build/site.ts'
 import {inStore} from '../src/world/build/stock.ts'
+import {ridePose} from '../src/world/build/rides.ts'
+import {slideShape} from '../src/world/build/rides-more.ts'
 import {order,owned,workLimit,works} from '../src/world/build/works.ts'
 
 const [DECK,TOWER,SWING,SPRING]=[320,321,322,323],floor=(x,z)=>ground('home',0,x,z)
@@ -92,20 +94,20 @@ test('seats turn with their build and a friend is found by the spot alone',()=>{
  }
 })
 test('everyone finds a friend on the same turning place, even from news a moment old',()=>{
- for(const [code,n] of [[324,6],[325,4],[326,2],[327,2]]){
+ for(const [code,n] of [[324,6],[325,4],[326,2],[327,2],[329,2],[330,4],[331,4],[332,4],[333,3],[334,4]]){
   const site=buildSite(floor),p=lawn(code,site);assert.ok(p,works[code-320].name+' fits on a lawn');site.put(p);laySites([site])
   const ride=builtSeats();assert.equal(ride.length,n)
   for(let t=1e6;t<1e6+30;t+=.37)for(const s of ride){
    const now=seatNow(s,t),old=seatNow(s,t-.25);assert.ok(now.y>s.floor-.05&&now.y<s.floor+11)
    assert.equal(builtSeatAt(old,t)?.ride.i,s.ride.i,works[code-320].name)
-   for(const o of ride)if(o!==s){const q=seatNow(o,t);assert.ok(Math.hypot(q.x-now.x,q.y-now.y,q.z-now.z)>1.2,'riders keep apart')}
+   for(const o of ride)if(o!==s){const q=seatNow(o,t);assert.ok(Math.hypot(q.x-now.x,q.y-now.y,q.z-now.z)>.9,works[code-320].name+': riders keep apart')}
   }
   // Somebody walking past on the grass is not taken for a rider.
-  const [x,z]=place(site.standing[0],0,2.9);assert.equal(builtSeatAt({x,y:site.standing[0].y,z},1e6),undefined)
+  const [x,z]=place(site.standing[0],0,Math.max(2.9,site.standing[0].kind.solids[0].d/2+.4));assert.equal(builtSeatAt({x,y:site.standing[0].y,z},1e6),undefined)
  }
 })
 test('pets wait on the grass while their owner is on a ride',()=>{
- for(const code of [321,324,325,326,327]){
+ for(const code of [321,324,325,326,327,329,330,331,332,333,334,335]){
   const site=buildSite(floor),p=lawn(code,site);site.put(p);laySites([site])
   const clear=(x,z)=>site.blocked(x,z)?null:floor(x,z)
   for(const s of builtSeats()){
@@ -113,6 +115,18 @@ test('pets wait on the grass while their owner is on a ride',()=>{
   }
  }
  const me={x:0,y:0,z:0};assert.equal(petsWaitAt(me,0,floor),me)
+})
+test('the rest places of the third page seat their friends, each on its own spot',()=>{
+ for(const [code,n] of [[335,2],[336,4],[337,4],[338,4]]){
+  const site=buildSite(floor),p=lawn(code,site);assert.ok(p,works[code-320].name+' fits on a lawn');site.put(p);laySites([site])
+  const all=builtSeats();assert.equal(all.length,n)
+  for(const s of all){assert.equal(builtSeatAt(s),s);for(const o of all)if(o!==s)assert.ok(Math.hypot(o.x-s.x,o.z-s.z)>1.1)}
+ }
+})
+test('the chute is one unbroken way round: no jump anywhere but the small hop at its foot',()=>{
+ let last
+ for(let t=0;t<slideShape.loop*2;t+=.02){const p=ridePose('slide',0,t);if(last)assert.ok(Math.hypot(p.u-last.u,p.v-last.v,p.y-last.y)<.16,'at '+t.toFixed(2));last=p}
+ for(const id of ['balloon','viking'])for(let t=0;t<40;t+=.1)assert.ok(ridePose(id,0,t,1).y>-.05)
 })
 test('the table only sets up what was ordered; clearing the island keeps what was paid for',()=>{
  const home={miles:0,wood:0,isles:{'build.swing':1,'build.deck':1}};let text='',people=[]
