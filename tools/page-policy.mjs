@@ -2,7 +2,7 @@
 // page as markup can then start no script, load nothing and send nothing away.
 import {createHash} from 'node:crypto'
 const friends='ohluxikhsosbldkoneft.supabase.co',trial='mlmbhuvndgqysjeqlehm.supabase.co'
-const inline=/<script>([\s\S]*?)<\/script>/g
+const inline=/<script(?: type="module")?>([\s\S]*?)<\/script>/g
 const mark="'sha256-"
 export const scriptMarks=page=>[...page.matchAll(inline)].map(([,text])=>mark+createHash('sha256').update(text).digest('base64')+"'")
 // The game arrives after sign-in and starts from memory (blob:). `visits` are the

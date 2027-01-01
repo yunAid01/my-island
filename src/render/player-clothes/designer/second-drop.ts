@@ -2,6 +2,7 @@ import * as T from 'three'
 import {shortSleeved,type DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
 import {box,group,shape} from '../../pets/toys.ts'
 import {clothShell,cord,hoop,lid,panel,panels,plain,rib,type Rows,type Shell,type Spot} from './surface.ts'
+import {sparkleSleeve} from './sparkle-sets.ts'
 import {skirt} from './skirt.ts'
 import {t1Mark} from './t1-mark.ts'
 import {teamShirt,teamSleeve,teamYoke} from './team.ts'
@@ -110,6 +111,7 @@ export function lemon(p:T.Group,o:DesignerOutfit,seated:Seat){
 // The shoulder is in plain sight: close the top over the arm.
 const closed=(ease:number):Rows=>[[.30,.485+ease],[.42,.42+ease],[.50,.33+ease],[.55,.20+ease],[.58,.01]]
 export function sleeveCut(p:T.Group,o:DesignerOutfit){
+ if(o.designer==='tangerine'||o.designer==='pink')return sparkleSleeve(p,o,closed(.045))
  if(shortSleeved(o)){
   const s=clothShell([[-.27,.475],[-.18,.49],[.0,.515],[.12,.525],...closed(.035)],1,.95),white=o.id==='kd_t1_white'
   plain(p,s,o.color,10)

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
 import {group,shape} from '../../pets/toys.ts'
+import {peekHat} from './peek-hat.ts'
 import {clothShell,cord,panel,type Rows,type Spot} from './surface.ts'
 
 // Headwear of the two drawn sets, drafted on the skull like every other hat.
@@ -9,6 +10,7 @@ const front=(a:number)=>Math.max(0,Math.cos(a)),side=(a:number)=>Math.sin(a)**2
 export function designerHat(p:T.Group,o:DesignerOutfit){
  if(o.designer==='spa')towel(p,o.accent)
  else if(o.designer==='dungarees')flowerHat(p)
+ else if(o.designer==='peek')peekHat(p,o)
 }
 // The bath-house "sheep head": a towel over the crown with both ends rolled up.
 function towel(hat:T.Group,white:number){

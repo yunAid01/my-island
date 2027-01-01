@@ -6,7 +6,7 @@ import {sewTrousers} from './trousers.ts'
 import {sewSleeve,hasSleeve} from './sleeves.ts'
 const skin=0xffe4bd
 const lower=(o:DesignerOutfit)=>o.designer==='peach'||o.designer==='flower'||o.designer==='lemon'?skin:o.lower
-const calf=(o:DesignerOutfit)=>o.designer==='runner'?skin:lower(o)
+const calf=(o:DesignerOutfit)=>o.designer==='runner'||o.designer==='tangerine'||o.designer==='pink'?skin:lower(o)
 type Part={mesh:T.Mesh,original:T.MeshStandardMaterial,copy:T.MeshStandardMaterial,x:number,z:number,visible:boolean,map:T.Texture|null,vertexColors:boolean,kind:'thigh'|'calf'|'cuff'|'sleeve'|'ride'}
 type Fit={parts:Part[],last?:DesignerOutfit}
 const actors=new WeakMap<T.Object3D,Fit>()
@@ -49,7 +49,8 @@ export function fitDesignerLimbs(root:T.Object3D,o:DesignerOutfit|undefined){
   }
   if(!o){mesh.material=original;mesh.scale.x=x;mesh.scale.z=z;if(kind==='cuff')mesh.visible=visible;continue}
   // Slim the hidden thigh so that a bent knee stays under the skirt.
-  const widen=['lemon','peach','flower'].includes(o.designer)&&(kind==='thigh'||kind==='calf'&&o.designer!=='lemon')?.7:o.designer==='sky'&&kind!=='cuff'&&kind!=='sleeve'?1.09:o.designer==='flower'&&(kind==='sleeve'||kind==='cuff')?.76:(o.designer==='sky'||o.designer==='peach')&&(kind==='sleeve'||kind==='cuff')?1.16:1
+  // Shorts hide a slimmer knee, so a stride keeps it under the top.
+  const widen=kind==='calf'&&(o.designer==='tangerine'||o.designer==='pink')?.86:['lemon','peach','flower'].includes(o.designer)&&(kind==='thigh'||kind==='calf'&&o.designer!=='lemon')?.7:o.designer==='sky'&&kind!=='cuff'&&kind!=='sleeve'?1.09:o.designer==='flower'&&(kind==='sleeve'||kind==='cuff')?.76:(o.designer==='sky'||o.designer==='peach')&&(kind==='sleeve'||kind==='cuff')?1.16:1
   mesh.scale.x=x*widen;mesh.scale.z=z*widen
   if(kind==='sleeve')continue
   if(kind==='cuff')mesh.visible=o.designer!=='flower'&&!hasSleeve(o)&&visible

@@ -9,9 +9,10 @@ import {cap,coat,boot} from './classic.ts'
 import {cut,fitted} from './sewing.ts'
 import {charmsFor} from './ruby-charms.ts'
 import {fitHeadwear} from './fit.ts'
-import {designerOf,hatless} from '../../world/wardrobe/designer-clothes.ts'
+import {designerOf,hatless,soloHat} from '../../world/wardrobe/designer-clothes.ts'
 import {designerCoat} from './designer/coat.ts'
 import {designerHat} from './designer/drawn-hats.ts'
+import {floppyEars,swingEars} from './designer/peek-hat.ts'
 import {designerLogo} from './designer/logo.ts'
 import type {Seat} from './designer/second-drop.ts'
 import {fitDesignerLimbs,designerStand} from './designer/limbs.ts'
@@ -56,7 +57,7 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
    actor.pieces[1]!.geometry=g
   }else actor.pieces[1]!.geometry=pattern(actor.index)[1]!
  }
- if(actor.hat&&!travelling)fitHeadwear(actor.head,actor.pieces[0]!)
+ if(actor.hat&&!travelling){fitHeadwear(actor.head,actor.pieces[0]!);swingEars(actor.pieces[0]!,(actor.leg?.getObjectByName('stride-boot')?.position.z??0)*2.5)}
  for(const [i,piece] of actor.pieces.entries())piece.visible=i===0?actor.hat>0&&!travelling:i===1?show:show&&!designer
  return designer?.sleeve??(show?(clothes[actor.index] as {sleeve?:number}).sleeve??clothes[actor.index]!.color:undefined)
 }
@@ -86,23 +87,23 @@ function pattern(index:number){
 function decorateDesigner(mesh:T.Mesh,o:Outfit,stand=false){
  const designer=designerOf(o);if(!designer)return
  const logo=designerLogo(designer);if(logo)mesh.add(logo)
- if(stand)mesh.add(designerStand(designer))
+ if(stand&&!designer.hatOnly)mesh.add(designerStand(designer))
 }
 export function outfitSample(index:number){
  const parts=tailorSet(clothes[index]!)
- const pieces=parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;if(i){for(const charm of charmsFor(clothes[index]!))m.add(charm);decorateDesigner(m,clothes[index]!,true)}return m})
+ const pieces=parts.slice(0,2).map((g,i)=>{const m=new T.Mesh(g,yarn);m.position.y=i?0:1.39;if(!i)floppyEars(m,clothes[index]!);if(i){for(const charm of charmsFor(clothes[index]!))m.add(charm);decorateDesigner(m,clothes[index]!,true)}return m})
  for(const side of [-1,1]){const boot=new T.Mesh(parts[2],yarn);boot.position.x=.18*side;pieces.push(boot)}
  return {pieces,dispose:()=>{for(const g of parts)g.dispose()}}
 }
 // The very hat and coat you would wear, for a stand in the shop.
 export function outfitOnStand(index:number){
  return pattern(index).slice(0,2).map((g,i)=>{
-  const m=new T.Mesh(g,yarn);m.castShadow=m.receiveShadow=true;m.position.y=i?0:1.39;if(i)decorateDesigner(m,clothes[index]!,true)
+  const m=new T.Mesh(g,yarn);m.castShadow=m.receiveShadow=true;m.position.y=i?0:1.39;if(!i)floppyEars(m,clothes[index]!);if(i)decorateDesigner(m,clothes[index]!,true)
   return m
  })
 }
 export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
- const index=validOutfit(wearing)?wearing:0,chosen=validOutfit(accessory)?accessory:index,hat=hatless(clothes[chosen])?0:chosen
+ const index=validOutfit(wearing)&&!soloHat(clothes[wearing])?wearing:0,chosen=validOutfit(accessory)?accessory:validOutfit(wearing)?wearing:0,hat=hatless(clothes[chosen])?0:chosen
  let actor=actors.get(root)
  if(!actor){
   if(!index&&!hat)return
@@ -114,7 +115,7 @@ export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
  actor.index=index
  actor.hat=hat
  actor.seated=false
- if(hat){const o=clothes[hat]!,piece=actor.pieces[0]!;piece.geometry=pattern(hat)[0]!;piece.userData.coversEars=o.id==='snow'||('season' in o&&(o as SeasonOutfit).hat.startsWith('ushanka'))}
+ if(hat){const o=clothes[hat]!,piece=actor.pieces[0]!;piece.geometry=pattern(hat)[0]!;floppyEars(piece,o);piece.userData.coversEars=o.id==='snow'||('season' in o&&(o as SeasonOutfit).hat.startsWith('ushanka'))}
  if(index){
   const parts=pattern(index)
   for(let i=1;i<actor.pieces.length;i++)actor.pieces[i]!.geometry=parts[Math.min(i,2)]!

@@ -2,8 +2,8 @@ import {islandNow} from '../../island-time.ts'
 import {visitShop} from '../people/shop-crew.ts'
 import type {Profile} from '../online/profile.ts'
 import {seatNames} from '../online/island-storage.ts'
-import {designerOf,hatless} from '../../world/wardrobe/designer-clothes.ts'
-import {clothes,rubiesOf} from '../../world/wardrobe/player-clothes.ts'
+import {designerOf,hatless,soloHat} from '../../world/wardrobe/designer-clothes.ts'
+import {keptHat,clothes,rubiesOf} from '../../world/wardrobe/player-clothes.ts'
 import {gradeNames,clothingSeason} from '../../world/wardrobe/season-clothes.ts'
 import {produceName,type Settlement} from '../../world/land/settlement.ts'
 
@@ -37,7 +37,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>(!closet&&rack!==far||owned.includes(i))&&(!hats||!hatless(clothes[i])))}
  function paint(message=''){
   const closetState=book.read(owner),item=clothes[index]!,owned=closetState.owned.includes(index)
-  const accessoryIndex=closetState.hat??closetState.wearing,worn=hats?hatless(clothes[accessoryIndex])?0:accessoryIndex:closetState.wearing,current=worn===index
+  const accessoryIndex=closetState.hat??closetState.wearing,worn=hats?hatless(clothes[accessoryIndex])?0:accessoryIndex:closetState.wearing,solo=soloHat(item),current=solo?closetState.hat===index:worn===index
   accessory.hidden=!closet
   accessory.textContent=hats?'옷 고르기':'모자·장식'
   get('#tailorTitle').textContent=closet?(hats?'모자와 장식':'내 옷장'):'바늘꽃 옷집'
@@ -60,7 +60,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
    card.hidden=!list.has(i)
    card.setAttribute('aria-pressed',String(i===index))
    card.toggleAttribute('data-own',!closet&&closetState.owned.includes(i))
-   card.querySelector('small')!.textContent=worn===i?(hats?'착용 중':'입는 중'):hats?(i?'장식':'벗기'):closetState.owned.includes(i)?'내 옷':
+   card.querySelector('small')!.textContent=worn===i||soloHat(look)&&closetState.hat===i?(hats||soloHat(look)?'착용 중':'입는 중'):hats?(i?'장식':'벗기'):closetState.owned.includes(i)?'내 옷':
     look.ruby?'루비 '+look.ruby+'개':look.miles?look.miles.toLocaleString('ko-KR')+' 마일'+(look.wood?'+재료':''):'재료로 만들기'
   }
   get('.empty').hidden=list.size>0
@@ -71,7 +71,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   get('.price').innerHTML=owned?'<span>'+seatNames()[owner]+'의 옷장에 있어</span>':
    needs.map(([label,have,need,kind])=>`<span ${kind?'data-kind="'+kind+'"':''} class="${have<need?'short':''}">${label} ${have.toLocaleString('ko-KR')} / ${need.toLocaleString('ko-KR')}</span>`).join('')
   const locked=!!profile?.locked()
-  wear.textContent=current?(hats?'착용 중':'지금 입은 옷'):hats?(index?'장식 바꾸기':'장식 벗기'):locked?'저장 상태를 확인해 줘':short.length?(short[0]![0]==='루비'?'루비가 부족해':short.length===1&&short[0]![0]==='마일'?'마일이 부족해':'재료가 부족해'):owned?'갈아입기':confirm?verb+' 확정':verb+'하기'
+  wear.textContent=current?(hats||solo?'착용 중':'지금 입은 옷'):hats?(index?'장식 바꾸기':'장식 벗기'):locked?'저장 상태를 확인해 줘':short.length?(short[0]![0]==='루비'?'루비가 부족해':short.length===1&&short[0]![0]==='마일'?'마일이 부족해':'재료가 부족해'):owned?solo?'모자 쓰기':'갈아입기':confirm?verb+' 확정':verb+'하기'
   wear.disabled=current||short.length>0||locked
   cancel.hidden=!confirm
  }
@@ -89,7 +89,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   try{
    model??=mirror(get('.glass'))
    const closetState=book.read(owner)
-   model.show(owner,hats?closetState.wearing:index,avatar?.(owner),hats?index:closetState.wearing===index?closetState.hat:undefined,gear)
+   model.show(owner,hats||soloHat(clothes[i])?closetState.wearing:index,avatar?.(owner),hats||soloHat(clothes[i])?index:keptHat(closetState,index),gear)
   }catch{
    get('.glass').textContent='거울을 켜지 못했어.'
    get('.turn').hidden=true

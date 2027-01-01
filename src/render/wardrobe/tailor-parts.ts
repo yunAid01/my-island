@@ -6,7 +6,7 @@ import * as T from 'three'
 import type {Profile} from '../online/profile.ts'
 import {islandStorage,seatRole} from '../online/island-storage.ts'
 import {clothes,wardrobe,changeClothes,chooseHat,type Wardrobe} from '../../world/wardrobe/player-clothes.ts'
-import {designerOf,hatless} from '../../world/wardrobe/designer-clothes.ts'
+import {designerOf,hatless,soloHat} from '../../world/wardrobe/designer-clothes.ts'
 import {designerLogoReady} from '../player-clothes/designer/logo.ts'
 import {productPicture} from '../player-clothes/designer/picture.ts'
 import {seasons,type SeasonOutfit} from '../../world/wardrobe/season-clothes.ts'
@@ -35,7 +35,7 @@ export function tailorBook(profile:Profile|null,home:Settlement,save:()=>void){
  function apply(owner:number,index:number,hatOnly=false){
   if(profile&&(profile.state.role!==owner||profile.locked()))return 'locked'
   const next=wardrobe(read(owner,true))
-  if(index===(hatOnly?next.hat??next.wearing:next.wearing))return 'same'
+  if(index===(hatOnly?next.hat??next.wearing:soloHat(clothes[index])?next.hat:next.wearing))return 'same'
   const stock={...home,stock:[...home.stock]}
   if(!(hatOnly?chooseHat(next,index):changeClothes(stock,next,index)))return 'short'
   if(profile)profile.state.wardrobe=next

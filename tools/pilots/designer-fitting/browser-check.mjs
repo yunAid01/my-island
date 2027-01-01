@@ -35,7 +35,7 @@ try{
   await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click()
   await page.locator('#tailorMenu [data-look="119"]').click()
   await page.locator('#tailorMenu .glass canvas').waitFor()
-  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),16)
+  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),19)
   await page.screenshot({path:local+'/'+label+'-front.png'})
   await page.getByRole('button',{name:'캐릭터 90도 돌리기'}).click();await page.getByRole('button',{name:'캐릭터 90도 돌리기'}).click()
   await page.screenshot({path:local+'/'+label+'-back.png'})
@@ -57,10 +57,10 @@ try{
   // Second drop: product art on the card, buy, reload, then change straight from the closet.
   await page.evaluate(()=>localStorage.clear());await page.reload();await page.locator('[data-ready="1"]').waitFor()
   await page.locator('#shop').click();await page.getByRole('button',{name:'꾸익디자이너',exact:true}).click()
-  for(const look of [125,126,127,128,129,154,155,156,157,158]){
+  for(const look of [125,126,127,128,129,154,155,156,157,158,159,160,161]){
    const card=page.locator(`#tailorMenu [data-look="${look}"]`)
    // The later ones have no supplied product art: their cards show the model.
-   if(look<154){await card.locator('img').waitFor()
+   if(look<154||look>158){await card.locator('img').waitFor()
    assert.ok(await card.locator('img').evaluate(async i=>{await i.decode();return i.naturalWidth===i.naturalHeight&&i.naturalWidth>0}))}
    await card.click();await page.locator('#tailorMenu .glass canvas').waitFor()
    await page.screenshot({path:local+'/'+label+'-'+look+'.png'})
@@ -71,14 +71,18 @@ try{
   assert.equal(await page.locator('body').getAttribute('data-miles'),String(1000-180-340))
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kkuik.wardrobe.v1.0')))
   assert.deepEqual(await saved(),{owned:[0,125,127],wearing:127})
+  // The hat on its own: trying it on changes nothing, buying it keeps the clothes.
+  await page.locator('#tailorMenu [data-look="161"]').click();assert.deepEqual(await saved(),{owned:[0,125,127],wearing:127})
+  await page.locator('#tailorWear').click();await page.locator('#tailorWear').click();assert.deepEqual(await saved(),{owned:[0,125,127,161],wearing:127,hat:161})
+  await page.screenshot({path:local+'/'+label+'-peek-worn.png'})
   await page.reload();await page.locator('[data-ready="1"]').waitFor();await page.locator('#closet').click()
-  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),2)
+  assert.equal(await page.locator('#tailorMenu [data-look]:visible').count(),3)
   assert.equal(await page.locator('#tailorMenu [data-look="127"] small').textContent(),'입는 중')
   await page.locator('#tailorMenu [data-look="125"]').click();await page.locator('#tailorWear').click()
-  assert.deepEqual(await saved(),{owned:[0,125,127],wearing:125});assert.equal(await page.locator('body').getAttribute('data-miles'),'1000')
+  assert.deepEqual(await saved(),{owned:[0,125,127,161],wearing:125,hat:161});assert.equal(await page.locator('body').getAttribute('data-miles'),'1000')
   await page.screenshot({path:local+'/'+label+'-closet.png'})
   await page.close()
  }
  assert.deepEqual(errors,[])
- console.log('PASS actual designer shop tab, sixteen cards, front/rear mirror, cancel and buy, independent closets and hat mode on PC/mobile')
+ console.log('PASS actual designer shop tab, nineteen cards, front/rear mirror, cancel and buy, independent closets and hat mode on PC/mobile')
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

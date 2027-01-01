@@ -1,7 +1,7 @@
 import type {Settlement} from '../land/settlement.ts'
 import {rubyClothes,seasonClothes} from './season-clothes.ts'
 import {isleClothes} from '../far-isles/wares.ts'
-import {designerClothes,hatless,laterDesigner} from './designer-clothes.ts'
+import {designerClothes,hatless,soloHat,laterDesigner} from './designer-clothes.ts'
 
 export type Wardrobe={owned:number[],wearing:number,hat?:number}
 export type Outfit={
@@ -58,8 +58,10 @@ export function chooseHat(closet:Wardrobe,index:number){
  else closet.hat=index
  return true
 }
+/** The hat that stays on over a set: a hat bought on its own goes with clothes that bring none. */
+export const keptHat=(closet:Wardrobe,index:number)=>index===closet.wearing||soloHat(clothes[closet.hat??0])&&(!index||hatless(clothes[index]))?closet.hat:undefined
 export function changeClothes(home:Settlement,closet:Wardrobe,index:number):boolean{
- if(!validOutfit(index)||!validWardrobe(closet)||index===closet.wearing)return false
+ if(!validOutfit(index)||!validWardrobe(closet)||index===(soloHat(clothes[index])?closet.hat:closet.wearing))return false
  if(!closet.owned.includes(index)){
   const {miles,wood,stock,ruby=0}=clothes[index]!
   if(rubiesOf(home)<ruby||home.miles<miles||home.wood<wood||stock.some((n,i)=>(home.stock[i]??0)<n))return false
@@ -69,7 +71,8 @@ export function changeClothes(home:Settlement,closet:Wardrobe,index:number):bool
   stock.forEach((n,i)=>{if(n)home.stock[i]!-=n})
   closet.owned.push(index)
  }
- delete closet.hat
+ if(soloHat(clothes[index])){closet.hat=index;return true}
+ if(keptHat(closet,index)===undefined)delete closet.hat
  closet.wearing=index
  return true
 }
