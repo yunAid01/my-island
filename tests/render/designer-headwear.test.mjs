@@ -16,3 +16,14 @@ test('hand-drawn sets bring their own headwear, worn with the set or lent to ano
   dressPlayer(root,i,125);assert(!hat().visible,'a shirt alone lends no hat')
  }
 })
+test('the walking lens looks down at 42 degrees and still sees the eyes under both hats',()=>{
+ const scene=new Scene(),root=friend(scene,false).root
+ for(const [i,floor] of [[157,.06],[158,.12]]){
+  dressPlayer(root,i)
+  const p=root.getObjectByName('boutique-hat').geometry.getAttribute('position')
+  let lowest=Infinity
+  // Where the hat's edge falls on the face when seen from that height.
+  for(let j=0;j<p.count;j++)if(Math.abs(p.getX(j))<.42&&p.getZ(j)>.62)lowest=Math.min(lowest,p.getY(j)-(p.getZ(j)-.62)*.9)
+  assert.ok(lowest>floor,i+': '+lowest)
+ }
+})
