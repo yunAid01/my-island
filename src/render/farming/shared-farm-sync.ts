@@ -27,7 +27,7 @@ export function sharedFarmSync(profile:Profile,send:(cmd:WideCommand)=>Promise<R
  const {state}=profile,home=state.home
  let revision=-1,offset:number|undefined,lawn:FreePlot[]=[]
  const now=()=>offset===undefined?islandNow():Math.round(Date.now()+offset)
- function redeem(counts:number[],moved:readonly number[]):Welcome|boolean{
+ function redeem(counts:number[],moved:readonly number[],farmed:boolean):Welcome|boolean{
   // Nothing sown or planted before the handover is still owed.
   const had=state.receipts.length,farm=had<8,grove=had<groveCounts
   const kept=Array.isArray(counts)?counts.map((n,i)=>i<had?state.receipts[i]!:i>=4&&i<16?n:0):[]
@@ -41,7 +41,7 @@ export function sharedFarmSync(profile:Profile,send:(cmd:WideCommand)=>Promise<R
    if(bag)seeds[crop]!-=bag
    home.miles=Math.max(0,home.miles-(n-bag)*seedPrices[crop]!)
   })
-  const given=grove?{farm:farm?handOver(home,revision?bedsPerField:0):undefined,grove:handOrchard(home,moved,now())}:undefined
+  const given=grove?{farm:farm?handOver(home,farmed?bedsPerField:0):undefined,grove:handOrchard(home,moved,now())}:undefined
   payGrove(home,more)
   state.receipts=[...counts]
   return given??more.some(Boolean)
@@ -62,7 +62,9 @@ export function sharedFarmSync(profile:Profile,send:(cmd:WideCommand)=>Promise<R
   const before={offset,revision}
   offset=row.now-(sent+Date.now())/2;revision=row.revision
   let credited:Welcome|boolean
-  try{credited=redeem(row.receipts,row.moved)}catch(e){({offset,revision}=before);throw e}
+  // Trees that only now opened the shared farm say nothing about its beds.
+  const farmed=row.revision>(cmd.op==='move'&&row.changed?1:0)
+  try{credited=redeem(row.receipts,row.moved,farmed)}catch(e){({offset,revision}=before);throw e}
   mirror(row)
   if(credited||row.changed){profile.change();void profile.flush()}
   if(typeof credited==='object')told(credited)
