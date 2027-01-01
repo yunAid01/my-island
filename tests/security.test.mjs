@@ -83,11 +83,12 @@ test('the entry page may run only its own scripts and talk only to the game',asy
  assert.throws(()=>withPolicy('<head><meta charset="utf-8"><button onclick="x()"></button><script>1</script>'),/handler/)
  withPolicy(await readFile(new URL('../web/index.html',import.meta.url),'utf8'))
 })
-test('the host sends the protective headers, and only the Notion view may be framed',async()=>{
+test('the host sends the protective headers, and only Notion may frame the game',async()=>{
  const {headers,installCommand}=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'))
  const at=source=>Object.fromEntries(headers.filter(h=>h.source===source).flatMap(h=>h.headers.map(x=>[x.key,x.value])))
  for(const name of ['X-Content-Type-Options','Referrer-Policy','Permissions-Policy','Cross-Origin-Opener-Policy'])assert.ok(at('/(.*)')[name],name)
- for(const source of ['/','/index.html'])assert.equal(at(source)['Content-Security-Policy'],"frame-ancestors 'none'")
+ // The owner's Notion page shows the game itself, so Notion alone may frame it; X-Frame-Options cannot name a site.
+ for(const source of ['/','/index.html']){assert.equal(at(source)['Content-Security-Policy'],"frame-ancestors https://app.notion.com https://www.notion.so https://notion.so");assert.ok(!('X-Frame-Options' in at(source)))}
  assert.ok(!('X-Frame-Options' in at('/(.*)'))&&!('Content-Security-Policy' in at('/(.*)')))
  // Packages may not run code of their own on the machine that holds the keys.
  assert.match(installCommand,/--ignore-scripts/)
