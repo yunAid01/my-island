@@ -48,7 +48,7 @@ export function islandPhotos(o:PhotoContext){
  })
  return {
   view:camera.view,steer:camera.steer,nearby:camera.nearby,framing:camera.framing,set:camera.set,
-  hung,version:()=>version,wall:book.wall,album:(studio:boolean,hello='')=>book.show(studio,hello),
+  hung,version:()=>version,wall:book.wall,album:book.show,counter:book.counter,
   afterFrame(){
    camera.afterFrame()
    const wall=o.ownRoom()?o.frameWall():undefined

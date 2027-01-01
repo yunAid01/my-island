@@ -1,6 +1,7 @@
 // One style for the album, the decorating desk and the camera's own buttons.
 export const photoCss=`
 #photoBook{box-sizing:border-box;width:min(880px,96vw);max-width:96vw;height:min(680px,94dvh);max-height:94dvh;padding:0;border:0;border-radius:26px;background:#fff8e6;color:#5a3f30;overflow:hidden;box-shadow:0 14px 44px #3a261a66}
+#photoBook:focus{outline:0}
 #photoBook::backdrop{background:#33251c80}
 #photoBook .pbPage{display:flex;flex-direction:column;height:100%;min-height:0}
 #photoBook .pbHead{display:flex;align-items:center;gap:10px;padding:13px 16px 11px;background:#f7dfa9;border-bottom:3px dotted #e3bd77}
@@ -20,9 +21,23 @@ export const photoCss=`
 #photoBook .pbEmpty{grid-column:1/-1;margin:auto;text-align:center;line-height:1.7;padding:50px 12px;word-break:keep-all}
 #photoBook .pbStage{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:14px;background:#efe2c4;position:relative;overflow:hidden}
 #photoBook .pbStage canvas{max-width:100%;max-height:100%;border-radius:3px;box-shadow:0 5px 18px #5a3a1f55;touch-action:none}
-#photoBook .pbStage.many{display:flex;gap:26px;align-items:center;overflow-x:auto;overscroll-behavior:contain}
-#photoBook figure{margin:0;height:100%;flex:none;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:9px;text-align:center;font-weight:700}
-#photoBook figure canvas{height:100%;align-self:center}
+#photoBook .pbLeaf{outline:0;touch-action:pan-y}
+#photoBook .pbLeaf canvas{touch-action:pan-y;user-select:none}
+#photoBook .pbLeaf .fromRight{animation:pbTurnIn .26s ease-out}
+#photoBook .pbLeaf .fromLeft{animation:pbTurnIn .26s ease-out;--from:-34px}
+@keyframes pbTurnIn{from{opacity:0;translate:var(--from,34px) 0}}
+#photoBook .pbWait{margin:0;color:#8a6641;animation:pbWait .3s .35s both}
+@keyframes pbWait{from{opacity:0}}
+#photoBook .pbTurn{position:absolute;top:50%;translate:0 -50%;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:#fffdf4;border:3px solid #f2b63f;box-shadow:0 4px 0 #d99a2b,0 7px 14px #5a3a1f40;display:grid;place-items:center;transition:scale .12s}
+#photoBook .pbTurn.before{left:14px}#photoBook .pbTurn.after{right:14px}
+#photoBook .pbTurn svg{width:28px;height:28px;fill:none;stroke:#e8743f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#photoBook .pbTurn:hover{background:#fff1cc;scale:1.07}
+#photoBook .pbTurn:active{scale:.94;box-shadow:0 2px 0 #d99a2b}
+#photoBook .pbPeople{display:flex;gap:8px;padding:12px 18px 0;overflow-x:auto;overscroll-behavior:contain;flex:none}
+#photoBook .pbPeople button{flex:none;min-height:40px;padding:6px 14px;background:#f4e3bd;box-shadow:none}
+#photoBook .pbPeople button[aria-pressed=true]{background:#23766b;color:#fffbea}
+#photoBook .pbPic{width:100%;aspect-ratio:1;background:#efe5cd;border-radius:4px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden}
+#photoBook .pbPic canvas{width:100%;height:100%;object-fit:contain;display:block}
 #photoBook .pbActs{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:12px 14px calc(13px + env(safe-area-inset-bottom))}
 #photoBook .pbHint{flex-basis:100%;text-align:center;font-size:14px;color:#8a6641;margin:0;word-break:keep-all}
 #photoBook nav{display:flex;gap:6px;padding:9px 12px 0}
@@ -60,8 +75,9 @@ export const photoCss=`
 @keyframes photoFlash{0%{opacity:.95}100%{opacity:0}}
 @media(max-width:620px){#photoBar{gap:7px;padding:0 8px}#photoBar div{display:grid;grid-template-columns:1fr 1fr;flex:1;gap:6px}#photoBar div:last-child{padding-right:0}#photoBar button{padding:5px 4px;font-size:13px;min-height:44px}#photoBar #photoShoot{width:74px;height:74px;font-size:16px}#game.framing #pad{bottom:132px}}
 @media(max-height:500px){#photoBar #photoShoot{width:58px;height:58px;border-width:4px;font-size:14px}#photoBar button{min-height:42px;font-size:13px;padding:4px 10px}#photoBar{bottom:5px}}
-@media(min-width:700px){#photoBook .pbTools{left:auto;right:12px;bottom:50%;translate:0 50%;flex-direction:column}}
-@media(prefers-reduced-motion:reduce){#photoFlash.go{animation:none}}
+@media(min-width:700px){#photoBook .pbLeaf{padding-inline:80px}#photoBook .pbTools{left:auto;right:12px;bottom:50%;translate:0 50%;flex-direction:column}}
+@media(max-width:560px){#photoBook .pbTurn{width:48px;height:48px}#photoBook .pbTurn.before{left:8px}#photoBook .pbTurn.after{right:8px}#photoBook .pbPeople{padding:10px 13px 0}}
+@media(prefers-reduced-motion:reduce){#photoFlash.go,#photoBook .pbLeaf canvas,#photoBook .pbWait{animation:none}}
 `
 let styled=false
 export function photoLook(){if(styled)return;styled=true;const s=document.createElement('style');s.textContent=photoCss;document.head.append(s)}
