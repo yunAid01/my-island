@@ -7,6 +7,7 @@ import {passwords} from './scenario.mjs'
 export async function localIsland(){
  const {db}=await localDatabase(),requests=[]
  const api=Object.fromEntries(await Promise.all(['game','world','profile','garden','hunt','cards','personal-farm','islands'].map(async n=>['/api/'+n,(await import('../../api/'+n+'.js')).default])))
+ api['/api/photos']=(await import('../../server/photos/handler.js')).default
  const server=createServer(async(req,res)=>{
   const admin=/^(\/api)?\/admin$/.test(req.url);if(admin)req.query={admin:'1'}
   const handler=admin?api['/api/world']:api[req.url]

@@ -118,7 +118,7 @@ export function newTown(ctx:Context){
    studio:(item:string)=>{
     if(item==='set')return '찰칵이: '+setTalk
     const photos=ctx.photos?.();if(!photos)return '사진첩을 여는 중이야. 잠깐만!'
-    if(item==='wall')void photos.wall();else void photos.album(true,item==='keeper'?hello('studio'):'')
+    if(item==='wall')photos.wall();else if(item==='keeper')void photos.counter(hello('studio'));else void photos.album(true)
    }
   } satisfies Record<TownKey|'greenhouse'|'bughouse',(item:string)=>string|void>,
   // One building a frame as it loads, then prepare nearby interiors.
