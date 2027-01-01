@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
+import {shortSleeved,type DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
 import {tailored} from '../../wardrobe/tailoring.ts'
 import {bareArm,softArm} from '../../parts/soft-body.ts'
 import {sewTrousers} from './trousers.ts'
@@ -42,7 +42,7 @@ export function fitDesignerLimbs(root:T.Object3D,o:DesignerOutfit|undefined){
    sewSleeve(mesh,o,Math.sign(mesh.parent!.position.x),'arm');original.userData.outfit=o
    // Bare upper arm uses the same animated colour/socket, without a knit
    // stripe painted on skin. Restore the exact original material on change.
-   const bare=o?.designer==='flower'||o?.designer==='jersey'
+   const bare=o?.designer==='flower'||shortSleeved(o)
    bareArm(mesh,bare)
    const next=bare?null:map,colors=bare?false:vertexColors
    if(original.map!==next||original.vertexColors!==colors){original.map=next;original.vertexColors=colors;original.needsUpdate=true}
@@ -68,7 +68,7 @@ export function designerStand(o:DesignerOutfit){
  for(const s of [-1,1]){
   const fit=o.designer==='flower'?.76:o.designer==='peach'||o.designer==='sky'?1.16:1
   const sleeve=softArm(tailored(p,'shirt',o.sleeve,s*.377,.697,0,.269*fit,.32,.291*fit),s)
-  if(o.designer==='flower'||o.designer==='jersey'){sleeve.material=bareSkin;bareArm(sleeve,true)}
+  if(o.designer==='flower'||shortSleeved(o)){sleeve.material=bareSkin;bareArm(sleeve,true)}
   sewSleeve(sleeve,o,s,'stand')
   if(o.designer!=='flower'&&!hasSleeve(o))tailored(p,'brim',o.sleeve,s*.377,.559,0,.236*fit,.058,.254*fit)
   sewTrousers(tailored(p,'sleeve',lower(o),s*.18,.333,0,.285,.22,.289),o,'thigh',s)

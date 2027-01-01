@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {huntSync} from '../src/render/monsters/hunt-sync.ts'
+import {backIn} from '../src/world/monsters/roaming.js'
 import {attack,big,fixture,hp,small,standing} from './support/four-world-hunt-fixture.mjs'
 const read={op:'read'},redeem={op:'redeem'}
 for(const [world,capacity] of [['dkrc',5],['janghowon',4],['boksul',2]])
@@ -51,19 +52,25 @@ test('a lost strike or reward reply is never applied twice',async()=>{
  const retry=await f.run(m,redeem)
  assert.equal(retry.data.changed,false);assert.equal(retry.data.profileRevision,2);assert.equal(retry.data.home.miles,2000+due[0])
 })
-test('a fallen monster returns after 50 seconds as a new life that refuses old strikes',async()=>{
- const f=fixture(),m=f.member('boksul',0,{near:small}),other=f.member('boksul',1,{near:small})
+test('a beaten monster is back within seconds, near its hunter, as a new life that refuses old strikes',async()=>{
+ const f=fixture(),m=f.member('boksul',0,{near:small,gear:[0,0,1]}),other=f.member('boksul',1,{near:small}),hunter=standing(small)
  for(let i=1;i<=small.hp;i++){await f.run(m,attack(i,small));f.advance(800)}
  assert.equal((await f.run(other,attack(1,small))).data.error,'generation')
  assert.equal(hp(await f.run(m,read),small).hp,0)
- f.advance(50000)
- const back=hp(await f.run(m,read),small)
- assert.deepEqual([back.hp,back.generation,back.deadUntil],[small.hp,1,0])
+ f.advance(backIn(small.worth)*1000-900);assert.equal(hp(await f.run(m,read),small).hp,0);f.advance(200)
+ const back=hp(await f.run(m,read),small),life=back.generation
+ assert.deepEqual([back.hp,back.deadUntil],[small.hp,0]);assert.ok(life>0&&life<9)
  assert.equal((await f.run(other,attack(1,small))).data.error,'generation')
  // The new life stands somewhere else, so the old place no longer counts.
- assert.equal((await f.run(other,attack(1,small,1))).data.error,'position')
- f.follow(other,small,1);assert.equal(hp(await f.run(other,attack(1,small,1)),small).hp,small.hp-1)
+ const now=standing(small,f.now(),life);assert.ok(Math.hypot(now.x-hunter.x,now.z-hunter.z)>=7)
+ assert.equal((await f.run(other,attack(1,small,life))).data.error,'position')
+ f.follow(other,small,life);assert.equal(hp(await f.run(other,attack(1,small,life)),small).hp,small.hp-1)
  assert.equal((await f.run(other,read)).data.pending[0],0)
+})
+test('a life counted by an older server still returns',async()=>{
+ const f=fixture(),m=f.member('dkrc',0,{near:small}),key='lava/'+small.slot
+ f.docs.set('dkrc/hunt',{revision:3,state:{version:1,monsters:{[key]:[0,2,f.now()-1,1,0]},seats:{}}})
+ assert.equal(hp(await f.run(m,read),small).generation,3)
 })
 test('reach, weapon, order and pace are checked without writing',async()=>{
  const f=fixture(),far=f.member('dkrc',0,{near:small}),bare=f.member('dkrc',1,{tool:''}),ok=f.member('dkrc',2)

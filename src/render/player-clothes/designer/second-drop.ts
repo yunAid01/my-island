@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
+import {shortSleeved,type DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
 import {box,group,shape} from '../../pets/toys.ts'
 import {clothShell,cord,hoop,lid,panel,panels,plain,rib,type Rows,type Shell,type Spot} from './surface.ts'
 import {skirt} from './skirt.ts'
@@ -110,12 +110,13 @@ export function lemon(p:T.Group,o:DesignerOutfit,seated:Seat){
 // The shoulder is in plain sight: close the top over the arm.
 const closed=(ease:number):Rows=>[[.30,.485+ease],[.42,.42+ease],[.50,.33+ease],[.55,.20+ease],[.58,.01]]
 export function sleeveCut(p:T.Group,o:DesignerOutfit){
- if(o.designer==='jersey'){
+ if(shortSleeved(o)){
   const s=clothShell([[-.27,.475],[-.18,.49],[.0,.515],[.12,.525],...closed(.035)],1,.95),white=o.id==='kd_t1_white'
   plain(p,s,o.color,10)
-  if(!o.team)panel(p,s,o.trim,u=>[48*turn,lerp(-.12,.575,u)],u=>[132*turn,lerp(-.12,.575,u)],16,6,.018)
+  const kit=o.designer==='jersey'
+  if(kit&&!o.team)panel(p,s,o.trim,u=>[48*turn,lerp(-.12,.575,u)],u=>[132*turn,lerp(-.12,.575,u)],16,6,.018)
   const hem=clothShell(white?[[-.285,.465],[-.28,.495],[-.24,.50],[-.23,.475]]:[[-.29,.465],[-.28,.505],[-.16,.515],[-.145,.485]],1,.95)
-  plain(p,hem,white?o.color:o.trim,4)
+  plain(p,hem,white||!kit?o.color:o.trim,4)
   return
  }
  const cuffAt:Rows=[[-.50,.50],[-.485,.565],[-.33,.575],[-.30,.53]]

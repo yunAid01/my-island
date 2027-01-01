@@ -111,6 +111,8 @@ export function huntSync(profile:Account|null,send:Send,notify:(message:string)=
   const pace=near&&combat?1500:3000
   if(combat&&!wasCombat)due=Math.min(due,Math.max(time+800,lastPoll+pace))
   wasCombat=combat
+  // Whoever was beaten here is asked for the moment it is due back.
+  for(const m of roster.values())if(m.deadUntil&&m.region===region)due=Math.min(due,Math.max(m.deadUntil-offset+150,lastPoll+700))
   if(!visible||busy||time<due)return
   lastPoll=time;due=time+(region==='home'?30000:near||combat?pace:10000);void refresh()
  }

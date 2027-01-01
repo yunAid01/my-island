@@ -93,11 +93,11 @@ test('a strike changes only the target, keeps its meter briefly in view and rese
  const tick=t=>play.tick('ice',0,t,actor,'sword')
  assert.equal(tick(7.1),undefined)
  tick(7.6);assert.equal(m.visible,false)
- near(m,56.9);tick(56.9);assert.equal(m.visible,false)
- const old=m.position.clone();tick(57.2);near(m,57.3);assert.ok(m.position.distanceTo(old)>.05);near(m,58.3)
+ near(m,12.9);tick(12.9);assert.equal(m.visible,false)
+ const old=m.position.clone();tick(13.5);near(m,13.6);assert.ok(m.position.distanceTo(old)>.05);near(m,14.6)
  assert.ok(m.visible&&bar.visible)
  assert.equal(bar.material,full)
- assert.match(tick(58.3).label,/♥ 8/)
+ assert.match(tick(14.6).label,/♥ 8/)
 })
 
 test('matching forged weapons and pet hammers take off an extra segment each',()=>{

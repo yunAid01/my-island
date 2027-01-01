@@ -15,9 +15,9 @@ import {dressPlayer,outfitSample,outfitOnStand} from '../../src/render/player-cl
 import {rackItems,rackNames} from '../../src/render/wardrobe/tailor-parts.ts'
 import {outfit} from '../../src/render/wardrobe/outfit.ts'
 import {publicPose,readPose} from '../../src/world/talk/pair.ts'
-const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129,154,155,156],kits=[125,126,128,154,155,156]
+const ids=[119,120,121,122,123,124],drop=[125,126,127,128,129,154,155,156,157,158],kits=[125,126,128,154,155,156,157,158],drawn=[157,158]
 test('designer outfits append exactly in original order and preserve old saves/economy',()=>{
- assert.deepEqual(clothes.slice(119,130),designerClothes);assert.deepEqual(clothes.slice(154),laterDesigner);assert.deepEqual(laterDesigner.map(o=>[o.id,o.miles]),[['kd_t1_gold',180],['lck_hle',180],['lck_hle_jacket',280]])
+ assert.deepEqual(clothes.slice(119,130),designerClothes);assert.deepEqual(clothes.slice(154),laterDesigner);assert.deepEqual(laterDesigner.map(o=>[o.id,o.miles]),[['kd_t1_gold',180],['lck_hle',180],['lck_hle_jacket',280],['kd_spa',240],['kd_dungarees',300]])
  assert.deepEqual(designerClothes.map(o=>o.id),['kd_dkrc_blue','kd_peach_hanbok','kd_sky_hanbok','kd_dkrc_black','kd_lilac_flower','kd_formal_suit','kd_t1_white','kd_t1_black','kd_lemon','kd_track','kd_wave'])
  assert.deepEqual(designerClothes.map(o=>o.miles),[180,280,280,180,340,340,180,180,340,280,260])
  assert.deepEqual(rackNames[6],'꾸익디자이너');assert.deepEqual(rackItems(6),[...ids,...drop])
@@ -27,7 +27,7 @@ test('designer outfits append exactly in original order and preserve old saves/e
   const price=clothes[i].miles
   home.miles=price-1;const before=structuredClone(closet);assert.equal(changeClothes(home,closet,i),false);assert.deepEqual(closet,before)
   home.miles=price;assert(changeClothes(home,closet,i));assert.equal(home.miles,0)
-  assert.equal(chooseHat(closet,i),false);assert.ok(validWardrobe(closet))
+  assert.equal(chooseHat(closet,i),drawn.includes(i));assert.ok(validWardrobe(closet))
   assert.ok(validProfile({version:1,role:0,home,wardrobe:closet,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:0,yaw:0}},0))
   assert.deepEqual(other,original)
   assert(changeClothes(home,closet,0));assert(changeClothes(home,closet,i));assert.equal(home.miles,0)
@@ -127,7 +127,7 @@ test('second drop: own sleeves follow standing, seated and snacking arms; the kn
    for(let k=0;k<2;k++){a.animate(1,0,false);a.play('chair',1,9,-1)}
    coat.geometry.computeBoundingBox();assert.ok(coat.geometry.boundingBox.min.y>.285,'chair drape stays above the seat')
    a.play('',1,9,-1);for(let k=0;k<2;k++)a.animate(1,0,false);assert.equal(coat.geometry,standing)
-  }else if(kits.includes(i))assert.ok(legs().every((m,j)=>m!==pants[j]&&m.color.getHex()===0x252328))
+  }else if(kits.includes(i))assert.ok(legs().every((m,j)=>m!==pants[j]&&m.color.getHex()===(drawn.includes(i)?clothes[i].lower:0x252328)))
   else assert.deepEqual(legs(),pants)
   assert.equal(own().length,kits.includes(i)?4:0)
   a.ridePose(2,new Quaternion());assert.equal(shown().length,2);assert.equal(own().length,kits.includes(i)?4:0)

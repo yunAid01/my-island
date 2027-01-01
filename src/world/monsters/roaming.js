@@ -23,6 +23,18 @@ export function roamingSpot(region,slot,generation,seconds){
  const i=order[step-block*n]
  return {x:rows[i*3]/10,z:rows[i*3+1]/10,patrol:rows[i*3+2]/100}
 }
+/** Seconds until a beaten monster is back. Large ones take longer. */
+export const backIn=worth=>worth>=10?20:6
+const near=[7,18]
+/** How many lives further a beaten monster comes back, so that it stands on the same screen as its hunter but not at their feet.
+ *  `random` keeps it from being the same place every time. Without such a place it takes the nearest one further off. */
+export function livesOn(region,slot,generation,seconds,from,random=Math.random){
+ const n=(spotRows[region]?.[slot]?.length??0)/3,all=[]
+ for(let k=1;k<n;k++){const p=roamingSpot(region,slot,generation+k,seconds);all.push({k,far:Math.hypot(p.x-from.x,p.z-from.z)})}
+ const fit=all.filter(a=>a.far>=near[0]&&a.far<=near[1])
+ if(fit.length)return fit[Math.min(fit.length-1,Math.floor(random()*fit.length))].k
+ return all.filter(a=>a.far>near[1]).sort((a,b)=>a.far-b.far)[0]?.k??1
+}
 /** Every place a strike may count from now: near a move the clocks of two machines need not agree. */
 export function likelySpots(region,slot,generation,seconds,slack=20){
  const now=roamingSpot(region,slot,generation,seconds),{past,left}=sinceMove(slot,seconds)

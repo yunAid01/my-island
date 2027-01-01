@@ -3,6 +3,7 @@ import {islandNow} from '../../island-time.ts'
 import {weaponArm} from '../../world/combat/swing.ts'
 import {canStrike,isWeapon,type Tool,type Weapon} from '../../world/forge/equipment.ts'
 import {walkingGround as ground} from '../../world/travel/journey.ts'
+import {backIn,livesOn} from '../../world/monsters/roaming.js'
 import {bonusMileage,monsterMileage,monsterMileageRange} from '../../world/shops/mileage.ts'
 import {tellNews} from '../../world/residents/dialogue/island-news.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
@@ -18,14 +19,14 @@ import {litter} from './litter.ts'
 import {rewardLabel} from './reward-label.ts'
 import {coinsFor,spoils} from './spoils.ts'
 
-const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일'],respawn=50
+const gear=['자석 · 줍기 범위 증가','망치 · 공격력 증가','복주머니 · 추가 마일']
 type Spot={x:number,y:number,z:number}
 type Frame={id:Region,seed:number,t:number,actor:Object3D,tool:Tool}
 type Shop={state:()=>Settlement,spend:(type:'loot',i:number,miles:number)=>boolean}
 type Aim={npc:Local,tool:Weapon}|undefined
 /** The weapon in hand on 꾸익섬 and its travel islands: it swings whenever it is asked to, and whoever stands in reach is struck. */
 export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record:(id:Region,slot:number)=>boolean,hunt?:SharedHunt){
- const hidden=new Map<Group,number>(),here=new Vector3(),label=rewardLabel(scene)
+ const hidden=new Map<Group,{from:number,until:number,lives:number}>(),here=new Vector3(),label=rewardLabel(scene)
  // Where each monster we struck was last seen on its feet, so that everyone leaves its coins at its own place.
  const struck=new Map<string,{npc:Local,at:Spot}>()
  let now:Frame|undefined
@@ -79,7 +80,8 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
   spot()
   if(!impact.after)braceMonster(npc.model)
   if(health.hit(power)>0)return
-  hidden.set(npc.model,f.t+respawn)
+  const wait=backIn(health.worth)
+  hidden.set(npc.model,{from:f.t,until:f.t+wait,lives:seed===0?livesOn(id,slot,health.life,islandNow()/1000+wait,{x,z}):1})
   // The reward goes into the bag now; what lies on the ground cannot be lost.
   const kind=Math.random()<.4?Math.floor(Math.random()*3):3,miles=monsterMileage(health.worth,Math.random()),more=shop.state().gear[2]?5:0
   const added=record(id,slot)
@@ -92,9 +94,9 @@ export function fieldStrike(scene:Scene,shop:Shop,notice:(s:string)=>void,record
  return {
   foe,arm,busy:(model:Group)=>hidden.has(model),
   tick(f:Frame){
-   now=f;for(const [model,until] of hidden){
-    if(f.t>=until){model.visible=true;healthOf(model)?.restore();hidden.delete(model)}
-    else if(f.t>=until-respawn+.3&&!impact.fall?.(model))model.visible=false
+   now=f;for(const [model,{from,until,lives}] of hidden){
+    if(f.t>=until){model.visible=true;healthOf(model)?.restore(lives);hidden.delete(model)}
+    else if(f.t>=from+.3&&!impact.fall?.(model))model.visible=false
    }
    if(isWeapon(f.tool))arm.tick(f.t);else arm.cancel()
    // A friend may strike the last blow somewhere else: follow it for as long as it stands.

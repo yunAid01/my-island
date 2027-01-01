@@ -18,7 +18,7 @@ import {spanFor} from '../../src/world/land/scale.ts'
 import {fieldFooting} from '../../src/world/monsters/field-monsters.ts'
 import {slotCount,wildMonster} from '../../src/world/monsters/roster.ts'
 // Two places of every eight lie on the wide outer land, the others where people walk most.
-const cell=.75,each=8,seed=0,middle=82
+const cell=.75,each=9,seed=0,middle=82
 export function survey(id){
  const memo=new Map(),reach=Math.round(20*spanFor(id)/cell)
  const at=(i,j)=>{const k=i*4096+j;let y=memo.get(k);if(y===undefined){y=stillGround(id,seed,i*cell,j*cell);memo.set(k,y)}return y}
@@ -42,13 +42,15 @@ const shuffled=(list,salt)=>{let s=salt;const next=()=>(s=Math.imul(s,48271)>>>0
 async function choose(id){
  const {overhead}=await import('./overhead.mjs')
  const {cells,room}=survey(id),under=overhead(id),pool=shuffled(cells,ids.indexOf(id)*7919+17),slots=Array.from({length:slotCount},(_,slot)=>({slot,...wildMonster(id,slot)})),rows=slots.map(()=>[]),taken=[]
- // Large ones choose first; then everybody takes one place in turn, as far from their own others as the island allows.
+ // Large ones choose first; then everybody takes one place in turn. Three places lie on one screen, so that
+ // a beaten monster can come back near its hunter; the next three are as far from those as the island allows.
  const order=[...slots].sort((a,b)=>b.radius-a.radius)
  const near=pool.filter(([x,z])=>Math.hypot(x,z)<middle),wide=pool.filter(([x,z])=>Math.hypot(x,z)>=middle)
  for(let round=0;round<each;round++)for(const m of order){
-  const mine=rows[m.slot];let found
-  for(const [own,others] of [[34,5.4],[22,4.8],[12,4.2],[8,3.6]]){
-   for(const [x,z] of round%4===3&&wide.length?wide:near){
+  const mine=rows[m.slot],group=round%3?mine.slice(-(round%3)):[];let found
+  for(const [own,others] of group.length?[[8,4.8],[8,4.2],[8,3.6],[6.5,3]]:[[34,5.4],[22,4.8],[12,4.2],[8,3.6]]){
+   for(const [x,z] of group.length?pool:round===3&&wide.length?wide:near){
+    if(group.length&&Math.hypot(group[0].x-x,group[0].z-z)>14)continue
     if(taken.some(p=>Math.hypot(p.x-x,p.z-z)<others+(p.r+m.radius)*.75)||mine.some(p=>Math.hypot(p.x-x,p.z-z)<own))continue
     const patrol=room(x,z,m.radius);if(patrol<0||under(x,z,m.radius+.5))continue
     found={x,z,r:m.radius,patrol};break

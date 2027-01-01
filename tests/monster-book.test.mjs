@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ids} from '../src/world/land/terrain.ts'
-import {wildMonster} from '../src/world/monsters/roster.ts'
+import {slotCount,wildMonster} from '../src/world/monsters/roster.ts'
 import {defeat,monsterNumber,unlocked} from '../src/world/monsters/monster-book.ts'
 import {settlement} from '../src/world/land/settlement.ts'
 import {validProfile} from '../server/profile-state.js'
@@ -12,7 +12,7 @@ test('처치한 종만 캐릭터별로 등록하고, 다른 순찰 위치나 다
  assert.equal(validProfile(profile(s),0),true)
  assert.deepEqual(unlocked(s,0),[])
  assert.equal(defeat(s,0,'home',0),false)
- assert.equal(defeat(s,0,'ice',30),false)
+ assert.equal(defeat(s,0,'ice',slotCount),false)
  assert.equal(defeat(s,0,'ice',9),true)
  assert.equal(defeat(s,0,'ice',2),false)
  assert.deepEqual(unlocked(s,0),[monsterNumber('ice',2)])
@@ -27,7 +27,7 @@ test('일반형과 같은 자세를 쓰는 대형도 별도 항목이며 모든 
  const s=settlement(null)
  for(const id of ids.slice(1)){
   const seen=new Map()
-  for(let slot=0;slot<30;slot++){
+  for(let slot=0;slot<slotCount;slot++){
    const rank=wildMonster(id,slot),species=rank.kind??rank.species??rank.tier+'/'+rank.variant
    assert.equal(defeat(s,0,id,slot),!seen.has(species))
    if(seen.has(species))assert.equal(monsterNumber(id,slot),seen.get(species))
