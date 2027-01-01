@@ -10,6 +10,7 @@ import {fourRpc,transact} from './store.js'
 import {firstSave} from './save.js'
 import {loginAccount} from './names.js'
 import {issueFour,roomTopic} from './token.js'
+import {entrance,turnedAway} from '../entry-guard.js'
 
 let seen={at:-Infinity,value:null}
 // The page offers the worlds once the database part is installed.
@@ -49,15 +50,18 @@ export async function enterFourWorld(req,res,world,rpc=fourRpc){
  const key=saveKey()
  if(!key)return res.status(503).end()
  if(Number(req.headers['content-length'])>1024)return res.status(413).end()
+ if(turnedAway(req,res))return
  let who
  try{who=credentials(req.body)}catch{ /* same answer as a wrong password */ }
  if(!who)return res.status(401).end()
+ const forgive=entrance.miss(req)
  try{
   const code=await gameFile(req,res),{status,member}=await signIn(key,world,who,rpc)
+  if(status!==401)forgive()
   if(status!==429)await noteEntry(key,status===200?'enter':'denied',who.login,world,req)
   if(status!==200){res.removeHeader?.('Content-Encoding');if(status===429)res.setHeader('Retry-After','600');return res.status(status).end()}
   for(const [name,value] of Object.entries({World:world,Role:String(member.role),Account:member.account,Profile:issueFour(key,member),
    Room:roomTopic(key,world),Hunt:'1','Personal-Farm':'1',Visit:issueVisit()}))if(value)res.setHeader('X-Island-'+name,value)
   return res.status(200).end(code)
- }catch(error){await noteFailure(key,error);res.removeHeader?.('Content-Encoding');return res.status(503).end()}
+ }catch(error){forgive();await noteFailure(key,error);res.removeHeader?.('Content-Encoding');return res.status(503).end()}
 }

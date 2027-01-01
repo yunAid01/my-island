@@ -11,6 +11,7 @@ import {isPilotWorld} from '../server/world-membership.js'
 import {issueProfile} from '../server/profile-token.js'
 import {guestPassword,invite,issueHost,issueVisitor} from '../server/guest-ticket.js'
 import {issueVisit} from '../server/visit-ticket.js'
+import {entrance,turnedAway} from '../server/entry-guard.js'
 import {timingSafeEqual,createHash,createHmac} from 'node:crypto'
 const digest=value=>createHash('sha256').update(value).digest()
 
@@ -42,9 +43,11 @@ export default async function game(req,res){
   }
  }
  if(typeof password!=='string')return res.status(401).end()
+ if(turnedAway(req,res))return
  const visitor=guestPassword(),supplied=digest(password)
  const owners=timingSafeEqual(supplied,digest(expected))
  const guests=!!visitor&&timingSafeEqual(supplied,digest(visitor))
+ if(!owners&&!guests)entrance.miss(req)
  if(role==='choose'){
   if(!owners&&!guests)return res.status(401).end()
   res.setHeader('Content-Type','application/json; charset=utf-8')

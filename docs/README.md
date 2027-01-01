@@ -11,6 +11,7 @@
 ## 운영 · 저장
 
 - [배포·운영·복구 절차](ops/release-runbook.md)
+- [보안 규칙](ops/security.md)
 - [효율화·동기화 인계](ops/efficiency-handoff.md)
 - [4인 동기화 검수 계약](ops/four-player-verification.md)
 - [기존 프로필·공동 텃밭 저장 설정](ops/profile-storage.md)

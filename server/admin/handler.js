@@ -9,6 +9,7 @@ import {overview} from './overview.js'
 import {downloadPart,isBackup,restore} from './backups.js'
 import {manage} from './manage.js'
 import {bugState,myBugs,sendBug} from './bugs.js'
+import {entrance,turnedAway} from '../entry-guard.js'
 
 const build=value=>typeof value==='string'&&/^[\w-]{1,12}$/.test(value)?value:''
 // Players' pages may only drop a note here. They can read nothing.
@@ -66,7 +67,9 @@ export default async function admin(req,res){
  if(inView&&!fromOwnPage(req))return res.status(403).end()
  try{
   if(body.op==='login'){
-   const status=await adminSignIn(key,body)
+   if(turnedAway(req,res))return
+   const forgive=entrance.miss(req),status=await adminSignIn(key,body).catch(error=>{forgive();throw error})
+   if(status!==401)forgive()
    if(status===200||status===401&&isOwnerName(body.login))await noteEntry(key,status===200?'admin-login':'admin-denied',adminAccount,undefined,req)
    if(status===200)res.setHeader('Set-Cookie',inView?openingView(key):opening(key))
    return res.status(status).end(status===200?'{"ok":true}':undefined)

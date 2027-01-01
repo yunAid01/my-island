@@ -21,17 +21,17 @@ jobs:
     outputs:
       reuse: ${{ steps.confirm.outputs.reuse }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.20.0'
       - id: find
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/ci-review-command.mjs find
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         id: download
         if: steps.find.outputs.run != ''
         continue-on-error: true
@@ -52,10 +52,10 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.20.0'
       - name: Verify actual production API for this release
@@ -68,14 +68,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.20.0'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # A known serious hole in something players receive stops the release; tools only warn.
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high || echo '::warning::A build tool has a known security problem (npm audit)'
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
@@ -91,10 +94,10 @@ jobs:
         suite: ['world', 'render']
         shard: ['1/2', '2/2']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.20.0'
           cache: npm
@@ -106,10 +109,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.20.0'
       - run: node tools/preview-smoke.mjs
@@ -130,10 +133,10 @@ jobs:
                '1280', '1280-work', '1280-trip', '1280-village', '1280-outings', '1280-shop',
                '390', '390-work', '390-trip', '390-village', '390-outings', '390-shop']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.20.0'
           cache: npm
@@ -141,7 +144,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install chromium --only-shell
       - run: node tools/check.mjs ${{ matrix.part }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: success() || failure()
         with:
           name: island-review-${{ matrix.part }}
@@ -182,10 +185,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.20.0'
           cache: npm
@@ -198,7 +201,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender
       - name: Render the joint and porcelain study
         run: blender --background --factory-startup --python-exit-code 1 --python tools/teatime.py -- --samples teatime.json --blend teatime.blend --png screen-teatime.png --check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: island-teatime
           if-no-files-found: error
@@ -212,14 +215,14 @@ jobs:
     needs: [verify, tea-studio]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.20.0'
       - run: node tools/ci-review-command.mjs receipt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: island-proof-${{ github.run_attempt }}
           path: .local-only/review-receipt.json
