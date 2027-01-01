@@ -79,6 +79,8 @@ test('the entry page may run only its own scripts and talk only to the game',asy
  const scripts=/script-src ([^;]*)/.exec(policy)[1]
  assert.doesNotMatch(scripts,/unsafe|https?:|\*/)
  assert.equal(/connect-src ([^;]*)/.exec(policy)[1],"'self' data: blob: wss://ohluxikhsosbldkoneft.supabase.co")
+ // Far islands start from a module script; closed today, they must still open once listed again.
+ assert.ok(pagePolicy(page,{visits:['<script type="module">const b=2</script>']}).includes(createHash('sha256').update('const b=2').digest('base64')))
  assert.match(withPolicy(page),/^<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy"/)
  assert.throws(()=>withPolicy('<head><meta charset="utf-8"><button onclick="x()"></button><script>1</script>'),/handler/)
  withPolicy(await readFile(new URL('../web/index.html',import.meta.url),'utf8'))
