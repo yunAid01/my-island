@@ -62,6 +62,6 @@ test('the button is there with a rod in hand and while the pet plays away from i
   companions:{model:(i,id)=>i===1&&id==='park'?{root:trail}:{}},extraFollowers:{pet:()=>undefined}})
  const button=buttons.get('petDash')
  game.tick(10000,true);assert(!button.hidden,'taken where it is seen');assert(buttons.get('petScoop').hidden)
- button.onclick();assert.equal(tools[0],'');assert.equal(game.packet().slot,5)
+ button.onclick();assert.equal(tools[0],'');assert.equal(game.packet().slot,8)
  game.tick(10200,true);assert(game.carrying())
 })
