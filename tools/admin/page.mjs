@@ -10,6 +10,6 @@ export async function adminPage(){
 }
 // The view inside Notion has its own small page, without any code that changes things.
 export async function notionPage(){
- const [page,style,...scripts]=await Promise.all(['notion/notion.html','notion/notion.css','words.js','judge.js','view.js','release.js','cells.js','notion/panels.js','notion/notion.js'].map(read))
+ const [page,style,...scripts]=await Promise.all(['notion/notion.html','notion/notion.css','words.js','judge.js','view.js','release.js','cells.js','notion/panels.js','notion/pulls.js','notion/notion.js'].map(read))
  return (await withTabIcon(page)).replace('/*notion.css*/',()=>style).replace('/*notion.js*/',()=>bugWords+scripts.join(''))
 }
