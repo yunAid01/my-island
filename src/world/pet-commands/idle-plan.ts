@@ -5,7 +5,7 @@ import type {Floor} from '../park/parade.ts'
 export const span=14,patience=3.5
 export const games=['tag','pat','tumble','ring','nap'] as const
 export type Pastime=typeof games[number]
-export const gags={boksul:'blanket',park:'blanket',tiger:'dizzy',curl:'sneeze',dragon:'puff',siru:'zoomies',wawa:'yap'} as const
+export const gags={boksul:'blanket',park:'blanket',tiger:'dizzy',curl:'sneeze',dragon:'puff',siru:'zoomies',wawa:'yap',nyang:'yap',tosil:'zoomies',mongsil:'blanket'} as const
 export type Gag=typeof gags[keyof typeof gags]
 type Point={x:number,z:number}
 export type Pet={place:number,kind:string}

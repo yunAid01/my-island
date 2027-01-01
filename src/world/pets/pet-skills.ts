@@ -10,7 +10,10 @@ const tricks={
  curl:{kind:'spin',name:'빙글빙글 솜사탕'},
  park:{kind:'bloom',name:'사뿐사뿐 꽃길'},
  wawa:{kind:'song',name:'꼬리 왈츠'},
- dragon:{kind:'fire',name:'불 뿜기'}
+ dragon:{kind:'fire',name:'불 뿜기'},
+ nyang:{kind:'song',name:'냥냥 콧노래'},
+ tosil:{kind:'spin',name:'깡충깡충 회오리'},
+ mongsil:{kind:'love',name:'방긋방긋 하트'}
 } as const
 const blueFire={kind:'comet',name:'별빛 불 뿜기'} as const
 export function skillFor(seat:Seat,id:string){

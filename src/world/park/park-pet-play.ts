@@ -1,7 +1,7 @@
 import {unit as clamp} from '../smooth.ts'
 import {isSeat} from '../homes/house-lots.ts'
 import type {CharmId} from '../pets/pet-shop.ts'
-import {outfitFor,rosters,type PetId,type PetState,type WornLook} from '../pets/pet-looks.ts'
+import {newcomers,outfitFor,rosters,type PetId,type PetState,type WornLook} from '../pets/pet-looks.ts'
 
 export const petParkSite={site:14,x:40,z:-49,halfWidth:6.65,halfDepth:3.65,goal:{x:40,z:-43.75}} as const
 export function petParkBlocked(x:number,z:number){
@@ -16,8 +16,11 @@ export function parkPetVisitors(state:PetState&{daycare?:readonly PetId[]}):PetV
 const teams=rosters as readonly (readonly PetId[])[]
 export function petParkSlot(role:number,id:PetId){
  if(!isSeat(role))return -1
- const seat=role%2,index=teams[seat]!.indexOf(id)
- return index<0?-1:seat*4+index
+ const seat=role%2,team=teams[seat]!,index=team.indexOf(id)
+ if(index<0)return -1
+ // The three newcomers take the free lane, or a turn on a toy of the first pets.
+ const young=newcomers.findIndex(n=>n===id)
+ return seat*4+(young<0?index:(team.length-newcomers.length+young)%4)
 }
 export const petParkIdentity=(v:{role:number,id:string})=>v.role+':'+v.id
 // The same model/furniture lane is shared between two distinct pets. Offset
