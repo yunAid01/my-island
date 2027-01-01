@@ -33,7 +33,7 @@ test('no purchase or craft takes partial payment, including saves without a rice
   home.miles=plan.miles;home.stock=plan.stock.slice();if(plan.ruby)home.mine={ores:[0,0,0,0,0,plan.ruby],picks:[0],pick:0,lamp:false,veins:[],swings:0}
   assert.equal(changeClothes(home,outfits,i),true)
   assert.equal((home.mine?.ores[5]??0)+home.miles+home.wood+home.stock.reduce((a,b)=>a+b,0),0)
-  assert.equal(outfits.wearing,i)
+  assert.equal(plan.hatOnly?outfits.hat:outfits.wearing,i)
  }
  assert.equal(new Set(clothes.map(c=>c.id)).size,clothes.length)
  assert.equal(clothes.slice(0,6).filter(c=>c.wood>0).length,2)
