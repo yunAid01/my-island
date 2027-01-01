@@ -2,7 +2,7 @@ import {islandNow} from '../../island-time.ts'
 import {visitShop} from '../people/shop-crew.ts'
 import type {Profile} from '../online/profile.ts'
 import {seatNames} from '../online/island-storage.ts'
-import {designerOf} from '../../world/wardrobe/designer-clothes.ts'
+import {designerOf,hatless} from '../../world/wardrobe/designer-clothes.ts'
 import {clothes,rubiesOf} from '../../world/wardrobe/player-clothes.ts'
 import {gradeNames,clothingSeason} from '../../world/wardrobe/season-clothes.ts'
 import {produceName,type Settlement} from '../../world/land/settlement.ts'
@@ -34,10 +34,10 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  const cards=new Map(clothes.map((_,i)=>[i,get('[data-look="'+i+'"]')] as const))
  let model:ReturnType<typeof mirror>|undefined,picture:ReturnType<typeof samples>|undefined
  let owner=0,index=0,rack=0,confirm=false,closet=false,hats=false,gear=false
- function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>(!closet&&rack!==far||owned.includes(i))&&(!hats||!designerOf(clothes[i])))}
+ function listed(){const {owned}=book.read(owner);return rackItems(rack).filter(i=>(!closet&&rack!==far||owned.includes(i))&&(!hats||!hatless(clothes[i])))}
  function paint(message=''){
   const closetState=book.read(owner),item=clothes[index]!,owned=closetState.owned.includes(index)
-  const accessoryIndex=closetState.hat??closetState.wearing,worn=hats?designerOf(clothes[accessoryIndex])?0:accessoryIndex:closetState.wearing,current=worn===index
+  const accessoryIndex=closetState.hat??closetState.wearing,worn=hats?hatless(clothes[accessoryIndex])?0:accessoryIndex:closetState.wearing,current=worn===index
   accessory.hidden=!closet
   accessory.textContent=hats?'옷 고르기':'모자·장식'
   get('#tailorTitle').textContent=closet?(hats?'모자와 장식':'내 옷장'):'바늘꽃 옷집'
@@ -51,7 +51,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
   const short=needs.filter(([,have,need])=>have<need)
   get('.purse').textContent=home.miles.toLocaleString('ko-KR')
   for(const tab of panel.querySelectorAll<HTMLButtonElement>('[data-rack]')){
-   tab.hidden=(closet||Number(tab.dataset.rack)===far)&&!rackItems(Number(tab.dataset.rack)).some(i=>closetState.owned.includes(i)&&(!hats||!designerOf(clothes[i])))
+   tab.hidden=(closet||Number(tab.dataset.rack)===far)&&!rackItems(Number(tab.dataset.rack)).some(i=>closetState.owned.includes(i)&&(!hats||!hatless(clothes[i])))
    tab.setAttribute('aria-pressed',String(Number(tab.dataset.rack)===rack))
   }
   const list=new Set(listed())
@@ -113,7 +113,7 @@ export function tailorMenu(profile:Profile|null,active:()=>number,home:Settlemen
  accessory.onclick=()=>{
   if(!closet)return
   hats=!hats
-  const closetState=book.read(owner),chosen=closetState.hat??closetState.wearing,next=hats?designerOf(clothes[chosen])?0:chosen:closetState.wearing
+  const closetState=book.read(owner),chosen=closetState.hat??closetState.wearing,next=hats?hatless(clothes[chosen])?0:chosen:closetState.wearing
   rack=rackOf(next)
   select(next);show()
  }

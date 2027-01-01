@@ -9,8 +9,9 @@ import {cap,coat,boot} from './classic.ts'
 import {cut,fitted} from './sewing.ts'
 import {charmsFor} from './ruby-charms.ts'
 import {fitHeadwear} from './fit.ts'
-import {designerOf} from '../../world/wardrobe/designer-clothes.ts'
+import {designerOf,hatless} from '../../world/wardrobe/designer-clothes.ts'
 import {designerCoat} from './designer/coat.ts'
+import {designerHat} from './designer/drawn-hats.ts'
 import {designerLogo} from './designer/logo.ts'
 import type {Seat} from './designer/second-drop.ts'
 import {fitDesignerLimbs,designerStand} from './designer/limbs.ts'
@@ -61,7 +62,7 @@ export function syncPlayerClothes(root:T.Object3D,travelling:boolean){
 }
 
 const tailorSet=(o:Outfit)=>{
- const designer=designerOf(o);if(designer)return [cut(()=>{},o),fitted(p=>designerCoat(p,designer),o),cut(()=>{},o)]
+ const designer=designerOf(o);if(designer)return [cut(p=>designerHat(p,designer),o),fitted(p=>designerCoat(p,designer),o),cut(()=>{},o)]
  if(!Object.hasOwn(o,'season'))return [cut(cap,o),fitted(coat,o),cut(boot,o)]
  const s=o as SeasonOutfit
  // A tiara is a narrow band that rests in the hair, not around it.
@@ -101,7 +102,7 @@ export function outfitOnStand(index:number){
  })
 }
 export function dressPlayer(root:T.Object3D,wearing?:number,accessory?:number){
- const index=validOutfit(wearing)?wearing:0,chosen=validOutfit(accessory)?accessory:index,hat=designerOf(clothes[chosen])?0:chosen
+ const index=validOutfit(wearing)?wearing:0,chosen=validOutfit(accessory)?accessory:index,hat=hatless(clothes[chosen])?0:chosen
  let actor=actors.get(root)
  if(!actor){
   if(!index&&!hat)return

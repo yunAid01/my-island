@@ -1,7 +1,7 @@
 import type {Settlement} from '../land/settlement.ts'
 import {rubyClothes,seasonClothes} from './season-clothes.ts'
 import {isleClothes} from '../far-isles/wares.ts'
-import {designerClothes,designerOf,laterDesigner} from './designer-clothes.ts'
+import {designerClothes,hatless,laterDesigner} from './designer-clothes.ts'
 
 export type Wardrobe={owned:number[],wearing:number,hat?:number}
 export type Outfit={
@@ -53,7 +53,7 @@ export function wardrobe(raw?:unknown):Wardrobe{
  return validWardrobe(raw)?{owned:raw.owned.slice(),wearing:raw.wearing,...(raw.hat!==undefined?{hat:raw.hat}:{})}:{owned:[0],wearing:0}
 }
 export function chooseHat(closet:Wardrobe,index:number){
- if(!validWardrobe(closet)||!validOutfit(index)||designerOf(clothes[index])||!closet.owned.includes(index))return false
+ if(!validWardrobe(closet)||!validOutfit(index)||hatless(clothes[index])||!closet.owned.includes(index))return false
  if(index===closet.wearing)delete closet.hat
  else closet.hat=index
  return true
