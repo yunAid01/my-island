@@ -17,7 +17,7 @@ export const studioRoom={name:'꾸익 사진관',keeper:'찰칵이',x:16,z:6.6,s
  {id:'softbox',x:12.3,z:.65,w:.3,d:.3},
  {id:'bench',x:-12.4,z:-3.6,w:1.15,d:.3},{id:'bench',x:12.4,z:-3.6,w:1.15,d:.3},
  {id:'sofa',x:-5.4,z:-.2,w:1.35,d:.5},{id:'table',x:-5.4,z:1.45,w:.75,d:.45},{id:'sofa',x:5.4,z:-.2,w:1.35,d:.5},{id:'table',x:5.4,z:1.45,w:.75,d:.45},
- {id:'film',x:-15.4,z:4.7,w:.4,d:1.3},{id:'clothes',x:14.6,z:5.55,w:.5,d:.85}
+ {id:'film',x:-15.4,z:4.85,w:.4,d:1.3},{id:'clothes',x:14.6,z:5.55,w:.5,d:.85}
 ]} as const
 export const studioTalk=['어서 와! 오늘은 어떤 사진을 꾸며 볼까?','눈 감은 사진도 괜찮아. 졸린 복슬이 스티커가 있거든!','벽에 걸면 같은 월드 친구들도 볼 수 있어.'] as const
 export const setTalk='놀이 메뉴의 카메라를 들고 나가 봐. 섬 어디든 세워 두고 찍을 수 있어!'
