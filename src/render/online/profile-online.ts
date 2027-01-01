@@ -10,9 +10,11 @@ export async function startProfile(role:number,token:string,status:HTMLButtonEle
  if(strictAccount&&!['dkrc','janghowon','healing','boksul'].includes(accountWorld))throw Error('계정 월드 확인이 필요합니다.')
  const once:Transport=async body=>{
   if(member&&sessionOver())throw Error('expired')
-  const res=await fetch('/api/profile',{method:'POST',cache:'no-store',keepalive:true,
+  const text=JSON.stringify(body)
+  // Browsers refuse a request that may outlive its page once it is past 64 KB.
+  const res=await fetch('/api/profile',{method:'POST',cache:'no-store',keepalive:new Blob([text]).size<60000,
    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-   body:JSON.stringify(body),signal:AbortSignal.timeout(8500)})
+   body:text,signal:AbortSignal.timeout(8500)})
   const over=member&&await endingOf(res);if(over){endSession(over);throw Error('expired')}
   if(res.status===409)return {revision:0,conflict:true}
   if(!res.ok)throw Error(res.status===401?'expired':'offline')

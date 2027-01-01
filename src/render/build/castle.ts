@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {railJoiner,turned,cut,panes} from '../island-rail/parts.ts'
 import {buildingPaint,firedStone} from '../parts/material-grain.ts'
-import {bead,cushion,painter,rock,vec} from '../parts/soft-shapes.ts'
+import {bead,painter,vec} from '../parts/soft-shapes.ts'
+import {cushion,plainly,rock,roundness} from './stones.ts'
 import type {Joiner} from '../parts/house-kit.ts'
 import {tileCone} from './pieces/roof.ts'
 
@@ -16,7 +17,7 @@ function capsule(run:number,r:number){
 }
 // One course of a wall: a flat outline raised from y to y+h.
 function course(k:Joiner,c:number,run:number,r:number,y:number,h:number){
- const g=new T.ExtrudeGeometry(capsule(run,r),{depth:h,bevelEnabled:false,curveSegments:6});g.rotateX(-PI/2)
+ const g=new T.ExtrudeGeometry(capsule(run,r),{depth:h,bevelEnabled:false,curveSegments:roundness()});g.rotateX(-PI/2)
  k.put(g,c,0,y,0,undefined,.01);g.dispose()
 }
 // Stones of uneven length in a course. Every row starts and ends on the joint.
@@ -124,6 +125,11 @@ const footings:Record<number,(k:Joiner)=>void>={
  7:under(mid,2,half+.03),8:under(mid,1,half+.03),9:under(mid,2,half+.03),10:under(mid,2,half),
  11:k=>ring(k,mid,1.2,deep,-deep+.02),12:k=>ring(k,mid,1.2,deep,-deep+.02),13:k=>ring(k,mid,1.18,deep,-deep+.02),
  14:k=>{for(const x of [-1.76,1.76])k.box(mid,x,-.4,0,.98,.84,1.04)},15:k=>k.box(mid,0,-.4,0,.92,.84,.92)
+}
+const stones=new Set([7,8,9,10,11,12,14,15])
+/** The same stonework for the far side of the lawn. */
+export function plainCastle(code:number,footing=false){
+ return stones.has(code)?plainly(()=>(footing?castleFooting(code):castlePiece(code))?.geometry):undefined
 }
 export function castleFooting(code:number){
  const make=footings[code]

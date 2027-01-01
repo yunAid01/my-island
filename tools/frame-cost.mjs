@@ -50,7 +50,7 @@ async function measure(place,size){
   const {state}=await openProfile(role%2,null,{getItem:()=>null,setItem(){}},()=>{})
   state.spot={seed:0,yaw:Math.PI,...spots[place],...(spots[place].zone==='home'?{}:{route:2})}
   if(place==='hunt')state.tool='sword'
-  if(role===me)state.home.build=castle(me)
+  if(role===me||process.env.EVERYONE)state.home.build=castle(role)
   return {revision:1,state}
  }
  for(const slot of [0,1])rows.set(slot,{revision:1,state:pack(slot,{owner:await seat(slot),visitor:await seat(slot+2),letters:[],farm:null},1)})

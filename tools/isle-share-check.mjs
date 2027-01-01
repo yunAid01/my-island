@@ -9,7 +9,9 @@ import {openProfile} from '../src/render/online/profile.ts'
 import {homeSites} from '../src/world/homestead/sites.ts'
 import {ground} from '../src/world/travel/journey.ts'
 import {toSaved} from '../src/world/homestead/isle-frame.ts'
-import {encode} from '../src/world/build/pieces.ts'
+import {decode,encode} from '../src/world/build/pieces.ts'
+import {buildLimit} from '../src/world/build/save.js'
+import {castle} from './frame-cost/castle.mjs'
 import {line,snap,tryPiece} from '../src/world/build/rules.ts'
 import {buildSite} from '../src/world/build/site.ts'
 const owner=2,h=homeSites[owner],floor=(x,z)=>ground('home',0,x,z)
@@ -27,6 +29,8 @@ one(11,11,front);one(12,11,front)
 for(const x of [-2.2,3.8])one(17,x,front+1.6)
 for(const x of [-6,-9])one(22,x,14);one(21,-7.5,11,20);one(23,-10,8,10);one(23,-10,8,10);one(16,-4,14)
 row(0,[-14.5,4],[-40,2]);row(2,[-14.5,10],[-40,14],1);row(3,[4,24],[4,44])
+// FULL=1 fills the island to three short of the limit.
+if(process.env.FULL)for(const p of decode(owner,castle(owner)))if(list.length<buildLimit-3)put(p)
 console.log(JSON.stringify({pieces:list.length,refused,low:Math.min(...site.standing.map(s=>s.y)).toFixed(2),high:Math.max(...site.standing.map(s=>s.y)).toFixed(2)}))
 const {open,rows,errors,close}=await import('./seats-harness.mjs')
 const out=process.env.CHECK_DIR??'.local-only/isle-share';await mkdir(out,{recursive:true})
@@ -56,12 +60,15 @@ try{
  await me.p.waitForSelector('#isleBuild[open]',{timeout:40000});await me.p.waitForTimeout(800)
  await me.p.screenshot({path:out+'/table.png'})
  if(process.env.DEBUG)console.log(await me.p.evaluate(()=>Object.entries(localStorage).filter(([k])=>/profile/.test(k)).map(([k,v])=>k+' '+JSON.stringify(JSON.parse(v).state?.home?.decor))),await me.p.innerText('#isleBuild output'))
- assert.equal(await count(me.p),list.length+1,'the older ornament can be moved here too')
+ // So does the pet house, which its owner has not moved yet.
+ // A filled lawn has no room for either.
+ const began=list.length+(process.env.FULL?0:2)
+ assert.equal(await count(me.p),began,'the older ornament can be moved here too')
  const {width,height}=me.p.viewportSize(),was=await copy()
  for(let i=0;i<4;i++){await me.p.mouse.move(width/2,height/2.4);await me.p.mouse.wheel(0,240)}
  await me.p.waitForTimeout(800);await me.p.screenshot({path:out+'/table-far.png'})
  await me.p.locator('[data-tab=garden]').click();await me.p.locator('.bStrip button').first().click()
- for(const [x,y] of [[.35,.45],[.3,.5],[.4,.35],[.65,.5]]){await me.p.mouse.click(width*x,height*y);if(await count(me.p)>list.length+1)break}
+ for(const [x,y] of [[.35,.45],[.3,.5],[.4,.35],[.65,.5]]){await me.p.mouse.click(width*x,height*y);if(await count(me.p)>began)break}
  await friend.p.waitForTimeout(3500)
  assert.notEqual(await copy(),was,'a new piece reaches the friend')
  assert.deepEqual(errors,[]);console.log('PASS castle shared; look at the captures')

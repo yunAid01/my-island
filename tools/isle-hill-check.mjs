@@ -13,7 +13,7 @@ const enter=async()=>{
 try{
  const a=await enter();await a.p.waitForTimeout(1500);await a.p.screenshot({path:'.local-only/hill-yard-open.png'})
  await a.table.locator('nav [data-tab=castle]').click();await a.table.locator('.bStrip [data-code="7"]').click()
- const [x,y]=(process.env.AT??'880,150').split(',').map(Number)
+ const [x,y]=(process.env.AT??'240,280').split(',').map(Number)
  await a.p.mouse.move(x,y);await a.p.mouse.down();await a.p.mouse.move(x+80,y,{steps:4});await a.p.mouse.move(x+200,y,{steps:4});await a.p.mouse.up()
  console.log('walls',await a.count(),await a.table.locator('output').innerText())
  await a.p.waitForTimeout(2500);await a.p.screenshot({path:'.local-only/hill-yard-wall.png'})
