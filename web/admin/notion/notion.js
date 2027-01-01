@@ -36,7 +36,7 @@ async function refreshPulls(){
  if(working)return
  working=true
  try{
-  const [page]=await Promise.all([fetch('/',{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.text():'').catch(()=>''),knock(),lookRelease(),lookGrass(),lookWork()])
+  const [page]=await Promise.all([fetch('/',{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.text():'').catch(()=>''),knock(),lookBoard(),lookGrass()])
   latest={build:/build:'([\w-]{1,12})'/.exec(page)?.[1]??latest?.build??''}
   draw();gate(false);$('fresh').textContent=at(Date.now())+' 확인 · 1분마다 새로 봐요'
  }finally{working=false}
