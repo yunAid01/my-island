@@ -5,7 +5,7 @@ import { concealed } from '../../world/social/hide-seek.ts'
 import type { Pose } from '../../world/talk/pair.ts'
 import type { Game } from '../../world/social/game-pose.ts'
 import { caughtPet,scoopPet,dashStarted,tagCarrier,dashClaimKey,ownerOf,petAt,type Follower,type Player } from '../../world/social/pet-dash.ts'
-import { petNames } from '../../world/pets/pet-looks.ts'
+import { petNames,petStride } from '../../world/pets/pet-looks.ts'
 import { worldNames } from '../../render/online/island-storage.ts'
 import { drawDash,drawBait } from '../../render/social/pet-dash.ts'
 import { activeLure,bait,lureAssignments,trainPoint } from '../../world/social/pet-lure.ts'
@@ -138,7 +138,7 @@ export function islandGames(ctx:Context){
   for(const role of hidden){
    const actor=actors[role]?.root
    if(actor?.visible)restore.push(actor)
-   for(let slot=role*5;slot<role*5+5;slot++){
+   for(let slot=role*petStride;slot<(role+1)*petStride;slot++){
     const root=pet(slot)
     if(root)restore.push(root)
    }

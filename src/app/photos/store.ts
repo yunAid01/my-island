@@ -1,13 +1,15 @@
 import {memberFetch,memberToken} from '../../render/hud/session-over.ts'
-import {applyPhoto,validImage,type HungPhoto,type PhotoCard,type PhotoChange,type PhotoRequest,type Refusal,type StoredPhoto} from '../../world/photos/album.js'
+import {applyPhoto,photoLimits,validImage,wallMax,type HungPhoto,type PhotoCard,type PhotoChange,type PhotoRequest,type Refusal,type StoredPhoto} from '../../world/photos/album.js'
 
 // The album lives with the account. Where there is no account, or its table is
 // not installed yet, the same album stays on this device and moves up later.
 export type PhotoShelf={
  onAccount:()=>boolean,list:()=>Promise<PhotoCard[]>,wall:()=>Promise<HungPhoto[]>,
+ /** Small finished pictures of the wall by id. One that is not there has to be made from the photo itself. */
+ thumbs:(wall:readonly HungPhoto[])=>Promise<ReadonlyMap<string,string>>,
  image:(id:string)=>Promise<string>,change:(change:PhotoChange)=>Promise<Refusal>
 }
-function device(scope:string){
+function device(scope:string,people:()=>number){
  let base:Promise<IDBDatabase>|undefined
  const open=()=>base??=new Promise<IDBDatabase>((ok,no)=>{
   const ask=indexedDB.open('kkuik-photos',1)
@@ -26,7 +28,7 @@ function device(scope:string){
  let last:Promise<unknown>=Promise.resolve()
  const change=(c:PhotoChange)=>{
   const mine=last.then(async()=>{
-   const list=await read(),no=applyPhoto(list,c)
+   const list=await read(),no=applyPhoto(list,c,people())
    if(!no)await run('readwrite',s=>s.put(list,scope))
    return no
   })
@@ -34,8 +36,8 @@ function device(scope:string){
  }
  return {read,change}
 }
-export function photoShelf(token:string,scope:string,seat:()=>number):PhotoShelf{
- const mine=device(scope),pictures=new Map<string,string>()
+export function photoShelf(token:string,scope:string,seat:()=>number,people:()=>number):PhotoShelf{
+ const mine=device(scope,people),pictures=new Map<string,string>(),small=new Map<string,{rev:number,thumb:string}>()
  let account=memberToken(token)
  async function ask(body:PhotoRequest):Promise<Record<string,unknown>|undefined>{
   const reply=await memberFetch(token,'/api/photos',{method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000),
@@ -48,7 +50,7 @@ export function photoShelf(token:string,scope:string,seat:()=>number):PhotoShelf
  // Photos taken before the album could be kept online move up, oldest first.
  async function moveUp(have:number){
   for(const p of (await mine.read()).reverse()){
-   if(have>=24)return
+   if(have>=photoLimits(people()).album)return
    const {id,taken,place,image,thumb,decor}=p
    const done=await ask({op:'add',id,taken,place,image,thumb})
    if(!done||done.refused)return
@@ -78,6 +80,17 @@ export function photoShelf(token:string,scope:string,seat:()=>number):PhotoShelf
   async wall(){
    if(account){const data=await ask({op:'wall'});if(data)return data.photos as HungPhoto[]}
    return (await mine.read()).filter(p=>p.hung).map(({id,taken,decor})=>({id,seat:seat(),taken,decor}))
+  },
+  async thumbs(wall){
+   if(!account)return new Map((await mine.read()).map(p=>[p.id,p.thumb]))
+   // Only what is new or was decorated again travels; the rest is still here.
+   const want=wall.filter(h=>h.rev!==undefined&&small.get(h.id)?.rev!==h.rev)
+   if(want.length){
+    const data=await ask({op:'thumbs',ids:want.slice(0,wallMax).map(h=>h.id)}),got=new Map((data?.thumbs as {id:string,thumb:string}[]|undefined)?.map(t=>[t.id,t.thumb]))
+    for(const h of want){const thumb=got.get(h.id);if(validImage(thumb))small.set(h.id,{rev:h.rev!,thumb});else small.delete(h.id)}
+   }
+   for(const id of small.keys())if(!wall.some(h=>h.id===id))small.delete(id)
+   return new Map([...small].map(([id,s])=>[id,s.thumb]))
   },
   async image(id){
    let image=pictures.get(id)

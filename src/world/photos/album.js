@@ -1,7 +1,10 @@
 // The rules of the photo album, shared by the page and the server. A photo is
 // one JPEG that never changes; frames, stickers, lines and words are kept as
 // numbers beside it, so a finished picture can always be opened and redone.
-export const photoLimit=24,hungLimit=3
+// A world made for two shares the same studio wall, so each of them has more of it.
+// The same numbers stand in tools/photos/schema.sql.
+export const wallMax=50
+export const photoLimits=people=>people===2?{album:50,wall:25}:{album:24,wall:10}
 export const imageMax=220_000,thumbMax=32_000
 export const frames=Object.freeze(['none','polaroid','film','blossom','lace','wood','sea','night'])
 export const filters=Object.freeze(['none','warm','cool','old','grey','blossom','sunset'])
@@ -30,11 +33,12 @@ export const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}
 export const validImage=(image,most=imageMax)=>typeof image==='string'&&image.length>=100&&image.length<=most&&image.startsWith('/9j/')&&/^[A-Za-z0-9+/]+={0,2}$/.test(image)
 const validPlace=place=>typeof place==='string'&&/^[a-z]{1,16}$/.test(place)
 const validTime=t=>Number.isSafeInteger(t)&&t>1.7e12&&t<1e13
-export const photoOps=Object.freeze(['list','wall','image','add','edit','hang','home','remove'])
+export const photoOps=Object.freeze(['list','wall','thumbs','image','add','edit','hang','home','remove'])
 // Everything a page may ask for. Whose album it is comes from the sign-in, never from here.
 export function validPhotoRequest(b){
  switch(b?.op){
   case 'list':case 'wall':return only(b,'op')
+  case 'thumbs':return only(b,'op','ids')&&Array.isArray(b.ids)&&b.ids.length>0&&b.ids.length<=wallMax&&b.ids.every(validId)
   case 'image':return only(b,'op','id')&&validId(b.id)
   case 'add':return only(b,'op','id','taken','place','image','thumb')&&validId(b.id)&&validTime(b.taken)&&validPlace(b.place)&&validImage(b.image)&&validImage(b.thumb,thumbMax)
   case 'edit':return only(b,'op','id','decor','thumb')&&validId(b.id)&&validDecor(b.decor)&&validImage(b.thumb,thumbMax)
@@ -44,11 +48,12 @@ export function validPhotoRequest(b){
  }
 }
 // The same bookkeeping for photos kept on this device. Returns why it was refused.
-export function applyPhoto(list,b){
+export function applyPhoto(list,b,people){
+ const most=photoLimits(people)
  if(!validPhotoRequest(b))return 'invalid'
  if(b.op==='add'){
   if(list.some(p=>p.id===b.id))return ''
-  if(list.length>=photoLimit)return 'full'
+  if(list.length>=most.album)return 'full'
   const {id,taken,place,image,thumb}=b
   list.unshift({id,taken,place,image,thumb,decor:emptyDecor(),hung:false,home:false});return ''
  }
@@ -56,7 +61,7 @@ export function applyPhoto(list,b){
  if(!photo)return 'missing'
  if(b.op==='edit')Object.assign(photo,{decor:b.decor,thumb:b.thumb})
  if(b.op==='hang'){
-  if(b.on&&!photo.hung&&list.filter(p=>p.hung).length>=hungLimit)return 'wall'
+  if(b.on&&!photo.hung&&list.filter(p=>p.hung).length>=most.wall)return 'wall'
   photo.hung=b.on
  }
  if(b.op==='home')for(const p of list)p.home=b.on&&p===photo

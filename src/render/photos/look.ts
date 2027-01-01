@@ -14,7 +14,7 @@ export const photoCss=`
 #photoBook button:focus-visible{outline:3px solid #23766b;outline-offset:2px}
 #photoBook .pbNote{margin:0;padding:9px 18px;font-size:14px;background:#fff1cc;color:#7a5a35;word-break:keep-all}
 #photoBook .pbNote:empty{display:none}
-#photoBook .pbGrid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;align-content:start}
+#photoBook .pbGrid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;align-content:start;grid-auto-rows:max-content}
 #photoBook .pbGrid button{position:relative;padding:8px 8px 9px;border-radius:9px;background:#fffefa;box-shadow:0 3px 9px #6b4a2a3d;display:grid;gap:6px;font-size:13px;color:#8a6641}
 #photoBook .pbGrid img{width:100%;aspect-ratio:1;object-fit:contain;background:#efe5cd;border-radius:4px;display:block}
 #photoBook .pbTag{position:absolute;top:2px;right:2px;background:#e8574f;color:#fff;border-radius:11px;padding:3px 9px;font-size:12px}
@@ -37,7 +37,7 @@ export const photoCss=`
 #photoBook .pbPeople button{flex:none;min-height:40px;padding:6px 14px;background:#f4e3bd;box-shadow:none}
 #photoBook .pbPeople button[aria-pressed=true]{background:#23766b;color:#fffbea}
 #photoBook .pbPic{width:100%;aspect-ratio:1;background:#efe5cd;border-radius:4px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden}
-#photoBook .pbPic canvas{width:100%;height:100%;object-fit:contain;display:block}
+#photoBook .pbPic>*{width:100%;height:100%;object-fit:contain;display:block}
 #photoBook .pbActs{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:12px 14px calc(13px + env(safe-area-inset-bottom))}
 #photoBook .pbHint{flex-basis:100%;text-align:center;font-size:14px;color:#8a6641;margin:0;word-break:keep-all}
 #photoBook nav{display:flex;gap:6px;padding:9px 12px 0}

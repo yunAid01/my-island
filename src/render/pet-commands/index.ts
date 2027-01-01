@@ -3,6 +3,7 @@ import * as T from 'three'
 import type {Floor} from '../../world/park/parade.ts'
 import type {Pose} from '../../world/talk/pair.ts'
 import type {Game} from '../../world/social/game-pose.ts'
+import {petStride} from '../../world/pets/pet-looks.ts'
 import {ownerOf,petAt} from '../../world/social/pet-dash.ts'
 import {isDance} from '../../world/quests/dance.ts'
 import type {Order} from '../../world/pet-commands/acts.ts'
@@ -26,12 +27,12 @@ type Context={
  companions:Pick<ReturnType<typeof petTeams>,'model'>,followers:Pick<ReturnType<typeof travelPetFollowers>,'model'>,
  staying:(root:T.Group)=>boolean,dash:()=>Game|undefined,hidden:(role:number)=>boolean,now:()=>number,notice:(text:string)=>void
 }
-const places=[0,1,2,3,4],nobody=places.map(()=>undefined),eye=new T.Vector3()
+const places=Array.from({length:petStride},(_,i)=>i),nobody=places.map(()=>undefined),eye=new T.Vector3()
 export function petOrders(ctx:Context){
  const {live}=ctx,stage=commandStage(),orders:(Order|undefined)[]=[],heard:(Said|undefined)[]=[]
  const roles=Array.from({length:seatLimit()},(_,i)=>i),games=roles.map(role=>fetching(ctx.scene,stage,role)),idle=roles.map(role=>idling(ctx.scene,stage,role)),fights=roles.map(role=>snowFight(ctx.scene,stage,role))
  const gather=gathering(stage),show=commandBar(give,pitch,sic)
- let clock=0,last=-Infinity,allowed=false,turn=Math.floor(Math.random()*5),ground:Floor=()=>null
+ let clock=0,last=-Infinity,allowed=false,turn=Math.floor(Math.random()*petStride),ground:Floor=()=>null
  function model(slot:number):Actor|undefined{
   const id=petAt(slot),owner=ownerOf(slot)
   // Those of somebody at play watch from beside the court.
@@ -43,7 +44,7 @@ export function petOrders(ctx:Context){
   const {root}=ctx.actors[role]!,{x,z}=root.position
   orders[role]=undefined;fights[role]!.stop()
   if('bite' in said){
-   games[role]!.stop();fights[role]!.begin(said.bite,places.filter(i=>model(role*5+i)),clock)
+   games[role]!.stop();fights[role]!.begin(said.bite,places.filter(i=>model(role*petStride+i)),clock)
    if(role!==ctx.role()&&said.bite.target===ctx.role())ctx.notice(worldNames[role]+'네 펫들이 눈을 던진다!')
    return
   }
@@ -74,7 +75,7 @@ export function petOrders(ctx:Context){
   const {root}=ctx.actors[role]!,to=landing({x:root.position.x,z:root.position.z,yaw:root.rotation.y},toy,ground,seen)
   if(!to){ctx.notice('조금 더 넓은 곳에서 던져 줘!');return}
   // Everyone gets a turn at winning.
-  const here=places.filter(i=>model(role*5+i)),first=here[(turn+=1)%here.length]
+  const here=places.filter(i=>model(role*petStride+i)),first=here[(turn+=1)%here.length]
   if(first!==undefined)say({toss:{toy,to,first}},toys[toy].say)
  }
  /** The hammer's rule for who may be teased, from further away. */
@@ -88,7 +89,7 @@ export function petOrders(ctx:Context){
   }),me)?.role
  }
  function sic(){
-  const here=places.filter(i=>model(ctx.role()*5+i)),target=near()
+  const here=places.filter(i=>model(ctx.role()*petStride+i)),target=near()
   if(early()||fights[ctx.role()]!.busy()||target===undefined||!here.length)return
   // Boksul walks first in every family; if they are away, the next pet steps in.
   say({bite:{trick:tricks[turn=(turn+1)%10%2]!,target,first:here[0]!}},'복슬아, 물어!')
@@ -109,17 +110,17 @@ export function petOrders(ctx:Context){
   const company=(role:number)=>people.flatMap((p,i)=>i!==role&&ctx.actors[i]!.root.visible?[{...p,role:i}]:[])
   for(const role of roles){
    const own=role===ctx.role(),peer=own?undefined:live?.get(role),root=ctx.actors[role]?.root
-   if(!root||live&&!own&&!peer){for(const i of places)stage.giveBack(role*5+i);games[role]!.stop();idle[role]!.stop();fights[role]!.stop();continue}
+   if(!root||live&&!own&&!peer){for(const i of places)stage.giveBack(role*petStride+i);games[role]!.stop();idle[role]!.stop();fights[role]!.stop();continue}
    const said=heard[role],game=games[role]!
    if(said){heard[role]=undefined;if(root.visible)begin(role,said)}
    const able=root.visible&&(own?free&&!trick:!!peer&&!isDance(peer.action)&&!peer.vehicle&&!peer.tubes&&!peer.rail||!live)
-   if(own&&trick)for(const i of places)stage.giveBack(role*5+i)
-   const pets=places.map(i=>carried.has(role*5+i)?undefined:model(role*5+i))
+   if(own&&trick)for(const i of places)stage.giveBack(role*petStride+i)
+   const pets=places.map(i=>carried.has(role*petStride+i)?undefined:model(role*petStride+i))
    if(own)allowed=able&&pets.some(Boolean)
-   const me=people[role]!,fight=fights[role]!,target=ctx.actors[fight.target()??-1],fetch=able?game.acts(me,t,floor)??fight.acts(me,target,t,floor)??(own&&!orders[role]?gather.acts(role*5,places.filter(i=>pets[i]),i=>stage.where(role*5+i)??pets[i]?.root.position,me,t,floor):undefined):undefined,rest=idle[role]!
+   const me=people[role]!,fight=fights[role]!,target=ctx.actors[fight.target()??-1],fetch=able?game.acts(me,t,floor,places.filter(i=>pets[i]))??fight.acts(me,target,t,floor)??(own&&!orders[role]?gather.acts(role*petStride,places.filter(i=>pets[i]),i=>stage.where(role*petStride+i)??pets[i]?.root.position,me,t,floor):undefined):undefined,rest=idle[role]!
    if(!able||fetch||orders[role])rest.stop()
-   const play=able&&!fetch&&!orders[role]?rest.acts(places.filter(i=>pets[i]).map(i=>({place:i,kind:petAt(role*5+i)!})),me,company(role),ctx.now()/1000,t,floor):undefined
-   if(!stage.play(role*5,able?pets:nobody,me,orders[role],t,dt,floor,around,fetch??play))orders[role]=undefined
+   const play=able&&!fetch&&!orders[role]?rest.acts(places.filter(i=>pets[i]).map(i=>({place:i,kind:petAt(role*petStride+i)!})),me,company(role),ctx.now()/1000,t,floor):undefined
+   if(!stage.play(role*petStride,able?pets:nobody,me,orders[role],t,dt,floor,around,fetch??play))orders[role]=undefined
    if(able){game.draw(ctx.actors[role]!,t,floor);rest.draw(floor,dt)}
    else game.stop()
    if(able)fight.draw(target,t,floor,target?Math.hypot(target.root.position.x-people[ctx.role()]!.x,target.root.position.z-people[ctx.role()]!.z):0)

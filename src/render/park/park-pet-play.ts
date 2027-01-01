@@ -32,9 +32,10 @@ export function parkPetPlay(scene:T.Scene){
   }
  }
  root.add(paint(props,'pet-park-playground'))
- const actors=new Map<number,{model:ReturnType<typeof petModel>,look:WornLook,shade:(y?:number)=>void,feet:T.Group}>()
+ const actors=new Map<string,{model:ReturnType<typeof petModel>,look:WornLook,shade:(y?:number)=>void,feet:T.Group}>()
  function ensure(v:PetVisitor,slot:number){
-  let a=actors.get(slot)
+  const seat=slot+v.id
+  let a=actors.get(seat)
   if(!a){
    const model=petModel(scene,v.id)
    model.root.name='park-pet-'+v.role+'-'+v.id
@@ -42,7 +43,7 @@ export function parkPetPlay(scene:T.Scene){
    if('mode' in model)model.mode('walk')
    model.dress(v.look)
    const feet=group(root),shade=contactShade(feet,.61)
-   a={model,look:v.look,shade,feet};actors.set(slot,a)
+   a={model,look:v.look,shade,feet};actors.set(seat,a)
   }
   a.model.root.name='park-pet-'+v.role+'-'+v.id
   if(a.look!==v.look){a.model.dress(v.look);a.look=v.look}
@@ -51,11 +52,11 @@ export function parkPetPlay(scene:T.Scene){
  }
  let last=-1
  function tick(t:number,dt:number,near:boolean,visitors:readonly PetVisitor[]){
-  const active=new Set<number>()
+  const active=new Set<number>(),shown=new Set<string>()
   if(near)for(const v of allocateParkPets(visitors,t).playing){
    const slot=petParkSlot(v.role,v.id)
    if(slot<0||slot>=8||active.has(slot))continue
-   active.add(slot)
+   active.add(slot);shown.add(slot+v.id)
    const a=ensure(v,slot),p=petParkPose(slot,t),r=a.model.root
    const step=last<0||dt>.3||!r.visible?0:Math.min(4.5*dt,Math.hypot(p.x-r.position.x,p.z-r.position.z))
    r.visible=true;a.feet.visible=true
@@ -63,7 +64,7 @@ export function parkPetPlay(scene:T.Scene){
    a.model.move(t+slot*.31,step,Math.max(.001,dt))
    a.feet.position.set(p.x,0,p.z);a.shade(p.y)
   }
-  for(const [slot,a] of actors)if(!active.has(slot)){a.model.root.visible=false;a.feet.visible=false}
+  for(const [slot,a] of actors)if(!shown.has(slot)){a.model.root.visible=false;a.feet.visible=false}
   if(near){
    for(const [slot,pivot] of seesaws)pivot.rotation.x=seesawTilt(t,slot)
    for(const [slot,ball] of balls){

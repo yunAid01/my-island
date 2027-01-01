@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Scene} from 'three'
 import {petModel} from '../../src/render/pets/pet-model.ts'
-import {rosters} from '../../src/world/pets/pet-looks.ts'
+import {isNewcomer,rosters} from '../../src/world/pets/pet-looks.ts'
 
 function visible(pet){
  const parts=[]
@@ -14,7 +14,7 @@ for(const style of ['acorn','star']){
  test(style+' fits both pet teams, with shared fabric and independent moving trims',()=>{
   const scene=new Scene()
   let first
-  for(const id of rosters.flat()){
+  for(const id of rosters.flat().filter(id=>!isNewcomer(id))){
    const pet=petModel(scene,id)
    const plain=visible(pet).map(m=>m.uuid)
    pet.dress(style)

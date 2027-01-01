@@ -1,21 +1,29 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {applyPhoto,cleanWord,emptyDecor,hungLimit,photoLimit,validDecor,validPhotoRequest} from '../../src/world/photos/album.js'
+import {applyPhoto,cleanWord,emptyDecor,validDecor,validPhotoRequest} from '../../src/world/photos/album.js'
 import {photoRequest,photoRpc} from '../../server/photos/handler.js'
 
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),picture='/9j/'+'A'.repeat(120)
 const add=n=>({op:'add',id:id(n),taken:1.8e12+n,place:'home',image:picture,thumb:picture})
 test('an album holds its limit, newest first, and a repeated photo is not kept twice',()=>{
- const list=[];for(let n=0;n<photoLimit;n++)assert.equal(applyPhoto(list,add(n)),'')
- assert.equal(applyPhoto(list,add(0)),'');assert.equal(list.length,photoLimit);assert.equal(list[0].id,id(photoLimit-1))
- assert.equal(applyPhoto(list,add(99)),'full');assert.equal(applyPhoto(list,{op:'remove',id:id(3)}),'');assert.equal(applyPhoto(list,add(99)),'')
+ for(const [people,album] of [[5,24],[4,24],[2,50]]){
+  const list=[];for(let n=0;n<album;n++)assert.equal(applyPhoto(list,add(n),people),'')
+  assert.equal(applyPhoto(list,add(0),people),'');assert.equal(list.length,album);assert.equal(list[0].id,id(album-1))
+  assert.equal(applyPhoto(list,add(99),people),'full');assert.equal(applyPhoto(list,{op:'remove',id:id(3)},people),'');assert.equal(applyPhoto(list,add(99),people),'')
+ }
 })
-test('only a few photos hang at the studio and one at home',()=>{
- const list=[];for(let n=0;n<6;n++)applyPhoto(list,add(n))
- for(let n=0;n<hungLimit;n++)assert.equal(applyPhoto(list,{op:'hang',id:id(n),on:true}),'')
- assert.equal(applyPhoto(list,{op:'hang',id:id(5),on:true}),'wall');assert.equal(applyPhoto(list,{op:'hang',id:id(0),on:true}),'')
- applyPhoto(list,{op:'home',id:id(1),on:true});applyPhoto(list,{op:'home',id:id(2),on:true})
- assert.deepEqual(list.filter(p=>p.home).map(p=>p.id),[id(2)]);assert.equal(applyPhoto(list,{op:'remove',id:id(77)}),'missing')
+test('ten photos hang at the studio, twenty-five where only two live, and one at home',()=>{
+ for(const [people,wall] of [[5,10],[4,10],[2,25]]){
+  const list=[];for(let n=0;n<=wall;n++)applyPhoto(list,add(n),people)
+  for(let n=0;n<wall;n++)assert.equal(applyPhoto(list,{op:'hang',id:id(n),on:true},people),'')
+  assert.equal(applyPhoto(list,{op:'hang',id:id(wall),on:true},people),'wall');assert.equal(applyPhoto(list,{op:'hang',id:id(0),on:true},people),'')
+  applyPhoto(list,{op:'home',id:id(1),on:true},people);applyPhoto(list,{op:'home',id:id(2),on:true},people)
+  assert.deepEqual(list.filter(p=>p.home).map(p=>p.id),[id(2)]);assert.equal(applyPhoto(list,{op:'remove',id:id(77)},people),'missing')
+ }
+})
+test('small pictures are asked for by id, never more than a wall holds',()=>{
+ const ask=n=>validPhotoRequest({op:'thumbs',ids:Array.from({length:n},(_,i)=>id(i))})
+ assert.deepEqual([ask(0),ask(1),ask(50),ask(51),validPhotoRequest({op:'thumbs',ids:['x']})],[false,true,true,false,false])
 })
 test('decorations are whole numbers in range and short plain words',()=>{
  const good={...emptyDecor(),marks:[[0,0,1000,200,-180]],lines:[[2,1,[1,2,3,4]]],words:[['안녕',0,500,500,190,0]]}

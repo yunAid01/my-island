@@ -17,6 +17,7 @@ const {sin,cos,PI}=Math,tau=2*PI
 type Fit={band:number,bandY:number,hat:number,hatY:number,hatZ:number,coat:readonly [number,number,number],coatZ:number,sleeve?:readonly [number,number,number],sleeveY?:number}
 const pup:Fit={band:.465,bandY:.045,hat:.575,hatY:-.015,hatZ:.03,coat:[.83,.66,.94],coatZ:.034}
 const fits:Partial<Record<DressId,Partial<Fit>>>={
+ nyang:{hatY:.02,coat:[.88,.66,.99]},tosil:{hatY:.06,bandY:.09,coat:[.97,.66,1.1],sleeve:[1.1,1,1.1]},mongsil:{hatY:.03,coat:[.97,.66,1.1],sleeve:[1.1,1,1.1]},
  tiger:{coat:[.89,.66,.96]},wawa:{coat:[.75,.66,.88]},
  dragon:{band:.4,bandY:.1,hat:.47,hatY:.04,hatZ:.02,coat:[.76,.7,.86],coatZ:.02},
  // A wide head and a pear-shaped tummy, measured from the ground up.

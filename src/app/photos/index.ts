@@ -2,9 +2,9 @@ import * as T from 'three'
 import {photoFrame} from '../../render/icons/photo-props.ts'
 import {photoWallSite} from '../../world/photo-album.ts'
 import {names as regionNames,ids,type Region} from '../../world/land/terrain.ts'
-import {finished} from '../../render/photos/compose.ts'
+import {finished,loadPhoto} from '../../render/photos/compose.ts'
 import {photoBook,refusals} from '../../render/photos/book.ts'
-import {photoLimit} from '../../world/photos/album.js'
+import {photoLimits} from '../../world/photos/album.js'
 import {tripodCamera} from './camera.ts'
 import {photoShelf} from './store.ts'
 import {retried} from './retried.ts'
@@ -16,15 +16,15 @@ export type PhotoContext={
  place:()=>{id:Region,seed:number},ground:(x:number,z:number)=>number|null,free:()=>boolean,reset:()=>void,pose:()=>void,wave:()=>void,
  room:T.Scene,ownRoom:()=>boolean,frameWall:()=>{width:number,depth:number}|undefined
 }
-export type Hung={id:string,name:string,picture:HTMLCanvasElement}
+export type Hung={id:string,seat:number,picture:HTMLCanvasElement|HTMLImageElement}
 export function islandPhotos(o:PhotoContext){
- const shelf=photoShelf(o.token,o.scope,o.seat),placeName=(id:string)=>regionNames[ids.indexOf(id as Region)]??'섬'
+ const shelf=photoShelf(o.token,o.scope,o.seat,()=>o.names.length),placeName=(id:string)=>regionNames[ids.indexOf(id as Region)]??'섬'
  let version=0,framed:ReturnType<typeof photoFrame>|undefined,taken=-1
- const pictures=new Map<string,HTMLCanvasElement>()
+ const pictures=new Map<string,Hung['picture']>()
  const book=photoBook({shelf,names:o.names,places:placeName,changed:()=>{version++}})
  const camera=tripodCamera({...o,album:()=>void book.show(false),busy:book.opened,async full(){
   // Asked before the count, not after it: nobody poses for a photo that has no room.
-  try{taken=(await shelf.list()).length;return taken>=photoLimit}catch{return false}
+  try{taken=(await shelf.list()).length;return taken>=photoLimits(o.names.length).album}catch{return false}
  },async keep(photo){
   const no=await shelf.change({op:'add',...photo});version++
   o.notice(no?refusals[no]:'찰칵! 사진첩에 담았어. 문화의 거리 사진관에서 예쁘게 꾸며 봐.')
@@ -32,11 +32,12 @@ export function islandPhotos(o:PhotoContext){
  /** Finished pictures from the studio's wall, each made only once. */
  async function hung():Promise<{photos:Hung[],whole:boolean}>{
   const list=await shelf.wall(),out:Hung[]=[]
+  const small=await shelf.thumbs(list)
   let whole=true
   for(const h of list){
    const key=h.id+JSON.stringify(h.decor);let picture=pictures.get(key)
-   if(!picture)try{picture=await finished(await shelf.image(h.id),h.decor,512);pictures.set(key,picture)}catch{whole=false;continue}
-   out.push({id:key,name:o.names[h.seat]??'친구',picture})
+   if(!picture)try{const t=small.get(h.id);picture=t?await loadPhoto(t):await finished(await shelf.image(h.id),h.decor,512);pictures.set(key,picture)}catch{whole=false;continue}
+   out.push({id:key,seat:h.seat,picture})
   }
   for(const key of pictures.keys())if(!out.some(h=>h.id===key))pictures.delete(key)
   return {photos:out,whole}

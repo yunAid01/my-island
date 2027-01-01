@@ -1,7 +1,8 @@
 import type * as T from 'three'
-import {shopLook,type DressId,type PetId,type PetLook,type WornLook} from '../../world/pets/pet-looks.ts'
+import {isNewcomer,shopLook,type DressId,type PetId,type PetLook,type WornLook} from '../../world/pets/pet-looks.ts'
 import {plazaDragon} from '../plaza/plaza-dragon.ts'
 import type {petSparkles} from './pet-sparkle.ts'
+import {newcomerModel} from './newcomers/model.ts'
 import {seatCharm} from './pet-charm.ts'
 import {walker} from '../people/walker.ts'
 
@@ -32,8 +33,7 @@ export function suiting(rig:PetRig,id:DressId,changed:()=>void){
 
 // The fitting room and island use the very same rigs and costume mounts.
 export function petModel(scene:T.Scene,id:PetId){
- const kind=id==='boksul'||id==='park'?'pajamas':id
- const model=id==='dragon'?plazaDragon(scene):walker(scene,kind as Exclude<typeof kind,'dragon'>,false,true)
+ const model=isNewcomer(id)?newcomerModel(scene,id,seatCharm):id==='dragon'?plazaDragon(scene):walker(scene,id==='boksul'||id==='park'?'pajamas':id,false,true)
  const {rig,dress:classic,move:step}=model
  const suit=suiting(rig,id,()=>seatCharm(model.root))
  function dress(look:WornLook){const n=shopLook(look);classic(n===undefined?look as PetLook:'base');suit.ask(n);seatCharm(model.root)}

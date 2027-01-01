@@ -66,7 +66,7 @@ try{
   await page.click('#photoBar >> text=카메라 챙기기',{timeout:900}).catch(()=>{})
   await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('사진관'));await page.click('#use')
   await page.waitForFunction(()=>document.querySelector('#game').dataset.shop==='studio');await page.waitForTimeout(1500);await one.shot('room-'+size)
-  await page.focus('body');await page.keyboard.down('ArrowLeft');await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('꾸미기'));await page.keyboard.up('ArrowLeft');await one.shot('desk-'+size)
+  await page.focus('body');await page.keyboard.down('ArrowLeft');await page.waitForTimeout(6500);await page.keyboard.up('ArrowLeft');await page.keyboard.down('ArrowUp');await page.waitForFunction(()=>document.querySelector('#use').textContent.includes('꾸미기'));await page.keyboard.up('ArrowUp');await one.shot('desk-'+size)
   await page.click('#use');await page.click('#photoBook .pbGrid button');await page.click('#photoBook >> text=꾸미기')
   await page.waitForSelector('#photoBook nav');await page.waitForTimeout(700)
   await page.click('#photoBook .pbTray .pic >> nth=1');await page.waitForTimeout(500);await one.shot('frames-'+size)

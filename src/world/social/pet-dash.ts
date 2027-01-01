@@ -1,7 +1,7 @@
 import type {Pose} from '../talk/pair.ts'
 import {isSeat,seatLimit} from '../homes/house-lots.ts'
 import {withinReach} from '../fair/play.ts'
-import {rosters,type DressId} from '../pets/pet-looks.ts'
+import {petPlace,petStride,rosters,type DressId} from '../pets/pet-looks.ts'
 /** until is the immutable legacy wire claim token (start + offset), NOT an expiry. */
 export type Dash={kind:'dash',slot:number,until:number,scoop?:true}
 export const dashStarted=(g:Dash)=>g.until-12000
@@ -11,11 +11,11 @@ export type Recall=TagReceipt|{kind:'recall',until:number}
 export type Player=Pick<Pose,'role'|'x'|'y'|'z'|'game'|'hammerOff'|'vehicle'|'tubes'|'rail'|'carpool'|'fall'|'daycare'|'action'|'tool'|'snack'|'fishing'>&{yaw?:number}
 export type Follower={slot:number,x:number,y:number,z:number}
 const claimOffset=12000,tagWindow=4000
-const ids=rosters as readonly (readonly DressId[])[]
-export const ownerOf=(slot:number)=>Math.floor(slot/5)
+const places=[0,1].map(seat=>{const row:(DressId|undefined)[]=[];for(const id of [...rosters[seat]!,'siru'] as const)row[petPlace(seat,id)]=id;return row})
+export const ownerOf=(slot:number)=>Math.floor(slot/petStride)
 export function petAt(slot:number):DressId|undefined{
- if(!Number.isInteger(slot)||slot<0||slot>=5*seatLimit())return
- return slot%5===4?'siru':ids[ownerOf(slot)%2]![slot%5]
+ if(!Number.isInteger(slot)||slot<0||slot>=petStride*seatLimit())return
+ return places[ownerOf(slot)%2]![slot%petStride]
 }
 export function canWalk(p:Player){
  return !p.vehicle&&!p.tubes&&!p.rail&&!p.fall&&!(p.carpool&&'yes' in p.carpool&&p.carpool.yes)
@@ -89,7 +89,7 @@ export function caughtPet(me:Player,people:readonly Player[],pets:readonly Follo
   const {slot}=pet,owner=people.find(p=>p.role===ownerOf(slot))
   if(ownerOf(slot)===me.role||!owner||owner.game?.kind==='recall'&&owner.game.until>now||
    !near(me,owner,pet)||!available(slot,people)||claims(people,now).some(c=>c.owner.role===owner.role||c.carrier.role===owner.role))continue
-  const d=Math.hypot(pet.x-me.x,pet.z-me.z)+(slot%5?roam*2:0)
+  const d=Math.hypot(pet.x-me.x,pet.z-me.z)+(slot%petStride?roam*2:0)
   if(d<range){nearest=pet;range=d}
  }
  if(nearest)return {kind:'dash',slot:nearest.slot,until:Math.floor(now)+claimOffset}

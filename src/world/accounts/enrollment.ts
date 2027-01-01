@@ -1,5 +1,5 @@
 import {isSeat} from '../homes/house-lots.ts'
-import {knowsPet,rosters,type PetId} from '../pets/pet-looks.ts'
+import {knowsPet,newcomers,rosters,type PetId} from '../pets/pet-looks.ts'
 
 export function validEnrollment(value:unknown,role:number):value is PetId[]{
  if(!Array.isArray(value)||!isSeat(role))return false
@@ -14,11 +14,13 @@ export function validEnrollment(value:unknown,role:number):value is PetId[]{
 // Fixed slots on a rounded track let pets come and go without making others jump.
 const width=3.18,depth=2.82,radius=1.03
 const x0=width-radius,z0=depth-radius,arc=Math.PI*radius/2
-const half=2*(x0+z0+arc),slots=rosters[0].length+rosters[1].length
+const half=2*(x0+z0+arc),old=(seat:0|1)=>rosters[seat].length-newcomers.length,slots=old(0)+old(1)
 export function playAt(seat:0|1,id:PetId,t:number){
- const slot=(seat?rosters[0].length:0)+rosters[seat].findIndex(p=>p===id)
+ // The newcomers run halfway between two of the first seven, who keep their places.
+ const young=newcomers.findIndex(n=>n===id)
+ const slot=young<0?(seat?old(0):0)+rosters[seat].findIndex(p=>p===id):seat*newcomers.length+young+.5
  // A changing pack pace leaves enough room for a separate burst per pet.
- // The nearest runners stay at least 1.95m apart even on a bend.
+ // The first seven stay at least 1.95m apart even on a bend.
  const phase=1.72*t+.19*Math.sin(.59*t)
  const burst=3.5*t+slot*2.16+.16*Math.sin(.74*t+slot)
  const distance=2*t+.8*Math.sin(phase)+.126*Math.sin(burst)+2*half*slot/slots

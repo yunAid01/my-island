@@ -1,4 +1,4 @@
-import {studioRoom as plan,spotSize,wallSpots} from '../../world/photos/studio.ts'
+import {studioRoom as plan} from '../../world/photos/studio.ts'
 import type {IslandPhotos} from '../../app/photos/index.ts'
 import {joiner,type Joiner} from '../parts/house-kit.ts'
 import {blue,brass,stone,timber,turned} from '../harbor-town/masonry.ts'
@@ -10,9 +10,10 @@ import {shopRoom,wallSign,type RoomLook} from '../shops/shop-room.ts'
 import {roomStaff} from '../staff/work-motions.ts'
 import {polaroid,view} from './prints.ts'
 import {photoWall} from './wall.ts'
+import {galleryWall,lounge,rug} from './gallery.ts'
 
 const {x:wide,z:deep,stands}=plan,ink=0x2f3d4c,cream=stone.white,red=0xe8574f
-const look:RoomLook={floor:'board',floorColors:[0xd9ab74,0xcf9d66,0xe2b782],wall:0xeef4f3,stripe:0xe1ecef,panel:0x4a86b8,trim:0xfbf5e8,rug:[blue.roof,0xfff3d8,blue.light],back:0x2f4f78}
+const look:RoomLook={floor:'board',floorColors:[0xd9ab74,0xcf9d66,0xe2b782],wall:0xeef4f3,stripe:0xe1ecef,panel:0x4a86b8,trim:0xfbf5e8,back:0x2f4f78,high:4.7}
 // A desk for cutting and sticking: mat, rolls of tape, pens, a lamp that bends.
 function desk(k:Joiner,x:number,z:number,n:number){
  k.within(x,0,z,{ry:Math.PI/2},()=>{
@@ -26,53 +27,64 @@ function desk(k:Joiner,x:number,z:number,n:number){
  // A round stool that stays out of the way under the desk.
  turned(k,timber,x+.52,0,z-.35,[[.2,0],[.2,.05],[.05,.09],[.05,.5]],16);turned(k,red,x+.52,.5,z-.35,[[.24,0],[.27,.06],[.22,.12],[0,.13]],20)
 }
-// Paper rolled down over the floor, clouds and a hill cut from card before it.
-function scenery(k:Joiner){
- const s=stands.find(s=>s.id==='set')!,x=s.x+.75,z=s.z
- k.within(x,0,z,{ry:-Math.PI/2},()=>{
+// Paper rolled down over the floor, clouds and a hill cut from card before it: a fair day, and a starry night.
+const skies=[{sky:0xa9dcf0,ground:0xbfe6d2,hills:[0x7cc05e,0x9ccf7a,0x6cb257],orb:0xffd75e},{sky:0x3f4d8f,ground:0x5f6fb0,hills:[0x31417a,0x4a5a9c,0x2c3a6e],orb:0xfff2a8}] as const
+function scenery(k:Joiner,s:{x:number,z:number},kind:0|1){
+ const {sky,ground,hills,orb}=skies[kind]
+ k.within(s.x+.75,0,s.z,{ry:-Math.PI/2},()=>{
   for(const e of [-1,1]){k.pole(ink,e*1.66,1.35,0,.045,2.7);for(const [a,b] of [[.28,0],[-.14,.24],[-.14,-.24]] as const)k.tube(ink,.025,[[e*1.66,.42,0],[e*1.66+a*.55,.04,b]],3)}
-  k.pole(cream,0,2.66,0,.1,3.36,{rz:Math.PI/2});k.box(0xa9dcf0,0,1.42,.04,3,2.46,.03,undefined,0);for(let i=0;i<7;i++){const a=i/6*Math.PI/2;k.box(0xa9dcf0,0,.24-.2*Math.sin(a),.08+.2*(1-Math.cos(a)),3,.09,.05,{rx:-a},0)}
-  k.box(0xbfe6d2,0,.025,1,3,.03,1.5,undefined,0)
-  for(const [a,b,r] of [[-.95,2.05,.2],[-.72,2.1,.26],[-.45,2.04,.19],[.7,2.3,.16],[.9,2.33,.2],[1.1,2.29,.15]] as const)k.pole(0xffffff,a,b,.1,r,.05,{rx:Math.PI/2},0);k.pole(0xffd75e,.35,1.92,.08,.24,.04,{rx:Math.PI/2},0)
-  for(const [a,r,c] of [[-1,.62,0x7cc05e],[-.2,.5,0x9ccf7a],[.9,.7,0x6cb257]] as const){k.pole(c,a,.06,.3,r,.06,{rx:Math.PI/2},0)}
+  k.pole(cream,0,2.66,0,.1,3.36,{rz:Math.PI/2});k.box(sky,0,1.42,.04,3,2.46,.03,undefined,0);for(let i=0;i<7;i++){const a=i/6*Math.PI/2;k.box(sky,0,.24-.2*Math.sin(a),.08+.2*(1-Math.cos(a)),3,.09,.05,{rx:-a},0)}
+  k.box(ground,0,.025,1,3,.03,1.5,undefined,0)
+  if(kind)for(const [a,b] of [[-1.15,2.3],[-.7,1.75],[-.25,2.25],[.1,1.6],[.95,2.35],[1.2,1.65],[.72,1.35],[-1.2,1.3]] as const)for(const e of [0,1])k.box(0xfff6c4,a,b,.07,.15,.045,.03,{rz:e*Math.PI/2},0)
+  else for(const [a,b,r] of [[-.95,2.05,.2],[-.72,2.1,.26],[-.45,2.04,.19],[.7,2.3,.16],[.9,2.33,.2],[1.1,2.29,.15]] as const)k.pole(0xffffff,a,b,.1,r,.05,{rx:Math.PI/2},0)
+  k.pole(orb,.35,1.92,.08,.24,.04,{rx:Math.PI/2},0);if(kind)k.pole(sky,.46,1.98,.1,.2,.04,{rx:Math.PI/2},0)
+  for(const [i,[a,r]] of ([[-1,.62],[-.2,.5],[.9,.7]] as const).entries())k.pole(hills[i]!,a,.06,.3,r,.06,{rx:Math.PI/2},0)
   // A little bench with a cushion to pose on.
-  for(const e of [-.5,.5])k.box(cream,e,.2,.95,.12,.4,.44);k.box(timber,0,.42,.95,1.3,.07,.52);k.box(0xf7a3b5,0,.5,.95,1.16,.1,.46)
+  for(const e of [-.5,.5])k.box(cream,e,.2,.95,.12,.4,.44);k.box(timber,0,.42,.95,1.3,.07,.52);k.box(kind?0xffd98a:0xf7a3b5,0,.5,.95,1.16,.1,.46)
  })
- const b=stands.find(s=>s.id==='softbox')!
+}
+function softbox(k:Joiner,b:{x:number,z:number}){
  for(let i=0;i<3;i++){const a=i*Math.PI*2/3;k.tube(ink,.028,[[b.x,.7,b.z],[b.x+.3*Math.cos(a),.03,b.z+.3*Math.sin(a)]],3)}
  k.pole(ink,b.x,1.3,b.z,.035,1.5);k.within(b.x,2.12,b.z,{ry:.75,rx:.22},()=>{k.box(ink,0,0,0,.95,.72,.16);k.box(0xfffdf0,0,0,.1,.86,.63,.05,undefined,0);k.box(ink,0,0,-.16,.36,.3,.2)})
 }
-// Prints pegged on a line along the wall above the desks.
-function line(k:Joiner){
- k.within(-wide+.12,0,.9,{ry:Math.PI/2},()=>{
-  const y=(x:number)=>2.9-.26*(1-(x/3.1)**2);for(const e of [-1,1])k.ball(brass,e*3.1,2.9,0,.06);k.tube(0xe4cd9c,.016,Array.from({length:13},(_,i)=>{const x=-3.1+i*6.2/12;return [x,y(x),.04] as const}),5)
-  for(let i=0;i<8;i++){const x=-2.7+i*.77;if(Math.abs(x+.97)<.9||Math.abs(x-3.08)<.9&&x>2.4)continue;k.within(x,y(x)-.36,.06,{rz:.07*Math.sin(i*2.3)},()=>{polaroid(k,i,0,0,0,.5);k.box(timber,0,.33,.02,.06,.15,.05)})}
+// A small box for every roll of film, on the wall over a low cabinet.
+function filmShelf(k:Joiner,s:{x:number,z:number}){
+ k.within(-wide,0,s.z,{ry:Math.PI/2},()=>{
+  k.box(ink,0,.05,.42,2.5,.1,.7);k.box(cream,0,.45,.42,2.6,.72,.78);k.box(timber,0,.84,.42,2.7,.07,.86);for(let i=0;i<4;i++){k.box(0xe6eef0,-.97+i*.645,.46,.82,.56,.58,.03);k.pole(brass,-.97+i*.645,.6,.85,.03,.05,{rx:Math.PI/2})}
+  for(const y of [1.35,1.95]){k.box(timber,0,y,.2,2.5,.07,.36);for(let i=0;i<9;i++){const c=[0xf2b63f,red,0x5f9f63,blue.light,0xc48ad0][(i*2+Math.round(y))%5]!,x=-.98+i*.245;if(i%4===3)turned(k,c,x,y+.035,.22,[[.09,0],[.09,.24],[0,.24]],14);else{k.box(c,x,y+.19,.22,.19,.3,.18);k.box(cream,x,y+.17,.315,.13,.1,.01)}}}
+  for(let i=0;i<5;i++)k.box([blue.roof,red,0xf2b63f,0x5f9f63,blue.deep][i]!,-.95+i*.12,1.03,.4,.1,.32+.03*(i%2),.26);k.within(.85,.87,.4,{},()=>k.pot(cream,0x5f9f63,0xf7a3b5,0,0,.55))
  })
 }
-export function studioScene(photos?:()=>IslandPhotos|undefined):ShopScene{
- const {scene,light}=shopRoom(1741,look,wide,deep),root=group(scene),k=joiner(1747),front=-3.1,top=counter(k,0,front,1.5,blue.roof,cream)
+// Costumes to put on for a photo.
+function costumes(k:Joiner,s:{x:number,z:number}){
+ for(const e of [-.75,.75]){k.pole(brass,s.x,.85,s.z+e,.035,1.7);k.box(brass,s.x,.04,s.z+e,.7,.05,.08)}
+ k.pole(brass,s.x,1.68,s.z,.03,1.7,{rx:Math.PI/2})
+ for(const [i,c] of [red,0xf2b63f,0x7fb8e6,0x5f9f63,0xc48ad0].entries()){const z=s.z-.56+i*.28;k.box(c,s.x,1.28,z,.42,.52,.09);k.box(c,s.x,.84,z,.56,.46,.12);for(const e of [-1,1])k.box(c,s.x+e*.27,1.4,z,.2,.3,.09,{rz:e*.5});k.tube(ink,.012,[[s.x-.14,1.54,z],[s.x,1.68,z],[s.x+.14,1.54,z]],4)}
+}
+// Prints pegged on a line along the wall above the desks, between its windows.
+function line(k:Joiner){
+ k.within(-wide+.12,0,-.25,{ry:Math.PI/2},()=>{
+  const y=(x:number)=>3-.2*(1-(x/1.75)**2);for(const e of [-1,1])k.ball(brass,e*1.75,3,0,.06);k.tube(0xe4cd9c,.016,Array.from({length:13},(_,i)=>{const x=-1.75+i*3.5/12;return [x,y(x),.04] as const}),5)
+  for(let i=0;i<5;i++){const x=-1.3+i*.65;k.within(x,y(x)-.36,.06,{rz:.07*Math.sin(i*2.3)},()=>{polaroid(k,i,0,0,0,.5);k.box(timber,0,.33,.02,.06,.15,.05)})}
+ })
+}
+export function studioScene(photos:(()=>IslandPhotos|undefined)|undefined,names:readonly string[]):ShopScene{
+ const {scene,light}=shopRoom(1741,look,wide,deep),root=group(scene),k=joiner(1747),front=-2.05,top=counter(k,0,front,1.5,blue.roof,cream)
  till(k,1.05,top,front-.42,red)
  // On the counter: a folding camera, today's prints and a jar of sweets.
  k.box(timber,-1.02,top+.05,front-.4,.46,.1,.34);k.box(ink,-1.02,top+.26,front-.42,.42,.34,.2);k.pole(brass,-1.02,top+.27,front-.27,.12,.14,{rx:Math.PI/2});k.pole(0x9fdcf0,-1.02,top+.27,front-.19,.08,.02,{rx:Math.PI/2});k.box(brass,-1.02,top+.45,front-.42,.2,.05,.12)
  for(const [i,x] of [-.42,-.06,.3].entries())k.within(x,top+.02,front-.24,{rx:-Math.PI/2,rz:.2*(i-1)},()=>polaroid(k,i,0,0,0,.27))
- // Shelves of film behind the keeper, a small box for every roll.
- for(const y of [1.35,1.95]){k.box(timber,0,y,-deep+.2,2.3,.07,.36);for(let i=0;i<9;i++){const c=[0xf2b63f,red,0x5f9f63,blue.light,0xc48ad0][(i*2+Math.round(y))%5]!,x=-.98+i*.245;if(i%4===3)turned(k,c,x,y+.035,-deep+.22,[[.09,0],[.09,.24],[0,.24]],14);else{k.box(c,x,y+.19,-deep+.22,.19,.3,.18);k.box(cream,x,y+.17,-deep+.315,.13,.1,.01)}}}
- for(const s of stands.filter(s=>s.id==='desk'))desk(k,s.x,s.z,s.z>0?3:0)
- // Low cabinets under the hung photos, with plants and albums on top.
- for(const s of stands.filter(s=>s.id==='wall')){
-  k.box(ink,s.x,.05,s.z,s.w*2-.1,.1,.56);k.box(cream,s.x,.44,s.z,s.w*2,.7,.64);k.box(timber,s.x,.83,s.z,s.w*2+.1,.07,.72)
-  for(let i=0;i<4;i++){const x=s.x-s.w+(i+.5)*s.w/2;k.box(0xe6eef0,x,.45,s.z+.33,s.w/2-.08,.58,.03);k.pole(brass,x,.6,s.z+.36,.03,.05,{rx:Math.PI/2})}
-  for(let i=0;i<5;i++)k.box([blue.roof,red,0xf2b63f,0x5f9f63,blue.deep][i]!,s.x-Math.sign(s.x)*1.5+i*.12,1.03,s.z-.02,.1,.32+.03*(i%2),.26)
-  k.within(s.x+Math.sign(s.x)*1.7,.86,s.z,{},()=>k.pot(cream,0x5f9f63,0xf7a3b5,0,0,.55))
- }
- for(const p of wallSpots){const z=-deep+.04;k.box(timber,p.x,p.y,z,spotSize.w,spotSize.h,.06,undefined,.05);k.box(cream,p.x,p.y,z+.03,spotSize.w-.09,spotSize.h-.09,.02,undefined,0)}
- scenery(k);line(k)
- // A big calendar photo by the entrance on the right.
- k.within(wide-.05,1.95,3.7,{ry:-Math.PI/2},()=>{k.box(timber,0,0,0,1.5,1.05,.08);view(k,1,0,0,.05,1.36,.91)})
- root.add(k.bake('photo-studio-fittings'));wallSign(root,'꾸익 사진관',1.9,.4,0,2.72,-deep+.1,['#fffaf0','#e9b44a','#23508a'])
- const camera=photoTripod(),at=stands.find(s=>s.id==='camera')!;camera.visible=true;camera.position.set(at.x,0,at.z);camera.rotation.y=Math.PI/2;root.add(camera)
- const keeper=animalFigure(root,'redpanda');keeper.model.position.set(0,.24,-4.2)
- const wall=photoWall(scene,-deep+.09,photos)
+ const stand=(id:string)=>stands.filter(s=>s.id===id)
+ for(const [i,s] of stand('desk').entries())desk(k,s.x,s.z,i)
+ for(const [i,s] of stand('set').entries())scenery(k,s,i?1:0)
+ for(const s of stand('softbox'))softbox(k,s)
+ for(const s of stand('film'))filmShelf(k,s)
+ for(const s of stand('clothes'))costumes(k,s)
+ rug(k,0,1.4,5.2,3.4,[blue.roof,0xfff3d8,blue.light]);lounge(k);galleryWall(k,root,names);line(k)
+ root.add(k.bake('photo-studio-fittings'));wallSign(root,'꾸익 사진관',2.5,.42,0,4.36,-deep+.45,['#fffaf0','#e9b44a','#23508a'])
+ for(const at of stand('camera')){const camera=photoTripod();camera.visible=true;camera.position.set(at.x,0,at.z);camera.rotation.y=Math.PI/2;root.add(camera)}
+ const keeper=animalFigure(root,'redpanda');keeper.model.position.set(0,.24,front-1.1)
+ const wall=photoWall(scene,-deep+.09,names.length,photos)
  // Look up a little on the way to the back wall, where the photos hang.
- return {scene,light,aim:z=>1.15+.7*Math.max(0,Math.min(1,(1.4-z)/3.4)),refresh:wall.refresh,tick(t,visitor){roomStaff(keeper,'studio',t,visitor);wall.tick()}}
+ return {scene,light,aim:z=>2+.5*Math.max(0,Math.min(1,(-.5-z)/3.5)),refresh:wall.refresh,tick(t,visitor){roomStaff(keeper,'studio',t,visitor);wall.tick()}}
 }

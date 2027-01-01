@@ -1,5 +1,6 @@
 import {worldReach} from '../homes/home-bounds.js'
 import {seatLimit} from '../homes/house-lots.ts'
+import {petStride} from '../pets/pet-looks.ts'
 import {tricks,type Bite} from './bite.ts'
 // The order is the order of the buttons. Phones exchange the ids, so an id
 // never changes its meaning; a page that does not know one ignores it.
@@ -36,10 +37,10 @@ export function readCommand(mail:unknown):Said|undefined{
  const seat=(n:unknown,end:number):n is number=>Number.isInteger(n)&&(n as number)>=0&&(n as number)<end
  if(bite&&typeof bite==='object'){
   const {target,first}=bite,trick=tricks.find(id=>id===bite.trick)
-  return trick&&seat(target,seatLimit())&&seat(first,5)?{bite:{trick,target,first}}:undefined
+  return trick&&seat(target,seatLimit())&&seat(first,petStride)?{bite:{trick,target,first}}:undefined
  }
  if(!toss||typeof toss!=='object')return
  const {to,first}=toss,toy=toyIds.find(id=>id===toss.toy)
- if(!toy||!to||typeof to!=='object'||![to.x,to.y,to.z].every(n=>Number.isFinite(n)&&Math.abs(n)<worldReach)||!seat(first,5))return
+ if(!toy||!to||typeof to!=='object'||![to.x,to.y,to.z].every(n=>Number.isFinite(n)&&Math.abs(n)<worldReach)||!seat(first,petStride))return
  return {toss:{toy,to:{x:to.x,y:to.y,z:to.z},first}}
 }

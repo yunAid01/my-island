@@ -7,14 +7,16 @@ import {joiner} from '../parts/house-kit.ts'
 // The front is left open towards the camera, like a doll's house.
 export type RoomLook={
  floor:'board'|'tile'|'slab',floorColors:readonly number[],wall:number,stripe?:number,
- panel:number,trim:number,rug?:readonly [number,number,number],back:number,windows?:readonly number[]
+ panel:number,trim:number,rug?:readonly [number,number,number],back:number,windows?:readonly number[],
+ /** Height of the walls, for a hall larger than a shop. */
+ high?:number
 }
+const shopHigh=3.3
 export type Kit=ReturnType<typeof joiner>
-const high=3.3
-export function wallSign(parent:T.Object3D,text:string,w:number,h:number,x:number,y:number,z:number,colors=['#fff5dc','#427b74','#30545a']){
+export function wallSign(parent:T.Object3D,text:string,w:number,h:number,x:number,y:number,z:number,colors=['#fff5dc','#427b74','#30545a'],most=54){
  if(typeof document==='undefined'){const blank=new T.Mesh(new T.PlaneGeometry(w,h));blank.position.set(x,y,z);parent.add(blank);return blank}
  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w)
- const ctx=c.getContext('2d')!,lines=text.split('\n'),size=Math.min(c.height*.5/lines.length**.6,54)
+ const ctx=c.getContext('2d')!,lines=text.split('\n'),size=Math.min(c.height*.5/lines.length**.6,most)
  ctx.fillStyle=colors[0]!;ctx.fillRect(0,0,512,c.height);ctx.strokeStyle=colors[1]!;ctx.lineWidth=10;ctx.strokeRect(6,6,500,c.height-12)
  ctx.fillStyle=colors[2]!;ctx.font='bold '+size+'px Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
  lines.forEach((line,i)=>ctx.fillText(line,256,c.height*((i+.5)/lines.length*.8+.1)+3,470))
@@ -63,10 +65,11 @@ function floor(k:Kit,look:RoomLook,x:number,z:number){
 }
 // One wall, built facing +z along its own x axis.
 function wall(k:Kit,look:RoomLook,half:number){
+ const high=look.high??shopHigh,tall=high-1.08
  k.box(look.wall,0,high/2,-.09,half*2,high,.16,undefined,0)
  if(look.stripe!==undefined){
   const n=Math.round(half*2/.46)
-  for(let i=0;i<n;i+=2)k.box(look.stripe,-half+(i+.5)*half*2/n,2.02,-.008,half*2/n,2.22,.012,undefined,.01)
+  for(let i=0;i<n;i+=2)k.box(look.stripe,-half+(i+.5)*half*2/n,.91+tall/2,-.008,half*2/n,tall,.012,undefined,.01)
  }
  const n=Math.round(half*2/.36),w=half*2/n
  for(let i=0;i<n;i++)k.box(look.panel,-half+(i+.5)*w,.46,.012,w-.02,.86,.05,undefined,.03)
@@ -74,7 +77,7 @@ function wall(k:Kit,look:RoomLook,half:number){
 }
 export function shopRoom(seed:number,look:RoomLook,x:number,z:number){
  const scene=new T.Scene();scene.background=new T.Color(look.back)
- const k=joiner(seed),glass=new T.MeshBasicMaterial({color:0xbfe6ef})
+ const k=joiner(seed),high=look.high??shopHigh,glass=new T.MeshBasicMaterial({color:0xbfe6ef})
  floor(k,look,x,z)
  k.within(0,0,-z,{},()=>wall(k,look,x))
  for(const s of [-1,1])k.within(s*x,0,0,{ry:-s*Math.PI/2},()=>wall(k,look,z))
@@ -100,7 +103,7 @@ export function shopRoom(seed:number,look:RoomLook,x:number,z:number){
  const sun=new T.DirectionalLight(0xfff0dc,2.1),fill=new T.HemisphereLight(0xfff8ee,0xe6b98f,1.55),lamp=new T.PointLight(0xffc98a,9,11,1.7)
  sun.position.set(-4.5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.025;sun.shadow.bias=-.0004;sun.shadow.radius=3
  Object.assign(sun.shadow.camera,{left:-x-2.5,right:x+2.5,top:z+3.5,bottom:-z-2.5,near:1,far:28});sun.shadow.camera.updateProjectionMatrix()
- lamp.position.set(0,2.75,-z+1.7);scene.add(sun,fill,lamp)
+ lamp.position.set(0,high-.55,-z+1.7+(high-shopHigh)*1.5);scene.add(sun,fill,lamp)
  // Windows follow the clock outside; the lamps take over after dark.
  const day=new T.Color(0xbfe6ef),dark=new T.Color(0x34457e)
  function light(epochMs:number){
