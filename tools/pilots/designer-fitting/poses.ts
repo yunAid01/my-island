@@ -26,7 +26,8 @@ ids.forEach((id,r)=>poses.forEach((pose,c)=>{
  dressPlayer(a.root,clothes.findIndex(o=>o.id===id))
  a.root.position.set((c-(poses.length-1)/2)*col,(rows-1-r)*row,0);a.root.rotation.y=yaw[pose]??-.6
  if(pose==='walk')for(let i=0;i<14;i++)a.animate(1+i/30,1,false,.09)
- else a.animate(1,0,pose==='wave',0,pose==='rod'?'rod':'')
+ // Twice: a hat tucks in the hair under it on the frame after it is put on.
+ else for(let i=0;i<2;i++)a.animate(1,0,pose==='wave',0,pose==='rod'?'rod':'')
  if(pose==='sit')a.ridePose(2,new T.Quaternion())
  if(pose==='sitside'){a.ridePose(2,new T.Quaternion());a.root.rotation.y=-1.35}
  if(['chair','picnic','swing'].includes(pose)){const sit=pose as 'chair';a.play(sit,1,9,-1);a.animate(1,0,false);a.play(sit,1,9,-1)}
