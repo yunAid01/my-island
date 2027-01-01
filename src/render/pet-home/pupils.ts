@@ -84,5 +84,7 @@ export function pupils(stage:ReturnType<typeof commandStage>,role:number){
   return u>.5?place.yaw:Math.atan2(place.x-d.x,place.z-d.z)
  }
  function clear(){legs.clear();for(const b of bags.values())b.remove();bags.clear()}
- return {plan,sit,clear,wearing:(index:number,list:readonly Pupil[])=>list.some(p=>p.index===index&&bags.has(p.place))}
+ /** Taken along by its owner half way: the satchel goes back on its hook. */
+ const drop=(place:number)=>{bags.get(place)?.remove();bags.delete(place);legs.delete(place)}
+ return {plan,sit,clear,drop,wearing:(index:number,list:readonly Pupil[])=>list.some(p=>p.index===index&&bags.has(p.place))}
 }

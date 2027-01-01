@@ -16,7 +16,7 @@ export type Guest=Pet&{tall?:boolean}
 const {sin,PI}=Math
 /** One family of pets running free round its house. */
 export function freePlay(scene:T.Object3D,stage:ReturnType<typeof commandStage>,role:number){
- let props:ReturnType<typeof idleProps>|undefined,lawn:Point[]|undefined,surveyed=NaN,key='',game={},u=0
+ let props:ReturnType<typeof idleProps>|undefined,lawn:Point[]|undefined,surveyed=NaN,key='',game={},u=0,late=0
  let errands=new Map<number,Errand>(),before=new Map<number,Errand>()
  const walks=new Map<number,Walk>()
  function plan(block:number,pets:readonly Guest[],s:Spot,floor:Floor,night:boolean){
@@ -35,14 +35,16 @@ export function freePlay(scene:T.Object3D,stage:ReturnType<typeof commandStage>,
   const lead=was?.what==='indoors'&&Math.hypot(from.x-was.centre.x,from.z-was.centre.z)<.8?[onFloor(s,0,.35),doorstep(s)]:[]
   const middle=route(lead.at(-1)??from,goal(s,e),(x,z)=>floor(x,z)!==null,.35)
   const path=[...lead,...middle,...e.what==='indoors'?[onFloor(s,0,.35),e.centre]:[]]
-  const length=pathLength(from,path),start=.25+(place%5)*.3
-  return {from,path,length,start,pace:Math.max(2.3,Math.min(6.4,length/(gather-start-.7)))}
+  const length=pathLength(from,path),start=late+.25+(place%5)*.3
+  return {from,path,length,start,pace:Math.max(2.3,Math.min(6.4,length/Math.max(1.5,gather-start-.7)))}
  }
  function chase(seconds:number,pets:readonly Guest[],s:Spot,floor:Floor,night:boolean){
   const block=Math.floor(seconds/stretch),next=block+':'+pets.map(p=>p.place)
   u=seconds-block*stretch
   if(next!==key){
-   const running=key.split(':')[0]===String(block-1)
+   const [was]=key.split(':'),running=was===String(block-1)||was===String(block)
+   // Somebody came or went in the middle of a game: the new one starts from here.
+   late=was===String(block)&&u>1?u:0
    before=running?errands:plan(block-1,pets,s,floor,night)
    errands=plan(block,pets,s,floor,night);key=next;walks.clear();game={}
   }

@@ -55,3 +55,6 @@ export function outfitFor(state:PetState,id:PetId):WornLook{
 export function classicLook(state:PetState,id:PetId):PetLook{
  return (state.petOutfits??state.companionLooks)?.[id]??(id==='boksul'&&state.boksul!=='pajamas'?'sheep':'base')
 }
+export const petStride=8
+const petPlaces:Partial<Record<string,number>>={siru:4}
+export const petPlace=(role:number,id:string)=>petPlaces[id]??rosters[role%2]!.findIndex(p=>p===id)

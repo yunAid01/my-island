@@ -1,6 +1,7 @@
 import {unit as clamp} from '../smooth.ts'
 import {isSeat} from '../homes/house-lots.ts'
 import type {CharmId} from '../pets/pet-shop.ts'
+import {sortPets} from '../pet-home/stay.ts'
 import {outfitFor,rosters,type PetId,type PetState,type WornLook} from '../pets/pet-looks.ts'
 
 export const petParkSite={site:14,x:40,z:-49,halfWidth:6.65,halfDepth:3.65,goal:{x:40,z:-43.75}} as const
@@ -8,10 +9,10 @@ export function petParkBlocked(x:number,z:number){
  return Math.abs(x-petParkSite.x)<=petParkSite.halfWidth+.12&&Math.abs(z-petParkSite.z)<=petParkSite.halfDepth+.12
 }
 export type PetVisitor={role:0|1|2|3|4,id:PetId,look:WornLook,jewel?:CharmId,trail?:number}
-export function parkPetVisitors(state:PetState&{daycare?:readonly PetId[]}):PetVisitor[]{
+export function parkPetVisitors(state:PetState&{daycare?:readonly PetId[],loose?:number,stay?:readonly string[]}):PetVisitor[]{
  if(!isSeat(state.role))return []
  const role=state.role as PetVisitor['role']
- return rosters[role%2]!.filter(id=>!state.daycare?.includes(id)).map(id=>({role,id,look:outfitFor(state,id),...(state.companionJewels?.[id]!==undefined?{jewel:state.companionJewels[id]}:{}),...(state.companionTrail!==undefined?{trail:state.companionTrail}:{})}))
+ return sortPets<PetId>(state,rosters[role%2]!).along.map(id=>({role,id,look:outfitFor(state,id),...(state.companionJewels?.[id]!==undefined?{jewel:state.companionJewels[id]}:{}),...(state.companionTrail!==undefined?{trail:state.companionTrail}:{})}))
 }
 const teams=rosters as readonly (readonly PetId[])[]
 export function petParkSlot(role:number,id:PetId){

@@ -43,7 +43,7 @@ export function planRoam(role:number,block:number,pets:readonly (Pet&{tall?:bool
  }
  if(rest.length!==2&&roll()<.45){const p=rest.shift();if(p)out.set(p.place,{what:'eat',centre:bowl(s),turn:0,index:0,count:1})}
  const own=roll()<.4&&rest.length!==2?rest.shift():undefined
- const alone=own?[own]:[],teams=rest.length>3?[rest.slice(0,2),rest.slice(2)]:rest.length>1?[rest]:(alone.push(...rest),[])
+ const alone=own?[own]:[],teams=rest.length>5?[rest.slice(0,2),rest.slice(2,Math.ceil(rest.length/2)+1),rest.slice(Math.ceil(rest.length/2)+1)]:rest.length>3?[rest.slice(0,2),rest.slice(2)]:rest.length>1?[rest]:(alone.push(...rest),[])
  teams.forEach((team,i)=>{
   const centre=spots.shift(),turn=roll()*6
   if(centre)team.forEach((p,index)=>out.set(p.place,{what:what[i]!,centre,turn,index,count:team.length}))
