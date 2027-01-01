@@ -110,7 +110,7 @@ export async function photoDesk(page:HTMLElement,image:string,start:Decor,done:(
   saving=save.disabled=true;say('사진을 완성하는 중이야…')
   try{
    if(!validDecor(decor))throw Error('invalid')
-   const problem=await done({decor,thumb:jpeg(await finished(image,decor,300),thumbMax,.8)})
+   const problem=await done({decor,thumb:jpeg(await finished(image,decor,380),thumbMax,.8)})
    if(problem)say(problem)
   }catch{say('저장하지 못했어. 잠시 뒤에 다시 눌러 줘.')}
   saving=save.disabled=false

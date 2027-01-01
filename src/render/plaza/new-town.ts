@@ -26,7 +26,7 @@ import {capeHalls} from '../harbor-town/cape-halls.ts'
 import {gardenRoomScene} from '../plaza-gardens/garden-room.ts'
 import type {GardenLink} from '../plaza-gardens/garden-interior-control.ts'
 import {studioScene} from '../photo-house/room.ts'
-import {setTalk} from '../../world/photos/studio.ts'
+import {displayAt,setTalk} from '../../world/photos/studio.ts'
 import type {IslandPhotos} from '../../app/photos/index.ts'
 import {insectRoomScene} from '../plaza-gardens/insect-room.ts'
 import {ownHalls,type Rooms} from '../halls/index.ts'
@@ -97,7 +97,7 @@ export function newTown(ctx:Context){
   if(isOwnRoom(key))return halls.scene(key)
   let s=scenes.get(key)
   if(!s){
-   s=key==='harbour'?waitingHall():key==='sauna'?saunaScene(ctx.say):key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='hammers'?hammerShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):key==='studio'?studioScene(ctx.photos):petShopRoom(ctx.now())
+   s=key==='harbour'?waitingHall():key==='sauna'?saunaScene(ctx.say):key==='exchange'?exchangeRoom():key==='mine'?mineRoom():key==='mineshop'?mineShopRoom():key==='hammers'?hammerShopRoom():key==='aquarium'?aquariumRoom(ctx.tank,()=>ctx.place().z):key==='garden'?gardenRoomScene(ctx.garden,ctx.notice):key==='insectarium'?insectRoomScene(ctx.tank.bugs):key==='studio'?studioScene(ctx.photos,ctx.mail.names):petShopRoom(ctx.now())
    scenes.set(key,s)
    if(key==='mine')digging=mining(s as MineScene,ctx)
   }
@@ -118,7 +118,7 @@ export function newTown(ctx:Context){
    studio:(item:string)=>{
     if(item==='set')return '찰칵이: '+setTalk
     const photos=ctx.photos?.();if(!photos)return '사진첩을 여는 중이야. 잠깐만!'
-    if(item==='wall')photos.wall();else if(item==='keeper')void photos.counter(hello('studio'));else void photos.album(true)
+    if(item==='wall')photos.wall(displayAt(ctx.place().x,ctx.mail.names.length));else if(item==='keeper')void photos.counter(hello('studio'));else void photos.album(true)
    }
   } satisfies Record<TownKey|'greenhouse'|'bughouse',(item:string)=>string|void>,
   // One building a frame as it loads, then prepare nearby interiors.

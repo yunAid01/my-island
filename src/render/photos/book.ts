@@ -1,4 +1,4 @@
-import {emptyDecor,hungLimit,photoLimit,type HungPhoto,type PhotoCard,type PhotoChange,type Refusal} from '../../world/photos/album.js'
+import {emptyDecor,photoLimits,type HungPhoto,type PhotoCard,type PhotoChange,type Refusal} from '../../world/photos/album.js'
 import type {PhotoShelf} from '../../app/photos/store.ts'
 import {turned} from '../../world/photos/leaf.ts'
 import {finished} from './compose.ts'
@@ -8,7 +8,7 @@ import {leaf,leafKeys} from './leaves.ts'
 import {button,el,photoLook,sureButton} from './look.ts'
 
 // The album. It opens anywhere; decorating is done at the studio's desks.
-export const refusals:Record<Exclude<Refusal,''>,string>={full:'사진첩이 가득 찼어. 사진을 한 장 지우고 다시 해 줘.',wall:'사진관 벽에는 한 사람이 '+hungLimit+'장까지 걸 수 있어.',missing:'이 사진은 이미 지워졌어.',invalid:'이 사진은 저장할 수 없어.'}
+export const refusals:Record<Exclude<Refusal,''>,string>={full:'사진첩이 가득 찼어. 사진을 한 장 지우고 다시 해 줘.',wall:'사진관 벽에 내 자리가 꽉 찼어. 걸어 둔 사진을 한 장 내리고 다시 해 줘.',missing:'이 사진은 이미 지워졌어.',invalid:'이 사진은 저장할 수 없어.'}
 const day=(t:number)=>new Date(t).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})
 const lost='사진첩을 열지 못했어. 잠시 뒤에 다시 열어 줘.'
 export function photoBook({shelf,names,places,changed}:{shelf:PhotoShelf,names:readonly string[],places:(id:string)=>string,changed:()=>void}){
@@ -35,12 +35,12 @@ export function photoBook({shelf,names,places,changed}:{shelf:PhotoShelf,names:r
   }))
   if(!photos.length)list.append(el('p',{className:'pbEmpty'},'아직 사진이 없어.',el('br'),'놀이 메뉴에서 카메라를 꺼내 섬에 세우고 한 장 찍어 봐!'))
   say(text||(shelf.onAccount()?'':'지금은 사진이 이 기기에만 보관돼.'))
-  page.replaceChildren(title('사진첩',photos.length+' / '+photoLimit,close()),tabs(true),note,list);mark(seen)
+  page.replaceChildren(title('사진첩',photos.length+' / '+photoLimits(names.length).album,close()),tabs(true),note,list);mark(seen)
  }
  function together(text='',seen=''){
   const mine=settle();back=undefined
-  say(text||(hung.length?'사진관에 걸어 둔 사진이야. 한 사람이 '+hungLimit+'장까지 걸 수 있어.':''))
-  page.replaceChildren(title('사진첩','우리 단체 '+hung.length+'장',close()),tabs(false),note,...groupGrid({shelf,wall:hung,seat:person,name:nameOf,day,current:()=>mine===turn,look:id=>void look(id,'',0,true),pick:seat=>{person=seat;together();page.querySelector<HTMLElement>('.pbPeople [aria-pressed=true]')?.focus()}}));mark(seen)
+  say(text||(hung.length?'사진관에 걸어 둔 사진이야. 한 사람이 '+photoLimits(names.length).wall+'장까지 걸 수 있어.':''))
+  page.replaceChildren(title('사진첩',(person===undefined?'우리 단체 '+hung.length:nameOf(person)+' '+hung.filter(h=>h.seat===person).length+' / '+photoLimits(names.length).wall)+'장',close()),tabs(false),note,...groupGrid({shelf,wall:hung,seat:person,name:nameOf,day,current:()=>mine===turn,look:id=>void look(id,'',0,true),pick:seat=>{person=seat;together();page.querySelector<HTMLElement>('.pbPeople [aria-pressed=true]')?.focus()}}));mark(seen)
  }
  /** Fetches a list while the window already stands open. */
  async function fetched(get:()=>Promise<void>,then:()=>void){
@@ -84,8 +84,8 @@ export function photoBook({shelf,names,places,changed}:{shelf:PhotoShelf,names:r
  dialog.addEventListener('close',()=>{settle();back=undefined;page.replaceChildren()})
  return {
   opened:()=>dialog.open,
-  /** The studio's wall, photo by photo. */
-  wall(){studio=true;open();void group(()=>{if(hung[0])void look(hung[0].id,'',0,true);else together()})},
+  /** The studio's wall, photo by photo; one person's part of it or all. */
+  wall(seat?:number){studio=true;open();void group(()=>{person=seat;const first=hung.find(h=>seat===undefined||h.seat===seat);if(first)void look(first.id,'',0,true);else together()})},
   show(atStudio:boolean){studio=atStudio;open();return own()},
   /** At the counter: everybody's photos, or one's own while nobody has hung any. */
   counter(hello:string){

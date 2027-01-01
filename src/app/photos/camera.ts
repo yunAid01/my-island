@@ -63,7 +63,7 @@ export function tripodCamera(o:Context){
    out.width=Math.round(box.width*k*s);out.height=Math.round(box.height*k*s)
    out.getContext('2d')!.drawImage(canvas,box.left*k,box.top*k,box.width*k,box.height*k,0,0,out.width,out.height)
   }finally{if(ratio!==before){renderer.setPixelRatio(before);o.drawWorld(lens)}}
-  const t=300/Math.max(out.width,out.height);small.width=Math.round(out.width*t);small.height=Math.round(out.height*t)
+  const t=380/Math.max(out.width,out.height);small.width=Math.round(out.width*t);small.height=Math.round(out.height*t)
   small.getContext('2d')!.drawImage(out,0,0,small.width,small.height)
   return {id:crypto.randomUUID(),taken:Date.now(),place:o.place().id,image:jpeg(out,imageMax),thumb:jpeg(small,thumbMax,.8)}
  }
