@@ -1,23 +1,24 @@
 import * as T from 'three'
 import type {DesignerOutfit} from '../../../world/wardrobe/designer-clothes.ts'
 import {group,shape} from '../../pets/toys.ts'
-import {sew,type Ring} from '../geometry.ts'
 import {clothShell,cord,panel,plain,type Rows,type Spot} from './surface.ts'
 
 // Headwear of the two drawn sets, drafted on the skull like every other hat.
 const round=2*Math.PI
+const front=(a:number)=>Math.max(0,Math.cos(a)),side=(a:number)=>Math.sin(a)**2
 export function designerHat(p:T.Group,o:DesignerOutfit){
  if(o.designer==='spa')towel(p,o.accent)
  else if(o.designer==='dungarees')flowerHat(p)
 }
 // The bath-house "sheep head": a towel over the crown with both ends rolled up.
-function towel(p:T.Group,white:number){
+function towel(hat:T.Group,white:number){
+ const p=group(hat,0,.05,-.03);p.rotation.x=-.13
  const fold=0xe2d8c6,on=group(p,0,0,-.04)
  // Soft pulls run across the crown from one roll to the other.
  const crown=clothShell([[.20,.89],[.34,.915],[.50,.875],[.63,.76],[.715,.57],[.76,.33],[.775,.001]],.94,1,(a,y)=>.026*Math.sin(11*Math.cos(a)*(1.25-y)+1.2)*Math.sin(Math.min(1,(.775-y)/.2)*Math.PI/2))
  plain(on,crown,white,24)
  // The folded front lies on top as a second layer and lifts in an arch over the face.
- const hem=clothShell([[.10,.935],[.30,.962],[.52,.918],[.62,.85]],.96,1),sewn=clothShell([[.10,.947],[.30,.974],[.52,.930],[.62,.862]],.96,1),front=(a:number)=>Math.max(0,Math.cos(a))
+ const hem=clothShell([[.10,.935],[.30,.962],[.52,.918],[.62,.85]],.96,1),sewn=clothShell([[.10,.947],[.30,.974],[.52,.930],[.62,.862]],.96,1)
  const low=(a:number)=>.155+.085*front(a)**2,high=(a:number)=>.475+.05*front(a)+.018*Math.sin(3*a+.6)
  panel(on,hem,white,u=>[u*round,high(u*round)],u=>[u*round,low(u*round)],72,6,.012)
  const ring=(y:(a:number)=>number)=>Array.from({length:48},(_,i)=>[i*round/48,y(i*round/48)] as Spot)
@@ -34,19 +35,37 @@ function towel(p:T.Group,white:number){
   shape(roll,new T.TubeGeometry(new T.CatmullRomCurve3(crease),84,.0125,5),fold,0,0,0)
  }
 }
-function flowerHat(p:T.Group){
- const cloth=0x84693f,line=0x4a3820,rows:Rows=[[.25,.92],[.45,.925],[.62,.85],[.77,.66],[.865,.39],[.892,.17],[.90,.001]]
- const on=group(p,0,0,-.04),s=clothShell(rows,.95,1)
- plain(on,s,cloth,16)
- const brim:Ring[]=[[.27,.90],[.285,1.04],[.255,1.26],[.215,1.35],[.19,1.36],[.18,1.34],[.215,1.24],[.245,1.04],[.235,.90]]
- sew(p,cloth,brim,.94)
+// The game looks down at 30 to 42 degrees, so this hat is worn on the back of the
+// head and its brim is short and turned up over the face, wide at the sides.
+const brimAt=(a:number,u:number,lift=0)=>{
+ const out=.84+(.235+.085*side(a)-.115*front(a)**1.5)*u
+ const y=.275+u*u*(.17*front(a)**1.5-.075*side(a)-.05*Math.max(0,-Math.cos(a)))+lift
+ return new T.Vector3(out*Math.sin(a),y,out*.95*Math.cos(a))
+}
+function brim(p:T.Group,color:number){
+ const pos:number[]=[],index:number[]=[],n=64,rows:[number,number][]=[[0,0],[.35,0],[.7,0],[.95,0],[1,-.014],[.95,-.034],[.7,-.038],[.35,-.038],[0,-.038]]
+ rows.forEach(([u,lift],i)=>{
+  for(let j=0;j<n;j++){
+   brimAt(j*round/n,u,lift).toArray(pos,pos.length)
+   if(i){const k=i*n+j,l=i*n+(j+1)%n;index.push(k-n,k,l-n,k,l,l-n)}
+  }
+ })
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals();shape(p,g,color,0,0,0)
+}
+function flowerHat(hat:T.Group){
+ const cloth=0x84693f,line=0x4a3820,rows:Rows=[[.22,.855],[.42,.865],[.58,.80],[.73,.62],[.82,.37],[.847,.16],[.855,.001]]
+ const p=group(hat,0,.075,-.10);p.rotation.x=-.27
+ const s=clothShell(rows,.95,1)
+ plain(p,s,cloth,16);brim(p,cloth)
  // Checks: hoops round the crown, ribs over it and a line along the brim.
- for(const y of [.43,.625])cord(on,s,line,.0125,Array.from({length:36},(_,i)=>[i*round/36,y] as Spot),1,true)
- for(let i=0;i<12;i++)cord(on,s,line,.0125,[.30,.45,.60,.72,.80].map(y=>[(i+.5)*round/12,y] as Spot),3)
- sew(p,line,[[.276,.93],[.302,.95],[.276,.97]],.95)
- sew(p,line,[[.246,1.245],[.268,1.258],[.24,1.272]],.94)
- // The big yellow flower sits where the crown meets the brim.
- const pin=group(p,.70,.535,.66);pin.rotation.order='YXZ';pin.rotation.set(-.34,.78,0)
+ for(const y of [.42,.595])cord(p,s,line,.0125,Array.from({length:36},(_,i)=>[i*round/36,y] as Spot),1,true)
+ for(let i=0;i<12;i++)cord(p,s,line,.0125,[.28,.42,.56,.68,.76].map(y=>[(i+.5)*round/12,y] as Spot),3)
+ const edge=new T.CatmullRomCurve3(Array.from({length:48},(_,i)=>brimAt(i*round/48,.84)),true)
+ shape(p,new T.TubeGeometry(edge,96,.0115,6,true),line,0,0,0)
+ cord(p,s,line,.018,Array.from({length:36},(_,i)=>[i*round/36,.292] as Spot),1,true)
+ // The big yellow flower sits where the crown meets the brim, clear of the face.
+ const pin=group(p,.74,.50,.52);pin.rotation.order='YXZ';pin.rotation.set(-.30,.92,0)
  for(let i=0;i<5;i++){
   const a=i*round/5+.25,petal=group(pin,0,0,.035);petal.rotation.z=-a
   shape(petal,new T.SphereGeometry(1,16,12),0xffef7c,0,.185,0,.118,.155,.042).rotation.x=.16
