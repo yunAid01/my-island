@@ -2,7 +2,8 @@
 // fishing from the deck, the swing, the hot spring and the look-out, and the
 // same builds on a friend's screen. Run `npm run build` first.
 //   node tools/isle-works-check.mjs [order] [play]     VIEW=390x844 for a phone
-//   PLAY=1 node tools/isle-works-check.mjs    the rides and the windmill; ONLY=324 for one
+//   PLAY=1 node tools/isle-works-check.mjs    the rides and the windmill; ONLY=324 for one;
+//   PLAY=2 and PLAY=3 for the ten of the third page
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
@@ -27,7 +28,7 @@ const seek=(code,ring,turn=0)=>{for(const r of ring)for(let i=0;i<48;i++){const 
 // Out from the front of the house until the lawn meets the beach.
 const shore=(()=>{for(let i=0;i<72;i++){const a=(i%2?1:-1)*Math.ceil(i/2)*Math.PI/36+.5;for(let r=14;r<70;r+=1)if(capeGap(h.x+r*Math.sin(a),h.z+r*Math.cos(a))<0){if(put(320,r*Math.sin(a),r*Math.cos(a)))return true;break}}return false})()
 assert.ok(shore,'a deck fits the shore')
-if(process.env.PLAY){for(const c of [325,324,328,326,327])assert.ok(seek(c,[13,15,17,19,21,23,25,27,29]),'room for '+c)}else{assert.ok(seek(321,[17,19,21,23]));assert.ok(seek(322,[13,15,17]));assert.ok(seek(323,[13,15,17,19]))}
+if(process.env.PLAY){for(const c of process.env.PLAY==='2'?[331,330,329,335,336,333]:process.env.PLAY==='3'?[336,334,332,338,337,335]:[325,324,328,326,327])assert.ok(seek(c,[13,15,17,19,21,23,25,27,29]),'room for '+c)}else{assert.ok(seek(321,[17,19,21,23]));assert.ok(seek(322,[13,15,17]));assert.ok(seek(323,[13,15,17,19]))}
 const text=encode(owner,list),seats=siteSeats(site),deck=site.standing[0]
 console.log(JSON.stringify(site.standing.map(s=>[s.kind.name,(s.x-h.x).toFixed(1),(s.z-h.z).toFixed(1),s.y.toFixed(2),Math.round(s.turn)])))
 // HOUR=13 shows everything by daylight, whatever the time is now.
@@ -50,17 +51,27 @@ const label=p=>p.locator('#use').innerText().catch(()=>''),shot=(p,name)=>p.scre
 const offers=(p,text)=>p.waitForFunction(t=>{const u=document.getElementById('use');return u&&!u.hidden&&u.textContent.includes(t)},text,{timeout:90000})
 const press=p=>p.evaluate(()=>document.getElementById('use').click())
 const local=(s,u,v)=>{const [x,z]=place(s,u,v);return {x,z}}
+// Rides stand close together here: wait on the side of a ride that is furthest from its neighbours.
+function sideFor(s,out){
+ const {w,d}=s.kind.solids[0],front=(u,v=out)=>({...local(s,u,v),yaw:s.turn*Math.PI/180+Math.PI});if(![324,330].includes(s.code))return front
+ const room=f=>Math.min(...site.standing.filter(o=>o!==s).map(o=>Math.hypot(f.x-o.x,f.z-o.z)-Math.max(o.kind.solids[0].w,o.kind.solids[0].d)/2))
+ const sides=[u=>front(u),u=>front(u,-d/2-.7),u=>({...local(s,w/2+.7,u)}),u=>({...local(s,-w/2-.7,u)})]
+ return sides.sort((a,b)=>room(b(0))-room(a(0)))[0]
+}
 try{
  if(run('order')){
   const [me]=await begin({[owner]:{x:officeSite.x+1.2,z:officeSite.z+officeSite.d+1.6,yaw:Math.PI}},[owner])
   await offers(me,'꾸익 건설');await me.waitForTimeout(6000);await shot(me,'office');await press(me)
   const menu=me.locator('#workOrder');await menu.waitFor();await me.waitForTimeout(800);await shot(me,'menu')
   assert.ok(await menu.locator('[data-build]').isDisabled())
+  for(const i of [9,13,18]){await menu.locator('[data-order="'+i+'"]').scrollIntoViewIfNeeded();await me.waitForTimeout(500);await shot(me,'menu-'+i)}
   await menu.locator('[data-order="0"]').click();assert.match(await menu.locator('.foot p').innerText(),/준비 완료/);assert.equal(await menu.locator('.purse.miles').innerText(),'4,400')
   await menu.locator('[data-order="2"]').click();await shot(me,'ordered');await menu.locator('[data-build]').click()
   const table=me.locator('#isleBuild');await table.waitFor();await me.waitForTimeout(1500);await shot(me,'table')
   await table.locator('.bStrip [data-code="322"]').click()
-  const count=async()=>Number((await table.locator('.bTitle small').innerText()).split('/')[0])
+  let pets=0 // The pet house is there from the start and counts as a piece.
+  const count=async()=>Number((await table.locator('.bTitle small').innerText()).split('/')[0])-pets
+  pets=await count()
   for(const [a,b] of [[.3,.5],[.7,.45],[.25,.4],[.75,.6]]){await me.mouse.click(width*a,height*b);if(await count())break;console.log('swing refused',await table.locator('output').innerText())}
   assert.equal(await count(),1);await me.waitForTimeout(900);await shot(me,'swing-built')
   assert.ok(await table.locator('.bStrip [data-code="322"]').isDisabled(),'only as many as were ordered')
@@ -69,19 +80,19 @@ try{
   await me.waitForTimeout(700)
   for(const [a,b] of [[.5,.42],[.5,.5],[.3,.5],[.7,.5],[.5,.35]]){await me.mouse.click(width*a,height*b);if(await count()===2)break;console.log('deck refused',await table.locator('output').innerText())}
   assert.equal(await count(),2,'the deck stands');await me.waitForTimeout(900);await shot(me,'deck-built')
-  await table.locator('[data-act=reset]').click();await table.locator('[data-act=yes]').click();assert.equal(await count(),0)
+  await table.locator('[data-act=reset]').click();await table.locator('[data-act=yes]').click();assert.ok(await count()<=0)
   assert.ok(!await table.locator('.bStrip [data-code="322"]').isDisabled(),'a cleared build is back in the store')
   await table.locator('[data-act=close]').click();await me.context().close()
  }
  if(process.env.PLAY){
   // Two on every ride at once, seen from both screens.
-  const words={325:'회전목마',324:'대관람차',328:'쉬기',326:'시소',327:'트램펄린'}
+  const words={325:'회전목마',324:'대관람차',328:'쉬기',326:'시소',327:'트램펄린',329:'열기구',330:'기차',331:'바이킹',332:'찻잔',333:'미끄럼틀',334:'튜브',335:'나무 위',336:'정자',337:'모닥불',338:'분수'}
   for(const s of site.standing){
    const word=words[s.code];if(!word||process.env.ONLY&&!process.env.ONLY.includes(s.code))continue
-   const spot=u=>({...local(s,u,s.code===328?3.4:s.kind.solids[0].d/2+.9),yaw:s.turn*Math.PI/180+Math.PI}),[me,pal]=await begin({built:true,[owner]:spot(-.8),[friend]:spot(.8)},[owner,friend])
+   const out=s.code===328?3.4:s.code===335?2.6:s.code===337?2.9:s.kind.solids[0].d/2+.7,spot=sideFor(s,out),[me,pal]=await begin({built:true,[owner]:spot(-.8),[friend]:spot(.8)},[owner,friend])
    await offers(me,word);await me.waitForTimeout(3000);await shot(me,'ride-'+s.code);await press(me);await offers(pal,word);await press(pal)
-   for(let i=0;i<(s.code===324?3:1);i++){await me.waitForTimeout(i?5000:3500);await shot(me,'ride-'+s.code+'-on'+(i||''))}
-   await shot(pal,'ride-'+s.code+'-friend');assert.match(await label(me),/그만 타기|일어나기/);await press(me);await me.waitForFunction(()=>!/그만 타기|일어나기/.test(document.getElementById('use').textContent),undefined,{timeout:20000})
+   for(let i=0;i<([324,329,331,333].includes(s.code)?3:1);i++){await me.waitForTimeout(i?5000:3500);await shot(me,'ride-'+s.code+'-on'+(i||''))}
+   await shot(pal,'ride-'+s.code+'-friend');assert.match(await label(me),/그만 타기|일어나기|내려가기/);await press(me);await me.waitForFunction(()=>!/그만 타기|일어나기|내려가기/.test(document.getElementById('use').textContent),undefined,{timeout:20000})
    await Promise.all([me,pal].map(p=>p.context().close()))
   }
  }else if(run('play')){

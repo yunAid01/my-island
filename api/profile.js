@@ -11,7 +11,8 @@ import {validProfile} from '../server/profile-state.js'
 import {roomVisitOperation} from '../server/room-visit-grants.js'
 import {canPairPost,projectProfile,preserveHiddenPost,mailProofStatus} from '../server/mail-access.js'
 
-const limit=48*1024
+// A full fish book with a full island comes to about 75 KB; the store holds 192.
+const limit=96*1024
 export default async function profile(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Content-Type-Options','nosniff')

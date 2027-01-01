@@ -5,7 +5,7 @@ import {springShape} from '../../../world/build/works.ts'
 const rocks=[0xb8b2a6,0xa7a196,0xc7c1b2,0x9d998f]
 const {r,water}=springShape
 let surface:T.MeshStandardMaterial|undefined
-const warm=()=>surface??=new T.MeshStandardMaterial({name:'spring-water',color:0x8fd8cf,roughness:.5,transparent:true,opacity:.78,depthWrite:false})
+export const warm=()=>surface??=new T.MeshStandardMaterial({name:'spring-water',color:0x8fd8cf,roughness:.5,transparent:true,opacity:.78,depthWrite:false})
 export function springModel(){
  const k=railJoiner(941),root=new T.Group()
  // Earth and stone under the rim, so nothing shows a gap on a gentle slope.

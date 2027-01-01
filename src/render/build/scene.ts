@@ -6,11 +6,13 @@ import {yardProp,turnYardProp} from '../homes/yard-props.ts'
 import {fireFx} from '../homes/hearth.ts'
 import {group} from '../pets/toys.ts'
 import {pieceModel} from './models.ts'
+import {sceneryBatch} from '../draw/scenery-pass.ts'
+import {farPieces} from './far-piece.ts'
 
 export type Shown={code:number,tint:number,x:number,y:number,z:number,turn:number,on?:boolean}
 export type Look={shade?:(i:number)=>number,material?:(m:T.Material)=>T.Material,lift?:number}
 type Batch={code:number,parts:{src:T.Mesh,mesh:T.InstancedMesh,joint:boolean,foot:boolean}[],matrices:T.Matrix4[],grounded:T.Matrix4[]}
-const colours=tints.map(([,c])=>new T.Color(c)),temp=new T.Matrix4(),paint=new T.Color()
+const nearer=.3,colours=tints.map(([,c])=>new T.Color(c)),temp=new T.Matrix4(),paint=new T.Color()
 const moves=(code:number)=>{const p=kindOf(code)!.prop;return p==='mill'||p==='light'}
 // One draw for each part of each kind on an island, however long the wall is.
 // Transforms are written only when something changes.
@@ -28,6 +30,8 @@ export function pieceBatches(home:T.Object3D,name:string,look:Look={}){
   const material=src.material as T.Material,mesh=new T.InstancedMesh(src.geometry,look.material?.(material)??material,room)
   mesh.name=name+'-'+code;mesh.castShadow=src.castShadow&&!look.material;mesh.receiveShadow=src.receiveShadow;mesh.renderOrder=src.renderOrder
   root.add(mesh)
+  // Only what the eye or the sun can see is drawn, and plainer where it is far.
+  if(!look.material)sceneryBatch(mesh,farPieces(mesh,code,src.name==='footing'),nearer)
   return mesh
  }
  function batch(code:number){

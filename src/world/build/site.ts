@@ -20,11 +20,18 @@ export function buildSite(ground:Ground,pieces:readonly Piece[]=[],bed=seaBed){
  function near(x:number,z:number){return cells.get(Math.floor(x/cellSize)+','+Math.floor(z/cellSize))??[]}
  function add(s:Standing){
   standing.push(s);if(s.kind.floors)floors.push(s)
+  eachCell(s,key=>{const list=cells.get(key);if(list)list.push(s);else cells.set(key,[s])})
+ }
+ /** Takes away what was set down last. */
+ function drop(){
+  const s=standing.pop()
+  if(!s)return
+  if(floors.at(-1)===s)floors.pop()
+  eachCell(s,key=>{cells.get(key)!.pop()})
+ }
+ function eachCell(s:Standing,visit:(key:string)=>void){
   const r=reachOf([s.kind.base,...s.kind.bulk??[]])+.6
-  for(let i=Math.floor((s.x-r)/cellSize);i<=Math.floor((s.x+r)/cellSize);i++)for(let j=Math.floor((s.z-r)/cellSize);j<=Math.floor((s.z+r)/cellSize);j++){
-   const key=i+','+j,list=cells.get(key)
-   if(list)list.push(s);else cells.set(key,[s])
-  }
+  for(let i=Math.floor((s.x-r)/cellSize);i<=Math.floor((s.x+r)/cellSize);i++)for(let j=Math.floor((s.z-r)/cellSize);j<=Math.floor((s.z+r)/cellSize);j++)visit(i+','+j)
  }
  function around(p:Piece,reach:number){
   const found=new Set<Standing>()
@@ -109,6 +116,6 @@ export function buildSite(ground:Ground,pieces:readonly Piece[]=[],bed=seaBed){
   for(const s of floors)if(Math.abs(s.x-x)<6&&Math.abs(s.z-z)<6)for(const b of s.kind.floors!)if(inside(s,b,x,z,-.05))return s.y+b.to
   return undefined
  }
- return {floorAt,standing,lost,level,fit,put,near,around,blocked}
+ return {floorAt,standing,lost,level,fit,put,drop,near,around,blocked}
 }
 export type Site=ReturnType<typeof buildSite>

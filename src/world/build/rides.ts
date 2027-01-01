@@ -1,9 +1,10 @@
 import type {WorkSeat} from './works.ts'
+import {isMore,moreParts,moreRides,type MorePart,type MoreRide} from './rides-more.ts'
 
 // Builds whose seats move. Everybody works out the same place from the shared
 // clock, so friends on a ride need nothing new on the wire.
-export type RideId='wheel'|'round'|'seesaw'|'bounce'
-export type RidePose={u:number,v:number,y:number,turn:number,rx:number,rz:number}
+export type RideId='wheel'|'round'|'seesaw'|'bounce'|MoreRide
+export type RidePose={u:number,v:number,y:number,turn:number,rx:number,rz:number,size?:number,tall?:number}
 export const wheelShape={r:3.3,axle:6.35,cars:6,hang:2.55,seat:.42,half:.95,pace:.24} as const
 export const roundShape={r:1.85,deck:.34,floor:2.75,saddle:.98,horses:4,pace:.55,roof:3.75} as const
 export const seesawShape={half:1.75,pivot:.92,tilt:.23,pace:2.1} as const
@@ -24,6 +25,7 @@ export function horseAt(i:number,t:number){
 export const hop=(i:number,t:number)=>{const p=(t/bounceShape.beat+i*.5)%1;return {y:4*p*(1-p)*bounceShape.high,p,n:Math.floor(t/bounceShape.beat+i*.5)}}
 // Where a rider's feet are, in the build's own frame, from its lowest ground.
 export function ridePose(id:RideId,i:number,t:number,ridden=1):RidePose{
+ if(isMore(id))return moreRides[id].pose(i,t,ridden)
  if(id==='wheel'){const c=carAt(i,t),{hang,seat}=wheelShape;return {u:c.u,v:0,y:c.y-hang+seat-sits,turn:0,...still}}
  if(id==='round'){const h=horseAt(i,t);return {...h,y:h.y+.42-sits,...still}}
  if(id==='seesaw'){
@@ -35,7 +37,7 @@ export function ridePose(id:RideId,i:number,t:number,ridden=1):RidePose{
  return {u:(i?1:-1)*bounceShape.gap,v:0,y:bounceShape.mat+h.y,turn:h.n%4===3?360*h.p:0,...still}
 }
 // The parts themselves, in the same frame.
-export type PartId='wheel'|'car'|'round'|'horse'|'plank'|'sails'
+export type PartId='wheel'|'car'|'round'|'horse'|'plank'|'sails'|MorePart
 export function partAt(id:PartId,i:number,t:number,ridden:number):RidePose{
  const at=(o:Partial<RidePose>):RidePose=>({u:0,v:0,y:0,turn:0,rx:0,rz:0,...o})
  if(id==='wheel')return at({y:wheelShape.axle,rz:wheelTurn(t)})
@@ -43,6 +45,7 @@ export function partAt(id:PartId,i:number,t:number,ridden:number):RidePose{
  if(id==='round')return at({turn:roundTurn(t)*180/Math.PI})
  if(id==='horse')return at(horseAt(i,t))
  if(id==='plank')return at({y:seesawShape.pivot,rz:seesawTilt(t,ridden)})
- return at({y:millShape.hub,v:millShape.out,rz:-millTurn(t)})
+ if(id==='sails')return at({y:millShape.hub,v:millShape.out,rz:-millTurn(t)})
+ return at(moreParts[id](i,t,ridden))
 }
 export const rideSeats=(id:RideId,n:number,label:string):WorkSeat[]=>Array.from({length:n},(_,i)=>{const p=ridePose(id,i,0,0);return {u:p.u,v:p.v,y:p.y,turn:p.turn,label,ride:id,i}})
