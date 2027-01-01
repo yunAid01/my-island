@@ -22,11 +22,12 @@ async function lookWork(now,wait){
  workAt=now
  const get=async path=>{const r=await fetch(repo+path,{signal:AbortSignal.timeout(8000),headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw Error();return r.json()}
  try{
-  const [pulls,{workflow_runs:runs}]=await Promise.all([get('pulls?state=all&sort=created&direction=desc&per_page=40'),get('actions/runs?per_page=30')])
-  const last=pulls.filter(p=>p.base.ref==='main').map(p=>p.merged_at).filter(Boolean).sort().at(-1),commits=await get(`commits?sha=${workBranch}&per_page=100`+(last?'&since='+last:''))
+  // What main does not hold yet: a work pushed before a release may still wait for the next one.
+  const [pulls,{workflow_runs:runs},{commits}]=await Promise.all([get('pulls?state=all&sort=created&direction=desc&per_page=40'),get('actions/runs?per_page=30'),get('compare/main...'+workBranch)])
+  const last=pulls.filter(p=>p.base.ref==='main').map(p=>p.merged_at).filter(Boolean).sort().at(-1)
   work={asOf:now,last,pulls:pulls.map(p=>({number:p.number,title:p.title,url:p.html_url,head:p.head.sha,base:p.base.ref,sha:p.merge_commit_sha,at:p.merged_at??p.closed_at??p.created_at,state:p.merged_at?'merged':p.state})),
    runs:runs.map(r=>({status:r.status,conclusion:r.conclusion,event:r.event,branch:r.head_branch,head:r.head_sha,title:merging(r.display_title,pulls),url:r.html_url,at:r.run_started_at,took:new Date(r.updated_at)-new Date(r.run_started_at)})),
-   commits:commits.filter(c=>c.parents.length<2).map(c=>({title:c.commit.message.split('\n')[0],url:c.html_url,at:c.commit.committer.date}))}
+   commits:commits.filter(c=>c.parents.length<2).reverse().map(c=>({title:c.commit.message.split('\n')[0],url:c.html_url,at:c.commit.committer.date}))}
  }catch{work=work?{...work,stale:true}:undefined}
 }
 function showWorkMeters(now){
@@ -39,7 +40,7 @@ function showWorkMeters(now){
   ring('마지막 배포',work?.last?ago(work.last,now):none,work?.last?1-Math.min(1,(now-new Date(work.last))/(3*864e5)):0,state('good'),pulls.find(p=>released(p)&&p.at===work.last)?.title??''),
   ring('검사 성공',done.length?`${good}/${done.length}`:none,done.length?good/done.length:0,state(runLevel(done[0])),running?`지금 ${running}개 도는 중`:'최근 검사 기준'),
   ring('검사 시간',quick?minutes(quick.took):none,quick?quick.took/12e5:0,state('good'),'마지막 PR 검사'),
-  ring('새 작업',work?count+(work.commits.length>99?'+':'')+'개':none,count/40,state('good'),'지난 배포 뒤'))
+  ring('새 작업',work?count+'개':none,count/40,state('good'),'아직 배포 전'))
 }
 function showPulls(data,now){
  const failed=()=>[nothing('깃허브에 묻지 못했어요. 잠시 뒤에 다시 물어봐요.')],names={open:['열림','good'],merged:['병합','violet'],closed:['닫힘','']}
@@ -49,7 +50,7 @@ function showPulls(data,now){
   return row(el('span',{className:'name',title:p.title},outside(p.url,'#'+p.number),' '+p.title),el('span',{className:'end'},live?el('b',{className:'live'},'운영 중'):'',run?tone('검사 '+runWord(run).replace('검사 ',''),runLevel(run)||'off'):'',' ',mark(...names[p.state]),' '+ago(p.at,now)))
  }):[nothing(pullView==='open'?'지금 열린 PR이 없어요.':'PR이 없어요.')])
  $('runList').replaceChildren(...!work?failed():work.runs.slice(0,20).map(r=>row(el('span',{className:'name',title:r.title},outside(r.url,runName(r)),' '+r.title),el('span',{className:'end'},tone(runWord(r),runLevel(r)||'off'),r.status==='completed'?` ${minutes(r.took)} · ${ago(r.at,now)}`:' '+ago(r.at,now)))))
- $('workCount').textContent=work?.last?`지난 배포 ${at(work.last)} 뒤`:''
- $('workList').replaceChildren(...!work?failed():work.commits.length?work.commits.map(c=>row(el('span',{className:'name',title:c.title},outside(c.url,c.title)),el('span',{className:'end'},ago(c.at,now)))):[nothing('지난 배포 뒤에 올라온 작업이 아직 없어요.')])
+ $('workCount').textContent=work?.last?`아직 배포 전 · 지난 배포 ${at(work.last)}`:''
+ $('workList').replaceChildren(...!work?failed():work.commits.length?work.commits.map(c=>row(el('span',{className:'name',title:c.title},outside(c.url,c.title)),el('span',{className:'end'},ago(c.at,now)))):[nothing('배포를 기다리는 작업이 없어요.')])
  $('workOf').hidden=!work?.stale;$('workOf').textContent=work?.stale?`깃허브가 대답하지 않아요 · 마지막 확인 ${ago(work.asOf,Date.now())}`:''
 }

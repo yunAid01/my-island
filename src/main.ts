@@ -98,7 +98,7 @@ import { peerMotion } from './world/social/peer-motion.ts'
 import { neighbors as newResidents } from './render/residents/neighbors.ts'
 import { equipMenu } from './render/forge/equip-menu.ts'
 import { isTackle,isWeapon,availableTool,type Tool } from './world/forge/equipment.ts'
-import { enrolMembers,memberLine,startSpot } from './app/session/member-island.ts'
+import { awayStart } from './app/session/away-start.ts';import { enrolMembers,memberLine,startSpot } from './app/session/member-island.ts'
 import { nearestSafe,type SafeGround } from './world/land/safe-spot.ts'
 import { sharedResources,sharedHunt } from './app/session/shared-features.ts'
 import { sharedGarden,farmAction } from './render/farming/garden-sync.ts'
@@ -155,6 +155,7 @@ export async function startIsland(account?:MainPort){
 const el=(id:string)=>document.getElementById(id)!
 const {notice,expired}=noticeTimer(el,()=>clock.elapsedTime)
 const {role,worldId,worldPilot,sharedResources:resourcePreview,sharedHunt:huntPreview,realtimeToken,guest,token,hostToken,privateChannel,guestChannel,profile}=await startIslandSession(document.body,el('saveState') as HTMLButtonElement,account)
+await awayStart(profile?.state.spot)
 const {renderer,software,scene,camera,light,drawWorld,still}=createRenderContext(el('view'),devicePixelRatio,innerWidth)
 const quality=graphicsQuality(renderer,light.sun,!!software,()=>reset(),()=>warmShaders(renderer,scene,camera),()=>active)
 const milkyWay=galaxy(scene)

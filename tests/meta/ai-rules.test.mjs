@@ -58,7 +58,7 @@ test('CI runs every browser part and verify fails unless all of them passed',()=
  assert.match(job('verify'),/test "\$RULES" = skipped && test "\$TESTS" = skipped && test "\$BROWSER" = skipped && test "\$TEA" = skipped/)
  assert.match(job('verify'),/test "\$PREVIEW" = success \|\| test "\$PREVIEW" = skipped \|\| exit 1/)
  assert.match(job('receipt'),/needs: \[verify, tea-studio\]/)
- assert.match(job('review-plan'),/uses: actions\/download-artifact@v4/)
+ assert.match(job('review-plan'),/uses: actions\/download-artifact@[0-9a-f]{40} # v4/)
 })
 
 test('AGENTS.md defines exactly the five shared remote branch roles',()=>{

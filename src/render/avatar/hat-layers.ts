@@ -14,13 +14,16 @@ export function syncHatLayers(root:T.Object3D,head:T.Object3D,cap:boolean,earCov
  const hood=cap&&underlay&&!head.getObjectByName('play-hair')
  const ear=earCover?head.getObjectByName('sister-ear'):undefined
  const crown=cap?head.getObjectByName('seoyoung-crown'):undefined
- const mode=(hood?1:0)+(ear?2:0)+(crown?4:0)
+ // Sunglasses pushed up into the hair have no room under a hat.
+ const shades=cap?head.getObjectByName('club-shades'):undefined
+ const mode=(hood?1:0)+(ear?2:0)+(crown?4:0)+(shades?8:0)
  const old=tucked.get(root)
  if(mode&&old?.head===head&&old.mode===mode)return
  if(old)releaseHatLayers(root)
  if(!mode)return
  const visible=new Map<T.Object3D,boolean>()
  if(crown){visible.set(crown,crown.visible);crown.visible=false}
+ if(shades){visible.set(shades,shades.visible);shades.visible=false}
  if(ear){visible.set(ear,ear.visible);ear.visible=false}
  for(const name of hood?['folk-hair','folk-trim','avatar-hood-underlay']:[]){
   const part=head.getObjectByName(name)
