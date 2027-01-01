@@ -4,7 +4,7 @@ import {Box3,Group} from 'three'
 import {ids} from '../../src/world/land/terrain.ts'
 import {walkingGround} from '../../src/world/travel/journey.ts'
 import {firstSlots,slotCount,wildMonster} from '../../src/world/monsters/roster.ts'
-import {likelySpots,roamingSpot,stay} from '../../src/world/monsters/roaming.js'
+import {likelySpots,livesOn,roamingSpot,stay} from '../../src/world/monsters/roaming.js'
 import {spotRows} from '../../src/world/monsters/roaming-spots.js'
 import {fieldRig,braceMonster} from '../../src/render/monsters/monster.ts'
 import {newcomersReady} from '../../src/render/monsters/late-rigs.ts'
@@ -39,4 +39,15 @@ test('monsters stand somewhere else after a while and after every defeat, always
   // Two machines whose clocks differ a little agree on where a strike may count.
   for(const d of [-8,0,8])assert.ok(likelySpots(id,slot,2,t+d).some(p=>{const q=roamingSpot(id,slot,2,t);return p.x===q.x&&p.z===q.z}))
  }
+})
+test('a beaten monster comes back in sight of its hunter but never at their feet, and not always at one place',()=>{
+ let fit=0,all=0
+ for(const id of ids.slice(1)){
+  const t=1798800000
+  for(let slot=0;slot<slotCount;slot++){
+   const from=roamingSpot(id,slot,3,t),seen=new Set()
+   for(const r of [0,.5,.999]){const k=livesOn(id,slot,3,t+8,from,()=>r),p=roamingSpot(id,slot,3+k,t+8),far=Math.hypot(p.x-from.x,p.z-from.z);assert.ok(k>=1&&far>=7||k===1,id+slot+' '+far);seen.add(k);all++;if(far<=18)fit++}
+  }
+ }
+ assert.ok(fit/all>.9,'in sight '+(fit/all).toFixed(2))
 })

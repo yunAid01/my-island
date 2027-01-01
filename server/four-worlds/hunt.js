@@ -3,10 +3,10 @@
 // single attempt, so a conflict simply replays the rule on fresh data.
 import {chainMost,huntCommandFor} from '../hunt-preview.js'
 import huntCatalog from './monsters.json' with {type:'json'}
-import {likelySpots} from '../../src/world/monsters/roaming.js'
+import {backIn,likelySpots,livesOn} from '../../src/world/monsters/roaming.js'
 import {seatsOf} from '../../src/world/accounts/four-worlds.js'
 import {validProfile} from '../profile-state.js'
-export const respawnMs=50000,cooldownMs=300 // A swing takes 440 ms on screen; the rest is slack for an uneven connection.
+export const cooldownMs=300 // A swing takes 440 ms on screen; the rest is slack for an uneven connection.
 export {huntCatalog}
 export const huntCommand=huntCommandFor(huntCatalog)
 const name=m=>m.region+'/'+m.slot
@@ -15,7 +15,8 @@ const safe=n=>Number.isSafeInteger(n)&&n>=0
 const reply=(status,data)=>({status,data})
 const none=()=>[0,0,0,0]
 // Only monsters somebody has touched are stored: key -> [hp, generation,
-// deadUntil, contributors, bonus]. Seat records hold the last accepted strike.
+// deadUntil, contributors, bonus]. Of a beaten one the last number says how many
+// lives further it returns, which decides where. Seat records hold the last accepted strike.
 const empty=()=>({version:1,monsters:{},seats:{}})
 function open(doc,capacity){
  if(doc.state===null)return empty()
@@ -30,7 +31,7 @@ function open(doc,capacity){
 function field(state,id,now){
  const m=state.monsters[id]
  if(!m)return [catalog.get(id).hp,0,0,0,0]
- return m[2]&&m[2]<=now?[catalog.get(id).hp,m[1]+1,0,0,0]:m
+ return m[2]&&m[2]<=now?[catalog.get(id).hp,m[1]+Math.max(1,m[4]),0,0,0]:m
 }
 const seatOf=(state,role)=>state.seats[role]??{sequence:0,at:0,target:'',generation:0,pending:none()}
 function view(state,revision,role,profileRevision,now){
@@ -58,7 +59,7 @@ function pay(state,worth,[,,,contributors,bonus],capacity,random){
   state.seats[role]=seat
  }
 }
-function strike(state,role,command,gear,capacity,now,random){
+function strike(state,role,command,gear,capacity,now,random,from){
  const id=name(command),me=seatOf(state,role),{sequence,generation,hits=1}=command
  // A lost reply is asked again, perhaps from another place: answer, never repeat.
  if(sequence===me.sequence&&me.target===id&&me.generation===generation)return {replayed:true}
@@ -71,7 +72,11 @@ function strike(state,role,command,gear,capacity,now,random){
  if(gear.bonus&&!(m[3]&bit))m[4]|=bit
  m[3]|=bit;m[0]=Math.max(0,m[0]-gear.power*hits)
  state.seats[role]={...me,sequence,at:now,target:id,generation}
- if(m[0]===0){m[2]=now+respawnMs;pay(state,catalog.get(id).worth,m,capacity,random)}
+ if(m[0]===0){
+  const {worth}=catalog.get(id),wait=backIn(worth)
+  pay(state,worth,m,capacity,random)
+  m[2]=now+wait*1000;m[4]=livesOn(command.region,command.slot,generation,now/1000+wait,from,random)
+ }
  state.monsters[id]=m
  return {}
 }
@@ -86,7 +91,7 @@ export async function fourHunt(key,member,command,{transact,now=Date.now,random=
   // The first login writes the save; without one there is nobody to strike.
   if(!save.state)return {result:reply(409)}
   const state=open(hunt,capacity),time=now(),gear=gearAndReach(save.state,catalog.get(name(command)),command.generation,time)
-  const done=strike(state,role,command,gear,capacity,time,random)
+  const done=strike(state,role,command,gear,capacity,time,random,save.state.spot)
   if(done.error)return {result:reply(409,done)}
   const replayed=!!done.replayed,revision=hunt.revision+(replayed?0:1)
   return {...(replayed?{}:{write:{hunt:state}}),result:reply(200,{...view(state,revision,role,save.revision,time),replayed})}
