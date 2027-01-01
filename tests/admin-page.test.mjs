@@ -46,13 +46,15 @@ test('the page inside Notion asks only for what it may look at',async()=>{
 test('the PR board stays inside the hourly limit of GitHub and counts only merges into main as releases',async()=>{
  const asked=[],pull=(number,base,merged_at)=>({number,title:'#'+number,html_url:'',head:{sha:'h'+number},base:{ref:base},merge_commit_sha:'m'+number,merged_at,created_at:merged_at??'2026-12-31T03:00:00Z',state:merged_at?'closed':'open'})
  const pulls=[pull(3,'main',null),pull(2,'work/motion-studio','2026-12-31T02:00:00Z'),pull(1,'main','2026-12-31T01:00:00Z')]
- const answer=path=>path.includes('/status')?{sha:'x',statuses:[]}:path.includes('check-runs')?{check_runs:[]}:path.includes('actions/runs')?{workflow_runs:[]}:path.includes('/commits?')?[]:pulls
+ const answer=path=>path.includes('/status')?{sha:'x',statuses:[]}:path.includes('check-runs')?{check_runs:[]}:path.includes('actions/runs')?{workflow_runs:[]}:path.includes('/compare/main...art/')?{commits:['old','new'].map(message=>({parents:[1],html_url:'',commit:{message,committer:{date:'2026-12-31T00:30:00Z'}}}))}:pulls
  const world=vm.createContext({AbortSignal,Date,Error,fetch:async url=>{asked.push(url);return {ok:true,json:async()=>answer(url)}}})
  for(const file of ['release.js','notion/pulls.js'])vm.runInContext(await readFile(new URL('../web/admin/'+file,import.meta.url),'utf8'),world)
  for(let minute=0;minute<60;minute++)await vm.runInContext(`lookBoard(${Date.UTC(2027,0,1)+minute*60000})`,world)
  // One more question an hour draws the merge calendar.
  assert.ok(asked.length>20&&asked.length+1<=60,String(asked.length))
- assert.equal(vm.runInContext('work.last',world),pulls[2].merged_at);assert.ok(asked.some(u=>u.endsWith('since='+pulls[2].merged_at)))
+ assert.equal(vm.runInContext('work.last',world),pulls[2].merged_at)
+ // Pushed before the last release but not in it: still waiting, newest first.
+ assert.equal(vm.runInContext("work.commits.map(c=>c.title).join()",world),'new,old')
  assert.deepEqual([...vm.runInContext('work.pulls.filter(released).map(p=>p.number)',world)],[1])
 })
 test('other players never reach the password check',async()=>{
