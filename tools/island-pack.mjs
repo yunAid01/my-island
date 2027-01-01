@@ -19,7 +19,8 @@ export const mark='\n//@@island '
 export function packIsland(files){
  return files.map(({name,part,text})=>mark+part+' '+name+'\n'+text).join('')
 }
-export async function buildIsland(entry='src/main.ts'){
+// `onFile` gets every file as built; `maps` adds its map back to the source.
+export async function buildIsland(entry='src/main.ts',{maps=false,onFile}={}){
  // Explicit localhost-only development build. Hosted preview/production
  // cannot substitute the prototype, even if an environment variable is set.
  const campus=entry==='src/main.ts'&&!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.ISLAND_CAMPUS_LOCAL_PILOT==='1'
@@ -27,9 +28,10 @@ export async function buildIsland(entry='src/main.ts'){
   b.onResolve({filter:/^\.\/app\/city-visit\.ts$/},args=>({path:resolve(args.resolveDir,'app/city-visit-campus.ts')}))
  }}]:[]
  const {outputFiles,metafile}=await build({entryPoints:[entry],bundle:true,splitting:true,format:'esm',minify:true,charset:'utf8',
-  outdir:'private/pack',write:false,metafile:true,plugins})
- const outputs=new Map(Object.entries(metafile.outputs).map(([path,o])=>[basename(path),o]))
+  outdir:'private/pack',write:false,metafile:true,plugins,...(maps?{sourcemap:'external'}:{})})
+ const outputs=new Map(Object.entries(metafile.outputs).filter(([path])=>!path.endsWith('.map')).map(([path,o])=>[basename(path),o]))
  const text=new Map(outputFiles.map(f=>[basename(f.path),f.text]))
+ if(onFile)for(const name of outputs.keys())onFile(name,text.get(name),text.get(name+'.map'))
  const main=[...outputs].find(([,o])=>o.entryPoint===entry)[0]
  const order=[]
  // Every file follows the ones it needs, so the page can link it as it arrives.

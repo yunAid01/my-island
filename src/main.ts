@@ -1,4 +1,4 @@
-import { noticeTimer } from './app/notice-timer.ts'
+import { noticeTimer } from './app/notice-timer.ts'; import { keepDrawing } from './app/keep-drawing.ts'
 import { equipmentPanel } from './app/equipment-panel.ts'
 import { officeDesk } from './app/office-desk.ts'
 import { viewControls } from './view-controls.ts'
@@ -676,6 +676,6 @@ if(localDraft){
  ground:(x,z)=>walkingGround('home',tour.trip.seed(),x,z),blocked:scenery,purse:studio.state,save:studio.save,reset,now:islandNow,gardenOpen:()=>gearShop.shop()==='garden',
  weather:()=>{const id=tour.trip.where(),age=weatherAge(id,worldTime),activeWeather=age>=0&&age<15;if(id==='ice'&&activeWeather)return 'snow';if(id==='sky'&&activeWeather)return 'wind';if(id==='lava'&&activeWeather)return 'heat';return rainStrength(id,worldTime)>0||islandSky().rain>0?'rain':'clear'}})
 }
-const frame=officeDesk({farm:studio.desk,busy:()=>walks.busy()||studio.working(),names:worldNames,me:mailRole,chat,mail:village,still,reset,outdoors:()=>studio.desk.ready()&&!abroad.open()&&!gearShop.inside()&&!residents.cottage.inside()&&!angler.busy()&&!convoy.riding()&&!riding()&&!flume.busy()},notice)(()=>{drawFrame();memories?.afterFrame();photos.ready()?.afterFrame();content?.afterFrame()});renderer.setAnimationLoop(frame)
+const frame=officeDesk({farm:studio.desk,busy:()=>walks.busy()||studio.working(),names:worldNames,me:mailRole,chat,mail:village,still,reset,outdoors:()=>studio.desk.ready()&&!abroad.open()&&!gearShop.inside()&&!residents.cottage.inside()&&!angler.busy()&&!convoy.riding()&&!riding()&&!flume.busy()},notice)(keepDrawing(()=>{drawFrame();memories?.afterFrame();photos.ready()?.afterFrame();content?.afterFrame()}));renderer.setAnimationLoop(frame)
 return ()=>{renderer.setAnimationLoop(null);renderer.dispose();el('game').hidden=true}
 }

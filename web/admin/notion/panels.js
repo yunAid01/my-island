@@ -54,7 +54,7 @@ function showBugs(data,now){
 function showLists(data,doors,now){
  const ready=data.storage==='ok',wait=[nothing(data.storage==='setup'?'관리실 SQL을 실행하면 보여요.':'지금은 볼 수 없어요.')],open=(data.errors??[]).filter(isOpen)
  $('doors').replaceChildren(line('저장소',seconds(data.ms),data.storage==='down'?'bad':'good'),line('실시간 연결','',data.realtime?'good':data.realtime===false?'bad':''),...doors.filter(d=>d.path!=='/').map(d=>line(d.name+' API',seconds(d.ms),d.ok?'good':'bad')))
- $('errors').replaceChildren(...!ready?wait:open.length?open.slice(0,5).map(e=>row(el('span',{className:'name',title:e.message},e.message),el('span',{className:'end'},`${e.times}번 · ${ago(e.last_at,now)}`))):[nothing('확인할 오류가 없어요.')])
+ $('errors').replaceChildren(...!ready?wait:open.length?open.slice(0,5).map(e=>row(el('span',{className:'name',title:e.message},plainFault(e)[0]),el('span',{className:'end'},`${e.times}번 · ${ago(e.last_at,now)}`))):[nothing('확인할 오류가 없어요.')])
  const saves=(data.people??[]).filter(p=>p.saved).sort((a,b)=>new Date(b.saved)-new Date(a.saved))
  $('saved').replaceChildren(...!ready?wait:saves.length?saves.slice(0,5).map(p=>line(`${people[p.account]} · ${worlds[p.world]}`,ago(p.saved,now))):[nothing('저장이 없어요.')])
  $('backups').replaceChildren(...!ready?wait:data.backups.length?data.backups.slice(0,5).map(b=>line(backupKinds[b.kind],`${size(b.bytes)} · ${ago(b.at,now)}`)):[nothing('아직 백업이 없어요.')])

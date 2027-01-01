@@ -23,6 +23,9 @@ test('error text keeps its shape and loses words, names and secrets',()=>{
 test('the same fault with other numbers is one line',()=>{
  const note=message=>errorNote({source:'page',message}).key
  assert.equal(note('lost 3 of 9'),note('lost 4 of 12'));assert.notEqual(note('lost'),note('found'))
+ // Packed names change with every release; the fault does not.
+ assert.equal(note("Cannot access 'Do' before initialization"),note("Cannot access 'e1' before initialization"))
+ assert.equal(note('TypeError: e.update is not a function'),note('TypeError: $t.update is not a function'));assert.notEqual(note('e.update is not a function'),note('e.close is not a function'))
 })
 test('only a cookie signed here, and not expired, opens the admin page',()=>{
  const cookie=opening(key,1800000000000).split(';')[0]

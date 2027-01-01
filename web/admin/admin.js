@@ -14,14 +14,14 @@ async function knock(){
 }
 function draw(){
  const now=latest.now?+new Date(latest.now):Date.now()
- showCockpit(latest,doors,now);showCards(latest,now,go);showPeople(latest,now,kick);showHealth(latest,doors);showErrors(latest,now,resolve);showBackups(latest,download,choose);showBugs(latest,now)
+ showCockpit(latest,doors,now);showCards(latest,now,go);showPeople(latest,now,kick);showHealth(latest,doors);showFaults(latest,now,resolve);showBackups(latest,download,choose);showBugs(latest,now)
 }
 function gate(open){$('gate').hidden=!open;$('board').hidden=$('leave').hidden=$('tabs').hidden=open;if(open)$('fresh').textContent=''}
 async function refresh(){
  if(working)return
  working=true
  try{
-  const [r]=await Promise.all([ask('overview'),knock(),lookRelease()])
+  const [r]=await Promise.all([ask('overview'),knock(),lookRelease(),lookShipFaults()])
   if(r.status===401)return gate(true)
   if(!r.ok)throw Error()
   const first=!latest

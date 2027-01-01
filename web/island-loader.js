@@ -2,7 +2,8 @@
 // later. Start the island as soon as the core is here.
 async function openIsland(reply,awake){
  const reader=reply.body.getReader(),decoder=new TextDecoder(),mark='\n//@@island ',links={},rooms={},waiting={}
- const link=source=>URL.createObjectURL(new Blob([source.replace(/\b(from|import)"\.\/([\w-]+\.js)"/g,(_,word,name)=>word+'"'+links[name]+'"')],{type:'text/javascript'}))
+ // The name lets an error say which file it came from (tools/fault-where.mjs).
+ const link=(source,name)=>URL.createObjectURL(new Blob([source.replace(/\b(from|import)"\.\/([\w-]+\.js)"/g,(_,word,name)=>word+'"'+links[name]+'"'),name?'\n//# sourceURL='+name:''],{type:'text/javascript'}))
  let lost
  const room=name=>rooms[name]??=lost?Promise.reject(lost):new Promise((resolve,reject)=>{waiting[name]={resolve,reject}})
  globalThis.islandRoom=name=>room(name).then(url=>import(url))
@@ -11,7 +12,7 @@ async function openIsland(reply,awake){
  function take(part){
   const cut=part.indexOf('\n'),[kind,name]=part.slice(0,cut).split(' ')
   if(kind==='later')start()
-  const url=links[name]=link(part.slice(cut+1))
+  const url=links[name]=link(part.slice(cut+1),name)
   if(kind==='core')main=url
   else{room(name);waiting[name].resolve(url)}
  }
