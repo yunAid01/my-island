@@ -1,3 +1,4 @@
+import {petStride} from '../../world/pets/pet-looks.ts'
 import * as T from 'three'
 import type {Floor} from '../../world/park/parade.ts'
 import type {Owner} from '../../world/pet-commands/acts.ts'
@@ -40,7 +41,7 @@ export function snowFight(scene:T.Object3D,stage:ReturnType<typeof commandStage>
   const v=(age-shot.at)/flight[bite!.trick]
   let hand=left.get(shot)
   if(v<=0||!hand){
-   const pos=stage.where(role*5+shot.place)
+   const pos=stage.where(role*petStride+shot.place)
    if(!pos){thing.visible=false;return}
    hand=(hand??new T.Vector3()).set(pos.x,pos.y+lift+(v>-.1?.2:0),pos.z);left.set(shot,hand)
   }
@@ -55,7 +56,7 @@ export function snowFight(scene:T.Object3D,stage:ReturnType<typeof commandStage>
   if(!bite)return
   const age=t-start
   if(!target?.root.visible||age>biteOver(bite,list)||age<0){stop();return}
-  const p=target.root.position,origin=stage.where(role*5+bite.first)
+  const p=target.root.position,origin=stage.where(role*petStride+bite.first)
   if(origin&&Math.hypot(origin.x-p.x,origin.z-p.z)>16){stop();return}
   list.forEach((shot,i)=>{
    const thing=shot.big?man!.all:balls[i]!,hit=hitTime(bite!.trick,shot)
@@ -65,7 +66,7 @@ export function snowFight(scene:T.Object3D,stage:ReturnType<typeof commandStage>
     if(age>shot.at-.4){fly(thing,shot,age,p,1.32);thing.scale.setScalar(Math.min(1,(age-shot.at+.4)*6));thing.rotation.set(age*9,age*4,0)}
     return
    }
-   const pos=stage.where(role*5+shot.place)
+   const pos=stage.where(role*petStride+shot.place)
    if(!pos||age<build.roll)return
    const yaw=Math.atan2(p.x-pos.x,p.z-pos.z),raise=T.MathUtils.smoothstep(age,build.lift,build.lift+.35)
    man!.grow((age-build.roll)/(build.lift-build.roll-.15))

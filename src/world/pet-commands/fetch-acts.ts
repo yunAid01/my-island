@@ -10,7 +10,8 @@ const away=(from:Point,to:Point,gap:number):Point=>{
 /** Hurries when the owner has walked on in the meantime. */
 const home=(pos:Point,owner:Point,speed:number)=>Math.min(7.2,speed+1.6*Math.max(0,Math.hypot(pos.x-owner.x,pos.z-owner.z)-1))
 const face=(a:Point,b:Point)=>Math.atan2(b.x-a.x,b.z-a.z)
-type Runner={place:number,pos:Point,spot:Point}
+/** `order` is the place among those that run along, so a gap in the numbers leaves no gap in the line. */
+type Runner={place:number,pos:Point,spot:Point,order?:number}
 
 /** The pet that gets the toy: chase, pick up, carry it home, hand it over. */
 function winner(t:Throw,c:Chase,{pos,spot}:Runner,owner:Owner,now:number):Act{
@@ -36,9 +37,9 @@ function winner(t:Throw,c:Chase,{pos,spot}:Runner,owner:Owner,now:number):Act{
 // Lanes on both sides of the winner's way home, then a half circle round the owner.
 const lanes=[-1,1,-2,2],seats=[-.95,.95,-1.75,1.75]
 /** The others run along, gather round and cheer. */
-function follower(t:Throw,c:Chase,{place,pos,spot}:Runner,owner:Owner,now:number):Act{
+function follower(t:Throw,c:Chase,{place,pos,spot,order}:Runner,owner:Owner,now:number):Act{
  const age=now-t.start,act:Act={...pos,yaw:face(pos,toyAt(t,now)),run:false,roll:0,hop:0}
- const k=(place-t.first+4)%5,lag=.12+k*.07,way=face(owner,t.to)
+ const k=(order??(place-t.first+4)%5)%lanes.length,lag=.12+k*.07,way=face(owner,t.to)
  if(age<release+lag)return {...act,...spot,yaw:face(spot,t.to),pose:still(.3,.3,{bob:-.08*ramp(age/.2),nod:-.08})}
  const out=c.phase==='chase'||c.phase==='grab',side=lanes[k]!*1.05,back=1.5+.35*Math.abs(lanes[k]!),a=way+seats[k]!
  const goal=out?{x:t.to.x-back*sin(way)+side*cos(way),z:t.to.z-back*cos(way)-side*sin(way)}:{x:owner.x+1.75*sin(a),z:owner.z+1.75*cos(a)}

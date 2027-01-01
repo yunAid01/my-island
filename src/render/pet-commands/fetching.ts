@@ -1,3 +1,4 @@
+import {petStride} from '../../world/pets/pet-looks.ts'
 import * as T from 'three'
 import type {Floor} from '../../world/park/parade.ts'
 import type {Owner} from '../../world/pet-commands/acts.ts'
@@ -13,7 +14,7 @@ const spot=new T.Vector3(),palm=new T.Vector3()
 export function fetching(scene:T.Object3D,stage:ReturnType<typeof commandStage>,role:number){
  const forms=new Map<string,ReturnType<typeof toyForm>>()
  let thrown:Throw|undefined,chase:Chase={phase:'done',since:0},turned=0
- const slot=()=>role*5+thrown!.first
+ const slot=()=>role*petStride+thrown!.first
  function stop(){for(const f of forms.values())f.show(false);thrown=undefined}
  function begin({toy,to,first}:Toss,owner:T.Object3D,now:number){
   stop()
@@ -23,9 +24,9 @@ export function fetching(scene:T.Object3D,stage:ReturnType<typeof commandStage>,
   chase={phase:'chase',since:now};turned=yaw
  }
  /** Before the pets move: whoever acts in this throw. */
- const acts=(owner:Owner,now:number,floor:Floor):Chasing|undefined=>{
-  const t=thrown
-  return t&&{key:t,act:(place,pos,from)=>fetchAct(t,chase,{place,pos,spot:from},owner,now,floor)}
+ const acts=(owner:Owner,now:number,floor:Floor,places:readonly number[]):Chasing|undefined=>{
+  const t=thrown,others=t?places.filter(p=>p!==t.first):[]
+  return t&&{key:t,act:(place,pos,from)=>fetchAct(t,chase,{place,pos,spot:from,order:Math.max(0,others.indexOf(place))},owner,now,floor)}
  }
  /** After the pets moved: the toy follows the hand, the air or the mouth. */
  function draw(actor:Thrower,now:number,floor:Floor){

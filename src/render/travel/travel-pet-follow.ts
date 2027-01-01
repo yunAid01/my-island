@@ -5,7 +5,8 @@ import {showPetCharm} from '../pets/pet-charm.ts'
 import {contactShade} from '../sky/daylight.ts'
 import {travelPetSlot,type TravelPetVisitor} from '../../world/pets/travel-pet-visitors.ts'
 import {siruModel} from '../residents/visual/siru.ts'
-import type {WornLook} from '../../world/pets/pet-looks.ts'
+import {petStride,type WornLook} from '../../world/pets/pet-looks.ts'
+import {seatLimit} from '../../world/homes/house-lots.ts'
 import type {DanceStep} from '../../world/quests/dance.ts'
 import {aboardNow} from '../../world/expedition/raft.ts'
 import {petPlace} from '../../world/expedition/raft-riders.ts'
@@ -14,6 +15,8 @@ type Position=ReturnType<typeof travelPetPose>
 type Seat={x:number,y:number,z:number,yaw:number,size:number,step?:number}
 type Owner={root:T.Object3D,pets:readonly TravelPetVisitor[],seat?:(index:number,place:number)=>Seat}
 export type CompanionModel={root:T.Group,dress:(look:WornLook)=>void,move:(t:number,distance:number,dt:number,dance?:DanceStep)=>void,trail?:(n:number)=>void,react?:(action:DragonAction)=>void,rig?:PetRig}
+/** Seats and the line behind an owner are filled by who came along; 시루 keeps the last one. */
+const rank=(pets:readonly TravelPetVisitor[],v:TravelPetVisitor)=>v.id==='siru'?4:pets.filter(p=>p.role===v.role&&p.id!=='siru').indexOf(v)
 type Actor={model:CompanionModel,look:WornLook,pose?:Position}
 export function companionModel(scene:T.Scene,id:TravelPetVisitor['id']):CompanionModel{
  if(id!=='siru'){const model=petModel(scene,id);if('mode' in model)model.mode('walk');return model}
@@ -41,18 +44,18 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
  function walk(owners:readonly Owner[],dt:number,time:number,clear:(x:number,z:number)=>boolean,floor?:(x:number,z:number)=>number|null,wait:(p:T.Vector3)=>{x:number,y:number,z:number}=p=>p){
   const active=new Set<number>()
   for(const {root:owner,pets,seat} of owners)for(const v of pets){
-   const slot=travelPetSlot(v.role,v.id)
-   if(slot<0||slot>=20||active.has(slot))continue
+   const slot=travelPetSlot(v.role,v.id),k=rank(pets,v)
+   if(slot<0||slot>=petStride*seatLimit()||active.has(slot))continue
    active.add(slot)
    const a=ensure(v),r=a.model.root
    if(r.parent!==scene){scene.add(r);a.pose=undefined}
    const raft=seat?undefined:aboardNow(owner.position)
    if(seat||raft){
-    const q:Seat=raft?petPlace(raft,v.role,slot%5):seat!(Math.min(3,slot%5),slot%5);r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
+    const q:Seat=raft?petPlace(raft,v.role,k):seat!(Math.min(3,k),k);r.visible=true;r.scale.setScalar(scale*q.size);r.position.set(q.x,q.y,q.z);r.rotation.set(0,q.yaw,0)
     a.model.move(time+slot*.37,q.step??0,Math.max(.001,dt));a.pose=undefined
     continue
    }
-   const at=wait(owner.position),q=travelPetPose({x:at.x,z:at.z,yaw:owner.rotation.y},slot%5,dt,clear,a.pose)
+   const at=wait(owner.position),q=travelPetPose({x:at.x,z:at.z,yaw:owner.rotation.y},k,dt,clear,a.pose)
    r.visible=true;r.scale.setScalar(scale);r.position.set(q.x,floor?.(q.x,q.z)??at.y,q.z);r.rotation.set(0,q.yaw,0)
    if(!r.userData.commanded)a.model.move(time+slot*.37,q.distance,Math.max(.001,dt))
    a.pose=q
@@ -65,9 +68,9 @@ export function travelPetFollowers(scene:T.Scene,scale:number){
   const active=new Set<number>()
   for(const v of pets){
    const slot=travelPetSlot(v.role,v.id)
-   if(slot<0||slot>=20||active.has(slot))continue
+   if(slot<0||slot>=petStride*seatLimit()||active.has(slot))continue
    active.add(slot)
-   const a=ensure(v),r=a.model.root,k=slot%5
+   const a=ensure(v),r=a.model.root,k=rank(pets,v)
    if(r.parent!==parent)parent.add(r)
    r.visible=true;r.scale.setScalar(train ? .32 : scale*.72)
    // Along a ship's rail they stand in one row, looking out like their friend.

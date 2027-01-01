@@ -1,6 +1,6 @@
 import {isSeat} from '../homes/house-lots.ts'
 import type {CharmId} from './pet-shop.ts'
-import {outfitFor,siruLook,rosters,type PetId,type WornLook,type PetState,type PetOutfits} from './pet-looks.ts'
+import {outfitFor,siruLook,petPlace,petStride,rosters,type PetId,type WornLook,type PetState,type PetOutfits} from './pet-looks.ts'
 export type TravelPetVisitor={role:number,id:PetId|'siru',look:WornLook,jewel?:CharmId,trail?:number}
 type State=PetState&{daycare?:readonly PetId[],loose?:number,companionLooks?:PetOutfits}
 // Ownership follows the admitted character, never the local two-seat rig or cosmetic skin.
@@ -16,6 +16,6 @@ export function travelPetVisitors(state:State,world='kkuik'):TravelPetVisitor[]{
 }
 export function travelPetSlot(role:number,id:TravelPetVisitor['id']){
  if(!isSeat(role))return -1
- const index=id==='siru'?4:rosters[role%2]!.findIndex(p=>p===id)
- return index<0?-1:role*5+index
+ const index=petPlace(role,id)
+ return index<0?-1:role*petStride+index
 }

@@ -1,3 +1,4 @@
+import { petStride } from '../../world/pets/pet-looks.ts'
 import type { Game } from '../../world/social/game-pose.ts'
 import { dashWinner,dashClaimKey,observedTags,ownerOf,petAt,type Follower,type Player } from '../../world/social/pet-dash.ts'
 import { enabled } from '../../render/pets/toy-hammer.ts'
@@ -24,7 +25,7 @@ export function gameSample(ctx:Parameters<typeof islandGames>[0],local:(Game|und
    }
   }
   for(const p of people){
-   for(let slot=p.role*5;slot<p.role*5+5;slot++){
+   for(let slot=p.role*petStride;slot<(p.role+1)*petStride;slot++){
     const root=pet(slot)
     if(!root)continue
     // At play only the displayed place moves; go by where the pet is seen.
