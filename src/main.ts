@@ -181,7 +181,7 @@ players[1].root.position.set(.86,0,1.6)
 const companions=petTeams(scene,profile,()=>siruOwner(worldId,live?role:seatRole(active)))
 const {teams}=companions
 const footprints=players.map(actor=>contactShade(actor.root,1.65))
-for(const team of teams)for(const pet of team.pets)contactShade(pet.root,1.16)()
+for(const pet of companions.everyone())contactShade(pet.root,1.16)()
 let active:0|1=0, wave=0,zoom=1
 const farmVisibility=personalFarmVisibility(profile),live=account?.live??((role===0||role===1||guest)&&document.body.dataset.channel?connect(role,document.body.dataset.channel,()=>profile?.locked()?null:profile?.revision()??0,privateChannel,guestChannel,worldPilot?realtimeToken?{token,realtimeToken}:{token,realtimeToken:'',open:true}:undefined,true,()=>profile?.ready()?profile.state.homeTank??[]:undefined,farmVisibility.publish):null)
 const localDraft=!account&&!live&&!profile&&!token&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('localContent')==='1'
@@ -214,7 +214,7 @@ function leap(){
  if(!sky.aloft(active)&&tour.trip.where()==='moon'&&!tour.trip.busy()&&!tour.visible()&&now-jumps[active]!>=airtime)jumps[active]=now
 }
 el('leap').onclick=leap
-const visitors=live?onlineVisitors(scene,players,role,account?.capacity):null,extraFollowers=additionalCompanions(scene,role,worldId,visitors,()=>freedom.since(active)!==undefined)
+const visitors=live?onlineVisitors(scene,players,role,account?.capacity):null,extraFollowers=additionalCompanions(scene,role,worldId,visitors,()=>freedom.sorted(active).home.includes('siru'))
 const chat=islandChat(visitors?.ordered??players,()=>live?role:active,live,reset)
 function specialMenu(){return content?.opened()||fares.open()||abroad.open()||boats.open()||flume.busy()||gearShop.inside()||extras.open()||street.opened()||kiosk.open()||convoy.open()||fair.open()||city.open()||picker.opened()||mailbox.open()||school.opened()||studio.quest.open()||bbq.opened()||tailor.open()||belt.open()||!!newTown.ready()?.open()||!!barrels.ready()?.open()||!!document.getElementById('pondTrapPilot')?.hasAttribute('open')}
 window.onkeydown=islandKeyboard(()=>({

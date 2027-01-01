@@ -1,6 +1,7 @@
 // Two members at one pet house, in the built game: a friend sees the same pets
 // at the same games, on the same bus. Run `npm run build` first.
-//   node tools/pet-home-friends.mjs [owner] [friend]
+// STAY names the pets that stay at the house; without it all of them do.
+//   STAY=tiger,curl node tools/pet-home-friends.mjs [owner] [friend]
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {pack} from '../server/village-rows.js'
@@ -19,11 +20,11 @@ const seat=async role=>{const {state}=await openProfile(role%2,null,{getItem:()=
 for(const slot of [0,1])rows.set(slot,{revision:1,state:pack(slot,{owner:await seat(slot),visitor:await seat(slot+2),letters:[],farm:null},1)})
 // One clock for both: noon, a minute and a half before the school bus is due.
 const noon=Math.ceil((Date.now()/1000-4*3600)/86400)*86400+4*3600,run=Math.ceil((noon-owner*shift)/cycle)*cycle+owner*shift,ahead=Math.round((run-75)*1000-Date.now()),clock=()=>(Date.now()+ahead)/1000-run
-const page=role=>open(role,undefined,{viewport:{width:760,height:560}},p=>p.addInitScript(({role,owner,ahead,run})=>{
+const page=role=>open(role,undefined,{viewport:{width:760,height:560}},p=>p.addInitScript(({role,owner,ahead,run,stay})=>{
  localStorage.setItem('kkuik.menu.pinned','0')
  const real=Date.now;Date.now=()=>real()+ahead
- if(role===owner)for(const k of ['kkuik.visitor.'+role+'.','kkuik.visitor.'+role+'.kkuik.',''])localStorage.setItem(k+'kkuik.petlife.v1.'+role%2,String(run-100))
-},{role,owner,ahead,run}))
+ if(role===owner)for(const k of ['kkuik.visitor.'+role+'.','kkuik.visitor.'+role+'.kkuik.',''])localStorage.setItem(k+(stay?'kkuik.petlife.v2.':'kkuik.petlife.v1.')+role%2,stay?JSON.stringify({loose:run-100,stay:stay.split(',')}):String(run-100))
+},{role,owner,ahead,run,stay:process.env.STAY}))
 const seats=[]
 try{
  for(const role of [owner,friend])seats.push(await page(role))

@@ -1,7 +1,7 @@
 import {Vector3} from 'three'
 import {petForms} from './pet-forms.ts'
 import type {Kind} from '../people/portrait.ts'
-import type {DressId} from '../../world/pets/pet-looks.ts'
+import {isNewcomer,type DressId} from '../../world/pets/pet-looks.ts'
 
 const pets:Partial<Record<DressId,Kind>>={boksul:'pajamas',park:'pajamas',tiger:'tiger',curl:'curl',wawa:'wawa'}
 const cache=new Map<Kind,Vector3>()
@@ -17,7 +17,7 @@ export function pupHeadFit(kind:Kind){
  if(!fit){fit=size(kind).divide(size('pajamas'));cache.set(kind,fit)}
  return fit
 }
-export const petHeadFit=(id:DressId)=>pets[id]?pupHeadFit(pets[id]!):new Vector3(1,1,1)
+export const petHeadFit=(id:DressId)=>pets[id]?pupHeadFit(pets[id]!):id!=='siru'&&isNewcomer(id)?new Vector3(id==='nyang'?1.1:1.05,1,1.01):new Vector3(1,1,1)
 export function pupBodyFit(kind:Kind){
  return new Vector3(kind==='tiger'?1.08:kind==='wawa'?.88:1,kind==='curl'?.95:1,kind==='wawa'?.92:1)
 }

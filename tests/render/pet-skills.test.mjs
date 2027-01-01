@@ -21,7 +21,7 @@ test('each pet performs beside its owner and releases its trail without moving i
   seat(i)
   for(const id of roster){
    const {root}=team.model(i,id)
-   root.position.set(-8,0,-3)
+   root.position.set(-8,0,-3);root.visible=true
    draw(time)
    assert.ok(skills.use(id))
    draw(time+.01);draw(time+1.23)

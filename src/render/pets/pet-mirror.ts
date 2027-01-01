@@ -1,7 +1,7 @@
 import {fittingRoom} from '../pet-mirror/fitting-room.ts'
 import {dragScroll} from '../hud/drag-scroll.ts'
 import type {petTeams} from './pet-teams.ts'
-import {petLooks,petNames,shopLook,type DressId,type PetId,type PetLook} from '../../world/pets/pet-looks.ts'
+import {isNewcomer,petLooks,petNames,shopLook,type DressId,type PetId,type PetLook} from '../../world/pets/pet-looks.ts'
 import {shopSet} from './pet-model.ts'
 
 const swatches={
@@ -105,7 +105,7 @@ export function petMirror(team:ReturnType<typeof petTeams>,active:()=>0|1,skillB
    options.querySelector('[data-outfit=base] span')!.textContent=names.base
    for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pet===id))
    for(const b of options.querySelectorAll<HTMLButtonElement>('button[data-outfit]'))b.setAttribute('aria-pressed',String(b.dataset.outfit===look||id==='siru'&&b.dataset.outfit==='base'&&set===undefined))
-   for(const b of options.querySelectorAll<HTMLButtonElement>('button[data-outfit]'))b.hidden=id==='siru'&&b.dataset.outfit!=='base'
+   for(const b of options.querySelectorAll<HTMLButtonElement>('button[data-outfit]'))b.hidden=(id==='siru'||isNewcomer(id))&&b.dataset.outfit!=='base'
    for(const b of rail.querySelectorAll<HTMLButtonElement>('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.shopSet)===set))
    options.querySelector('[data-pet-skill]')?.remove()
    if(skillButton&&id!=='siru')options.append(skillButton(id))
