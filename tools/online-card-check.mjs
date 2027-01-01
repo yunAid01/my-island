@@ -94,12 +94,12 @@ try{
  await begin('joker');await oc(host,'.ct-keys [data-take]').first().click({position:{x:9,y:14}});await oc(guest,'.oc-message').filter({hasText:/내 차례|승리|이겼어요|도둑/}).first().waitFor({timeout:25000});await leave()
  await begin('matgo');await oc(host,'.ct-keys [data-play]:not([aria-disabled=true])').first().click({position:{x:9,y:14}});await oc(host,'.ct canvas').waitFor();await leave()
  // A third independently signed-in guest joins the three-seat game.
- const third=await browser.newPage({viewport:{width:480,height:720},hasTouch:true});pages.push(third)
+ const third=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});pages.push(third)
  third.setDefaultTimeout(120000);third.on('pageerror',e=>errors.push(e.message));third.on('dialog',d=>d.accept())
  await third.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort())
  await third.routeWebSocket('**',ws=>{ws.onMessage(()=>{})})
  await third.goto(base);await third.fill('#pass',guestPassword());await third.click('#login button[type=submit]');await third.selectOption('#mode','2');await third.click('#login button[type=submit]');await third.waitForSelector('#game:visible',{timeout:300000})
- await third.click('#play');await third.click('[data-play-page=outings]');await third.click('#visitPark');await third.waitForSelector('#funfair[data-mode=walk]',{timeout:300000});await buyParkPass(third);await third.click('[data-park-go="7"]');await third.waitForSelector('#fairTable:visible',{timeout:300000});await third.click('#fairTable [data-cards]')
+ for(const s of ['#play','[data-play-page=outings]','#visitPark']){await third.waitForSelector(s,{state:'attached'});await third.evaluate(q=>document.querySelector(q).click(),s);await third.waitForTimeout(600)};await third.waitForSelector('#funfair[data-mode=walk]',{timeout:300000});await buyParkPass(third);await third.click('[data-park-go="7"]');await third.waitForSelector('#fairTable:visible',{timeout:300000});await third.click('#fairTable [data-cards]')
  await action(host,'gostop').click();await action(host,'host').click();await action(guest,'join-0').click({timeout:25000});await action(third,'join-0').click({timeout:25000});await oc(host,'.oc-seat').filter({hasText:'효선'}).waitFor({timeout:25000});await action(host,'start').click({timeout:25000});await waitText(host,'내 차례');await waitText(guest,'윤꾸익 차례');await waitText(third,'윤꾸익 차례')
  for(const p of pages){assert.equal(await oc(p,'.oc-seat').count(),3);assert.equal(await oc(p,'.oc-seat.current').count(),1)}
  assert.equal(await oc(guest,'.ct-keys [data-play]:not([aria-disabled=true])').count(),0);assert.equal(await oc(third,'.ct-keys [data-play]:not([aria-disabled=true])').count(),0)

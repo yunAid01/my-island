@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {previewRenderer} from '../../draw/preview-stage.ts'
-import {placeTags} from './name-tags.ts'
+import {nameTag,placeTags} from './name-tags.ts'
+import {tableScreen} from './table-screen.ts'
 import {cardAtlas,type Deck} from '../art/card-atlas.ts'
 import {cardGeometry,crownShape,halo,haloShape,shaded,thick} from './card-mesh.ts'
 import {chipGeometry,chipMaterial,chipThick} from './gem-chip.ts'
@@ -49,23 +49,23 @@ const flat=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),flip=new
 const up=new T.Vector3(0,1,0)
 export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}){
  const box=document.createElement('div');box.className='ct'
- box.innerHTML='<style>'+tableCss+'</style><canvas aria-hidden="true"></canvas><div class="ct-names" aria-hidden="true"></div><div class="ct-keys"></div>'
+ box.innerHTML='<style>'+tableCss+'</style><div class="ct-names" aria-hidden="true"></div><div class="ct-keys"></div>'
  host.prepend(box)
- const canvas=box.querySelector('canvas')!,paint=canvas.getContext('2d')!,keys=box.querySelector<HTMLElement>('.ct-keys')!,names=box.querySelector<HTMLElement>('.ct-names')!
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,30),parlor=cardParlor(scene),glow=turnLight(scene)
+ const keys=box.querySelector<HTMLElement>('.ct-keys')!,names=box.querySelector<HTMLElement>('.ct-names')!
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,30),parlor=cardParlor(scene),glow=turnLight(scene),screenOf=tableScreen(box,scene,camera,parlor.key)
  const eyeSpace=new T.Matrix4(),eyeTurn=new T.Quaternion(),bodies=new Map<string,Body>(),buttons=new Map<string,HTMLButtonElement>()
  const seated=new Map<string,SeatedModel>(),shown=new Map<string,{model:SeatedModel,at:T.Vector3,yaw:number,reach:number,seat:TableSeat,tag:HTMLElement}>()
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
  let model:TableModel|undefined,room:Room={half:0},order:string[]=[],mix=0,hover='',drag:{key:string,x:number,y:number,moved:boolean,wx:number,wy:number}|undefined
- let raf=0,width=0,height=0,ratio=1,slow=false,cost=0,painted=0,dirty=true,gathering=0,insets={top:64,bottom:96,side:0},gameName='',last=0,jolt=0,acted='',settles=0
- const clock=()=>performance.now()/1000
+ let raf=0,width=0,height=0,held=0,opened=0,painted=0,dirty=true,gathering=0,insets={top:64,bottom:96,side:0},gameName='',last=0,jolt=0,acted='',settles=0
+ // Time at the table stands still until its first picture can be drawn.
+ const clock=()=>performance.now()/1000-held
  const gaze=tableGaze(box,()=>{dirty=true},calm)
 
  function measure(){
   const w=Math.max(1,box.clientWidth),h=Math.max(1,box.clientHeight)
   if(w===width&&h===height)return false
-  width=w;height=h;ratio=Math.min(devicePixelRatio||1,w<700?1.6:1.5)*(slow?.55:1)
-  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
+  width=w;height=h;screenOf.size(w,h,w<700?1.6:1.5)
   frameCamera();return true
  }
  function frameCamera(){
@@ -265,7 +265,6 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
  function seats(){
   if(!model)return
   const n=model.seats.length,used=new Set<string>()
-  names.replaceChildren()
   const places=model.seats.map((_,i)=>seatPlace(i,n,room.half))
   for(const [i,s] of model.seats.entries()){
    const id=sitterKey(s.who)+(model.seats.slice(0,i).some(o=>sitterKey(o.who)===sitterKey(s.who))?'-'+i:'')
@@ -273,20 +272,21 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    used.add(id)
    const {x,z,yaw,scale}=places[i]!,at=new T.Vector3(x,0,z)
    m.root.position.copy(at);m.root.rotation.y=yaw;m.root.scale.setScalar(scale);if(s.clothes)m.dress(s.clothes)
-   const tag=document.createElement('div');tag.className='ct-name'+(s.active?' current':'')+(s.thinks?' thinks':'');tag.textContent=s.name;const small=document.createElement('small');small.textContent=s.note;tag.append(small);if(s.say){const said=document.createElement('em');said.textContent=s.say;tag.append(said)}names.append(tag)
+   const tag=nameTag(names,shown.get(String(i))?.tag,s)
    shown.set(String(i),{model:m,at,yaw,reach:shown.get(String(i))?.reach??0,seat:s,tag})
   }
   const on=model.seats.findIndex(s=>s.active);glow.aim(on>=0?places[on]:model.mine?{x:0,z:1}:undefined,room.half)
   const eye=camera.position,offered=model.seats.findIndex(s=>s.offer),turn=offered<0?0:turnTo(places[offered]!,eye)
   gaze.limits(mostTurn(places,eye),Math.abs(turn)>.42?turn*(room.half>2?.5:.62):0);tags()
-  for(let i=n;shown.delete(String(i));i++);
+  for(let i=n;shown.has(String(i));i++){shown.get(String(i))!.tag.remove();shown.delete(String(i))}
   for(const [id,m] of seated)m.root.visible=used.has(id)
  }
  const tags=()=>placeTags(shown.values(),camera,{width,height,top:insets.top,near:room.half<2,over:!!model?.over})
  function draw(time:number){
   raf=requestAnimationFrame(draw)
   if(!model||document.hidden)return
-  const now=time/1000
+  if(!screenOf.ready(()=>Promise.all([...new Set([...model!.cards,...model!.stacks??[]].map(c=>c.deck))].map(d=>cardAtlas(d).ready)))){held+=clock()-opened;return}
+  const now=time/1000-held
   if(measure()){seats();place()}
   if(gathering&&now>gathering){gathering=0;place()}
   const turning=gaze.step(Math.min(.1,Math.max(0,now-last)));if(turning){face();tags();buttonsFor()}
@@ -300,9 +300,8 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    if(t>=1&&b.time){b.time=0;if(b.slap){b.slap=false;jolt=calm?0:now;slapSound()}const n=b.next;if(n){b.next=undefined;send(b,n.to,now,false,n.at-now)}}
   }
   if(glow.step(Math.min(.1,Math.max(0,now-last)),now,calm))moving=true
-  // Breathing friends need fewer frames than a card in flight.
-  const gap=slow?(moving?0:.4):moving||dirty?0:1/24
-  if(now-painted<gap)return
+  // Friends breathe as smoothly as a card flies; only very fast screens skip.
+  if(!moving&&!dirty&&now-painted<1/75)return
   painted=now;dirty=false
   halo.opacity=calm?.95:.8+.2*Math.sin(now*3.1)
   const knock=Math.max(0,1-(now-jolt)/.22);camera.position.y=eyeSpace.elements[13]!-.035*knock*Math.sin(knock*9)
@@ -312,12 +311,8 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    s.model.pose(now,s.seat.empty?-1:1,playing*.12*Math.sin(now*.9),.1+.05*playing*Math.sin(now*1.7),s.reach)
   }
   last=now
-  const renderer=previewRenderer(),began=performance.now()
-  if(renderer instanceof T.WebGLRenderer){renderer.shadowMap.enabled=!slow;renderer.shadowMap.type=T.PCFSoftShadowMap;parlor.key.castShadow=!slow}
-  if(renderer.domElement.width!==canvas.width||renderer.domElement.height!==canvas.height)renderer.setSize(canvas.width,canvas.height,false)
-  renderer.render(scene,camera);paint.drawImage(renderer.domElement,0,0)
-  cost+=((performance.now()-began)-cost)*.12
-  if(!slow&&cost>38){slow=true;width=0}
+  if(screenOf.draw(now))width=0
+  if(opened){held+=clock()-opened;opened=0}
  }
  return {
   element:box,
@@ -330,7 +325,7 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    measure();seats()
    // A friend who just mixed their hand is seen doing it.
    next.seats.forEach((s,i)=>{if(old&&s.mix!==undefined&&old.seats[i]?.mix!==undefined&&s.mix!==old.seats[i]!.mix)for(const c of next.cards)if('slot'in c.at&&c.at.seat===i){const b=bodies.get('c/'+c.key);if(b){const mid=seatPose(i,0,1,false,false);mid.p.y+=loose(c.key+s.mix,.12);b.from=mid;b.to=mid;b.time=0}}})
-   place();look();if(!raf)raf=requestAnimationFrame(draw)
+   if(!raf){opened=clock();raf=requestAnimationFrame(draw)}place();look()
    // Seconds until this move has been fully seen.
    return Math.max(0,settles-clock())
   },
@@ -342,10 +337,9 @@ export function cardTable3d(host:HTMLElement,onLook:(look:HandLook)=>void=()=>{}
    cancelAnimationFrame(raf);raf=0;hover='';drag=undefined;model=undefined
    // The next round builds its own room; hand this one's GPU memory back.
    scene.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()})
-   parlor.key.shadow.map?.dispose();parlor.key.shadow.map=null
-   const renderer=previewRenderer();if(renderer instanceof T.WebGLRenderer)renderer.shadowMap.enabled=false
+   screenOf.stop()
   },
-  stats:()=>({moving:[...bodies.values()].some(b=>b.time>0),cost,slow,bodies:bodies.size})
+  stats:()=>({moving:[...bodies.values()].some(b=>b.time>0),level:screenOf.level(),bodies:bodies.size})
  }
 }
 export type CardTable3d=ReturnType<typeof cardTable3d>

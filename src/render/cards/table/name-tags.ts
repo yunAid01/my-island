@@ -18,3 +18,16 @@ export function placeTags(shown:Iterable<Tagged>,camera:T.Camera,{width,height,t
   taken.push([left,top]);s.tag.style.left=left+'px';s.tag.style.top=top+'px'
  }
 }
+type Named={name:string,note:string,active:boolean,thinks?:boolean,say?:string}
+// A tag stays the same element for as long as its friend sits there, or what
+// they said would pop up anew with every card that moves.
+export function nameTag(host:HTMLElement,old:HTMLElement|undefined,s:Named){
+ const tag=old??document.createElement('div')
+ if(!old){tag.append('',document.createElement('small'));host.append(tag)}
+ tag.className='ct-name'+(s.active?' current':'')+(s.thinks?' thinks':'')+(tag.classList.contains('edge')?' edge':'')
+ const [name,note]=[tag.firstChild!,tag.querySelector('small')!];let said=tag.querySelector('em')
+ if(name.textContent!==s.name)name.textContent=s.name
+ if(note.textContent!==s.note)note.textContent=s.note
+ if((said?.textContent??'')!==(s.say??'')){said?.remove();if(s.say){said=document.createElement('em');said.textContent=s.say;tag.append(said)}}
+ return tag
+}
