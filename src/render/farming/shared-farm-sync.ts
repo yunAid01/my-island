@@ -53,6 +53,8 @@ export function sharedFarmSync(profile:Profile,send:(cmd:WideCommand)=>Promise<R
  }
  async function call(cmd:WideCommand){
   if(!profile.ready())return false
+  // One's own trees are offered first: any other answer would already count as the handover.
+  if(cmd.op!=='move'&&state.receipts.length<groveCounts){await refresh();if(state.receipts.length<groveCounts)return false}
   const sent=Date.now(),row=await send(cmd)
   if(!profile.ready())return false
   if(!whole(row.revision)||!whole(row.now)||row.plots?.length!==plotCenters.length+24||!Array.isArray(row.lawn)||!Array.isArray(row.rails)||row.trees?.length!==orchardSites.length||!Array.isArray(row.moved))throw Error('invalid shared farm')

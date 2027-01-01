@@ -82,6 +82,12 @@ test('own trees move to the shared places; where one stands already the seed, it
  assert.equal(b.home.miles,180);assert.equal(b.told.length,1);assert.equal(data.farm.receipts.length,5)
  const s=b.state;assert.ok(validProfile({version:1,role:0,home:s.home,receipts:s.receipts,fish:{},gifts:[],tool:'',spot:{zone:'home',seed:0,x:0,z:1.6,yaw:0}},0))
 })
+test('a fence touched before the first look still brings one\'s own trees along',async()=>{
+ const {member,lose}=world(),m=member(1,h=>{h.orchard={seeds:Array(8).fill(0),trees:twelve(tree(3))};h.miles=0})
+ lose();await assert.rejects(m.farm.rail(4,true),/reply lost/);assert.equal(m.state.receipts.length,3)
+ assert.ok(await m.farm.rail(4,true));assert.deepEqual(m.told.map(t=>t.grove),[{moved:1,seeds:0,miles:180}])
+ assert.equal(m.home.orchard.trees[0].kind,3);assert.equal(m.home.orchard.seeds[3],0);assert.deepEqual(m.home.meadow.rails,[4])
+})
 test('places 7 to 12 grow for everybody, and one ripe tree gives to one hand only',async()=>{
  const {member,wait,lose}=world(),[a,b]=[0,2].map(i=>member(i,h=>{h.axe=true;h.orchard={seeds:[0,0,1,0,0,0,0,0],trees:Array(6).fill(null)}}))
  await a.farm.refresh();await b.farm.refresh()
