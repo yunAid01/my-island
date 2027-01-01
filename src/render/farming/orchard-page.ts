@@ -12,21 +12,22 @@ export function remaining(ms:number){
  return (seconds>=60?Math.floor(seconds/60)+'분 ':'')+seconds%60+'초'
 }
 export function treeSale(s:Settlement){
- return '<div id="orchard-seeds"><b>과수원 씨앗</b>'+button('open','내 과수원')+'</div>'+
+ return '<div id="orchard-seeds"><b>과수원 씨앗</b>'+button('open','과수원 보기')+'</div>'+
   fruitTrees.map((fruit,i)=>shopRow({picture:fruitPhoto(i)},fruit.name+' 씨앗 × '+(s.orchard?.seeds[i]??0)+
    '<br><small>'+fruit.minutes+'분마다 판매 +'+fruit.sale+'마일</small>',
    button('buy'+i,fruit.price+'마일 구매',s.miles<fruit.price))).join('')
 }
-export function orchardPage(s:Settlement,kind:number,now:number){
+export function orchardPage(s:Settlement,kind:number,now:number,common=false){
  const orchard=s.orchard
+ if(common&&!orchard)return '<p>함께 과수원을 불러오는 중이야. 잠시 뒤에 다시 열어 봐.</p>'
  if(!orchard)return '<p>과수원 여섯 자리에 사과, 귤, 복숭아, 배, 체리, 감, 레몬, 자두나무를 심어 봐. 한 번 심으면 열매가 계속 열려.</p>'+
   button('create','내 과수원 만들기 · 무료')+' '+button('shop','씨앗 사러 가기')
  const count=orchard.trees.length
- const upgrade=count===orchardStart?
+ const upgrade=common?'<p>친구 모두의 과수원이야. 누구나 심고 딸 수 있고, 딴 사람이 열매를 가져가.</p>':count===orchardStart?
   '<div><span>북쪽 6칸 잠김<br><small>'+(s.miles<orchardCost?(orchardCost-s.miles)+'마일 부족':'6칸 → 12칸')+'</small></span>'+
   button('expand',orchardCost+'마일로 확장',s.miles<orchardCost)+'</div>':
   '<div>남쪽 1~6번 · 북쪽 7~12번 <small>확장 완료</small></div>'
- return '<div><b>과수원 '+orchard.trees.filter(Boolean).length+'/'+count+'</b>'+button('visit','찾아가기')+button('shop','씨앗 사기')+'</div>'+
+ return '<div><b>'+(common?'함께 ':'')+'과수원 '+orchard.trees.filter(Boolean).length+'/'+count+'</b>'+button('visit','찾아가기')+button('shop','씨앗 사기')+'</div>'+
   upgrade+'<p>씨앗을 고르고 심을 자리를 눌러 봐.</p>'+
   '<div class="seeds">'+fruitTrees.map((fruit,i)=>button('seed'+i,(kind===i?'✓ ':'')+fruit.name+' '+orchard.seeds[i])).join('')+'</div>'+
   orchard.trees.map((tree,i)=>{

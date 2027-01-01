@@ -40,6 +40,15 @@ export async function sharedFarm(call,five,other){
  const seen=await wide(five[4],'read')
  assert.equal(seen.plots[3].dug,true);assert.equal(seen.plots[30].crop,3);assert.deepEqual(seen.lawn,[{x:at[0],z:at[1],crop:1,watered:-1}])
  assert.equal((await wide(other,'read')).lawn.length,0)
+ assert.equal(old.trees,undefined);assert.equal(seen.trees,undefined)
+ // The orchard, which only newer pages ask for.
+ const grove=(t,op,rest={})=>farm(t,{op,wide:2,...rest}),own=Array(12).fill(null);own[9]={kind:1,ready:5,grown:5,felled:false}
+ const moved=await Promise.all(five.map(t=>grove(t,'move',{trees:own})));assert.equal(moved.filter(r=>r.moved.length).length,1)
+ assert.ok(moved.every(r=>r.receipts.length===33&&r.trees[9].kind===1))
+ const all=await Promise.all(five.map(t=>grove(t,'tree',{act:'plant',index:11,kind:4,expected:null})));assert.equal(all.filter(r=>r.changed).length,1)
+ assert.deepEqual((await grove(other,'read')).trees,Array(12).fill(null))
+ assert.equal((await wide(five[4],'read')).receipts.length,8)
+ assert.equal((await call('garden',{op:'tree',wide:2,act:'plant',index:12,kind:4,expected:null},{token:five[0].token})).code,400)
  for(const bad of [{op:'dig',wide:1,index:36,crop:0,expected:bare},{op:'dig',wide:1,index:1,at,crop:0,expected:bare},{op:'dig',wide:1,at:[1.5,2],crop:0,expected:bare},{op:'dig',index:4,crop:0,expected:bare}])
   assert.equal((await call('garden',bad,{token:five[0].token})).code,400)
 }
