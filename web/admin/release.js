@@ -4,9 +4,9 @@ const repo='https://api.github.com/repos/yunAid01/my-island/'
 const checkNames={verify:'자동 검사',production:'배포 뒤 운영 확인'}
 let release,releaseAt=0
 const checkLevel=c=>c.status!=='completed'?'warn':['success','skipped','neutral'].includes(c.conclusion)?'good':'bad'
-async function lookRelease(now=Date.now()){
+async function lookRelease(now=Date.now(),wait){
  const settled=!release?.stale&&release?.vercel==='success'&&release.checks.every(c=>c.level!=='warn')
- if(now-releaseAt<(settled?600000:180000))return
+ if(now-releaseAt<(wait??(settled?600000:180000)))return
  releaseAt=now
  const get=async path=>{const r=await fetch(repo+path,{signal:AbortSignal.timeout(8000),headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw Error();return r.json()}
  try{

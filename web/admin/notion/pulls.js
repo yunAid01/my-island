@@ -9,27 +9,34 @@ const runName=r=>r.event==='pull_request'?'PR 검사':r.branch==='main'?'배포 
 const merging=(title,pulls)=>{const n=/^Merge pull request #(\d+)/.exec(title)?.[1],p=n&&pulls.find(p=>p.number===+n);return p?`#${n} ${p.title}`:title}
 const mark=(text,level)=>el('b',{className:'pill '+(level||'off')},text)
 const minutes=ms=>ms<6e4?Math.round(ms/1000)+'초':Math.round(ms/6e4)+'분'
-async function lookWork(now=Date.now()){
- const busy=work?.pulls.some(p=>p.state==='open')||work?.runs.some(r=>r.status!=='completed')
- if(now-workAt<(busy||work?.stale?240000:600000))return
+// GitHub answers 60 questions an hour without a key. One turn asks six, so at most
+// nine turns an hour leave room for the merge calendar.
+function lookBoard(now=Date.now()){
+ const busy=!work||work.stale||work.pulls.some(p=>p.state==='open')||work.runs.some(r=>r.status!=='completed')
+ const wait=busy||release?.vercel!=='success'?420000:600000
+ return Promise.all([lookRelease(now,wait),lookWork(now,wait)])
+}
+const released=p=>p.state==='merged'&&p.base==='main'
+async function lookWork(now,wait){
+ if(now-workAt<wait)return
  workAt=now
  const get=async path=>{const r=await fetch(repo+path,{signal:AbortSignal.timeout(8000),headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw Error();return r.json()}
  try{
   const [pulls,{workflow_runs:runs}]=await Promise.all([get('pulls?state=all&sort=created&direction=desc&per_page=40'),get('actions/runs?per_page=30')])
-  const last=pulls.map(p=>p.merged_at).filter(Boolean).sort().at(-1),commits=await get(`commits?sha=${workBranch}&per_page=100`+(last?'&since='+last:''))
-  work={asOf:now,last,pulls:pulls.map(p=>({number:p.number,title:p.title,url:p.html_url,head:p.head.sha,sha:p.merge_commit_sha,at:p.merged_at??p.closed_at??p.created_at,state:p.merged_at?'merged':p.state})),
+  const last=pulls.filter(p=>p.base.ref==='main').map(p=>p.merged_at).filter(Boolean).sort().at(-1),commits=await get(`commits?sha=${workBranch}&per_page=100`+(last?'&since='+last:''))
+  work={asOf:now,last,pulls:pulls.map(p=>({number:p.number,title:p.title,url:p.html_url,head:p.head.sha,base:p.base.ref,sha:p.merge_commit_sha,at:p.merged_at??p.closed_at??p.created_at,state:p.merged_at?'merged':p.state})),
    runs:runs.map(r=>({status:r.status,conclusion:r.conclusion,event:r.event,branch:r.head_branch,head:r.head_sha,title:merging(r.display_title,pulls),url:r.html_url,at:r.run_started_at,took:new Date(r.updated_at)-new Date(r.run_started_at)})),
    commits:commits.filter(c=>c.parents.length<2).map(c=>({title:c.commit.message.split('\n')[0],url:c.html_url,at:c.commit.committer.date}))}
  }catch{work=work?{...work,stale:true}:undefined}
 }
 function showWorkMeters(now){
  const none='–',pulls=work?.pulls??[],done=(work?.runs??[]).filter(r=>r.status==='completed'&&r.conclusion!=='cancelled'),good=done.filter(r=>r.conclusion==='success').length,quick=done.find(r=>r.event==='pull_request'&&r.conclusion==='success')
- const open=pulls.filter(p=>p.state==='open'),today=pulls.filter(p=>p.state==='merged'&&koreanDay(p.at)===koreanDay(now)).length,running=(work?.runs??[]).length-(work?.runs??[]).filter(r=>r.status==='completed').length
+ const open=pulls.filter(p=>p.state==='open'),today=pulls.filter(p=>released(p)&&koreanDay(p.at)===koreanDay(now)).length,running=(work?.runs??[]).length-(work?.runs??[]).filter(r=>r.status==='completed').length
  const state=level=>!work?'':work.stale?'':level,count=work?.commits.length??0
  $('meters').replaceChildren(
   ring('열린 PR',work?open.length+'개':none,open.length/3,state(open.length?'warn':'good'),open[0]?.title??(work?'기다리는 PR 없음':'확인 못 함')),
-  ring('오늘 배포',work?today+'번':none,today/10,state('good'),'병합된 PR 기준'),
-  ring('마지막 배포',work?.last?ago(work.last,now):none,work?.last?1-Math.min(1,(now-new Date(work.last))/(3*864e5)):0,state('good'),pulls.find(p=>p.at===work.last)?.title??''),
+  ring('오늘 배포',work?today+'번':none,today/10,state('good'),'운영에 병합된 PR 기준'),
+  ring('마지막 배포',work?.last?ago(work.last,now):none,work?.last?1-Math.min(1,(now-new Date(work.last))/(3*864e5)):0,state('good'),pulls.find(p=>released(p)&&p.at===work.last)?.title??''),
   ring('검사 성공',done.length?`${good}/${done.length}`:none,done.length?good/done.length:0,state(runLevel(done[0])),running?`지금 ${running}개 도는 중`:'최근 검사 기준'),
   ring('검사 시간',quick?minutes(quick.took):none,quick?quick.took/12e5:0,state('good'),'마지막 PR 검사'),
   ring('새 작업',work?count+(work.commits.length>99?'+':'')+'개':none,count/40,state('good'),'지난 배포 뒤'))
