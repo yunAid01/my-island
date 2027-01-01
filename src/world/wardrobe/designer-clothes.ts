@@ -1,6 +1,7 @@
 import type {Outfit} from './player-clothes.ts'
-export type DesignerCut='runner'|'peach'|'sky'|'flower'|'formal'|'jersey'|'lemon'|'track'|'wave'
-export type DesignerOutfit=Outfit&{designer:DesignerCut,lower:number,sleeve:number,accent:number,ownPants?:true,pictured?:true,team?:'HLE'}
+export type DesignerCut='runner'|'peach'|'sky'|'flower'|'formal'|'jersey'|'lemon'|'track'|'wave'|'spa'|'dungarees'
+export type DesignerOutfit=Outfit&{designer:DesignerCut,lower:number,sleeve:number,accent:number,ownPants?:true,pictured?:true,team?:'HLE',headwear?:true}
+// headwear marks sets drawn with a hat of their own.
 // ownPants keeps the wearer's trousers; pictured cards show supplied product art.
 const outfit=(id:string,name:string,designer:DesignerCut,color:number,trim:number,lower:number,sleeve:number,accent:number,miles:number,note:string):DesignerOutfit=>
  ({id,name,designer,color,trim,lower,sleeve,accent,miles,note,wood:0,stock:[0,0,0,0]})
@@ -30,8 +31,15 @@ export const designerClothes:readonly DesignerOutfit[]=[
 export const laterDesigner:readonly DesignerOutfit[]=[
  {...kit('kd_t1_gold','T1 블랙 골드','jersey',0x201e22,0xf2bd3c,skin,0x201e22,180,'까만 유니폼 위에 황금빛 로고. 우승한 날처럼 반짝여.'),pictured:undefined},
  {...kit('lck_hle','한화생명 반팔 유니폼','jersey',black,0xf37321,skin,black,180,'까만 천에 주황 두 줄. 노을처럼 뜨겁게 응원하자.'),pictured:undefined,team:'HLE'},
- {...kit('lck_hle_jacket','한화생명 바람막이','track',black,0xf37321,black,0xf4f2f1,280,'어깨는 주황, 몸판은 까망. 바람 부는 날에도 끄떡없어.'),pictured:undefined,team:'HLE'}
+ {...kit('lck_hle_jacket','한화생명 바람막이','track',black,0xf37321,black,0xf4f2f1,280,'어깨는 주황, 몸판은 까망. 바람 부는 날에도 끄떡없어.'),pictured:undefined,team:'HLE'},
+ // Drawn by hand for the shop, each with its own headwear.
+ {...outfit('kd_spa','꾸익온천 찜질복','spa',0xffad0a,0x2a2320,0x83838a,0xffad0a,0xfffaf0,240,'보들보들 양머리 수건까지 쓰면 찜질 준비 끝. 식혜는 어디 있지?'),headwear:true},
+ {...outfit('kd_dungarees','꽃모자 멜빵바지','dungarees',0x43835a,0x589fc8,0x589fc8,0x43835a,0xb5bab8,300,'노란 꽃을 꽂은 체크 모자와 주머니 큰 멜빵바지. 밭일도 소풍도 좋아.'),headwear:true}
 ]
+/** Short sleeves over a bare arm. */
+export const shortSleeved=(o:DesignerOutfit|undefined)=>o?.designer==='jersey'||o?.designer==='spa'||o?.designer==='dungarees'
+/** A set that brings nothing for the head. */
+export const hatless=(o:Outfit|undefined)=>{const own=designerOf(o);return !!own&&!own.headwear}
 export function designerOf(o:Outfit|undefined):DesignerOutfit|undefined{
  return o&&'designer' in o?o as DesignerOutfit:undefined
 }
