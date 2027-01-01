@@ -4,7 +4,7 @@ import {bedsPerField} from '../../world/farming/fields.ts'
 import type {Profile} from '../online/profile.ts'
 import type {Task} from '../../world/farming/meadow.ts'
 import type {FreePlot} from '../../world/farming/free-farm-save.js'
-import {handoverNote,sharedFarmSync} from './shared-farm-sync.ts'
+import {handoverNote,sharedFarmSync,type TreeWork} from './shared-farm-sync.ts'
 import {memberFetch} from '../hud/session-over.ts'
 
 type Plots=Settlement['plots']
@@ -75,7 +75,7 @@ export function gardenSync(profile:Profile,send:Send){
   return call({op:type,index:i,crop,expected})
  }
  return {wide:false,now,refresh,apply,revision:()=>revision,lawn:():FreePlot[]=>[],
-  dress:async(_op:Task,_x:number,_z:number,_crop:number)=>false,rail:async(_i:number,_set:boolean)=>false}
+  dress:async(_op:Task,_x:number,_z:number,_crop:number)=>false,rail:async(_i:number,_set:boolean)=>false,tree:async(_act:TreeWork,_i:number,_kind:number)=>false}
 }
 
 /** `wide`: one of the four worlds, where every bed of 꾸익섬 is shared. */
@@ -113,5 +113,5 @@ export function sharedGarden(profile:Profile,token:string,wide=false,say:(note:s
   if(!done)void refresh()
   return done
  }
- return {...garden,apply:again(garden.apply),dress:again(garden.dress),rail:again(garden.rail),tick}
+ return {...garden,apply:again(garden.apply),dress:again(garden.dress),rail:again(garden.rail),tree:again(garden.tree),tick}
 }
