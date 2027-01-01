@@ -4,7 +4,7 @@ import {vikingShape} from '../../../world/build/rides-more.ts'
 import {moving} from './moving.ts'
 import {strut} from './tower.ts'
 
-const white=0xfff6e6,coral=0xe76a56,oak=0xb47a4b,pale=0xd9a56e,dark=0x7c523a,gold=0xf0b94a,steel=0x66727c,blue=0x5f93b8
+const white=0xfff6e6,coral=0xe76a56,oak=0xb47a4b,pale=0xd9a56e,gold=0xf0b94a,steel=0x66727c,blue=0x5f93b8
 const {axle,arm,seat,end}=vikingShape
 type Row=readonly [u:number,half:number,keel:number,rim:number]
 // The hull in slices from stern to bow, in the ship's frame with its deck at 0.

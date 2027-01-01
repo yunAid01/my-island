@@ -6,7 +6,7 @@ import {treeShape} from '../../../world/build/works-more.ts'
 import {strut} from './tower.ts'
 
 const white=0xfff6e6,oak=0xb47a4b,pale=0xd9a56e,dark=0x7c523a,coral=0xe4705b,gold=0xf0b94a,mint=0x7fc0a8
-const {deck,half,trunk,rail}=treeShape
+const {deck,half,trunk}=treeShape
 let leaves:T.MeshStandardMaterial|undefined
 const leafy=()=>leaves??=new T.MeshStandardMaterial({name:'works-leaves',vertexColors:true,roughness:.86,side:T.DoubleSide})
 export function treehouseModel(){

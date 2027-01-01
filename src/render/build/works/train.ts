@@ -4,7 +4,7 @@ import {trainShape} from '../../../world/build/rides-more.ts'
 import {moving} from './moving.ts'
 
 const white=0xfff6e6,red=0xe0604c,steel=0x59636c,gold=0xf0b94a,oak=0x9a6640,tau=Math.PI*2
-const paints=[0x4f9f8a,0xf2a94f,0x6b9fd0] as const,{r,cars,out,seat,rail}=trainShape
+const paints=[0x4f9f8a,0xf2a94f,0x6b9fd0] as const,{r,cars,out,seat}=trainShape
 export function trainModel(){
  const k=railJoiner(1211),root=new T.Group(),glow=panes()
  turned(k,0xc9bca6,0,0,0,[[out,-.5],[out,.04],[out-.1,.1],[1.9,.1],[1.9,-.1]],44);turned(k,0x93bd63,0,0,0,[[1.92,.02],[1.86,.14],[1.2,.24],[0,.3]],32)
