@@ -1,6 +1,7 @@
 import type {Block,Kind} from './kinds.ts'
 import type {RideId} from './rides.ts'
 import {playWorks} from './works-play.ts'
+import {moreWorks} from './works-more.ts'
 
 // What 꾸익 건설 builds on the home islands. An order is a count in the player's
 // log (`build.deck`: 2), so nothing new had to be added to a save.
@@ -31,7 +32,8 @@ export const works:readonly Work[]=[
   slope:.25,round:false,base:{w:4.7,d:4.7,r:2.35,to:0},solids:[{w:4.7,d:4.7,r:2.35,to:.6}],
   seats:[0,1,2,3].map(i=>{const a=Math.PI/4+i*Math.PI/2;return {u:springShape.seat*Math.sin(a),v:springShape.seat*Math.cos(a),y:-.12,turn:225+i*90,label:'노천탕 들어가기'}})}},
  // Append only: the place in this list is what a save holds.
- ...playWorks
+ ...playWorks,
+ ...moreWorks
 ]
 export const workCode=320,workLimit=9
 export const isWork=(code:number)=>code>=workCode&&code<workCode+works.length
