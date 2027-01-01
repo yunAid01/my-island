@@ -22,7 +22,7 @@ type Acts={title:()=>string,leave:()=>void,again:()=>void,tell:(text:string)=>vo
 export function liveTable(dialog:HTMLElement,o:Acts){
  let r:LiveRoom,at:Around,look:HandLook={order:[],lift:[],mix:0},counts:number[]=[],viewer=-1,open=-1,seen='',hint='',past:LiveRoom|undefined,last:{seat:number,text:string}|undefined,called='',
   // The last move is still being played out; the next turn starts after it.
-  acting=false,after=0
+  acting=false,after=0,sending=false
  const picked=new Set<number>(),trail:string[]=[],mixes:number[]=[]
  const frame=tableFrame(dialog,{rules:()=>[o.title(),lesson(r.mode)],exit:o.leave,mix:()=>table.shuffle(),
   sort:()=>table.sort((a,b)=>/^h\d/.test(a)?Number(a.slice(1))-Number(b.slice(1)):r.mode==='hula'?rankSuit(a)-rankSuit(b):suitRank(a)-suitRank(b))})
@@ -33,7 +33,10 @@ export function liveTable(dialog:HTMLElement,o:Acts){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=!!k.off;b.onclick=run
   if(k.quiet)b.classList.add('tr-quiet');if(k.glow)b.classList.add('tr-glow');if(k.mark)b.dataset.oc=k.mark;frame.actions.append(b)
  }
- const move=(command:Action,selection:readonly number[]=[...picked],suit:Suit='S')=>{hint='';o.move(command,selection,suit)}
+ const move=(command:Action,selection:readonly number[]=[...picked],suit:Suit='S')=>{hint=''
+  // Friends' tables answer over the network: show at once that the tap counted.
+  if(!at.local){sending=true;frame.actions.replaceChildren();frame.say('보내는 중…','잠시만 기다려 주세요',true)}
+  o.move(command,selection,suit)}
  function draw(){
   const g=r.game!,n=g.handCounts.length,others=Array.from({length:n-1},(_,k)=>(r.seat+1+k)%n),mine=g.turn===r.seat&&!g.finished
   const covered=at.local&&at.people>1&&open!==r.seat&&!g.finished&&g.kind!=='gems',swapped=viewer>=0&&viewer!==r.seat;viewer=r.seat
@@ -86,8 +89,10 @@ export function liveTable(dialog:HTMLElement,o:Acts){
    if(past?.id!==room.id||room.rev<past.rev)last=undefined
    else if(room.rev!==past.rev)last=room.rev===past.rev+1&&past.game?lastMove(past.game,room.game!):undefined
    if(room.rev!==past?.rev||room.id!==past.id){clearTimeout(after);after=0;acting=!!last&&!room.game!.finished}
-   past=r=room;at=around;hint='';draw()
+   past=r=room;at=around;hint='';sending=false;draw()
   },
+  // The answer came and nothing changed: my turn is still mine.
+  answered(){if(sending){sending=false;draw()}},
   watch(peers:readonly Pose[]){if(!r||at.local)return;at.peers=peers;const now=watched();if(now!==seen){seen=now;draw()}},
   stop(){clearTimeout(after);cancelAnimationFrame(turned);removeEventListener('resize',resized);cue.hush();table.stop();frame.remove()}
  }

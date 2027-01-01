@@ -24,6 +24,7 @@ type TravelContext={
 
 // A visited scene owns the frame; preserve each zone's distinct pose and pet packet.
 export function travelFrame({renderer,role,players,city,fair,live,choices,hairs,tailor,companions,school,roster,convoy,tables,angler,chat,movement,farAway,farRide}:TravelContext){
+ let behind=0
  return function frame(active:0|1,dt:number,t:number,elapsed:number,sharedSeconds:number){
   // The island's own frame draws itself; only the train ride is drawn here. Publish an ordinary away
   // pose so other players never see a frozen avatar or stale work at the station.
@@ -49,7 +50,8 @@ export function travelFrame({renderer,role,players,city,fair,live,choices,hairs,
    convoy.stop()
    const nearby=live?.others()??[]
    tables.tick(nearby)
-   fair.frame(renderer,elapsed,nearby)
+   // A table that fills the screen hides the park: it only keeps the time.
+   behind+=elapsed;if(behind>=.1||!document.querySelector('dialog.at-table[open]')){fair.frame(renderer,behind,nearby);behind=0}
    angler.gallery(renderer,t)
    chat.draw(fair.chatView(),fair.speaker,true)
    if(live){

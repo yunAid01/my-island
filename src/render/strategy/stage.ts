@@ -6,7 +6,7 @@ import {cardParlor} from '../cards/table/card-parlor.ts'
 import {sitter,sitterKey,type Clothes,type Sitter} from '../cards/table/card-seats.ts'
 import {placeTags} from '../cards/table/name-tags.ts'
 import {tableCss} from '../cards/table/table-css.ts'
-import {previewRenderer} from '../draw/preview-stage.ts'
+import {tableScreen} from '../cards/table/table-screen.ts'
 import {boardModel,spot} from './boards.ts'
 import {errands,traySpot} from './carry.ts'
 import {chessPiece} from './chess-set.ts'
@@ -24,13 +24,13 @@ export type StageModel={id:string,match:Match,bottom:Side,mover:Who,rival:Rival,
 // position is and works out by itself which piece has to move where.
 export function strategyStage(host:HTMLElement,o:{tap(square:number):void,drop(from:number,to:number):void,settled():void}){
  const box=document.createElement('div');box.className='ct st-stage'
- box.innerHTML='<style>'+tableCss+'</style><canvas aria-hidden="true"></canvas><div class="ct-names" aria-hidden="true"></div>';host.prepend(box)
- const canvas=box.querySelector('canvas')!,paint=canvas.getContext('2d')!,tag=document.createElement('div');tag.className='ct-name';box.querySelector('.ct-names')!.append(tag)
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.1,40),parlor=cardParlor(scene);parlor.fit(1.55)
+ box.innerHTML='<style>'+tableCss+'</style><div class="ct-names" aria-hidden="true"></div>';host.prepend(box)
+ const tag=document.createElement('div');tag.className='ct-name';box.querySelector('.ct-names')!.append(tag)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.1,40),parlor=cardParlor(scene),screen=tableScreen(box,scene,camera,parlor.key);parlor.fit(1.55)
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,turn=new T.Group();turn.position.z=.12;scene.add(turn)
  let model:StageModel|undefined,board:ReturnType<typeof boardModel>|undefined,marks:ReturnType<typeof boardMarks>|undefined,kind:Kind|undefined
  let bodies:Body[]=[],log:number[]=[],shown='',friend:ReturnType<typeof sitter>|undefined,friendKey=''
- let raf=0,width=0,height=0,ratio=1,slow=false,cost=0,painted=0,dirty=true,last=0,lifted=-1
+ let raf=0,width=0,height=0,painted=0,dirty=true,last=0,lifted=-1
  const trays:Record<number,number>={},spare=new T.Vector3()
  function piece(v:number){
   const g=new T.Group(),k=board!.ground.piece,add=(geo:T.BufferGeometry,mat:T.Material)=>{const m=new T.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;m.scale.setScalar(k);g.add(m);return m}
@@ -76,8 +76,7 @@ export function strategyStage(host:HTMLElement,o:{tap(square:number):void,drop(f
  function measure(){
   const w=Math.max(1,box.clientWidth),h=Math.max(1,box.clientHeight)
   if(w===width&&h===height)return
-  width=w;height=h;ratio=Math.min(devicePixelRatio||1,w<700?2:1.5)*(slow?.6:1)
-  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);look()
+  width=w;height=h;screen.size(w,h,w<700?2:1.5);look()
  }
  function look(){
   if(!model||!board)return
@@ -93,23 +92,19 @@ export function strategyStage(host:HTMLElement,o:{tap(square:number):void,drop(f
   tap:o.tap,drop:o.drop,settle(b){if(!mover.carries(b))b.mesh.position.copy(home(b.at));dirty=true}})
  function draw(time:number){
   raf=requestAnimationFrame(draw)
-  if(!model||document.hidden)return
+  if(!model||document.hidden||!screen.ready())return
   const now=time/1000;measure()
   const moving=mover.step(now)
   // My chosen piece is held a little above its place.
   if(!moving&&!touch.pulling())for(const b of bodies)if(b.at>=0){const y=board!.ground.top+(b.at===lifted?.075:0);if(Math.abs(b.mesh.position.y-y)>.001){b.mesh.position.y+=(y-b.mesh.position.y)*(calm?1:.35);dirty=true}}
-  if(now-painted<(slow?(moving?0:.4):moving||dirty||touch.pulling()?0:1/24))return
+  if(!moving&&!dirty&&!touch.pulling()&&now-painted<1/75)return
   painted=now;dirty=false;marks!.beat(now,calm)
   const knock=Math.max(0,1-(now-mover.landed())/.2);turn.position.y=calm?0:.006*knock*Math.sin(knock*9)
   const active=model.rival.active?1:0,busy=mover.lean(Math.min(.1,now-last))
   friend?.pose(now,-1,0,.24+.07*active+.1*busy,0)
   if(friend){friend.root.position.z=-2.16+.07*busy;friend.root.rotation.x=.06*busy}
   last=now
-  const renderer=previewRenderer(),began=performance.now()
-  if(renderer instanceof T.WebGLRenderer){renderer.shadowMap.enabled=!slow;renderer.shadowMap.type=T.PCFSoftShadowMap;parlor.key.castShadow=!slow}
-  if(renderer.domElement.width!==canvas.width||renderer.domElement.height!==canvas.height)renderer.setSize(canvas.width,canvas.height,false)
-  renderer.render(scene,camera);paint.drawImage(renderer.domElement,0,0)
-  cost+=((performance.now()-began)-cost)*.12;if(!slow&&cost>38){slow=true;width=0}
+  if(screen.draw(now))width=0
  }
  return {
   element:box,busy:mover.busy,
@@ -129,10 +124,9 @@ export function strategyStage(host:HTMLElement,o:{tap(square:number):void,drop(f
   stop(){
    cancelAnimationFrame(raf);raf=0;model=undefined;marks?.free();board?.free()
    parlor.root.traverse(m=>{if(m instanceof T.Mesh)m.geometry.dispose()})
-   parlor.key.shadow.map?.dispose();parlor.key.shadow.map=null;box.remove()
-   const renderer=previewRenderer();if(renderer instanceof T.WebGLRenderer)renderer.shadowMap.enabled=false
+   screen.stop();box.remove()
   },
-  stats:()=>({cost,slow,last,pieces:bodies.length})
+  stats:()=>({level:screen.level(),last,pieces:bodies.length})
  }
 }
 export type StrategyStage=ReturnType<typeof strategyStage>

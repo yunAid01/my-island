@@ -49,7 +49,7 @@ export function onlineCardRoom({token='',role=null,purse:island}:{token?:string,
    }
    tell(v.error,!v.error)
   }catch(e){if(e instanceof SessionOver)stopped=true;tell(e instanceof Error?e.message:'카드방 연결을 확인하는 중이에요.')}
-  finally{busy=false;main.inert=false;const next=waiting;waiting=undefined;if(next&&!stopped)void request(next);else schedule()}
+  finally{busy=false;main.inert=false;const next=waiting;waiting=undefined;if(!next)table?.answered();if(next&&!stopped)void request(next);else schedule()}
  }
  function settle(){
   const r=state.room,g=r?.game
