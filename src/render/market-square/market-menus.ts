@@ -5,7 +5,7 @@ import {productPhotos,productInspector} from './product-photos.ts'
 import {marketStyle} from './market-style.ts'
 
 const names={produce:'농산물 시장',fruit:'과수원 시장',flowers:'송이송이 꽃집'}
-const hints={produce:'밭에서 기른 작물과 씨앗을 거래해요.',fruit:'싱그러운 과일을 골라 보세요.',flowers:'송이: 구입한 꽃은 소지품에 보관돼요. 지금 바로 놓지 않아도 괜찮아요.'}
+const hints={produce:'밭에서 기른 작물과 씨앗을 거래해요.',fruit:'직접 딴 과일을 팔거나, 싱그러운 과일을 골라 보세요.',flowers:'송이: 구입한 꽃은 소지품에 보관돼요. 지금 바로 놓지 않아도 괜찮아요.'}
 const palettes={produce:['#5c763f','#40582a','#e9edce','#b8d59b'],fruit:['#a65d3c','#78452b','#ffe4b9','#f4b69b'],flowers:['#497a62','#335c49','#f7e4df','#bfe0ce']} as const
 type Host={stock:()=>Settlement,locked:()=>boolean,save:()=>boolean,reset:()=>void}
 export function marketMenus(ctx:Host){
@@ -36,17 +36,20 @@ export function marketMenus(ctx:Host){
    plate.append(picture);photos.attach(picture,key)
    const count=document.createElement('small');count.textContent='보유 '+offer.count+'개'
    const trade=document.createElement('div');trade.className='marketTrade'
-   for(const item of offers){
-    const button=document.createElement('button');button.dataset.offer=item.id
-    button.textContent=(item.sell?'팔기 ':'사기 ')+item.price+'마일'
+   // Two or more of a kind can go in one press.
+   const lines=offers.flatMap(item=>item.sell&&item.count>1?[{item,quantity:1,key:item.id},{item,quantity:item.count,key:item.id+'-all'}]:[{item,quantity:1,key:item.id}])
+   for(const {item,quantity,key} of lines){
+    const button=document.createElement('button');button.dataset.offer=key
+    button.textContent=(quantity>1?'모두 팔기 ':item.sell?'팔기 ':'사기 ')+(item.price*quantity).toLocaleString('ko')+'마일'
     button.disabled=ctx.locked()||(item.sell?item.count<1:stock.miles<item.price)
     button.onclick=()=>{
      const scroll=dialog.scrollTop
-     if(ctx.locked()||!marketTrade(kind,item.id,ctx.stock())){draw('거래할 수 없어요.');return}
+     if(ctx.locked()||!marketTrade(kind,item.id,ctx.stock(),quantity)){draw('거래할 수 없어요.');return}
      const saved=ctx.save()
-     draw(saved?item.label+(item.sell?' 판매 완료!':' 구입 완료!'):'이번 접속 동안만 보관돼요.')
+     draw(saved?item.label+(item.sell?' '+quantity+'개 판매 완료! +'+(item.price*quantity).toLocaleString('ko')+'마일':' 구입 완료!'):'이번 접속 동안만 보관돼요.')
      dialog.scrollTop=scroll
-     dialog.querySelector<HTMLButtonElement>('[data-offer="'+item.id+'"]')?.focus({preventScroll:true})
+     const next=dialog.querySelector<HTMLButtonElement>('[data-offer="'+key+'"]')??dialog.querySelector<HTMLButtonElement>('[data-offer="'+item.id+'"]')
+     next?.focus({preventScroll:true})
     }
     trade.append(button)
    }

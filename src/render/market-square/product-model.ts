@@ -7,7 +7,7 @@ import {fruitTrees} from '../../world/shops/provisions.ts'
 import {marketOffers} from '../../world/shops/market-trade.ts'
 
 type Offer=ReturnType<typeof marketOffers>[number]
-export const productKey=(id:string)=>id.replace(/^crop-(buy|sell)-/,'crop-')
+export const productKey=(id:string)=>id.replace(/^(crop|fruit)-(buy|sell)-/,'$1-')
 export function productGroups(offers:Offer[]){
  const cards=new Map<string,Offer[]>()
  for(const offer of offers){

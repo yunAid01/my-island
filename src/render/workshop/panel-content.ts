@@ -15,7 +15,7 @@ import {guestStorage} from '../online/island-storage.ts'
 import {seedShop} from '../farming/meadow.ts'
 import {farmPage} from '../farming/farm-page.ts'
 import {seedPrices} from '../../world/farming/meadow.ts'
-import {orchardPage,treeSale} from '../farming/orchard-page.ts'
+import {orchardPage,fruitSale,treeSale} from '../farming/orchard-page.ts'
 import {houseSizes} from '../../world/homes/house-plan.ts'
 import {stores} from '../../world/shops/port-shops.ts'
 import {ids,names} from '../../world/land/terrain.ts'
@@ -102,7 +102,7 @@ export function renderWorkshopPanel(input:PanelInput){
    shopRow('worm','지렁이 × '+s.worms,button('bait0','5마일 구매',s.miles<5))+
    (['axe','can'] as const).map((tool,i)=>shopRow(tool,i?'물뿌리개':'도끼',button(tool+'0',s[tool]?'보유 중':prices[tool]+'마일 구매',s[tool]||s.miles<prices[tool]))).join('')+
    crops.map((_,i)=>shopRow(cropPhotos[i]!,produceName(i)+' × '+(s.stock[i]??0),button('sell'+i,'판매 +'+prices.sale[i],!s.stock[i]))).join('')+
-   seedShop(s,button)+treeSale(s)
+   fruitSale(s)+seedShop(s,button)+treeSale(s)
  }
  function portPage(){
   const id=ctx.region(),item=stores[id],owned=s.badges.includes(id)

@@ -1,5 +1,6 @@
 import {shopRow} from '../workshop/shop-row.ts'
 import {fruitPhoto} from '../trees/fruit-photo.ts'
+import {fruitWorth} from '../../world/shops/provisions.ts'
 import {fruitTrees,orchardStart,orchardCost,treeStage} from '../../world/farming/orchard.ts'
 import type {Settlement} from '../../world/land/settlement.ts'
 
@@ -10,6 +11,13 @@ export function remaining(ms:number){
  if(seconds===3600)return '1시간'
  if(seconds>0&&seconds%60===0)return seconds/60+'분'
  return (seconds>=60?Math.floor(seconds/60)+'분 ':'')+seconds%60+'초'
+}
+/** What was picked and kept, sold here like the crops above it. */
+export function fruitSale(s:Settlement){
+ const worth=fruitWorth(s)
+ if(!worth)return '<div><span>과일 팔기<br><small>나무에서 딴 과일이 있으면 여기서 팔 수 있어.</small></span></div>'
+ return '<div><b>딴 과일</b>'+button('sellall','모두 팔기 +'+worth.toLocaleString('ko')+'마일')+'</div>'+
+  fruitTrees.map((fruit,i)=>s.fruit?.[i]?shopRow({picture:fruitPhoto(i)},fruit.name+' × '+s.fruit[i],button('sell'+i,'판매 +'+fruit.sale)):'').join('')
 }
 export function treeSale(s:Settlement){
  return '<div id="orchard-seeds"><b>과수원 씨앗</b>'+button('open','과수원 보기')+'</div>'+
