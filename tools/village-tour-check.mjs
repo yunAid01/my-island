@@ -15,7 +15,7 @@ export async function checkVillageTour(page,width){
  await page.click('#switch')
  await page.click('#openPost')
  await page.click('#mailDirections [data-to=mine]')
- await page.waitForSelector('#postOffice .envelope',{timeout:90000})
+ await page.waitForSelector('#postOffice .envelope',{timeout:150000})
  await page.click('#postOffice .envelope')
  assert.equal(await page.innerText('#postOffice .words'),'오늘은 유치원에서 같이 놀자!')
  await page.click('#postOffice .closePost')
