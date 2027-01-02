@@ -3,6 +3,7 @@ import {atWorkReach} from '../../world/forge/work-stance.ts'
 import {plotCenters} from '../../world/farming/fields.ts'
 import {bedSites} from '../../world/farming/meadow.ts'
 import {fruitTrees,orchardSites,orchardAction,nearOrchard} from '../../world/farming/orchard.ts'
+import {sellAllFruit,sellFruit} from '../../world/shops/provisions.ts'
 import {wait} from '../../world/farming/fruit-picking.ts'
 import {harvested as harvestEvent} from '../online/harvest-events.ts'
 import {crops} from '../../world/land/settlement.ts'
@@ -44,6 +45,14 @@ export function orchardControls(input:OrchardInput){
    })
    return
   }
+  const sale=/^orchard-sell(all|\d)$/.exec(code)
+  if(sale){
+   if(input.page()!==3||!atShop()||ctx.profile?.locked())return
+   if(sale[1]==='all'?sellAllFruit(s):sellFruit(s,Number(sale[1])))save()
+   const scroll=panel.scrollTop
+   show(3);panel.scrollTop=scroll
+   return
+  }
   const match=/^orchard-(buy|seed|plant|pick|store|chop)(\d+)$/.exec(code)
   if(!match)return
   const i=Number(match[2]),type=match[1]!
@@ -79,7 +88,7 @@ export function orchardControls(input:OrchardInput){
    const fruit=fruitTrees[s.orchard!.trees[i]!.kind]!
    if(type==='chop')harvestEvent('wood',3)
    begin(plotCenters.length+bedSites.length+i,type==='pick'||type==='store'?'harvest':type,type==='pick'||type==='store'?crops.length+s.orchard!.trees[i]!.kind:undefined,{slot:i,message:type==='plant'?fruit.name+'나무를 심었어! '+fruit.minutes+'분 뒤에 열매가 열려.':
-    type==='store'?fruit.name+' 한 개를 담았어! 가방에서 먹어 봐.':type==='pick'?fruit.name+' 판매 · +'+fruit.sale+'마일':'목재 3개 · +30마일 · 1시간 뒤에 다시 자라.'})
+    type==='store'?fruit.name+' 한 개를 담았어! 먹거나 과수원 시장에서 팔 수 있어.':type==='pick'?fruit.name+' 판매 · +'+fruit.sale+'마일':'목재 3개 · +30마일 · 1시간 뒤에 다시 자라.'})
   }
  }
  function groveTree(i:number){

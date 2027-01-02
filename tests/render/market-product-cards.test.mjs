@@ -12,7 +12,7 @@ test('one model card per product retains every original offer and prices',()=>{
   assert.equal(groups.length,count)
   assert.deepEqual(groups.flatMap(g=>g.offers).map(o=>o.id).sort(),offers.map(o=>o.id).sort())
   for(const {key,offers} of groups){
-   if(key.startsWith('crop-'))assert.deepEqual(offers.map(o=>!!o.sell),[false,true])
+   if(/^(crop|fruit)-/.test(key))assert.deepEqual(offers.map(o=>!!o.sell),[false,true])
    const p=productModel(key);assert.ok(p,key)
    const box=new Box3().setFromObject(p.model),size=box.getSize(new Vector3())
    assert.ok(size.toArray().every(v=>Number.isFinite(v)&&v>0),key)

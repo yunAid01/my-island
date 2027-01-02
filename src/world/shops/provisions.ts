@@ -33,3 +33,16 @@ export function changeFruit(s:Settlement,i:number,op:'eat'|'buy'|'store'){
  s.fruit=stock
  return true
 }
+/** Picked fruit sells at the price the tree itself pays. */
+export function sellFruit(s:Settlement,i:number,quantity=1){
+ const fruit=fruitTrees[i]
+ if(!fruit||!count(quantity)||!quantity||!validFruit(s.fruit)||!count(s.miles))return false
+ const stock=wholeRow(s.fruit),miles=s.miles+fruit.sale*quantity
+ if(stock[i]!<quantity||!count(miles))return false
+ stock[i]=stock[i]!-quantity
+ s.fruit=stock;s.miles=miles
+ return true
+}
+export const fruitWorth=(s:Settlement)=>fruitTrees.reduce((sum,f,i)=>sum+f.sale*(s.fruit?.[i]??0),0)
+/** Empties the fruit bag; returns the miles earned. */
+export const sellAllFruit=(s:Settlement)=>fruitTrees.reduce((sum,f,i)=>{const n=s.fruit?.[i]??0;return sellFruit(s,i,n)?sum+f.sale*n:sum},0)
